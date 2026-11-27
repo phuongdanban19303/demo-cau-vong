@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Ứng dụng Vẽ tranh">
+  <rect width="240" height="240" rx="28" fill="#FFFBEB" />
+  <!-- Bảng vẽ màu -->
+  <path
+    d="M120 48c44 0 76 30 76 68 0 20-12 32-28 32-10 0-16 6-16 14 0 16-14 28-36 28-44 0-72-32-72-72 0-40 32-70 76-70Z"
+    fill="#FFFFFF"
+    stroke="#1E293B"
+    stroke-width="4.5"
+    stroke-linejoin="round"
+  />
+  <circle cx="90" cy="90" r="12" fill="#EF4444" stroke="#1E293B" stroke-width="3" />
+  <circle cx="128" cy="78" r="12" fill="#FACC15" stroke="#1E293B" stroke-width="3" />
+  <circle cx="160" cy="100" r="12" fill="#10B981" stroke="#1E293B" stroke-width="3" />
+  <circle cx="84" cy="126" r="12" fill="#38BDF8" stroke="#1E293B" stroke-width="3" />
+  <circle cx="118" cy="160" r="11" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" />
+  <!-- Bút cọ vẽ -->
+  <g transform="rotate(28 166 154)" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round">
+    <rect x="158" y="108" width="14" height="72" rx="7" fill="#F59E0B" />
+    <path d="M158 108c0-14 14-18 14-24 6 8 4 18 0 24Z" fill="#0284C7" />
+  </g>
+</svg>

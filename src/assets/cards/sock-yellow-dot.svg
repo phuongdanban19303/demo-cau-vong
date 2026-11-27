@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Chiếc tất chấm vàng">
+  <rect width="240" height="240" rx="28" fill="#F8FAFC" />
+  <ellipse cx="126" cy="198" rx="60" ry="11" fill="#E2E8F0" />
+  <defs>
+    <clipPath id="sockYellowClip">
+      <path d="M76 46h54v76c0 10 4 17 12 22l28 16c12 7 15 21 8 31-7 10-20 13-32 8l-56-22c-10-4-14-12-14-24V46Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#sockYellowClip)">
+    <rect x="60" y="40" width="140" height="170" fill="#FEF9C3" />
+    <rect x="60" y="40" width="140" height="24" fill="#F59E0B" />
+    <circle cx="92" cy="84" r="8" fill="#F59E0B" />
+    <circle cx="116" cy="94" r="8" fill="#F59E0B" />
+    <circle cx="90" cy="116" r="8" fill="#F59E0B" />
+    <circle cx="116" cy="130" r="8" fill="#F59E0B" />
+    <circle cx="136" cy="158" r="8" fill="#F59E0B" />
+    <circle cx="112" cy="166" r="8" fill="#F59E0B" />
+    <circle cx="88" cy="166" r="22" fill="#FBBF24" />
+    <circle cx="168" cy="176" r="24" fill="#F59E0B" />
+  </g>
+  <path
+    d="M76 46h54v76c0 10 4 17 12 22l28 16c12 7 15 21 8 31-7 10-20 13-32 8l-56-22c-10-4-14-12-14-24V46Z"
+    fill="none"
+    stroke="#1E293B"
+    stroke-width="5"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+  <path d="M76 64h54" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+</svg>

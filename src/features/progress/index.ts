@@ -1,3 +1,4 @@
+export { ActivityJournalView, type ActivityJournalViewProps } from './components/ActivityJournalView';
 export { ProgressView, type ProgressViewProps } from './components/ProgressView';
 export { ProgressTrendChart, type ProgressTrendChartProps } from './components/ProgressTrendChart';
 export { BeforeAfterChart, type BeforeAfterChartProps } from './components/BeforeAfterChart';

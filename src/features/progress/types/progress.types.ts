@@ -6,6 +6,9 @@ export interface TrendPoint {
   label: string;
   interactionScore: number;
   meltdownLevel: number;
+  logsCount?: number;
+  gameWinsCount?: number;
+  tasksCount?: number;
 }
 
 export interface DomainProgressPoint {
@@ -14,6 +17,8 @@ export interface DomainProgressPoint {
   beforeScore: number;
   afterScore: number;
   highlight: string;
+  logsCount?: number;
+  gameWinsCount?: number;
 }
 
 export interface TimeframeMetrics {

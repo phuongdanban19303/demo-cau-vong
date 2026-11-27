@@ -1,5 +1,10 @@
 import type { ProblemId } from '@/features/assessment';
-import type { RoadmapDuration, TimeSlot, TimetableTask } from '../types/roadmap.types';
+import type {
+  ChildResponse,
+  RoadmapDuration,
+  TimeSlot,
+  TimetableTask,
+} from '../types/roadmap.types';
 
 export const WEEKDAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'] as const;
 
@@ -9,6 +14,29 @@ export const TIME_SLOTS: Array<{ key: TimeSlot; label: string }> = [
   { key: 'morning', label: 'Sáng' },
   { key: 'afternoon', label: 'Chiều' },
   { key: 'evening', label: 'Tối' },
+];
+
+export interface DailyFixedRoutine {
+  id: string;
+  slot: TimeSlot;
+  title: string;
+  activityId?: string;
+}
+
+export const DAILY_FIXED_ROUTINES: DailyFixedRoutine[] = [
+  {
+    id: 'routine-shoes',
+    slot: 'morning',
+    title: 'Cất giày khi về nhà',
+    activityId: 'self-care-shoes',
+  },
+  {
+    id: 'routine-wash',
+    slot: 'afternoon',
+    title: 'Rửa tay sạch trước khi ăn',
+    activityId: 'self-care-wash-hands',
+  },
+  { id: 'routine-sleep', slot: 'evening', title: 'Tắt màn hình 45p trước ngủ' },
 ];
 
 export const DURATION_WEEKS_COUNT: Record<RoadmapDuration, number> = {
@@ -39,8 +67,8 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
     {
       dayIndex: 2,
       slot: 'afternoon',
-      title: 'Chỉ tay đổi thẻ PECS',
-      goal: 'Thay hành vi kéo tay người lớn bằng cử chỉ chỉ tay hoặc đưa thẻ hình.',
+      title: 'Con muốn chơi gì? (Chỉ tay đổi thẻ)',
+      goal: 'Trẻ bày tỏ một lựa chọn giữa quả bóng và ô tô bằng chạm thẻ, chỉ tay hoặc nói.',
       materialId: 'sol-comm-2',
       durationMinutes: 15,
     },
@@ -73,10 +101,10 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
     {
       dayIndex: 2,
       slot: 'afternoon',
-      title: 'Chơi ghép biến thể mới',
-      goal: 'Mở rộng trò xếp hàng/xoay bánh xe thêm 1 chi tiết linh hoạt.',
-      materialId: 'sol-rep-3',
-      durationMinutes: 15,
+      title: 'Tìm chiếc tất giống nhau',
+      goal: 'Trẻ ghép hai chiếc tất cùng màu sắc và họa tiết thành một đôi.',
+      materialId: 'sol-cog-socks',
+      durationMinutes: 10,
     },
     {
       dayIndex: 3,
@@ -210,6 +238,82 @@ export function generateTimetable(
           completed: false,
         });
       });
+    });
+  }
+
+  return tasks;
+}
+
+export function getTodayDayIndex(date: Date = new Date()): number {
+  return (date.getDay() + 6) % 7;
+}
+
+export function moveTaskInList(
+  tasks: TimetableTask[],
+  taskId: string,
+  targetDayIndex: number,
+  targetSlot: TimeSlot
+): TimetableTask[] {
+  return tasks.map((task) =>
+    task.id === taskId ? { ...task, dayIndex: targetDayIndex, slot: targetSlot } : task
+  );
+}
+
+export function deleteTaskInList(tasks: TimetableTask[], taskId: string): TimetableTask[] {
+  return tasks.filter((task) => task.id !== taskId);
+}
+
+export function adjustTasksForWeekPace(
+  tasks: TimetableTask[],
+  weekNumber: number,
+  response: ChildResponse,
+  todayDayIndex: number = getTodayDayIndex()
+): TimetableTask[] {
+  if (response === 'challenging') {
+    const softened = tasks.map((task) => {
+      if (task.weekNumber !== weekNumber || task.completed) {
+        return task;
+      }
+      return {
+        ...task,
+        durationMinutes: Math.min(10, Math.max(5, task.durationMinutes - 5)),
+      };
+    });
+
+    const hasCalmSession = softened.some(
+      (task) =>
+        task.weekNumber === weekNumber &&
+        (task.materialId === 'sol-sen-1' || task.id.startsWith(`calm-w${weekNumber}-`))
+    );
+    if (!hasCalmSession) {
+      return [
+        ...softened,
+        {
+          id: `calm-w${weekNumber}-${todayDayIndex}`,
+          problemId: 'sensory',
+          materialId: 'sol-sen-1',
+          weekNumber,
+          dayIndex: todayDayIndex,
+          slot: 'afternoon',
+          title: 'Thư giãn Góc yên tĩnh (giảm tải)',
+          goal: 'Giúp con hạ nhịp căng thẳng nhẹ nhàng trong 5 phút.',
+          durationMinutes: 5,
+          completed: false,
+        },
+      ];
+    }
+    return softened;
+  }
+
+  if (response === 'positive') {
+    return tasks.map((task) => {
+      if (task.weekNumber !== weekNumber || task.completed) {
+        return task;
+      }
+      return {
+        ...task,
+        durationMinutes: Math.max(10, task.durationMinutes),
+      };
     });
   }
 

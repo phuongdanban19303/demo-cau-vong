@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="Bước 1: Tháo giày ở góc cửa ra vào">
+  <!-- Nền góc cửa ra vào đồng nhất cả 4 ảnh -->
+  <rect width="320" height="220" rx="22" fill="#FFFDF9" />
+  <rect x="0" y="156" width="320" height="64" rx="12" fill="#F1F5F9" />
+  <!-- Cạnh cửa gỗ bên trái -->
+  <rect x="14" y="14" width="44" height="148" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="3" />
+  <circle cx="48" cy="92" r="4" fill="#92400E" />
+  <!-- Thảm chùi chân trước cửa -->
+  <rect x="26" y="166" width="144" height="36" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
+  <!-- Kệ giày thấp bên phải (đang trống ở bước 1) -->
+  <g stroke="#92400E" stroke-width="3" stroke-linejoin="round">
+    <rect x="196" y="108" width="106" height="12" rx="4" fill="#FCD34D" />
+    <rect x="196" y="154" width="106" height="12" rx="4" fill="#FCD34D" />
+    <line x1="204" y1="108" x2="204" y2="196" />
+    <line x1="294" y1="108" x2="294" y2="196" />
+  </g>
+  <!-- Đôi chân đang nhấc ra khỏi đôi giày thể thao xanh ngọc -->
+  <g stroke="#7C2D12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 86v42c0 8 8 14 18 14h10" fill="#FED7AA" />
+    <path d="M112 96v32c0 8 8 14 18 14h10" fill="#FED7AA" />
+  </g>
+  <!-- Mũi tên nhấc chân tháo giày -->
+  <path d="M52 124v-24M45 107l7-9 7 9" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Đôi giày thể thao xanh ngọc đai vàng -->
+  <g stroke="#1E293B" stroke-width="3" stroke-linejoin="round">
+    <path d="M52 156h46c6 0 10 4 10 10v6H48v-10c0-4 2-6 4-6Z" fill="#0D9488" />
+    <rect x="64" y="154" width="16" height="7" rx="3" fill="#FACC15" />
+    <rect x="46" y="170" width="64" height="7" rx="3.5" fill="#FFFFFF" />
+    <path d="M108 164h46c6 0 10 4 10 10v6h-60v-10c0-4 2-6 4-6Z" fill="#0D9488" />
+    <rect x="120" y="162" width="16" height="7" rx="3" fill="#FACC15" />
+    <rect x="102" y="178" width="64" height="7" rx="3.5" fill="#FFFFFF" />
+  </g>
+</svg>

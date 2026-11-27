@@ -117,4 +117,101 @@ describe('RoadmapView', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(/Bước 1/i)).toBeInTheDocument();
   });
+
+  it('triggers onStartActivity from linked communication timetable task', () => {
+    const onStartActivity = vi.fn();
+    const tasks = generateTimetable(['communication'], '1w');
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        tasks={tasks}
+        stars={0}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onStartActivity={onStartActivity}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })[0]!);
+    expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play', expect.any(String));
+  });
+
+  it('schedules any activity into today via onScheduleToday', () => {
+    const onScheduleToday = vi.fn();
+    const tasks = generateTimetable(['communication'], '1w');
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        tasks={tasks}
+        stars={0}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onScheduleToday={onScheduleToday}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho hôm nay/i), {
+      target: { value: 'self-care-shoes' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Thêm vào hôm nay/i }));
+    expect(onScheduleToday).toHaveBeenCalledWith('self-care-shoes', 'morning');
+  });
+
+  it('highlights today column, displays daily fixed routines, supports drag-and-drop rescheduling, deletion, and adaptive pace adjustment', () => {
+    const onMoveTask = vi.fn();
+    const onDeleteTask = vi.fn();
+    const onAdjustWeekPace = vi.fn();
+    const tasks = generateTimetable(['communication'], '1w');
+    const firstTask = tasks[0]!;
+
+    const { container } = render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        tasks={tasks}
+        stars={1}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onMoveTask={onMoveTask}
+        onDeleteTask={onDeleteTask}
+        onAdjustWeekPace={onAdjustWeekPace}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Hôm nay/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nếp sinh hoạt lặp đều mỗi ngày/i)).toBeInTheDocument();
+
+    // Drag first task card onto Thứ 5 (dayIndex = 3), Buổi Tối ('evening')
+    const draggableCard = container.querySelector(`[data-task-id="${firstTask.id}"]`)!;
+    const targetCell = container.querySelector('td[data-day-index="3"][data-slot="evening"]')!;
+    expect(draggableCard).toHaveAttribute('draggable', 'true');
+
+    fireEvent.dragStart(draggableCard);
+    fireEvent.dragOver(targetCell);
+    fireEvent.drop(targetCell);
+
+    expect(onMoveTask).toHaveBeenCalledWith(firstTask.id, 3, 'evening');
+
+    // Adjust pace on 'Còn khó khăn'
+    fireEvent.click(screen.getByRole('button', { name: /Còn khó khăn/i }));
+    expect(onAdjustWeekPace).toHaveBeenCalledWith(1, 'challenging');
+
+    // Open task modal & delete task
+    fireEvent.click(screen.getAllByRole('button', { name: /Xem cách làm/i })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Xóa khỏi lịch/i }));
+    expect(onDeleteTask).toHaveBeenCalledWith(firstTask.id);
+  });
 });

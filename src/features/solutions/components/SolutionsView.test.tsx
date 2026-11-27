@@ -1,18 +1,25 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SolutionsView } from './SolutionsView';
 
 describe('SolutionsView', () => {
-  it('renders illustrated material cards and supports problem filtering', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('renders illustrated material cards matching Step 1 selections, counts only relevant viewed items, and supports problem filtering', () => {
     render(
       <SolutionsView
         selectedProblemIds={['communication', 'sensory']}
-        viewedMaterialIds={[]}
+        viewedMaterialIds={['sol-gi-1']}
         onMarkViewed={vi.fn()}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
+
+    expect(screen.getByText(/Đang hiển thị học liệu theo Bước 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đã xem 0\/5/i)).toBeInTheDocument();
 
     const openButtons = screen.getAllByRole('button', { name: /Mở học liệu/i });
     expect(openButtons.length).toBeGreaterThanOrEqual(4);
@@ -24,7 +31,34 @@ describe('SolutionsView', () => {
     expect(filteredButtons.length).toBe(2);
   });
 
-  it('opens modal with interactive video player, chapters, do/dont tips, and visual cards', () => {
+  it('opens modal with 2-minute group demo video player that plays timeline, switches chapter scenes, and narrates each chapter in Vietnamese', () => {
+    vi.useFakeTimers();
+    const speakMock = vi.fn();
+    class MockUtterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: MockUtterance,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: speakMock,
+        cancel: vi.fn(),
+        getVoices: () => [{ name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice],
+        addEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
     const onMarkViewed = vi.fn();
     render(
       <SolutionsView
@@ -38,15 +72,49 @@ describe('SolutionsView', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Minh họa video demo nhóm/i)).toBeInTheDocument();
+    expect(screen.getByText(/00:00 \/ 02:15/i)).toBeInTheDocument();
 
     const playBtn = screen.getByRole('button', { name: /Phát video mô phỏng/i });
     fireEvent.click(playBtn);
     expect(screen.getByRole('button', { name: /Tạm dừng/i })).toBeInTheDocument();
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: expect.stringMatching(/Chuẩn bị không gian 1-1/i),
+      })
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(40_000);
+    });
+    expect(screen.getByText(/00:40 \/ 02:15/i)).toBeInTheDocument();
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: expect.stringMatching(/3 lượt chơi tạo hứng thú/i),
+      })
+    );
 
     expect(screen.getByText(/Mốc thời gian video/i)).toBeInTheDocument();
     expect(screen.getByText(/Nên làm/i)).toBeInTheDocument();
     expect(screen.getByText(/Cần tránh/i)).toBeInTheDocument();
     expect(screen.getByText(/Nhìn mắt mẹ/i)).toBeInTheDocument();
     expect(onMarkViewed).toHaveBeenCalled();
+  });
+
+  it('triggers onStartActivity when clicking Bắt đầu cùng con on linked communication material', () => {
+    const onStartActivity = vi.fn();
+    render(
+      <SolutionsView
+        selectedProblemIds={['communication']}
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onStartActivity={onStartActivity}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
+    expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play');
   });
 });

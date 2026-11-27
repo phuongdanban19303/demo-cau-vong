@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="Đôi giày đã nằm ngay ngắn trên kệ thấp">
+  <rect width="320" height="220" rx="22" fill="#FFFDF9" />
+  <rect x="0" y="156" width="320" height="64" rx="12" fill="#F1F5F9" />
+  <rect x="14" y="14" width="44" height="148" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="3" />
+  <circle cx="48" cy="92" r="4" fill="#92400E" />
+  <rect x="26" y="166" width="144" height="36" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
+  <g stroke="#92400E" stroke-width="3" stroke-linejoin="round">
+    <rect x="196" y="108" width="106" height="12" rx="4" fill="#FCD34D" />
+    <rect x="196" y="154" width="106" height="12" rx="4" fill="#FCD34D" />
+    <line x1="204" y1="108" x2="204" y2="196" />
+    <line x1="294" y1="108" x2="294" y2="196" />
+  </g>
+  <!-- Đôi giày xanh ngọc đai vàng nằm ngay ngắn trên kệ thấp -->
+  <g stroke="#1E293B" stroke-width="3" stroke-linejoin="round">
+    <path d="M208 88h36c5 0 8 3 8 8v6h-48v-8c0-4 2-6 4-6Z" fill="#0D9488" />
+    <rect x="218" y="86" width="12" height="6" rx="2.5" fill="#FACC15" />
+    <rect x="203" y="100" width="50" height="6" rx="3" fill="#FFFFFF" />
+    <path d="M254 88h36c5 0 8 3 8 8v6h-48v-8c0-4 2-6 4-6Z" fill="#0D9488" />
+    <rect x="264" y="86" width="12" height="6" rx="2.5" fill="#FACC15" />
+    <rect x="249" y="100" width="50" height="6" rx="3" fill="#FFFFFF" />
+  </g>
+  <!-- Ngôi sao nhỏ khen gọn gàng -->
+  <circle cx="249" cy="48" r="18" fill="#D1FAE5" stroke="#10B981" stroke-width="3" />
+  <path d="M241 48l6 6 11-12" fill="none" stroke="#047857" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

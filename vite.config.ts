@@ -12,5 +12,11 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
+    watch: {
+      awaitWriteFinish: {
+        stabilityThreshold: 120,
+        pollInterval: 40,
+      },
+    },
   },
 });

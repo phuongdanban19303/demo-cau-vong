@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="Bước 3: Đặt đôi giày lên kệ thấp">
+  <rect width="320" height="220" rx="22" fill="#FFFDF9" />
+  <rect x="0" y="156" width="320" height="64" rx="12" fill="#F1F5F9" />
+  <rect x="14" y="14" width="44" height="148" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="3" />
+  <circle cx="48" cy="92" r="4" fill="#92400E" />
+  <rect x="26" y="166" width="144" height="36" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
+  <g stroke="#92400E" stroke-width="3" stroke-linejoin="round">
+    <rect x="196" y="108" width="106" height="12" rx="4" fill="#FCD34D" />
+    <rect x="196" y="154" width="106" height="12" rx="4" fill="#FCD34D" />
+    <line x1="204" y1="108" x2="204" y2="196" />
+    <line x1="294" y1="108" x2="294" y2="196" />
+  </g>
+  <!-- Mũi tên cong chỉ hướng đặt đôi giày từ thảm lên kệ -->
+  <path d="M120 156c8-36 38-52 80-48" fill="none" stroke="#0284C7" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" />
+  <path d="M192 100l11 8-11 9" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Tay đang đặt đôi giày lên tầng trên của kệ thấp -->
+  <g stroke="#1E293B" stroke-width="3" stroke-linejoin="round">
+    <path d="M210 74h36c5 0 8 3 8 8v6h-48v-8c0-4 2-6 4-6Z" fill="#0D9488" />
+    <rect x="220" y="72" width="12" height="6" rx="2.5" fill="#FACC15" />
+    <rect x="205" y="86" width="50" height="6" rx="3" fill="#FFFFFF" />
+    <path d="M254 74h36c5 0 8 3 8 8v6h-48v-8c0-4 2-6 4-6Z" fill="#0D9488" />
+    <rect x="264" y="72" width="12" height="6" rx="2.5" fill="#FACC15" />
+    <rect x="249" y="86" width="50" height="6" rx="3" fill="#FFFFFF" />
+  </g>
+  <path d="M226 42c6-8 18-8 24 0l10 16c4 7-1 15-9 15h-26c-8 0-13-8-9-15l10-16Z" fill="#FED7AA" stroke="#7C2D12" stroke-width="3" stroke-linejoin="round" />
+</svg>

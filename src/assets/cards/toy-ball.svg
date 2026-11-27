@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Quả bóng đồ chơi">
+  <rect width="240" height="240" rx="28" fill="#F8FAFC" />
+  <ellipse cx="120" cy="196" rx="56" ry="12" fill="#E2E8F0" />
+  <g stroke="#1E293B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="120" cy="116" r="66" fill="#FFFFFF" />
+    <path d="M120 50a66 66 0 0 1 57 33c-18 14-36 22-57 22S81 97 63 83a66 66 0 0 1 57-33Z" fill="#EF4444" />
+    <path d="M56 101c18 12 39 18 64 18s46-6 64-18a66 66 0 0 1 0 30c-18 12-39 18-64 18s-46-6-64-18a66 66 0 0 1 0-30Z" fill="#FACC15" />
+    <path d="M63 149c18 14 36 22 57 22s39-8 57-22a66 66 0 0 1-114 0Z" fill="#38BDF8" />
+    <circle cx="120" cy="116" r="66" fill="none" />
+  </g>
+  <ellipse cx="96" cy="82" rx="18" ry="8" transform="rotate(-24 96 82)" fill="#FFFFFF" opacity="0.55" />
+</svg>

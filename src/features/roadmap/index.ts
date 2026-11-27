@@ -1,11 +1,17 @@
 export { RoadmapView, type RoadmapViewProps } from './components/RoadmapView';
 export {
+  adjustTasksForWeekPace,
+  DAILY_FIXED_ROUTINES,
+  deleteTaskInList,
   DURATION_WEEKS_COUNT,
   generateTimetable,
+  getTodayDayIndex,
   MELTDOWN_SOS_STEPS,
+  moveTaskInList,
   TIME_SLOTS,
   WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
+  type DailyFixedRoutine,
 } from './data/roadmaps.data';
 export type {
   ChildResponse,

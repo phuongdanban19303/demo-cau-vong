@@ -179,6 +179,35 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
     ],
   },
   {
+    id: 'sol-cog-socks',
+    problemId: 'repetitive',
+    title: 'Ghép đôi đồ vật quen thuộc (Tìm chiếc tất giống nhau)',
+    methodTag: 'Nhận thức trực quan',
+    durationLabel: '10 phút/ngày',
+    summary: 'Luyện quan sát màu sắc và họa tiết giống nhau bằng thẻ hình hoặc tất thật ở nhà.',
+    video: {
+      title: 'Cách bày 1 chiếc tất mẫu trong giỏ và 2 lựa chọn bên dưới',
+      duration: '01:55',
+      keyTakeaway:
+        'Giữ nguyên chiếc tất mẫu nếu trẻ chọn nhầm và khích lệ trẻ nhìn lại để thử lại.',
+      chapters: [
+        { time: '00:00', label: 'Chuẩn bị 2 đôi tất dễ phân biệt' },
+        { time: '00:55', label: 'Ghép thành đôi hoặc đổi vị trí' },
+      ],
+    },
+    steps: [
+      'Chọn 2 đôi tất có họa tiết khác nhau rõ rệt (ví dụ sọc xanh và chấm vàng).',
+      'Đặt 1 chiếc làm mẫu trong giỏ nhỏ và 2 chiếc khác nhau bên dưới.',
+      'Mời con tìm chiếc giống mẫu, khen ngay khi con ghép thành đôi.',
+    ],
+    doList: ['Dùng đồ vật cùng kích thước, nền đơn giản', 'Cho thử lại nhẹ nhàng trong cùng lượt'],
+    dontList: ['Không vội thay mẫu khác ngay khi con chọn nhầm lần đầu'],
+    visualCards: [
+      { title: 'Tất sọc xanh', cue: 'Nhìn sọc ngang' },
+      { title: 'Tất chấm vàng', cue: 'Nhìn chấm tròn' },
+    ],
+  },
+  {
     id: 'sol-sen-1',
     problemId: 'sensory',
     title: 'Thiết lập Góc yên tĩnh (Calm Corner) chống quá tải',

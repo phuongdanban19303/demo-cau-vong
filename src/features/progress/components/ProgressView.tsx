@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import {
   Activity,
+  ArrowRight,
   Award,
   BarChart3,
   CheckCircle2,
+  ClipboardList,
   HeartHandshake,
   RotateCcw,
   Star,
@@ -11,10 +13,15 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
+import type { ActivitySessionLog } from '@/features/activities';
 import type { ProblemId } from '@/features/assessment';
+import type { StarTransaction } from '@/features/rewards';
 import { Badge, Button, Card, CategoryIcon, PlayfulSticker } from '@/components/ui';
-import { DOMAIN_IMPACT_BASELINE, TIMEFRAME_METRICS } from '../data/progress.data';
+import { TIMEFRAME_METRICS } from '../data/progress.data';
+import type { LogFilterValue } from '../services/logFormatting';
+import { buildDynamicProgressSummary } from '../services/progressCalculator';
 import type { Timeframe } from '../types/progress.types';
+import { ActivityLogFilterBar, ActivityLogList } from './ActivityLogList';
 import { BeforeAfterChart } from './BeforeAfterChart';
 import { ProgressTrendChart } from './ProgressTrendChart';
 
@@ -23,23 +30,46 @@ export interface ProgressViewProps {
   stars: number;
   completedTasksCount: number;
   totalTasksCount: number;
+  activityLogs?: ActivitySessionLog[];
+  starTransactions?: StarTransaction[];
   onBack: () => void;
   onResetDemo: () => void;
+  onOpenJournal?: () => void;
 }
 
 const TIMEFRAMES: Timeframe[] = ['week', 'month', 'year'];
+const COMPACT_LOG_LIMIT = 3;
 
 export function ProgressView({
   selectedProblemIds,
   stars,
   completedTasksCount,
   totalTasksCount,
+  activityLogs = [],
+  starTransactions = [],
   onBack,
   onResetDemo,
+  onOpenJournal,
 }: ProgressViewProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('week');
-  const currentMetrics = TIMEFRAME_METRICS[timeframe];
-  const impactItems = selectedProblemIds.map((id) => DOMAIN_IMPACT_BASELINE[id]);
+  const [logFilter, setLogFilter] = useState<LogFilterValue>('all');
+  const {
+    metrics: currentMetrics,
+    impactItems,
+    hasRealData,
+    kidGameWinsCount,
+  } = buildDynamicProgressSummary({
+    timeframe,
+    selectedProblemIds,
+    completedTasksCount,
+    totalTasksCount,
+    activityLogs,
+    starTransactions,
+  });
+  const sortedLogs = [...activityLogs].sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  const filteredLogs =
+    logFilter === 'all' ? sortedLogs : sortedLogs.filter((log) => log.supportLevel === logFilter);
+  const compactLogs = filteredLogs.slice(0, COMPACT_LOG_LIMIT);
 
   return (
     <section
@@ -88,7 +118,14 @@ export function ProgressView({
             <strong>
               {completedTasksCount}/{totalTasksCount} buổi
             </strong>{' '}
-            đồng hành thực tế.
+            đồng hành thực tế
+            {kidGameWinsCount > 0 ? (
+              <>
+                {' '}
+                và <strong>{kidGameWinsCount} lượt trò chơi đúng</strong>
+              </>
+            ) : null}
+            .
           </p>
         </div>
       </div>
@@ -149,21 +186,113 @@ export function ProgressView({
         </Card>
       </div>
 
+      <section aria-label="Nhật ký thực hành tại nhà">
+        <Card>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+            }}
+          >
+            <h3
+              style={{
+                fontSize: '1.05rem',
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+              }}
+            >
+              <ClipboardList size={18} color="#0284c7" aria-hidden="true" />
+              Nhật ký thực hành tại nhà ({sortedLogs.length} buổi)
+            </h3>
+            <ActivityLogFilterBar
+              logs={sortedLogs}
+              activeFilter={logFilter}
+              onChangeFilter={setLogFilter}
+            />
+          </div>
+
+          <ActivityLogList
+            logs={compactLogs}
+            compact
+            emptyMessage={
+              sortedLogs.length === 0
+                ? 'Chưa có buổi thực hành nào được lưu. Hãy chọn một bài ở mục Kỹ năng để bắt đầu cùng con.'
+                : 'Không có buổi nào thuộc mức hỗ trợ đang chọn.'
+            }
+          />
+
+          {sortedLogs.length > 0 && onOpenJournal ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '0.5rem',
+              }}
+            >
+              <span
+                style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}
+              >
+                {filteredLogs.length > COMPACT_LOG_LIMIT
+                  ? `Đang hiện ${COMPACT_LOG_LIMIT}/${filteredLogs.length} buổi gần nhất.`
+                  : `Đang hiện ${filteredLogs.length} buổi.`}
+              </span>
+              <Button variant="secondary" onClick={onOpenJournal}>
+                Xem trang Nhật ký ({sortedLogs.length} buổi)
+                <ArrowRight size={15} aria-hidden="true" />
+              </Button>
+            </div>
+          ) : null}
+        </Card>
+      </section>
+
       <div className="grid-2">
         <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+            }}
+          >
             <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>
               Xu hướng cải thiện ({currentMetrics.label})
             </h3>
-            <Activity size={18} color="#0284c7" aria-hidden="true" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Badge tone={hasRealData ? 'info' : 'neutral'}>
+                {hasRealData ? 'Theo dữ liệu thực tế' : 'Chưa có nhật ký'}
+              </Badge>
+              <Activity size={18} color="#0284c7" aria-hidden="true" />
+            </div>
           </div>
           <ProgressTrendChart series={currentMetrics.series} />
         </Card>
 
         <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+            }}
+          >
             <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>So sánh Trước vs. Sau lộ trình</h3>
-            <Award size={18} color="#059669" aria-hidden="true" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Badge tone={hasRealData ? 'info' : 'neutral'}>
+                {hasRealData ? 'Theo dữ liệu thực tế' : 'Chưa có nhật ký'}
+              </Badge>
+              <Award size={18} color="#059669" aria-hidden="true" />
+            </div>
           </div>
           <BeforeAfterChart items={impactItems} />
         </Card>
