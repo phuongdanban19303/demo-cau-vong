@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pause, Play, ThumbsUp, XCircle } from 'lucide-react';
-import { Badge, Button, CategoryIcon, ProgressBar } from '@/components/ui';
+import { Badge, Button, PlayfulSticker, ProgressBar } from '@/components/ui';
 import type { LearningMaterial } from '../types/solution.types';
 
 export interface LearningMaterialDetailProps {
@@ -119,9 +119,9 @@ export function LearningMaterialDetail({ material }: LearningMaterialDetailProps
         <div className="visual-cards-grid">
           {material.visualCards.map((cardItem) => (
             <div key={cardItem.title} className="visual-card">
-              <CategoryIcon name={material.problemId} size={22} />
+              <PlayfulSticker name={material.problemId} size={46} />
               <span>{cardItem.title}</span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>{cardItem.cue}</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{cardItem.cue}</span>
             </div>
           ))}
         </div>

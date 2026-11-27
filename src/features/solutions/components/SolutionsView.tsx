@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, Film, Layers, Play } from 'lucide-react';
+import { DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { Badge, Button, Card, CategoryIcon, Modal } from '@/components/ui';
 import { LEARNING_MATERIALS } from '../data/solutions.data';
@@ -46,9 +47,9 @@ export function SolutionsView({
         <div>
           <h2>
             <BookOpen size={22} aria-hidden="true" />
-            Bước 2: Kho Giải pháp &amp; Học liệu Chuyên sâu
+            Bước 2: Kho Giải pháp &amp; Học liệu cho Bé
           </h2>
-          <p>Video mô phỏng, quy trình Nên/Tránh và bộ thẻ trực quan theo từng vấn đề đã chọn.</p>
+          <p>Video mô phỏng, quy trình Nên/Tránh và thẻ hình ảnh ngộ nghĩnh dễ áp dụng.</p>
         </div>
         <Badge tone="success">
           <CheckCircle2 size={14} aria-hidden="true" />
@@ -87,28 +88,30 @@ export function SolutionsView({
 
           return (
             <Card key={material.id} selected={isViewed} className={`domain-${material.problemId}`}>
-              <div className="material-thumb">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <div className="material-thumb__icon">
-                    <CategoryIcon name={material.problemId} size={18} />
-                  </div>
-                  <div>
-                    <div
-                      style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--domain-color)' }}
-                    >
-                      {problem?.shortTitle ?? material.problemId}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                      {material.methodTag}
-                    </div>
-                  </div>
-                </div>
+              <img
+                src={DOMAIN_ILLUSTRATIONS[material.problemId]}
+                alt={material.title}
+                className="material-cover"
+              />
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
+                <Badge tone="info">
+                  <CategoryIcon name={material.problemId} size={13} />
+                  {problem?.shortTitle ?? material.problemId}
+                </Badge>
                 <Badge tone={isViewed ? 'success' : 'neutral'}>
-                  {isViewed ? 'Đã xem' : `Video ${material.video.duration}`}
+                  {isViewed ? 'Đã xem' : material.methodTag}
                 </Badge>
               </div>
 
-              <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>{material.title}</h3>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>{material.title}</h3>
               <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 {material.summary}
               </p>
@@ -120,7 +123,7 @@ export function SolutionsView({
                     style={{ verticalAlign: 'middle', marginRight: 4 }}
                     aria-hidden="true"
                   />
-                  {material.video.chapters.length} mốc video
+                  Video {material.video.duration}
                 </span>
                 <span className="chip">
                   <Clock
@@ -136,7 +139,7 @@ export function SolutionsView({
                     style={{ verticalAlign: 'middle', marginRight: 4 }}
                     aria-hidden="true"
                   />
-                  {material.visualCards.length} thẻ trực quan
+                  {material.visualCards.length} thẻ hình
                 </span>
               </div>
 

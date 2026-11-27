@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ProgressView } from './ProgressView';
 
 describe('ProgressView', () => {
-  it('switches KPI metrics and SVG trend chart series across week, month, and year', () => {
+  it('switches KPI metrics, celebration illustration, and SVG trend chart series', () => {
     render(
       <ProgressView
         selectedProblemIds={['communication', 'repetitive']}
@@ -15,6 +15,7 @@ describe('ProgressView', () => {
       />
     );
 
+    expect(screen.getByAltText(/Chúc mừng tiến bộ/i)).toBeInTheDocument();
     expect(screen.getByText('72%')).toBeInTheDocument();
     expect(screen.getByLabelText(/Biểu đồ xu hướng tiến bộ/i)).toBeInTheDocument();
     expect(screen.getByText('T2')).toBeInTheDocument();

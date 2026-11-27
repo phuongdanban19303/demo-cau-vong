@@ -4,6 +4,7 @@ export {
   generateTimetable,
   MELTDOWN_SOS_STEPS,
   TIME_SLOTS,
+  WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
 } from './data/roadmaps.data';
 export type {

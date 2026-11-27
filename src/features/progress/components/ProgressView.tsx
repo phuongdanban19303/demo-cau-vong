@@ -10,8 +10,9 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
+import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import type { ProblemId } from '@/features/assessment';
-import { Badge, Button, Card, CategoryIcon } from '@/components/ui';
+import { Badge, Button, Card, CategoryIcon, PlayfulSticker } from '@/components/ui';
 import { DOMAIN_IMPACT_BASELINE, TIMEFRAME_METRICS } from '../data/progress.data';
 import type { Timeframe } from '../types/progress.types';
 import { BeforeAfterChart } from './BeforeAfterChart';
@@ -65,6 +66,30 @@ export function ProgressView({
               {TIMEFRAME_METRICS[tf].label}
             </button>
           ))}
+        </div>
+      </div>
+
+      <div className="celebration-banner">
+        <img
+          src={APP_ILLUSTRATIONS.celebration}
+          alt="Chúc mừng tiến bộ của bé dưới cầu vồng"
+          className="celebration-banner__img"
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
+          <Badge tone="warning">
+            <PlayfulSticker name="rainbow" size={18} />
+            Hành trình cùng bé tỏa sáng
+          </Badge>
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 800 }}>
+            Mỗi bước nhỏ đều là một chiến thắng lớn của con và bố mẹ!
+          </h3>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            Bé đã tích lũy <strong>{stars} sao khích lệ</strong> qua{' '}
+            <strong>
+              {completedTasksCount}/{totalTasksCount} buổi
+            </strong>{' '}
+            đồng hành thực tế.
+          </p>
         </div>
       </div>
 

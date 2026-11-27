@@ -4,8 +4,8 @@ import { PROBLEM_DOMAINS } from '../data/problems.data';
 import { ProblemSelector } from './ProblemSelector';
 
 describe('ProblemSelector', () => {
-  it('renders all 5 problem cards, quick demo presets card, and concise disclaimer', () => {
-    const { container } = render(
+  it('renders all 5 problem cards with illustrations, quick demo presets, and disclaimer', () => {
+    render(
       <ProblemSelector
         selectedProblems={[]}
         onToggleProblem={vi.fn()}
@@ -18,9 +18,10 @@ describe('ProblemSelector', () => {
     expect(PROBLEM_DOMAINS).toHaveLength(5);
     for (const domain of PROBLEM_DOMAINS) {
       expect(screen.getByText(domain.title)).toBeInTheDocument();
+      expect(screen.getByAltText(new RegExp(domain.shortTitle, 'i'))).toBeInTheDocument();
     }
+    expect(screen.getByAltText(/Bạn Cầu Vồng/i)).toBeInTheDocument();
     expect(screen.getByText(/Hồ sơ Demo nhanh/i)).toBeInTheDocument();
-    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(5);
     expect(screen.getByText(/không thay thế chẩn đoán y khoa/i)).toBeInTheDocument();
   });
 
@@ -45,7 +46,7 @@ describe('ProblemSelector', () => {
     expect(onApplyPreset).toHaveBeenCalledWith(['communication', 'feeding-gi']);
   });
 
-  it('validates empty selection and advances via sticky CTA when selected', () => {
+  it('validates empty selection and advances via CTA when selected', () => {
     const onNext = vi.fn();
     const { rerender } = render(
       <ProblemSelector

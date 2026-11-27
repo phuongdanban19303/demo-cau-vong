@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Check, ShieldAlert, Sparkles } from 'lucide-react';
+import { APP_ILLUSTRATIONS, DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Button, CategoryIcon } from '@/components/ui';
 import { DEMO_PRESETS, PROBLEM_DOMAINS } from '../data/problems.data';
 import type { PriorityLevel, ProblemId, SelectedProblem } from '../types/problem.types';
@@ -43,11 +44,11 @@ export function ProblemSelector({
     >
       <div className="section-header">
         <div>
-          <h2>Bước 1: Con đang gặp khó khăn ở nhóm nào?</h2>
-          <p>Chạm trực tiếp vào thẻ để chọn 1 hoặc nhiều vấn đề cần ưu tiên.</p>
+          <h2>Bước 1: Bé đang cần hỗ trợ ở nhóm nào?</h2>
+          <p>Chạm vào thẻ có hình minh họa để chọn 1 hoặc nhiều nhóm vấn đề.</p>
         </div>
         <span className="inline-note" role="note">
-          <ShieldAlert size={15} color="#0284c7" aria-hidden="true" />
+          <ShieldAlert size={15} color="#0ea5e9" aria-hidden="true" />
           Hỗ trợ giáo dục tại nhà — <strong>không thay thế chẩn đoán y khoa</strong>
         </span>
       </div>
@@ -68,16 +69,18 @@ export function ProblemSelector({
               }}
             >
               <div className="problem-card__head">
-                <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start' }}>
-                  <div className="problem-card__icon">
-                    <CategoryIcon name={domain.id} size={20} />
-                  </div>
+                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
+                  <img
+                    src={DOMAIN_ILLUSTRATIONS[domain.id]}
+                    alt={domain.shortTitle}
+                    className="domain-illust"
+                  />
                   <div>
-                    <h3 style={{ fontSize: '0.96rem', fontWeight: 700, lineHeight: 1.3 }}>
+                    <h3 style={{ fontSize: '0.98rem', fontWeight: 800, lineHeight: 1.25 }}>
                       {domain.title}
                     </h3>
                     <p
-                      style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 2 }}
+                      style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 3 }}
                     >
                       {domain.parentBenefit}
                     </p>
@@ -100,23 +103,30 @@ export function ProblemSelector({
         })}
 
         <div className="preset-card">
-          <div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                fontWeight: 700,
-                fontSize: '0.95rem',
-                color: '#0369a1',
-              }}
-            >
-              <Sparkles size={17} aria-hidden="true" />
-              Hồ sơ Demo nhanh
+          <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
+            <img
+              src={APP_ILLUSTRATIONS.mascot}
+              alt="Bạn Cầu Vồng gợi ý"
+              className="preset-mascot"
+            />
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontWeight: 800,
+                  fontSize: '0.95rem',
+                  color: '#0369a1',
+                }}
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                Hồ sơ Demo nhanh
+              </div>
+              <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                Chọn nhanh tình huống mẫu để xem trọn luồng.
+              </p>
             </div>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-              Chọn nhanh combo tình huống thường gặp để trải nghiệm trọn luồng.
-            </p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
@@ -136,14 +146,14 @@ export function ProblemSelector({
                     style={{
                       display: 'block',
                       fontSize: '0.72rem',
-                      fontWeight: 500,
+                      fontWeight: 600,
                       color: 'var(--text-secondary)',
                     }}
                   >
                     {preset.description}
                   </span>
                 </span>
-                <ArrowRight size={14} color="#0284c7" aria-hidden="true" />
+                <ArrowRight size={14} color="#0ea5e9" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -152,9 +162,9 @@ export function ProblemSelector({
 
       {validationError ? <p className="error-text">{validationError}</p> : null}
 
-      <div className="sticky-action-bar">
+      <div className="step-cta-card">
         <div className="selected-summary">
-          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-secondary)' }}>
             Đã chọn ({selectedProblems.length}):
           </span>
           {selectedProblems.length === 0 ? (

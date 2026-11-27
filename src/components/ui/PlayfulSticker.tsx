@@ -1,0 +1,323 @@
+import type { CategoryIconName } from './CategoryIcon';
+
+export type StickerName =
+  CategoryIconName | 'morning' | 'afternoon' | 'evening' | 'star' | 'rainbow';
+
+export interface PlayfulStickerProps {
+  name: StickerName;
+  size?: number;
+  className?: string;
+}
+
+export function PlayfulSticker({ name, size = 36, className }: PlayfulStickerProps) {
+  switch (name) {
+    case 'morning':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="24" cy="24" r="12" fill="#FDE047" stroke="#F59E0B" strokeWidth="2.5" />
+          <path
+            d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.5 3.5M34.5 34.5L38 38M38 10l-3.5 3.5M13.5 34.5L10 38"
+            stroke="#F59E0B"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <circle cx="20" cy="23" r="1.6" fill="#78350F" />
+          <circle cx="28" cy="23" r="1.6" fill="#78350F" />
+          <path
+            d="M20 27.5c1.5 1.8 6.5 1.8 8 0"
+            fill="none"
+            stroke="#78350F"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'afternoon':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="31" cy="17" r="9" fill="#FCD34D" stroke="#F59E0B" strokeWidth="2" />
+          <path
+            d="M14 35h20a7 7 0 0 0 1-13.9A10 10 0 0 0 16 20a8 8 0 0 0-2 15Z"
+            fill="#E0F2FE"
+            stroke="#38BDF8"
+            strokeWidth="2.2"
+          />
+          <circle cx="20" cy="27" r="1.4" fill="#0369A1" />
+          <circle cx="27" cy="27" r="1.4" fill="#0369A1" />
+          <path
+            d="M21 30.5c1.2 1.2 3.8 1.2 5 0"
+            fill="none"
+            stroke="#0369A1"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'evening':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            d="M31 11a14 14 0 1 0 9 23A12 12 0 0 1 31 11Z"
+            fill="#C7D2FE"
+            stroke="#6366F1"
+            strokeWidth="2.2"
+          />
+          <circle cx="35" cy="15" r="2.2" fill="#FDE047" />
+          <circle cx="39" cy="23" r="1.6" fill="#FDE047" />
+          <circle cx="20" cy="25" r="1.4" fill="#312E81" />
+          <path
+            d="M20 29c1.2 1.2 3.2 1.2 4.5 0"
+            fill="none"
+            stroke="#312E81"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'communication':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="24" cy="24" r="19" fill="#CCFBF1" stroke="#14B8A6" strokeWidth="2.2" />
+          <circle cx="18" cy="21" r="2.2" fill="#0F766E" />
+          <circle cx="30" cy="21" r="2.2" fill="#0F766E" />
+          <circle cx="14.5" cy="25.5" r="2.5" fill="#FDA4AF" opacity="0.7" />
+          <circle cx="33.5" cy="25.5" r="2.5" fill="#FDA4AF" opacity="0.7" />
+          <path
+            d="M18 28c2.2 2.8 9.8 2.8 12 0"
+            fill="none"
+            stroke="#0F766E"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'repetitive':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <rect
+            x="8"
+            y="23"
+            width="15"
+            height="15"
+            rx="4"
+            fill="#DDD6FE"
+            stroke="#7C3AED"
+            strokeWidth="2"
+          />
+          <rect
+            x="25"
+            y="23"
+            width="15"
+            height="15"
+            rx="4"
+            fill="#FDE68A"
+            stroke="#D97706"
+            strokeWidth="2"
+          />
+          <rect
+            x="16.5"
+            y="10"
+            width="15"
+            height="15"
+            rx="4"
+            fill="#A7F3D0"
+            stroke="#059669"
+            strokeWidth="2"
+          />
+          <circle cx="21.5" cy="17" r="1.4" fill="#065F46" />
+          <circle cx="26.5" cy="17" r="1.4" fill="#065F46" />
+        </svg>
+      );
+    case 'sensory':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            d="M12 25a12 12 0 0 1 24 0"
+            fill="none"
+            stroke="#F59E0B"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <rect
+            x="8"
+            y="22"
+            width="7"
+            height="13"
+            rx="3.5"
+            fill="#FDE68A"
+            stroke="#D97706"
+            strokeWidth="2"
+          />
+          <rect
+            x="33"
+            y="22"
+            width="7"
+            height="13"
+            rx="3.5"
+            fill="#FDE68A"
+            stroke="#D97706"
+            strokeWidth="2"
+          />
+          <circle cx="24" cy="28" r="7" fill="#FEF3C7" />
+          <path
+            d="M21 28c1.5 1.8 4.5 1.8 6 0"
+            fill="none"
+            stroke="#B45309"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'feeding-gi':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="24" cy="26" r="16" fill="#DCFCE7" stroke="#16A34A" strokeWidth="2.2" />
+          <circle cx="19" cy="23" r="4.5" fill="#FB7185" />
+          <circle cx="29" cy="23" r="4.5" fill="#FACC15" />
+          <path
+            d="M19 31c2 2.2 8 2.2 10 0"
+            fill="none"
+            stroke="#166534"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'emotion-sleep':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="24" cy="25" r="16" fill="#E0E7FF" stroke="#4F46E5" strokeWidth="2.2" />
+          <circle cx="15" cy="13" r="4.5" fill="#C7D2FE" stroke="#4F46E5" strokeWidth="2" />
+          <circle cx="33" cy="13" r="4.5" fill="#C7D2FE" stroke="#4F46E5" strokeWidth="2" />
+          <path
+            d="M17 24c1.2 1.2 2.8 1.2 4 0M27 24c1.2 1.2 2.8 1.2 4 0"
+            fill="none"
+            stroke="#312E81"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M20 30c2 1.8 6 1.8 8 0"
+            fill="none"
+            stroke="#312E81"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'star':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            d="M24 6l5.4 11 12.1 1.7-8.7 8.5 2 12L24 33.5 13.2 39.2l2-12-8.7-8.5 12.1-1.7Z"
+            fill="#FDE047"
+            stroke="#D97706"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="20.5" cy="23" r="1.4" fill="#92400E" />
+          <circle cx="27.5" cy="23" r="1.4" fill="#92400E" />
+          <path
+            d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+            fill="none"
+            stroke="#92400E"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'rainbow':
+    default:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            d="M8 31a16 16 0 0 1 32 0"
+            fill="none"
+            stroke="#FB7185"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M13 31a11 11 0 0 1 22 0"
+            fill="none"
+            stroke="#FACC15"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M18 31a6 6 0 0 1 12 0"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M10 34h28a4 4 0 0 0 0-8 5 5 0 0 0-9-2 6 6 0 0 0-10 0 5 5 0 0 0-9 2 4 4 0 0 0 0 8Z"
+            fill="#FFFFFF"
+            stroke="#94A3B8"
+            strokeWidth="1.8"
+          />
+        </svg>
+      );
+  }
+}

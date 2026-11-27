@@ -7,10 +7,16 @@ describe('App Demo Flow', () => {
     localStorage.clear();
   });
 
-  it('walks through all 4 steps from problem selection to timetable and visual charts', () => {
+  it('renders bottom app menu and walks through all 4 steps cleanly', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/App Cầu Vồng/i);
+    const bottomNav = screen.getByRole('navigation', { name: /Menu điều hướng chính/i });
+    expect(bottomNav).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Vấn đề$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Tiến bộ$/i })).toBeInTheDocument();
 
     // Step 1 -> Step 2
     fireEvent.click(screen.getByRole('button', { name: /Tiếp tục: Xem Học liệu/i }));

@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { BookOpen, CalendarDays, Check, Clock, ShieldAlert, Sparkles, Star } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, Clock, ShieldAlert, Sparkles } from 'lucide-react';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { LEARNING_MATERIALS, LearningMaterialDetail } from '@/features/solutions';
-import { Badge, Button, Card, CategoryIcon, Modal, ProgressBar } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  CategoryIcon,
+  Modal,
+  PlayfulSticker,
+  ProgressBar,
+} from '@/components/ui';
 import {
   DURATION_WEEKS_COUNT,
   MELTDOWN_SOS_STEPS,
   TIME_SLOTS,
+  WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
 } from '../data/roadmaps.data';
 import type { ChildResponse, RoadmapDuration, TimetableTask } from '../types/roadmap.types';
@@ -83,7 +92,7 @@ export function RoadmapView({
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <Badge tone="warning">
-            <Star size={14} aria-hidden="true" />
+            <PlayfulSticker name="star" size={18} />
             {stars} sao khích lệ
           </Badge>
           <Button variant="danger" onClick={() => setSosOpen(true)}>
@@ -171,82 +180,129 @@ export function RoadmapView({
         </div>
       </Card>
 
+      <div className="timetable-mobile-legend">
+        {selectedProblemIds.map((problemId) => {
+          const problem = PROBLEM_DOMAINS.find((p) => p.id === problemId);
+          return (
+            <span key={problemId} className={`selected-tag domain-${problemId}`}>
+              <CategoryIcon name={problemId} size={12} />
+              {problem?.shortTitle}
+            </span>
+          );
+        })}
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '100%' }}>
+          Chạm vào biểu tượng tròn trên lịch để xem hướng dẫn &amp; đánh dấu hoàn thành.
+        </span>
+      </div>
+
       <div className="timetable-wrap">
         <table className="timetable" aria-label="Thời khóa biểu đồng hành">
           <thead>
             <tr>
               <th className="slot-header">Buổi</th>
-              {WEEKDAYS.map((day) => (
-                <th key={day}>{day}</th>
+              {WEEKDAYS.map((day, idx) => (
+                <th key={day}>
+                  {day === WEEKDAY_SHORT_LABELS[idx] ? (
+                    day
+                  ) : (
+                    <>
+                      <span className="day-full">{day}</span>
+                      <span className="day-short">{WEEKDAY_SHORT_LABELS[idx]}</span>
+                    </>
+                  )}
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {TIME_SLOTS.map((slot) => (
               <tr key={slot.key}>
-                <td className="slot-header">{slot.label}</td>
+                <td className="slot-header">
+                  <div className="slot-header__inner">
+                    <PlayfulSticker name={slot.key} size={26} />
+                    <span>{slot.label}</span>
+                  </div>
+                </td>
                 {WEEKDAYS.map((dayLabel, dayIdx) => {
                   const cellTasks = weekTasks.filter(
                     (t) => t.slot === slot.key && t.dayIndex === dayIdx
                   );
                   return (
                     <td key={`${slot.key}-${dayLabel}`}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      <div className="timetable-cell-list">
                         {cellTasks.map((task) => {
                           const problem = PROBLEM_DOMAINS.find((p) => p.id === task.problemId);
                           return (
-                            <div
-                              key={task.id}
-                              className={`timetable-card domain-${task.problemId} ${task.completed ? 'timetable-card--done' : ''}`}
-                            >
+                            <div key={task.id}>
                               <button
                                 type="button"
-                                className="timetable-card__trigger"
+                                className={`timetable-dot domain-${task.problemId} ${task.completed ? 'timetable-dot--done' : ''}`}
                                 onClick={() => setSelectedTaskId(task.id)}
-                                aria-label={`Xem cách làm: ${task.title}`}
+                                aria-label={`Mở chi tiết: ${task.title}`}
                               >
-                                <div className="timetable-card__top">
-                                  <span
-                                    style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
-                                  >
-                                    <CategoryIcon name={task.problemId} size={13} />
-                                    {problem?.shortTitle}
-                                  </span>
-                                  <span
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: 2,
-                                      color: 'var(--text-secondary)',
-                                    }}
-                                  >
-                                    <Clock size={11} aria-hidden="true" />
-                                    {task.durationMinutes}p
-                                  </span>
-                                </div>
-                                <div
-                                  style={{
-                                    fontWeight: 700,
-                                    color: 'var(--text-primary)',
-                                    textAlign: 'left',
-                                  }}
-                                >
-                                  {task.title}
-                                </div>
-                                <span className="timetable-card__guide-hint">
-                                  <BookOpen size={11} aria-hidden="true" />
-                                  Xem cách làm
-                                </span>
+                                {task.completed ? (
+                                  <Check size={14} strokeWidth={3} aria-hidden="true" />
+                                ) : (
+                                  <CategoryIcon name={task.problemId} size={15} />
+                                )}
                               </button>
 
-                              <button
-                                type="button"
-                                className="timetable-card__btn"
-                                onClick={() => onToggleTask(task.id)}
+                              <div
+                                className={`timetable-card domain-${task.problemId} ${task.completed ? 'timetable-card--done' : ''}`}
                               >
-                                <Check size={12} aria-hidden="true" />
-                                {task.completed ? 'Đã xong (+1⭐)' : 'Hoàn thành'}
-                              </button>
+                                <button
+                                  type="button"
+                                  className="timetable-card__trigger"
+                                  onClick={() => setSelectedTaskId(task.id)}
+                                  aria-label={`Xem cách làm: ${task.title}`}
+                                >
+                                  <div className="timetable-card__top">
+                                    <span
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 3,
+                                      }}
+                                    >
+                                      <CategoryIcon name={task.problemId} size={13} />
+                                      {problem?.shortTitle}
+                                    </span>
+                                    <span
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 2,
+                                        color: 'var(--text-secondary)',
+                                      }}
+                                    >
+                                      <Clock size={11} aria-hidden="true" />
+                                      {task.durationMinutes}p
+                                    </span>
+                                  </div>
+                                  <div
+                                    style={{
+                                      fontWeight: 700,
+                                      color: 'var(--text-primary)',
+                                      textAlign: 'left',
+                                    }}
+                                  >
+                                    {task.title}
+                                  </div>
+                                  <span className="timetable-card__guide-hint">
+                                    <BookOpen size={11} aria-hidden="true" />
+                                    Xem cách làm
+                                  </span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  className="timetable-card__btn"
+                                  onClick={() => onToggleTask(task.id)}
+                                >
+                                  <Check size={12} aria-hidden="true" />
+                                  {task.completed ? 'Đã xong (+1⭐)' : 'Hoàn thành'}
+                                </button>
+                              </div>
                             </div>
                           );
                         })}

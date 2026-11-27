@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  BarChart3,
-  BookOpen,
-  CalendarDays,
-  Check,
-  ClipboardCheck,
-  Rainbow,
-  RotateCcw,
-  Star,
-} from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, ClipboardCheck, RotateCcw } from 'lucide-react';
+import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
   ProblemSelector,
   type PriorityLevel,
@@ -23,7 +15,7 @@ import {
   type TimetableTask,
 } from '@/features/roadmap';
 import { ProgressView } from '@/features/progress';
-import { Badge, Button } from '@/components/ui';
+import { Badge, Button, PlayfulSticker } from '@/components/ui';
 
 type DemoStep = 1 | 2 | 3 | 4;
 
@@ -62,11 +54,11 @@ function loadSavedState(): DemoState {
   }
 }
 
-const STEP_ITEMS: Array<{ step: DemoStep; title: string; icon: typeof ClipboardCheck }> = [
-  { step: 1, title: '1. Nhận diện vấn đề', icon: ClipboardCheck },
-  { step: 2, title: '2. Học liệu hỗ trợ', icon: BookOpen },
-  { step: 3, title: '3. Thời khóa biểu', icon: CalendarDays },
-  { step: 4, title: '4. Biểu đồ tiến bộ', icon: BarChart3 },
+const MENU_TABS: Array<{ step: DemoStep; label: string; icon: typeof ClipboardCheck }> = [
+  { step: 1, label: 'Vấn đề', icon: ClipboardCheck },
+  { step: 2, label: 'Học liệu', icon: BookOpen },
+  { step: 3, label: 'Lịch tập', icon: CalendarDays },
+  { step: 4, label: 'Tiến bộ', icon: BarChart3 },
 ];
 
 export function DemoShell() {
@@ -177,54 +169,27 @@ export function DemoShell() {
   return (
     <main className="app-shell">
       <header className="app-header">
-        <div className="app-header__top">
-          <div className="topbar__brand">
-            <div className="brand-logo" aria-hidden="true">
-              <Rainbow size={20} />
-            </div>
-            <div className="topbar__title">
-              <h1>App Cầu Vồng — Đồng hành Can thiệp ASD</h1>
-              <p>Vấn đề → Học liệu → Thời khóa biểu → Biểu đồ cải thiện</p>
-            </div>
-          </div>
-          <div className="topbar__actions">
-            <Badge tone="warning">
-              <Star size={14} aria-hidden="true" />
-              {state.stars} sao
-            </Badge>
-            <Button variant="secondary" onClick={handleResetDemo}>
-              <RotateCcw size={14} aria-hidden="true" />
-              Reset Demo
-            </Button>
+        <div className="topbar__brand">
+          <img
+            src={APP_ILLUSTRATIONS.mascot}
+            alt="Linh vật App Cầu Vồng"
+            className="brand-mascot"
+          />
+          <div className="topbar__title">
+            <h1>App Cầu Vồng</h1>
+            <p>Cùng bé khôn lớn mỗi ngày</p>
           </div>
         </div>
-
-        <nav className="compact-stepper" aria-label="Tiến trình 4 bước">
-          {STEP_ITEMS.map((item) => {
-            const disabled = item.step > 1 && selectedProblemIds.length === 0;
-            const isActive = state.step === item.step;
-            const isDone = state.step > item.step;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.step}
-                type="button"
-                disabled={disabled}
-                className={`step-pill ${isActive ? 'step-pill--active' : isDone ? 'step-pill--done' : ''}`}
-                onClick={() => setState((prev) => ({ ...prev, step: item.step }))}
-              >
-                <span className="step-pill__icon">
-                  {isDone ? (
-                    <Check size={14} aria-hidden="true" />
-                  ) : (
-                    <Icon size={14} aria-hidden="true" />
-                  )}
-                </span>
-                <span>{item.title}</span>
-              </button>
-            );
-          })}
-        </nav>
+        <div className="topbar__actions">
+          <Badge tone="warning">
+            <PlayfulSticker name="star" size={16} />
+            {state.stars} sao
+          </Badge>
+          <Button variant="secondary" onClick={handleResetDemo}>
+            <RotateCcw size={14} aria-hidden="true" />
+            Reset
+          </Button>
+        </div>
       </header>
 
       {state.step === 1 ? (
@@ -271,6 +236,31 @@ export function DemoShell() {
           onResetDemo={handleResetDemo}
         />
       ) : null}
+
+      <nav className="bottom-nav" aria-label="Menu điều hướng chính">
+        <div className="bottom-nav__inner">
+          {MENU_TABS.map((item) => {
+            const disabled = item.step > 1 && selectedProblemIds.length === 0;
+            const isActive = state.step === item.step;
+            const isDone = state.step > item.step;
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.step}
+                type="button"
+                disabled={disabled}
+                aria-current={isActive ? 'page' : undefined}
+                className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : isDone ? 'bottom-nav__item--done' : ''}`}
+                onClick={() => setState((prev) => ({ ...prev, step: item.step }))}
+              >
+                <Icon size={20} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </main>
   );
 }

@@ -3,6 +3,8 @@ import type { RoadmapDuration, TimeSlot, TimetableTask } from '../types/roadmap.
 
 export const WEEKDAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'] as const;
 
+export const WEEKDAY_SHORT_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const;
+
 export const TIME_SLOTS: Array<{ key: TimeSlot; label: string }> = [
   { key: 'morning', label: 'Sáng' },
   { key: 'afternoon', label: 'Chiều' },

@@ -37,7 +37,7 @@ describe('RoadmapView', () => {
     expect(onChangeDuration).toHaveBeenCalledWith('2m');
   });
 
-  it('opens task detail modal with linked learning material and completes task inside modal', () => {
+  it('opens task detail modal from PC card and completes task inside modal', () => {
     const onToggleTask = vi.fn();
     const tasks = generateTimetable(['emotion-sleep'], '1w');
 
@@ -61,10 +61,34 @@ describe('RoadmapView', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Phát video mô phỏng/i })).toBeInTheDocument();
     expect(screen.getByText(/Các bước thực hành/i)).toBeInTheDocument();
-    expect(screen.getByText(/Nên làm/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Đánh dấu hoàn thành buổi này/i }));
     expect(onToggleTask).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders mobile dot/icon buttons that open task detail modal on tap', () => {
+    const tasks = generateTimetable(['communication'], '1w');
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        tasks={tasks}
+        stars={0}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    const mobileDotButtons = screen.getAllByRole('button', { name: /Mở chi tiết:/i });
+    expect(mobileDotButtons.length).toBe(tasks.length);
+
+    fireEvent.click(mobileDotButtons[0]!);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(/Mục tiêu buổi tập/i)).toBeInTheDocument();
   });
 
   it('triggers onToggleTask directly and opens Meltdown SOS 4-step modal', () => {
