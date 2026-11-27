@@ -10,7 +10,7 @@ export type PlayMode = 'screen' | 'real-objects';
 
 export type SupportLevel = 'independent' | 'prompted' | 'not-done';
 
-export type CommunicationModality = 'touch-card' | 'point-real' | 'spoken';
+export type CommunicationModality = 'touch-card' | 'point-real' | 'spoken' | 'gesture';
 
 export type BallRollOutcome = 'rolled-towards' | 'reached-basket';
 
@@ -51,6 +51,14 @@ export interface ActivityDefinition {
   badgeLabel?: string;
   supportsRealObjects?: boolean;
   supportsBallOutcome?: boolean;
+  ballAction?: 'ném' | 'lăn';
+  turnInstructions?: {
+    object: string;
+    image: string;
+    cue: string;
+    action: string;
+    observations: string[];
+  };
   defaultStepSupport?: SupportLevel;
   prevLabel?: string;
   nextLabel?: string;
@@ -94,6 +102,7 @@ export interface ActivitySessionLog {
   source: ActivitySource;
   taskId?: string;
   completedAt: string;
+  confirmedAt?: string;
   supportLevel: SupportLevel;
   summaryText: string;
   selectedOptionId?: string;
@@ -116,6 +125,8 @@ export interface PendingActivitySession {
   groupTitle: string;
   taskId?: string;
   finishedAt: string;
+  source?: ActivitySource;
+  supportLevel?: SupportLevel;
   outcomeStatus: 'finished' | 'stopped-early';
   stoppedStepLabel?: string;
   selectedOptionId?: string;
@@ -134,6 +145,7 @@ export interface InProgressSessionSnapshot {
   mode: AppMode;
   taskId?: string;
   phase: 'prep' | 'child' | 'resting' | 'child-done' | 'parent-log';
+  finishedAt?: string;
   selectedOptionId?: string;
   modality: CommunicationModality;
   playMode: PlayMode;

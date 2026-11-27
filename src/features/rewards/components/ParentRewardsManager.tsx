@@ -44,7 +44,10 @@ interface DraftValues {
   savedNotice: boolean;
 }
 
-const TX_BADGE_MAP: Record<StarTransactionKind, { label: string; tone: 'success' | 'warning' | 'info' }> = {
+const TX_BADGE_MAP: Record<
+  StarTransactionKind,
+  { label: string; tone: 'success' | 'warning' | 'info' }
+> = {
   activity: { label: 'Sao từ hoạt động', tone: 'success' },
   demo: { label: 'Sao demo', tone: 'warning' },
   reward: { label: 'Đổi giờ giải trí', tone: 'info' },
@@ -307,7 +310,13 @@ export function ParentRewardsManager({
                       <Bell size={14} aria-hidden="true" />
                       <span>Báo trước khi hết giờ</span>
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        color: 'var(--text-secondary)',
+                        fontWeight: 700,
+                      }}
+                    >
                       Mốc nhắc: <strong>{formatMilestonesList(validMilestones)}</strong>
                     </div>
 
@@ -382,13 +391,17 @@ export function ParentRewardsManager({
           ) : (
             <div className="activity-log-list">
               {redemptions.map((rec) => {
-                const isUsing = nowMs < rec.expiresAt;
+                const isUsing = rec.finishedAt === undefined && nowMs < rec.expiresAt;
                 return (
                   <div key={rec.id} className="activity-log-item">
                     <div className="activity-log-item__head">
                       <strong>{rec.appName}</strong>
                       <Badge tone={isUsing ? 'success' : 'neutral'}>
-                        {isUsing ? 'Đang dùng' : 'Đã hết giờ'}
+                        {rec.finishedAt !== undefined
+                          ? 'Đã kết thúc sớm'
+                          : isUsing
+                            ? 'Đang dùng'
+                            : 'Đã hết giờ'}
                       </Badge>
                     </div>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-primary)' }}>
@@ -397,7 +410,9 @@ export function ParentRewardsManager({
                     </div>
                     <div className="activity-log-item__time">
                       <Clock size={12} aria-hidden="true" />
-                      Bắt đầu {formatTimeHm(rec.grantedAt)} • Hết hạn {formatTimeHm(rec.expiresAt)}
+                      Bắt đầu {formatTimeHm(rec.grantedAt)} •{' '}
+                      {rec.finishedAt !== undefined ? 'Kết thúc' : 'Hết hạn'}{' '}
+                      {formatTimeHm(rec.finishedAt ?? rec.expiresAt)}
                     </div>
                   </div>
                 );

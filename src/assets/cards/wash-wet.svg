@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Làm ướt bàn tay dưới vòi nước">
+  <rect width="180" height="120" rx="16" fill="#f2f8f5"/>
+  <ellipse cx="90" cy="105" rx="66" ry="5" fill="#deebe5"/>
+  <g stroke="#475864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 16h34q15 0 15 17v6H62v-5q0-5-6-5H28Z" fill="#8eb6c5"/>
+    <path d="M40 13v-6h14v6" fill="#a4c8d6"/>
+    <path d="m64 44-2 14m9-14-1 18m7-17 2 13" stroke="#79bed1" stroke-width="4"/>
+    <g transform="translate(69 78) rotate(-45) scale(0.75)">
+    <path d="M-14 17c-4-4-12-14-10-17 2-3 5-2 8 1l5 5-5-26c-1-5 5-7 7-2l5 17-2-26c0-5 6-6 7 0l3 23 2-22c1-4 6-4 6 1L9-7l4-12c2-4 6-3 5 2L15 5c-1 10-6 17-12 21H-4Z" fill="#fac6a5"/>
+    </g>
+    <g transform="translate(98 83) rotate(42) scale(0.73)">
+    <path d="M-14 17c-4-4-12-14-10-17 2-3 5-2 8 1l5 5-5-26c-1-5 5-7 7-2l5 17-2-26c0-5 6-6 7 0l3 23 2-22c1-4 6-4 6 1L9-7l4-12c2-4 6-3 5 2L15 5c-1 10-6 17-12 21H-4Z" fill="#fac6a5"/>
+    </g>
+  </g>
+</svg>

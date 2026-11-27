@@ -5,6 +5,8 @@ export {
   deleteTaskInList,
   DURATION_WEEKS_COUNT,
   generateTimetable,
+  getRoadmapStartDate,
+  getRoadmapWeek,
   getTodayDayIndex,
   MELTDOWN_SOS_STEPS,
   moveTaskInList,

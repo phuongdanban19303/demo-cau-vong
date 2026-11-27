@@ -43,13 +43,19 @@ import type {
 export interface RoadmapViewProps {
   selectedProblemIds: ProblemId[];
   duration: RoadmapDuration;
+  currentWeek?: number;
   tasks: TimetableTask[];
   stars: number;
   onChangeDuration: (duration: RoadmapDuration) => void;
   onToggleTask: (taskId: string) => void;
   onCompleteWeekSample: (weekNumber: number) => void;
   onStartActivity?: (activityId: string, taskId: string) => void;
-  onScheduleToday?: (activityId: string, slot: TimeSlot, dayIndex?: number) => void;
+  onScheduleToday?: (
+    activityId: string,
+    slot: TimeSlot,
+    dayIndex: number,
+    weekNumber: number
+  ) => void;
   onMoveTask?: (taskId: string, targetDayIndex: number, targetSlot: TimeSlot) => void;
   onDeleteTask?: (taskId: string) => void;
   onAdjustWeekPace?: (weekNumber: number, response: ChildResponse) => void;
@@ -84,6 +90,7 @@ const RESPONSE_OPTIONS: Array<{ value: ChildResponse; label: string; hint: strin
 export function RoadmapView({
   selectedProblemIds,
   duration,
+  currentWeek = 1,
   tasks,
   stars,
   onChangeDuration,
@@ -98,7 +105,9 @@ export function RoadmapView({
   onNext,
 }: RoadmapViewProps) {
   const todayDayIndex = getTodayDayIndex();
-  const [activeWeek, setActiveWeek] = useState(1);
+  const [activeWeek, setActiveWeek] = useState(
+    Math.max(1, Math.min(currentWeek, DURATION_WEEKS_COUNT[duration]))
+  );
   const [sosOpen, setSosOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [dailyResponse, setDailyResponse] = useState<ChildResponse>('neutral');
@@ -313,7 +322,7 @@ export function RoadmapView({
         {onScheduleToday ? (
           <div className="schedule-today-bar">
             <label htmlFor="schedule-today-activity" className="schedule-today-bar__label">
-              Chọn bài thực hành cho hôm nay
+              Chọn bài thực hành cho tuần {safeWeek}
             </label>
             <div className="schedule-today-bar__controls">
               <select
@@ -336,7 +345,9 @@ export function RoadmapView({
               >
                 {WEEKDAYS.map((day, idx) => (
                   <option key={day} value={idx}>
-                    {idx === todayDayIndex ? `Ngày hôm nay (${day})` : `Ngày ${day}`}
+                    {safeWeek === currentWeek && idx === todayDayIndex
+                      ? `Ngày hôm nay (${day})`
+                      : `Ngày ${day}`}
                   </option>
                 ))}
               </select>
@@ -355,13 +366,13 @@ export function RoadmapView({
               <Button
                 variant="secondary"
                 onClick={() =>
-                  scheduleDayIdx === todayDayIndex
-                    ? onScheduleToday(scheduleActivityId, scheduleSlot)
-                    : onScheduleToday(scheduleActivityId, scheduleSlot, scheduleDayIdx)
+                  onScheduleToday(scheduleActivityId, scheduleSlot, scheduleDayIdx, safeWeek)
                 }
               >
                 <Plus size={15} aria-hidden="true" />
-                {scheduleDayIdx === todayDayIndex ? 'Thêm vào hôm nay' : 'Thêm vào lịch'}
+                {safeWeek === currentWeek && scheduleDayIdx === todayDayIndex
+                  ? 'Thêm vào hôm nay'
+                  : 'Thêm vào lịch'}
               </Button>
             </div>
           </div>
@@ -389,7 +400,7 @@ export function RoadmapView({
             <tr>
               <th className="slot-header">Buổi</th>
               {WEEKDAYS.map((day, idx) => {
-                const isToday = idx === todayDayIndex;
+                const isToday = safeWeek === currentWeek && idx === todayDayIndex;
                 return (
                   <th key={day} className={isToday ? 'timetable-col--today' : undefined}>
                     <div
@@ -428,7 +439,7 @@ export function RoadmapView({
                   const cellTasks = weekTasks.filter(
                     (t) => t.slot === slot.key && t.dayIndex === dayIdx
                   );
-                  const isTodayCol = dayIdx === todayDayIndex;
+                  const isTodayCol = safeWeek === currentWeek && dayIdx === todayDayIndex;
                   const isDropActive =
                     dropTarget?.dayIndex === dayIdx && dropTarget?.slot === slot.key;
 

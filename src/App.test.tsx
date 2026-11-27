@@ -8,6 +8,8 @@ function enterParentModeFromGate() {
 }
 
 describe('App Demo Flow', () => {
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(() => {
     localStorage.clear();
   });
@@ -74,8 +76,8 @@ describe('App Demo Flow', () => {
 
     // Step 3 -> Step 4 (Charts & Summary)
     fireEvent.click(screen.getByRole('button', { name: /Xem Biểu đồ & Đánh giá/i }));
-    expect(screen.getByLabelText(/Biểu đồ xu hướng tiến bộ/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Biểu đồ so sánh Trước và Sau lộ trình/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Biểu đồ số buổi và lượt chơi/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Ghi nhận theo nhóm kỹ năng/i)).toBeInTheDocument();
   });
 
   it('shows up to 3 fallback games when today schedule is empty and lets child explore all 5 child-friendly groups', () => {
@@ -125,7 +127,7 @@ describe('App Demo Flow', () => {
 
     // Schedule Cất giày khi về nhà into today
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
-    fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho hôm nay/i), {
+    fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho tuần/i), {
       target: { value: 'self-care-shoes' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Thêm vào hôm nay/i }));
@@ -214,7 +216,7 @@ describe('App Demo Flow', () => {
       )
     );
     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Con chỉ \/ nói ngoài màn hình/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con chỉ vào đồ thật/i }));
     fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
 
     // Parent logs both pending sessions (double-clicking Lưu kết quả deduplicates)
@@ -460,192 +462,6 @@ describe('App Demo Flow', () => {
         screen.getAllByRole('button', { name: /Về Góc của con/i }).length
       ).toBeGreaterThanOrEqual(1);
     });
-
-    it('shows 00:30 and 00:10 pre-expiry warnings during 1-minute drawing, persists shown milestones across reload, and preserves drawing at 00:00', () => {
-      const { unmount } = render(<App />);
-      enterParentModeFromGate();
-
-      fireEvent.click(screen.getByRole('button', { name: /Quản lý giờ giải trí/i }));
-      fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
-        target: { value: '1' },
-      });
-      fireEvent.click(screen.getByRole('button', { name: /Lưu cấu hình Vẽ tranh/i }));
-      fireEvent.click(screen.getByRole('button', { name: /Nạp 5 sao demo/i }));
-
-      fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
-      fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
-      fireEvent.click(screen.getByRole('button', { name: /Đổi và mở/i }));
-
-      // Draw a stroke
-      const canvas = screen.getByLabelText(/Bảng vẽ của con/i);
-      fireEvent.pointerDown(canvas, { clientX: 10, clientY: 10 });
-      fireEvent.pointerMove(canvas, { clientX: 50, clientY: 50 });
-      fireEvent.pointerUp(canvas);
-
-      // At 00:30 -> sees first warning and can still clear/draw
-      act(() => {
-        vi.advanceTimersByTime(30_000);
-      });
-      expect(screen.getByText('00:30')).toBeInTheDocument();
-      expect(screen.getByText(/Còn 30 giây để vẽ nhé/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Xóa bảng/i })).toBeEnabled();
-
-      // Advance 5s to 00:25, reload app & re-open Vẽ tranh -> 30s warning must NOT repeat
-      act(() => {
-        vi.advanceTimersByTime(5_000);
-      });
-      unmount();
-      render(<App />);
-      fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
-      expect(screen.getByText('00:25')).toBeInTheDocument();
-      expect(screen.queryByText(/Còn 30 giây để vẽ nhé/i)).not.toBeInTheDocument();
-
-      // Advance 15s to 00:10 -> sees final warning
-      act(() => {
-        vi.advanceTimersByTime(15_000);
-      });
-      expect(screen.getByText('00:10')).toBeInTheDocument();
-      expect(
-        screen.getByText(/Con vẽ nốt nhé\. Tranh của con sẽ được giữ lại/i)
-      ).toBeInTheDocument();
-
-      // Advance 11s to 00:00 -> locked, drawing preserved under Tranh của con đây
-      act(() => {
-        vi.advanceTimersByTime(11_000);
-      });
-      expect(screen.getByText('00:00')).toBeInTheDocument();
-      expect(screen.getByText(/Đã hết giờ vẽ rồi/i)).toBeInTheDocument();
-      expect(screen.getByText(/Tranh của con đây/i)).toBeInTheDocument();
-      expect(
-        screen.getAllByRole('button', { name: /Về Góc của con/i }).length
-      ).toBeGreaterThanOrEqual(1);
-    });
-  });
-
-  describe('Star Rewards End-to-End Acceptance', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date('2026-11-27T14:00:00.000Z'));
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup', () => {
-      const { unmount } = render(<App />);
-      enterParentModeFromGate();
-
-      // Parent configures Vẽ tranh = 3 stars / 1 min, Nghe nhạc = unlocked (Mở tự do), and tops up 5 demo stars
-      fireEvent.click(screen.getByRole('button', { name: /Quản lý giờ giải trí/i }));
-      fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
-        target: { value: '1' },
-      });
-      fireEvent.click(screen.getByRole('button', { name: /Lưu cấu hình Vẽ tranh/i }));
-
-      fireEvent.click(screen.getByRole('checkbox', { name: /Khóa bằng sao Nghe nhạc/i }));
-      fireEvent.click(screen.getByRole('button', { name: /Lưu cấu hình Nghe nhạc/i }));
-
-      fireEvent.click(screen.getByRole('button', { name: /Nạp 5 sao demo/i }));
-      expect(screen.getAllByText(/5 sao/i).length).toBeGreaterThanOrEqual(1);
-
-      // Switch to Child Mode
-      fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
-      const rewardsSection = screen.getByRole('region', { name: /Giờ giải trí/i });
-      expect(within(rewardsSection).getByText(/^5 sao$/i)).toBeInTheDocument();
-
-      // Free app opens immediately without spending stars
-      fireEvent.click(within(rewardsSection).getByRole('button', { name: /Nghe nhạc/i }));
-      expect(screen.getByText(/Mở tự do/i)).toBeInTheDocument();
-      fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
-      expect(
-        within(screen.getByRole('region', { name: /Giờ giải trí/i })).getByText(/^5 sao$/i)
-      ).toBeInTheDocument();
-
-      // Locked app: click Để sau keeps 5 stars
-      fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
-      expect(screen.getByText(/Con dùng 3 sao để vẽ trong 1 phút nhé\?/i)).toBeInTheDocument();
-      expect(screen.getByText(/Con có 5 sao → còn 2 sao/i)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Để sau/i }));
-      expect(
-        within(screen.getByRole('region', { name: /Giờ giải trí/i })).getByText(/^5 sao$/i)
-      ).toBeInTheDocument();
-
-      // Redeem & open (double click Đổi và mở should deduct only once)
-      fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
-      const confirmBtn = screen.getByRole('button', { name: /Đổi và mở/i });
-      fireEvent.click(confirmBtn);
-      expect(screen.getByText('01:00')).toBeInTheDocument();
-
-      // Advance 20 seconds -> leave -> check card countdown -> re-enter -> reload
-      act(() => {
-        vi.advanceTimersByTime(20_000);
-      });
-      fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
-      const updatedRewards = screen.getByRole('region', { name: /Giờ giải trí/i });
-      expect(within(updatedRewards).getByText(/^2 sao$/i)).toBeInTheDocument();
-      expect(within(updatedRewards).getByText(/Chơi tiếp · Còn 00:40/i)).toBeInTheDocument();
-
-      // Reopen Vẽ tranh without deducting stars
-      fireEvent.click(within(updatedRewards).getByRole('button', { name: /Vẽ tranh/i }));
-      expect(screen.getByText('00:40')).toBeInTheDocument();
-
-      // Reload app -> still 00:40 and 2 stars
-      unmount();
-      const reloaded = render(<App />);
-      expect(
-        within(screen.getByRole('region', { name: /Giờ giải trí/i })).getByText(/^2 sao$/i)
-      ).toBeInTheDocument();
-      expect(screen.getByText(/Chơi tiếp · Còn 00:40/i)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
-      expect(screen.getByText('00:40')).toBeInTheDocument();
-
-      // Expire at 00:00 -> locked and shows Đã hết giờ vẽ rồi
-      act(() => {
-        vi.advanceTimersByTime(41_000);
-      });
-      expect(screen.getByText('00:00')).toBeInTheDocument();
-      expect(screen.getByText(/Đã hết giờ vẽ rồi/i)).toBeInTheDocument();
-
-      fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
-      // Try redeeming Vẽ tranh again with 2 stars -> needs 1 more star
-      fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
-      expect(screen.getByText(/Con cần thêm 1 sao/i)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Về hoạt động/i }));
-
-      // Two-tab simultaneous redemption test with 2 stars for a 2-star app
-      reloaded.unmount();
-      localStorage.setItem(
-        'app-cau-vong-demo-state-v3',
-        JSON.stringify({
-          activeMode: 'child',
-          stars: 2,
-          rewardConfigs: {
-            cartoon: { appId: 'cartoon', locked: true, starCost: 2, durationMinutes: 1 },
-            music: { appId: 'music', locked: false, starCost: 2, durationMinutes: 5 },
-            drawing: { appId: 'drawing', locked: true, starCost: 3, durationMinutes: 1 },
-          },
-          activeRewardGrants: {},
-          rewardRedemptions: [],
-          starTransactions: [],
-        })
-      );
-
-      const tabA = render(<App />);
-      const tabB = render(<App />);
-      fireEvent.click(tabA.getAllByRole('button', { name: /Xem hoạt hình/i })[0]!);
-      fireEvent.click(tabB.getAllByRole('button', { name: /Xem hoạt hình/i })[1]!);
-      const confirmButtons = screen.getAllByRole('button', { name: /Đổi và mở/i });
-      fireEvent.click(confirmButtons[0]!);
-      fireEvent.click(confirmButtons[1]!);
-
-      const persisted = JSON.parse(localStorage.getItem('app-cau-vong-demo-state-v3')!) as {
-        stars: number;
-        rewardRedemptions: unknown[];
-      };
-      expect(persisted.stars).toBe(0);
-      expect(persisted.rewardRedemptions).toHaveLength(1);
-    });
   });
 
   it('earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet', () => {
@@ -780,6 +596,8 @@ describe('App Demo Flow', () => {
   });
 
   it('preserves completed week-1 progress when switching roadmap duration (1 tháng -> 2 tháng -> 1 tuần) and updates Tiến bộ across Theo Tuần / Theo Tháng / Theo Năm', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2021, 1, 1, 10));
     render(<App />);
     enterParentModeFromGate();
 
@@ -790,7 +608,7 @@ describe('App Demo Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
     expect(screen.getByText(/4\/32 buổi/i)).toBeInTheDocument();
 
-    // Verify Theo Tuần stays 100% (4/4 week-1 sessions), while Theo Tháng shows 25% and Theo Năm shows 8%
+    // Verify Theo Tuần stays 100% (4/4 week-1 sessions), while Theo Tháng shows 25% and Theo Năm shows 13% (4 of 32 scheduled tasks)
     fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
     expect(screen.getByText('100%')).toBeInTheDocument();
 
@@ -798,7 +616,7 @@ describe('App Demo Flow', () => {
     expect(screen.getByText('25%')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Theo Năm' }));
-    expect(screen.getByText('8%')).toBeInTheDocument();
+    expect(screen.getByText('13%')).toBeInTheDocument();
 
     // Switch back to 1 tuần -> week 1 progress (4/4 buổi) still intact
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));

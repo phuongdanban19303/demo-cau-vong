@@ -3056,3 +3056,337 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   PROGRESS SUMMARY CARDS, TREND BARS & SKILL GROUP PANEL
+   ========================================================= */
+.progress-kpi-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.progress-kpi-card__head h3 {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.progress-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.progress-card-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.progress-trend-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.progress-period-chart-wrap {
+  position: relative;
+  padding-top: 1.25rem;
+}
+
+.progress-period-grid-lines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.25rem;
+  height: 7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.progress-period-grid-lines > span {
+  display: block;
+  width: 100%;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.progress-period-chart {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.progress-period-column {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.15rem 0.35rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.progress-period-column:focus-visible,
+.progress-period-column:hover,
+.progress-period-column--active {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  outline: none;
+}
+
+.progress-period-bars {
+  display: flex;
+  width: 100%;
+  height: 7rem;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  border-bottom: 1.5px solid #cbd5e1;
+  padding-bottom: 1px;
+}
+
+.progress-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  width: min(40%, 1.15rem);
+}
+
+.progress-bar-col > span {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.2s ease;
+}
+
+.progress-bar-val {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.progress-bar-val--log {
+  color: #047857;
+}
+
+.progress-bar-val--game {
+  color: #0369a1;
+}
+
+.progress-log-bar {
+  background: #047857;
+}
+
+.progress-game-bar {
+  background: #0369a1;
+}
+
+.progress-period-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.progress-period-column--active .progress-period-label {
+  color: #0369a1;
+}
+
+.progress-period-detail {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.progress-period-detail--active {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.progress-period-detail--hint {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.skill-summary-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skill-summary-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.95rem;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-default);
+}
+
+.skill-summary-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.skill-summary-panel__head h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.skill-ratio-bar {
+  display: flex;
+  height: 0.55rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  gap: 2px;
+}
+
+.skill-ratio-bar__seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.skill-ratio-bar__seg--independent {
+  background: #059669;
+}
+
+.skill-ratio-bar__seg--prompted {
+  background: #f59e0b;
+}
+
+.skill-ratio-bar__seg--not-done {
+  background: #64748b;
+}
+
+.skill-summary-metrics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.skill-metric-card {
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.skill-metric-card--independent {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.skill-metric-card--prompted {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.skill-metric-card--not-done {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.skill-summary-steps {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.65rem;
+}
+
+.skill-summary-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.8rem;
+  border: 1px dashed #cbd5e1;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .progress-period-bars,
+  .progress-period-grid-lines {
+    height: 5.5rem;
+  }
+
+  .progress-period-chart {
+    gap: 0.12rem;
+  }
+
+  .progress-period-bars {
+    gap: 2px;
+  }
+
+  .progress-bar-col {
+    width: min(42%, 0.72rem);
+  }
+
+  .progress-period-label {
+    font-size: 0.72rem;
+  }
+
+  .skill-summary-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .pre-expiry-banner {
+    flex-wrap: wrap;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .reward-timer-wrap {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .drawing-review-card svg {
+    width: 100%;
+    height: auto;
+  }
+}

@@ -310,6 +310,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     id: 'social-turn-ball',
     groupId: 'social-play',
     kind: 'turn-taking',
+    turnInstructions: {
+      object: 'Quả bóng mềm',
+      image: CARD_ILLUSTRATIONS.ball,
+      cue: 'Hai người lăn bóng thật cho nhau rồi bấm Đổi lượt',
+      action: 'nhận và trao lượt lăn bóng',
+      observations: [
+        'Con lăn bóng lại cho mẹ sau một lần nhắc',
+        'Con chờ tới lượt và tự lăn bóng sang cho bố/mẹ',
+      ],
+    },
     badgeLabel: 'Luân phiên',
     title: 'Bóng đến lượt ai?',
     childTitle: 'Chơi bóng',
@@ -353,7 +363,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     badgeLabel: 'Tương tác',
     title: 'Chào hỏi & Vẫy tay cùng bố mẹ',
     childTitle: 'Chào bố mẹ',
-    childImage: CARD_ILLUSTRATIONS.parentChildPlay,
+    childImage: CARD_ILLUSTRATIONS.greetingWave,
     childPrepPrompt: 'Con nhìn bố mẹ rồi vẫy tay chào nhé!',
     subtitle: 'Giao tiếp mắt, vẫy tay hoặc nói “Xin chào” khi tương tác 1-1',
     goal: 'Tạo phản xạ chào hỏi tự nhiên khi gặp hoặc tạm biệt người thân.',
@@ -370,7 +380,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         label: 'Vẫy tay chào',
         parentLabel: 'Vẫy tay chào',
         nounPhrase: 'vẫy tay chào',
-        image: CARD_ILLUSTRATIONS.turnChild,
+        image: CARD_ILLUSTRATIONS.greetingWave,
         alt: 'Bé vẫy tay chào',
       },
       {
@@ -378,7 +388,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         label: 'Nói Xin chào',
         parentLabel: 'Nói Xin chào',
         nounPhrase: 'nói xin chào',
-        image: CARD_ILLUSTRATIONS.parentChildPlay,
+        image: CARD_ILLUSTRATIONS.greetingSay,
         alt: 'Bé và bố mẹ chào nhau',
       },
     ],
@@ -390,7 +400,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     badgeLabel: 'Tương tác',
     title: 'Chỉ tay xin món con thích',
     childTitle: 'Xin món thích',
-    childImage: CARD_ILLUSTRATIONS.mascotWithBall,
+    childImage: CARD_ILLUSTRATIONS.ball,
     childPrepPrompt: 'Con chỉ tay vào món con muốn xin bố mẹ nhé!',
     subtitle: 'Tập giao tiếp bằng chỉ tay kết hợp nhìn mắt bố mẹ trước khi nhận đồ',
     goal: 'Khuyến khích trẻ chủ động chỉ tay thay vì kéo tay bố mẹ hay khóc.',
@@ -427,7 +437,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     badgeLabel: 'Tương tác',
     title: 'Phân loại bóng và ô tô vào hai giỏ',
     childTitle: 'Chia hai giỏ',
-    childImage: CARD_ILLUSTRATIONS.ball,
+    childImage: CARD_ILLUSTRATIONS.sortBall,
     childPrepPrompt: 'Con cùng bố mẹ chia bóng và ô tô vào hai giỏ nhé!',
     subtitle: 'Phân loại đồ chơi thật theo 2 nhóm quen thuộc cùng bố mẹ',
     goal: 'Rèn kỹ năng quan sát, phân nhóm và làm theo hướng dẫn 2 bước ngoài đời.',
@@ -447,14 +457,14 @@ export const ACTIVITIES: ActivityDefinition[] = [
         id: 'sort-ball',
         title: 'Bỏ bóng vào giỏ bên trái',
         caption: 'Con cầm quả bóng thả vào chiếc giỏ bên trái cùng bố mẹ.',
-        image: CARD_ILLUSTRATIONS.ball,
+        image: CARD_ILLUSTRATIONS.sortBall,
         alt: 'Quả bóng vào giỏ trái',
       },
       {
         id: 'sort-car',
         title: 'Bỏ ô tô vào giỏ bên phải',
         caption: 'Con cầm chiếc ô tô đặt vào chiếc giỏ bên phải.',
-        image: CARD_ILLUSTRATIONS.car,
+        image: CARD_ILLUSTRATIONS.sortCar,
         alt: 'Ô tô vào giỏ phải',
       },
     ],
@@ -470,7 +480,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     badgeLabel: 'Tương tác',
     title: 'Tìm đồ vật giấu dưới khăn',
     childTitle: 'Tìm dưới khăn',
-    childImage: CARD_ILLUSTRATIONS.car,
+    childImage: CARD_ILLUSTRATIONS.findToy,
     childPrepPrompt: 'Con nhìn kỹ xem bố mẹ giấu đồ chơi dưới khăn nào nhé!',
     subtitle: 'Ghi nhớ vị trí món đồ chơi quen thuộc được bố mẹ phủ khăn',
     goal: 'Phát triển trí nhớ làm việc và sự chú ý thị giác khi tương tác với người lớn.',
@@ -487,14 +497,14 @@ export const ACTIVITIES: ActivityDefinition[] = [
         id: 'watch-hide',
         title: 'Nhìn bố mẹ giấu đồ chơi',
         caption: 'Hai người cùng nhìn chiếc ô tô được đặt gọn dưới tấm khăn.',
-        image: CARD_ILLUSTRATIONS.car,
+        image: CARD_ILLUSTRATIONS.hideToy,
         alt: 'Nhìn giấu chiếc ô tô',
       },
       {
         id: 'find-under',
         title: 'Mở khăn tìm đồ chơi',
         caption: 'Con dùng tay nhấc chiếc khăn lên và reo vui khi thấy đồ chơi.',
-        image: CARD_ILLUSTRATIONS.mascotWithBall,
+        image: CARD_ILLUSTRATIONS.findToy,
         alt: 'Tìm thấy đồ chơi vui vẻ',
       },
     ],
@@ -506,7 +516,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     badgeLabel: 'Tinh',
     title: 'Gắp vật nhỏ bỏ vào hộp',
     childTitle: 'Gắp vào hộp',
-    childImage: CARD_ILLUSTRATIONS.stickerPeel,
+    childImage: CARD_ILLUSTRATIONS.pinchPiece,
     childPrepPrompt: 'Con dùng hai ngón tay nhặt từng món bỏ vào hộp nhé!',
     subtitle: 'Rèn lực kẹp ngón cái – ngón trỏ khi nhặt thả vật cùng bố mẹ',
     goal: 'Tăng khéo léo bàn tay và phối hợp tay mắt qua hoạt động thả vào hộp.',
@@ -525,14 +535,14 @@ export const ACTIVITIES: ActivityDefinition[] = [
         id: 'pinch',
         title: 'Nhặt bằng hai đầu ngón tay',
         caption: 'Dùng ngón cái và ngón trỏ giữ nhẹ món đồ chơi nhỏ.',
-        image: CARD_ILLUSTRATIONS.stickerPeel,
+        image: CARD_ILLUSTRATIONS.pinchPiece,
         alt: 'Dùng hai ngón tay nhặt',
       },
       {
         id: 'drop',
         title: 'Thả gọn vào trong hộp',
         caption: 'Đưa tay qua miệng hộp và mở ngón tay thả xuống.',
-        image: CARD_ILLUSTRATIONS.stickerPlace,
+        image: CARD_ILLUSTRATIONS.dropPiece,
         alt: 'Thả vào hộp',
       },
     ],
@@ -547,9 +557,10 @@ export const ACTIVITIES: ActivityDefinition[] = [
     kind: 'real-world-guide',
     badgeLabel: 'Thô',
     supportsBallOutcome: true,
+    ballAction: 'ném',
     title: 'Ném bóng mềm vào rổ cùng bố mẹ',
     childTitle: 'Ném bóng rổ',
-    childImage: CARD_ILLUSTRATIONS.ballRollEyeLevel,
+    childImage: CARD_ILLUSTRATIONS.throwBall,
     childPrepPrompt: 'Con đứng gần rổ rồi tung bóng vào rổ cùng bố mẹ nhé!',
     subtitle: 'Vận động toàn thân và định hướng khoảng cách khi ném bóng thật',
     goal: 'Phối hợp tay – vai – mắt và chia sẻ niềm vui vận động cùng bố mẹ.',
@@ -566,7 +577,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         id: 'aim-throw',
         title: 'Nhìn rổ và tung nhẹ bóng',
         caption: 'Cầm bóng bằng hai tay, nhìn vào chiếc rổ trước mặt rồi tung nhẹ về phía trước.',
-        image: CARD_ILLUSTRATIONS.ballRollEyeLevel,
+        image: CARD_ILLUSTRATIONS.throwBall,
         alt: 'Ném bóng mềm về phía rổ',
       },
     ],
@@ -581,7 +592,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     nextLabel: 'Sang bước kế tiếp',
     title: 'Rửa tay sạch trước khi ăn',
     childTitle: 'Rửa tay sạch',
-    childImage: CARD_ILLUSTRATIONS.turnChild,
+    childImage: CARD_ILLUSTRATIONS.washWet,
     childPrepPrompt: 'Con ra bồn rửa tay cùng bố mẹ trước giờ ăn nhé!',
     subtitle: 'Thực hiện trình tự 3 bước vệ sinh tay cùng người lớn',
     goal: 'Hình thành thói quen rửa tay theo đúng trình tự trước bữa ăn.',
@@ -597,21 +608,21 @@ export const ACTIVITIES: ActivityDefinition[] = [
         id: 'wet',
         title: 'Làm ướt hai bàn tay',
         caption: 'Đưa hai tay vào dòng nước mát cho ướt đều lòng bàn tay.',
-        image: CARD_ILLUSTRATIONS.turnChild,
+        image: CARD_ILLUSTRATIONS.washWet,
         alt: 'Làm ướt tay',
       },
       {
         id: 'soap',
         title: 'Xoa xà phòng tạo bọt',
         caption: 'Chà hai lòng bàn tay vào nhau cùng bố mẹ trong 10 giây.',
-        image: CARD_ILLUSTRATIONS.parentChildPlay,
+        image: CARD_ILLUSTRATIONS.washSoap,
         alt: 'Xoa xà phòng',
       },
       {
         id: 'dry',
         title: 'Rửa sạch và lau khô tay',
         caption: 'Rửa hết bọt xà phòng rồi lau hai bàn tay vào chiếc khăn quen.',
-        image: CARD_ILLUSTRATIONS.shoesDoneNeat,
+        image: CARD_ILLUSTRATIONS.washDry,
         alt: 'Lau khô tay sạch sẽ',
       },
     ],
@@ -619,7 +630,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
       id: 'done-wash',
       title: 'Bàn tay con đã sạch thơm rồi!',
       caption: 'Hoan hô! Con đã hoàn thành cả 3 bước rửa tay cùng bố mẹ.',
-      image: CARD_ILLUSTRATIONS.shoesDoneNeat,
+      image: CARD_ILLUSTRATIONS.washClean,
       alt: 'Hoàn thành rửa tay',
     },
     subSteps: [
@@ -638,7 +649,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     nextLabel: 'Sang bước kế tiếp',
     title: 'Thu dọn đồ chơi vào giỏ',
     childTitle: 'Dọn đồ chơi',
-    childImage: CARD_ILLUSTRATIONS.shoesPair,
+    childImage: CARD_ILLUSTRATIONS.tidyShelf,
     childPrepPrompt: 'Chơi xong rồi, con cùng bố mẹ cất đồ chơi vào giỏ nhé!',
     subtitle: 'Tập thói quen dọn dẹp 2 bước sau khi kết thúc giờ chơi',
     goal: 'Giúp trẻ biết tự cất gọn đồ chơi về vị trí quen thuộc cùng bố mẹ.',
@@ -654,14 +665,14 @@ export const ACTIVITIES: ActivityDefinition[] = [
         id: 'collect',
         title: 'Nhặt đồ chơi bỏ vào giỏ',
         caption: 'Cùng bố mẹ nhặt quả bóng và ô tô thả gọn vào chiếc giỏ.',
-        image: CARD_ILLUSTRATIONS.shoesPair,
+        image: CARD_ILLUSTRATIONS.tidyCollect,
         alt: 'Nhặt đồ chơi vào giỏ',
       },
       {
         id: 'shelf',
         title: 'Đặt giỏ về góc quen',
         caption: 'Đặt chiếc giỏ ngay ngắn vào góc kệ đồ chơi như thường ngày.',
-        image: CARD_ILLUSTRATIONS.shoesRack,
+        image: CARD_ILLUSTRATIONS.tidyShelf,
         alt: 'Đặt giỏ về góc kệ',
       },
     ],
@@ -669,7 +680,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
       id: 'done-tidy',
       title: 'Góc chơi gọn gàng quá!',
       caption: 'Hoan hô! Con đã thu dọn đồ chơi thật ngăn nắp.',
-      image: CARD_ILLUSTRATIONS.shoesDoneNeat,
+      image: CARD_ILLUSTRATIONS.tidyShelf,
       alt: 'Góc chơi gọn gàng',
     },
     subSteps: [
@@ -681,10 +692,17 @@ export const ACTIVITIES: ActivityDefinition[] = [
     id: 'social-peekaboo',
     groupId: 'social-play',
     kind: 'turn-taking',
+    turnInstructions: {
+      object: 'Khăn chơi ú òa',
+      image: CARD_ILLUSTRATIONS.peekabooChild,
+      cue: 'Che mặt bằng khăn, hạ khăn để ú òa rồi đổi lượt',
+      action: 'chơi ú òa theo lượt',
+      observations: ['Con tự hạ khăn khi đến lượt', 'Con chờ bố mẹ mở khăn rồi đến lượt mình'],
+    },
     badgeLabel: 'Luân phiên',
     title: 'Ú òa cùng bố mẹ',
     childTitle: 'Ú òa',
-    childImage: CARD_ILLUSTRATIONS.parentChildPlay,
+    childImage: CARD_ILLUSTRATIONS.peekabooChild,
     childPrepPrompt: 'Con lấy chiếc khăn chơi Ú òa luân phiên với bố mẹ nhé!',
     subtitle: 'Che khăn và mở ra cười vui luân phiên giữa hai người',
     goal: 'Tăng giao tiếp mắt, nụ cười chia sẻ cảm xúc và chờ lượt với người thân.',
@@ -700,7 +718,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         label: 'Lượt con',
         parentLabel: 'Lượt con',
         nounPhrase: 'con',
-        image: CARD_ILLUSTRATIONS.turnChild,
+        image: CARD_ILLUSTRATIONS.peekabooChild,
         alt: 'Lượt con chơi ú òa',
       },
       {
@@ -708,7 +726,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         label: 'Lượt bố/mẹ',
         parentLabel: 'Lượt bố/mẹ',
         nounPhrase: 'bố/mẹ',
-        image: CARD_ILLUSTRATIONS.turnParent,
+        image: CARD_ILLUSTRATIONS.peekabooParent,
         alt: 'Lượt bố mẹ chơi ú òa',
       },
     ],
@@ -717,10 +735,20 @@ export const ACTIVITIES: ActivityDefinition[] = [
     id: 'social-build-block',
     groupId: 'social-play',
     kind: 'turn-taking',
+    turnInstructions: {
+      object: 'Khối xếp tháp',
+      image: CARD_ILLUSTRATIONS.towerChild,
+      cue: 'Mỗi người đặt một khối lên tháp rồi đổi lượt',
+      action: 'đặt khối lên tháp theo lượt',
+      observations: [
+        'Con tự đặt một khối khi đến lượt',
+        'Con chờ bố mẹ đặt khối rồi đặt khối tiếp theo',
+      ],
+    },
     badgeLabel: 'Luân phiên',
     title: 'Cùng nhau xếp tháp đồ chơi',
     childTitle: 'Xếp tháp',
-    childImage: CARD_ILLUSTRATIONS.turnParent,
+    childImage: CARD_ILLUSTRATIONS.towerChild,
     childPrepPrompt: 'Con và bố mẹ thay phiên nhau đặt từng khối lên tháp nhé!',
     subtitle: 'Thay phiên đặt từng khối gỗ/hộp để cùng xây một tòa tháp cao',
     goal: 'Rèn kỹ năng chờ tới lượt và hợp tác hoàn thành sản phẩm chung.',
@@ -737,7 +765,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         label: 'Lượt con',
         parentLabel: 'Lượt con',
         nounPhrase: 'con',
-        image: CARD_ILLUSTRATIONS.turnChild,
+        image: CARD_ILLUSTRATIONS.towerChild,
         alt: 'Lượt con đặt khối',
       },
       {
@@ -745,7 +773,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
         label: 'Lượt bố/mẹ',
         parentLabel: 'Lượt bố/mẹ',
         nounPhrase: 'bố/mẹ',
-        image: CARD_ILLUSTRATIONS.turnParent,
+        image: CARD_ILLUSTRATIONS.towerParent,
         alt: 'Lượt bố mẹ đặt khối',
       },
     ],
@@ -830,6 +858,11 @@ export function formatMatchPairSummary(
   return `Con ghép đúng ${pairText}${retryText} (có gợi ý)`;
 }
 
+export function formatObservedAction(action: string, support: SupportLevel): string {
+  if (support === 'not-done') return `Chưa thực hiện: ${action}`;
+  return support === 'independent' ? `Con tự ${action}` : `Con ${action} (có gợi ý)`;
+}
+
 export function deriveOverallStepSupportLevel(levels: SupportLevel[]): SupportLevel {
   if (levels.length === 0 || levels.every((lvl) => lvl === 'not-done')) {
     return 'not-done';
@@ -881,8 +914,16 @@ export function formatMotorFineSummary(peelLevel: SupportLevel, placeLevel: Supp
 
 export function formatMotorGrossSummary(
   outcome: BallRollOutcome,
-  supportLevel: SupportLevel
+  supportLevel: SupportLevel,
+  action: 'lăn' | 'ném' = 'lăn'
 ): string {
+  if (action === 'ném') {
+    if (supportLevel === 'not-done') return 'Chưa thực hiện bài Ném bóng mềm vào rổ';
+    const result = outcome === 'reached-basket' ? 'vào rổ' : 'về phía rổ, bóng chưa vào rổ';
+    return supportLevel === 'independent'
+      ? `Con tự ném bóng ${result}`
+      : `Con ném bóng ${result} (có gợi ý)`;
+  }
   if (supportLevel === 'not-done') {
     return 'Chưa thực hiện bài Lăn bóng tới rổ (Tập lăn bóng - Thô)';
   }
@@ -918,17 +959,19 @@ export const TURN_OBSERVATION_SUGGESTIONS: string[] = [
 
 export function formatTurnTakingSummary(
   supportLevel: SupportLevel,
-  observationText: string
+  observationText: string,
+  activityTitle = 'Bóng đến lượt ai?',
+  action = 'nhận và trao lượt lăn bóng'
 ): string {
   if (supportLevel === 'not-done') {
-    return 'Chưa thực hiện trò Bóng đến lượt ai? (Chơi cùng nhau - Luân phiên)';
+    return `Chưa thực hiện trò ${activityTitle} (Chơi cùng nhau - Luân phiên)`;
   }
   const trimmed = observationText.trim();
   if (trimmed) {
     return `${trimmed} (Chơi cùng nhau - Luân phiên)`;
   }
   if (supportLevel === 'independent') {
-    return 'Con tự nhận và trao lượt lăn bóng cùng bố/mẹ (Chơi cùng nhau - Luân phiên)';
+    return `Con tự ${action} cùng bố/mẹ (Chơi cùng nhau - Luân phiên)`;
   }
-  return 'Con nhận và trao lượt lăn bóng có gợi ý (Chơi cùng nhau - Luân phiên)';
+  return `Con ${action} có gợi ý (Chơi cùng nhau - Luân phiên)`;
 }

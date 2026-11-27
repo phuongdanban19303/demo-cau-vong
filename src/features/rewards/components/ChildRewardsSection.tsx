@@ -10,7 +10,10 @@ export interface ChildRewardsSectionProps {
   configs: Record<RewardAppId, RewardAppConfig>;
   activeGrants: Partial<Record<RewardAppId, ActiveRewardGrant>>;
   onOpenApp: (appId: RewardAppId) => void;
-  onRedeemApp: (appId: RewardAppId) => { ok: boolean; neededStars?: number };
+  onRedeemApp: (
+    appId: RewardAppId,
+    complete: (result: { ok: boolean; neededStars?: number }) => void
+  ) => void;
   onReturnToActivities?: () => void;
 }
 
@@ -59,18 +62,16 @@ export function ChildRewardsSection({
       return;
     }
     redeemingRef.current = true;
-    const result = onRedeemApp(pendingAppId);
-    redeemingRef.current = false;
-
-    if (!result.ok) {
-      setNeededStarsError(result.neededStars ?? 1);
-      return;
-    }
-
-    const appToOpen = pendingAppId;
-    setPendingAppId(null);
-    setNeededStarsError(null);
-    onOpenApp(appToOpen);
+    onRedeemApp(pendingAppId, (result) => {
+      redeemingRef.current = false;
+      if (!result.ok) {
+        setNeededStarsError(result.neededStars ?? 1);
+        return;
+      }
+      setPendingAppId(null);
+      setNeededStarsError(null);
+      onOpenApp(pendingAppId);
+    });
   };
 
   const pendingApp = pendingAppId ? getRewardAppById(pendingAppId) : null;

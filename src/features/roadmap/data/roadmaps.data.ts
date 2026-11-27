@@ -248,6 +248,23 @@ export function getTodayDayIndex(date: Date = new Date()): number {
   return (date.getDay() + 6) % 7;
 }
 
+/** Monday of the local calendar week, stored without a timezone. */
+export function getRoadmapStartDate(date: Date = new Date()): string {
+  const monday = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() - getTodayDayIndex(date)
+  );
+  const month = String(monday.getMonth() + 1).padStart(2, '0');
+  const day = String(monday.getDate()).padStart(2, '0');
+  return `${monday.getFullYear()}-${month}-${day}`;
+}
+
+export function getRoadmapWeek(startDate: string, date: Date = new Date()): number {
+  const monday = Date.parse(getRoadmapStartDate(date));
+  return 1 + Math.floor((monday - Date.parse(startDate)) / (7 * 86_400_000));
+}
+
 export function moveTaskInList(
   tasks: TimetableTask[],
   taskId: string,

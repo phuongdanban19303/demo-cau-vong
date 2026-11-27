@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Cho bóng và ô tô vào giỏ">
+  <rect width="180" height="120" rx="16" fill="#f2f8f5"/>
+  <ellipse cx="90" cy="105" rx="66" ry="5" fill="#deebe5"/>
+  <g stroke="#475864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(49 41) rotate(0) scale(1)">
+    <circle r="12" fill="#fcac76"/>
+    <path d="M-10-6q9 10 20 1M-4-11q10 9-1 22" fill="none" stroke="#a0553b"/>
+    </g>
+    <g transform="translate(86 65) rotate(0) scale(0.85)">
+    <path d="m-17-2 5-9H4l7 8 6 1v9h-35v-7Z" fill="#76b5ce"/>
+    <path d="M-9-7h7v5h-10Zm11 0h2l5 5H2Z" fill="#def7fb" stroke="none"/>
+    <circle cx="-10" cy="7" r="4" fill="#43566d"/>
+    <circle cx="10" cy="7" r="4" fill="#43566d"/>
+    </g>
+    <g transform="translate(95 88) rotate(0) scale(1.1)">
+    <path d="M-32-12h64l-6 32h-52Z" fill="#e8b66b"/>
+    <rect x="-34" y="-16" width="68" height="8" rx="3" fill="#f6d596"/>
+    <path d="M-15-4v17M0-4v17M15-4v17" fill="none" stroke="#b67b40"/>
+    </g>
+    <path d="M61 36q22-6 31 11" fill="none" stroke="#377a83" stroke-width="4" stroke-dasharray="4 6"/>
+    <path d="m85 45 8 6 2-9" fill="none" stroke="#377a83" stroke-width="4"/>
+  </g>
+</svg>

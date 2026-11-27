@@ -4,6 +4,7 @@ import { DEFAULT_REWARD_CONFIGS } from './data/rewards.data';
 import { EntertainmentAppView } from './components/EntertainmentAppView';
 import { ParentRewardsManager } from './components/ParentRewardsManager';
 import { redeemRewardAtomically } from './services/rewardRedemption';
+import { App } from '@/App';
 
 describe('ParentRewardsManager & EntertainmentAppView', () => {
   beforeEach(() => {
@@ -13,6 +14,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -93,7 +95,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     expect(screen.queryByRole('button', { name: /Xóa bảng/i })).not.toBeInTheDocument();
   });
 
-  it('prevents double star deduction across simultaneous two-tab redemptions via localStorage', () => {
+  it('serializes concurrent redemptions for different apps and only buys the same grant once', async () => {
     const storageKey = 'app-cau-vong-demo-state-v3';
     localStorage.setItem(
       storageKey,
@@ -108,8 +110,29 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     );
 
     const now = Date.now();
-    const first = redeemRewardAtomically(storageKey, 'drawing', now);
-    const second = redeemRewardAtomically(storageKey, 'drawing', now + 50);
+    let releaseLock!: () => void;
+    let queue = new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+    const names: string[] = [];
+    const locks = {
+      request: (name: string, action: () => unknown) => {
+        names.push(name);
+        const transaction = queue.then(action);
+        queue = transaction.then(() => undefined);
+        return transaction;
+      },
+    };
+    vi.stubGlobal('navigator', Object.create(navigator, { locks: { value: locks } }));
+    const pending = Promise.all([
+      redeemRewardAtomically(storageKey, 'drawing', now),
+      redeemRewardAtomically(storageKey, 'drawing', now + 50),
+      redeemRewardAtomically(storageKey, 'music', now + 50),
+    ]);
+    expect(names).toEqual([storageKey, storageKey, storageKey]);
+    expect(JSON.parse(localStorage.getItem(storageKey)!).stars).toBe(5);
+    releaseLock();
+    const [first, second, music] = await pending;
 
     expect(first.ok).toBe(true);
     expect(first.starsAfter).toBe(2);
@@ -121,8 +144,9 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
       stars: number;
       rewardRedemptions: unknown[];
     };
-    expect(saved.stars).toBe(2);
-    expect(saved.rewardRedemptions).toHaveLength(1);
+    expect(music.ok).toBe(true);
+    expect(saved.stars).toBe(0);
+    expect(saved.rewardRedemptions).toHaveLength(2);
   });
 
   it('shows Báo trước khi hết giờ controls, switches defaults to 30s/10s for 1 minute, and supports next activity & voice options', () => {
@@ -281,5 +305,112 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
       screen.getAllByRole('button', { name: /Về Góc của con/i }).length
     ).toBeGreaterThanOrEqual(1);
     expect(screen.queryByRole('button', { name: /Đổi và mở/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps the first visual warning consistent with the live countdown', () => {
+    render(
+      <EntertainmentAppView
+        appId="drawing"
+        isFreeMode={false}
+        expiresAt={Date.now() + 60_000}
+        warningMilestonesSeconds={[30, 10]}
+        onBackToChildHome={vi.fn()}
+      />
+    );
+    act(() => vi.advanceTimersByTime(30_000));
+    act(() => vi.advanceTimersByTime(19_000));
+    expect(screen.getByText('00:11')).toBeInTheDocument();
+    expect(screen.queryByText(/Còn 30 giây để vẽ/)).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /Còn 11 giây/i })).toBeInTheDocument();
+  });
+
+  it('persists a legacy plan date on first read and preserves newer wallet data on old storage events', () => {
+    const key = 'app-cau-vong-demo-state-v3';
+    localStorage.setItem(key, JSON.stringify({ activeMode: 'child', stars: 4 }));
+    render(<App />);
+    const migrated = JSON.parse(localStorage.getItem(key)!);
+    expect(migrated.roadmapStartDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    vi.setSystemTime(new Date('2026-12-15T14:00:00Z'));
+    localStorage.setItem(key, JSON.stringify({ activeMode: 'child', stars: 12 }));
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key, newValue: '{"stars":4}' })));
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
+      roadmapStartDate: migrated.roadmapStartDate,
+      stars: 12,
+    });
+  });
+
+  it('stops a mounted app after early completion in another tab', () => {
+    const props = {
+      appId: 'drawing' as const,
+      isFreeMode: false,
+      expiresAt: Date.now() + 60_000,
+      onBackToChildHome: vi.fn(),
+    };
+    const { rerender } = render(<EntertainmentAppView {...props} />);
+    expect(screen.getByLabelText('Bảng vẽ của con')).toBeInTheDocument();
+    rerender(<EntertainmentAppView {...props} finishedEarly />);
+    expect(screen.queryByLabelText('Bảng vẽ của con')).not.toBeInTheDocument();
+  });
+
+  it('renders saved lines on the live drawing and keeps a line held through expiry', () => {
+    const save = vi.fn();
+    const saved = [
+      {
+        color: '#123456',
+        points: [
+          { x: 10, y: 10 },
+          { x: 20, y: 20 },
+        ],
+      },
+    ];
+    render(
+      <EntertainmentAppView
+        appId="drawing"
+        isFreeMode={false}
+        expiresAt={Date.now() + 60_000}
+        savedDrawingStrokes={saved}
+        onSaveDrawing={save}
+        onBackToChildHome={vi.fn()}
+      />
+    );
+    const board = screen.getByLabelText('Bảng vẽ của con');
+    expect(board.querySelector('[stroke="#123456"]')).toBeInTheDocument();
+    fireEvent.pointerDown(board);
+    fireEvent.pointerMove(board);
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(save).toHaveBeenLastCalledWith(undefined, [saved[0], expect.any(Object)]);
+    expect(
+      screen.getByLabelText('Tranh con vừa vẽ').querySelectorAll('polyline,circle')
+    ).toHaveLength(2);
+  });
+
+  it('honors the chosen destination and shows early completion before the original deadline', () => {
+    const key = 'app-cau-vong-demo-state-v3';
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        activeMode: 'child',
+        stars: 5,
+        rewardConfigs: {
+          ...DEFAULT_REWARD_CONFIGS,
+          drawing: { ...DEFAULT_REWARD_CONFIGS.drawing, nextActivity: 'pick-activity' },
+        },
+      })
+    );
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi và mở' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Con xong rồi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn hoạt động mới' }));
+    expect(screen.getByRole('heading', { name: 'Con muốn chơi nhóm nào?' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dành cho bố mẹ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mở' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quản lý giờ giải trí/ }));
+    expect(screen.getByText('Đã kết thúc sớm')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Khóa bằng sao Vẽ tranh'));
+    fireEvent.click(screen.getByLabelText('Lưu cấu hình Vẽ tranh'));
+    fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
+    expect(screen.getByLabelText('Bảng vẽ của con')).toBeInTheDocument();
   });
 });

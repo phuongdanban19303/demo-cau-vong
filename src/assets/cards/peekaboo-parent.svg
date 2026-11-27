@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Bố mẹ mở khăn chơi ú òa">
+  <rect width="180" height="120" rx="16" fill="#f2f8f5"/>
+  <ellipse cx="90" cy="105" rx="66" ry="5" fill="#deebe5"/>
+  <g stroke="#475864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(84 57) rotate(0) scale(1.5)">
+    <path d="M-25 33q0-20 25-21t25 21" fill="#668ebc"/>
+    <ellipse cy="-1" rx="18" ry="21" fill="#f3c79f"/>
+    <path d="M-18-3q-3-22 17-21 22 0 20 21-8-4-13-14-5 11-24 14Z" fill="#55483d"/>
+    <path d="M-9 0h2m12 0h2m-12 9q5 5 10 0" fill="none"/>
+    </g>
+    <g transform="translate(87 80) rotate(0) scale(1.2)">
+    <path d="M-29-15q12 3 20 0 15-5 29 2l11 36q-12-5-21-1-12 7-23 1l-18 2Z" fill="#ab9fcd"/>
+    <path d="m-20 17 4-20m16 16 3-15m13 16-4-16" stroke="#81759d" fill="none"/>
+    </g>
+    <g transform="translate(47 73) rotate(-16) scale(0.45)">
+    <path d="M-14 17c-4-4-12-14-10-17 2-3 5-2 8 1l5 5-5-26c-1-5 5-7 7-2l5 17-2-26c0-5 6-6 7 0l3 23 2-22c1-4 6-4 6 1L9-7l4-12c2-4 6-3 5 2L15 5c-1 10-6 17-12 21H-4Z" fill="#fac6a5"/>
+    </g>
+    <g transform="translate(127 70) rotate(26) scale(0.45)">
+    <path d="M-14 17c-4-4-12-14-10-17 2-3 5-2 8 1l5 5-5-26c-1-5 5-7 7-2l5 17-2-26c0-5 6-6 7 0l3 23 2-22c1-4 6-4 6 1L9-7l4-12c2-4 6-3 5 2L15 5c-1 10-6 17-12 21H-4Z" fill="#fac6a5"/>
+    </g>
+  </g>
+</svg>

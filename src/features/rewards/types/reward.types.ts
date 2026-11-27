@@ -53,6 +53,7 @@ export interface RewardRedemptionRecord {
   durationMinutes: number;
   grantedAt: number;
   expiresAt: number;
+  finishedAt?: number;
 }
 
 export type StarTransactionKind = 'activity' | 'demo' | 'reward';

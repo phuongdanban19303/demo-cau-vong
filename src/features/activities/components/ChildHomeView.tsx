@@ -19,6 +19,8 @@ export interface ChildTodaySlotItem {
 }
 
 export interface ChildHomeViewProps {
+  initiallyExplore?: boolean;
+  onCloseExplorer?: () => void;
   todayActivities: Array<{ activity: ActivityDefinition; taskId?: string }>;
   todaySlotSchedule?: ChildTodaySlotItem[];
   isFallbackSuggestions: boolean;
@@ -32,6 +34,8 @@ export interface ChildHomeViewProps {
 }
 
 export function ChildHomeView({
+  initiallyExplore = false,
+  onCloseExplorer,
   todayActivities,
   todaySlotSchedule = [],
   isFallbackSuggestions,
@@ -43,7 +47,7 @@ export function ChildHomeView({
   onResumePausedSession,
   onRequestParentMode,
 }: ChildHomeViewProps) {
-  const [showExplorer, setShowExplorer] = useState(false);
+  const [showExplorer, setShowExplorer] = useState(initiallyExplore);
   const [expandedGroupId, setExpandedGroupId] = useState<SkillGroupId | null>(null);
   const [interactiveGroupId, setInteractiveGroupId] = useState<SkillGroupId>('comm-language');
 
@@ -131,6 +135,7 @@ export function ChildHomeView({
                   setExpandedGroupId(null);
                 } else {
                   setShowExplorer(false);
+                  onCloseExplorer?.();
                 }
               }}
             >

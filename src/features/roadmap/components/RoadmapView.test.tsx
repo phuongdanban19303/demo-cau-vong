@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { generateTimetable } from '../data/roadmaps.data';
+import { generateTimetable, getTodayDayIndex } from '../data/roadmaps.data';
 import { RoadmapView } from './RoadmapView';
 
 describe('RoadmapView', () => {
@@ -160,11 +160,16 @@ describe('RoadmapView', () => {
       />
     );
 
-    fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho hôm nay/i), {
+    fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho tuần/i), {
       target: { value: 'self-care-shoes' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Thêm vào hôm nay/i }));
-    expect(onScheduleToday).toHaveBeenCalledWith('self-care-shoes', 'morning');
+    expect(onScheduleToday).toHaveBeenCalledWith(
+      'self-care-shoes',
+      'morning',
+      getTodayDayIndex(),
+      1
+    );
   });
 
   it('highlights today column, displays daily fixed routines, supports drag-and-drop rescheduling, deletion, and adaptive pace adjustment', () => {

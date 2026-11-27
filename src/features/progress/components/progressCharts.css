@@ -1,0 +1,50 @@
+.progress-period-chart {
+  display: flex;
+  gap: 0.2rem;
+  margin-top: 0.75rem;
+}
+
+.progress-period-column {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.progress-period-column:focus-visible,
+.progress-period-column:hover {
+  background: var(--bg-subtle);
+}
+
+.progress-period-bars {
+  display: flex;
+  height: 6rem;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.progress-period-bars > span {
+  width: min(35%, 1rem);
+  border-radius: 3px 3px 0 0;
+}
+
+.progress-log-bar {
+  background: #047857;
+}
+
+.progress-game-bar {
+  background: #0369a1;
+}
+
+.progress-period-detail {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}

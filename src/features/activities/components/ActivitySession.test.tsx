@@ -88,7 +88,7 @@ describe('ActivitySession - Con muốn chơi gì?', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Con chỉ \/ nói ngoài màn hình/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con chỉ vào đồ thật/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Quả bóng/i }));
     fireEvent.click(screen.getByRole('button', { name: /Chỉ đồ thật/i }));

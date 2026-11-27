@@ -1,10 +1,10 @@
 import { ArrowLeftRight, CheckCircle2 } from 'lucide-react';
-import { CARD_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Button } from '@/components/ui';
-import type { ActivityCardOption, TurnActor } from '../types/activity.types';
+import type { ActivityCardOption, ActivityDefinition, TurnActor } from '../types/activity.types';
 
 export interface TurnTakingChildStageProps {
   prompt: string;
+  instructions: NonNullable<ActivityDefinition['turnInstructions']>;
   currentTurn: TurnActor;
   options: ActivityCardOption[];
   onSwitchTurn: () => void;
@@ -13,6 +13,7 @@ export interface TurnTakingChildStageProps {
 
 export function TurnTakingChildStage({
   prompt,
+  instructions,
   currentTurn,
   options,
   onSwitchTurn,
@@ -37,9 +38,9 @@ export function TurnTakingChildStage({
       </div>
 
       <div className="turn-ball-cue">
-        <img src={CARD_ILLUSTRATIONS.ball} alt="Quả bóng mềm" className="turn-ball-cue__img" />
+        <img src={instructions.image} alt={instructions.object} className="turn-ball-cue__img" />
         <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-          Hai người lăn bóng thật cho nhau rồi bấm Đổi lượt
+          {instructions.cue}
         </span>
       </div>
 

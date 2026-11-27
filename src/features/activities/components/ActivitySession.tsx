@@ -11,7 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { APP_ILLUSTRATIONS, CARD_ILLUSTRATIONS } from '@/assets/illustrations';
+import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card } from '@/components/ui';
 import {
   type ActivitySpeechEvent,
@@ -26,12 +26,12 @@ import {
   formatMatchPairSummary,
   formatMotorFineSummary,
   formatMotorGrossSummary,
+  formatObservedAction,
   formatStepSequenceSummary,
   formatTurnTakingSummary,
   getSkillGroupById,
   MODALITY_OPTIONS,
   SUPPORT_LEVEL_OPTIONS,
-  TURN_OBSERVATION_SUGGESTIONS,
 } from '../data/activities.data';
 import type {
   ActivityDefinition,
@@ -101,11 +101,25 @@ export function ActivitySession({
   const isMatchPair = activity.kind === 'match-pair';
   const isRealWorldGuide = activity.kind === 'real-world-guide';
   const isTurnTaking = activity.kind === 'turn-taking';
+  const turn = activity.turnInstructions;
+  const isGreeting = activity.id === 'comm-greet-wave';
+  const ballAction = activity.ballAction ?? 'lăn';
+  const modalityOptions = isGreeting
+    ? [MODALITY_OPTIONS[0]!, { value: 'gesture' as const, label: 'Vẫy tay' }, MODALITY_OPTIONS[2]!]
+    : MODALITY_OPTIONS;
+  const ballOutcomeOptions =
+    ballAction === 'lăn'
+      ? BALL_OUTCOME_OPTIONS
+      : [
+          { value: 'rolled-towards' as const, label: 'Bóng được ném về phía rổ' },
+          { value: 'reached-basket' as const, label: 'Bóng vào rổ' },
+        ];
   const hasSubSteps = Boolean(activity.subSteps && activity.subSteps.length >= 2);
   const isFineMotor = activity.id === 'motor-fine-sticker';
   const defaultTargetId = activity.options[0]?.id;
 
   const [phase, setPhase] = useState<SessionPhase>(initialSnapshot?.phase ?? 'prep');
+  const [finishedAt, setFinishedAt] = useState(initialSnapshot?.finishedAt);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [selectedOptionId, setSelectedOptionId] = useState<string | undefined>(
     initialSnapshot?.selectedOptionId ?? (isMatchPair ? defaultTargetId : undefined)
@@ -156,6 +170,7 @@ export function ActivitySession({
       mode,
       taskId,
       phase,
+      finishedAt,
       selectedOptionId,
       modality,
       playMode,
@@ -178,6 +193,7 @@ export function ActivitySession({
     mode,
     taskId,
     phase,
+    finishedAt,
     selectedOptionId,
     modality,
     playMode,
@@ -255,20 +271,41 @@ export function ActivitySession({
     ? deriveOverallStepSupportLevel(stepSummaries.map((s) => s.supportLevel))
     : supportLevel;
 
-  const summaryPreview = isTurnTaking
-    ? formatTurnTakingSummary(supportLevel, note)
-    : isFineMotor
-      ? formatMotorFineSummary(
-          stepSupportLevels.peel ?? 'independent',
-          stepSupportLevels.place ?? 'independent'
-        )
-      : stepSummaries
-        ? formatStepSequenceSummary(activity.title, stepSummaries)
-        : activity.supportsBallOutcome
-          ? formatMotorGrossSummary(ballOutcome, supportLevel)
-          : isMatchPair
-            ? formatMatchPairSummary(selectedOption, playMode, supportLevel, retryCount)
-            : formatCommunicationSummary(selectedOption, modality, supportLevel);
+  function summarizeObservation(): string {
+    if (turn) return formatTurnTakingSummary(supportLevel, note, activity.title, turn.action);
+    if (isFineMotor)
+      return formatMotorFineSummary(stepSupportLevels.peel!, stepSupportLevels.place!);
+    if (stepSummaries) return formatStepSequenceSummary(activity.title, stepSummaries);
+    if (activity.supportsBallOutcome)
+      return formatMotorGrossSummary(ballOutcome, supportLevel, ballAction);
+    if (isMatchPair)
+      return formatMatchPairSummary(selectedOption, playMode, supportLevel, retryCount);
+    if (isRealWorldGuide)
+      return formatObservedAction(activity.title.toLocaleLowerCase('vi'), supportLevel);
+    if (isGreeting) {
+      const actions: Record<CommunicationModality, string> = {
+        gesture: 'vẫy tay chào',
+        spoken: 'nói lời chào',
+        'point-real': 'chào bố mẹ bằng cử chỉ',
+        'touch-card': selectedOption ? `chạm thẻ “${selectedOption.label}”` : 'chọn cách chào',
+      };
+      return formatObservedAction(actions[modality], supportLevel);
+    }
+    return formatCommunicationSummary(selectedOption, modality, supportLevel);
+  }
+
+  const summaryPreview = summarizeObservation();
+  const confirmation = isTurnTaking
+    ? 'quan sát con tham gia trao lượt'
+    : isRealWorldGuide
+      ? 'quan sát con thực hành ngoài đời'
+      : isGreeting
+        ? 'quan sát lời chào hoặc cử chỉ'
+        : isMatchPair
+          ? playMode === 'real-objects'
+            ? 'quan sát con ghép đôi tất thật'
+            : 'quan sát con ghép thẻ trên màn hình'
+          : 'đưa món đồ thật cho con';
 
   const handleToggleSound = () => {
     const nextEnabled = !soundEnabled;
@@ -391,14 +428,28 @@ export function ActivitySession({
     speakCase({ type: 'match-switch-target', targetLabel: nextTarget.label });
   };
 
-  const handleOffScreenChoice = () => {
-    setModality('point-real');
+  const openParentLog = () => {
+    setFinishedAt((previous) => previous ?? new Date().toISOString());
+    setPhase('parent-log');
+  };
+
+  const handleOffScreenChoice = (observedModality: CommunicationModality) => {
+    const observedOption = isGreeting
+      ? observedModality === 'gesture'
+        ? 'wave-hand'
+        : 'say-hello'
+      : undefined;
+    setSelectedOptionId(observedOption);
+    setModality(observedModality);
     setSupportLevel('independent');
     speakCase({ type: 'choice-offscreen' });
     if (isChildOnlyMode) {
-      finishChildOutcome('finished', true);
+      finishChildOutcome('finished', true, {
+        modality: observedModality,
+        selectedOptionId: observedOption,
+      });
     } else {
-      setPhase('parent-log');
+      openParentLog();
     }
   };
 
@@ -406,7 +457,11 @@ export function ActivitySession({
     setPlayMode('real-objects');
     setSupportLevel('independent');
     setIsSaved(false);
-    setPhase('parent-log');
+    if (isChildOnlyMode) {
+      finishChildOutcome('finished', true, { playMode: 'real-objects' });
+    } else {
+      openParentLog();
+    }
     speakCase({ type: 'start-real-objects' });
   };
 
@@ -422,7 +477,13 @@ export function ActivitySession({
     setIsSaved(false);
   };
 
-  const finishChildOutcome = (outcomeStatus: 'finished' | 'stopped-early', skipSpeech = false) => {
+  const finishChildOutcome = (
+    outcomeStatus: 'finished' | 'stopped-early',
+    skipSpeech = false,
+    observation?: Partial<
+      Pick<PendingActivitySession, 'modality' | 'playMode' | 'selectedOptionId'>
+    >
+  ) => {
     if (onFinishChildSession) {
       const stoppedStep =
         outcomeStatus === 'stopped-early' && activity.guideSteps
@@ -436,6 +497,8 @@ export function ActivitySession({
         groupId: activity.groupId,
         groupTitle: group?.title ?? 'Kỹ năng tại nhà',
         taskId,
+        source,
+        supportLevel: outcomeStatus === 'stopped-early' ? 'not-done' : effectiveSupportLevel,
         finishedAt: new Date().toISOString(),
         outcomeStatus,
         stoppedStepLabel: stoppedStep,
@@ -446,6 +509,7 @@ export function ActivitySession({
         stepSupportLevels: hasSubSteps ? stepSupportLevels : undefined,
         ballOutcome: activity.supportsBallOutcome ? ballOutcome : undefined,
         note: note.trim() ? note.trim() : undefined,
+        ...observation,
       });
     }
     setChildOutcomeStatus(outcomeStatus);
@@ -463,7 +527,7 @@ export function ActivitySession({
     if (isChildOnlyMode) {
       finishChildOutcome('finished');
     } else {
-      setPhase('parent-log');
+      openParentLog();
       speakCase({
         type: 'complete-child',
         isChildOnlyMode: false,
@@ -480,7 +544,7 @@ export function ActivitySession({
     if (!hasSubSteps) {
       handleMarkWholeSessionNotDone();
     }
-    setPhase('parent-log');
+    openParentLog();
     speakCase({
       type: 'complete-child',
       isChildOnlyMode: false,
@@ -489,6 +553,7 @@ export function ActivitySession({
   };
 
   const handleSave = () => {
+    const confirmedAt = new Date().toISOString();
     const log: ActivitySessionLog = {
       id: sessionId,
       activityId: activity.id,
@@ -498,7 +563,8 @@ export function ActivitySession({
       groupTitle: group?.title ?? 'Kỹ năng tại nhà',
       source,
       taskId,
-      completedAt: new Date().toISOString(),
+      completedAt: finishedAt ?? confirmedAt,
+      confirmedAt,
       supportLevel: effectiveSupportLevel,
       summaryText: summaryPreview,
       selectedOptionId,
@@ -659,20 +725,16 @@ export function ActivitySession({
               >
                 {isRealWorldGuide
                   ? 'Hình minh họa đồ dùng & thao tác:'
-                  : isTurnTaking
-                    ? 'Quả bóng mềm và hai thẻ lượt:'
+                  : turn
+                    ? `${turn.object} và hai thẻ lượt:`
                     : 'Hai thẻ hình sẽ hiển thị cho con:'}
               </div>
-              {isTurnTaking ? (
+              {turn ? (
                 <div className="turn-prep-row">
                   <div className="activity-card activity-card--preview">
-                    <img
-                      src={CARD_ILLUSTRATIONS.ball}
-                      alt="Quả bóng mềm"
-                      className="activity-card__img"
-                    />
+                    <img src={turn.image} alt={turn.object} className="activity-card__img" />
                     <span className="activity-card__label" style={{ fontSize: '0.95rem' }}>
-                      Bóng mềm
+                      {turn.object}
                     </span>
                   </div>
                   {previewItems.map((item) => (
@@ -853,9 +915,10 @@ export function ActivitySession({
           </div>
         </div>
 
-        {isTurnTaking ? (
+        {turn ? (
           <TurnTakingChildStage
             prompt={activity.childPrompt}
+            instructions={turn}
             currentTurn={currentTurn}
             options={activity.options}
             onSwitchTurn={handleSwitchTurn}
@@ -884,9 +947,7 @@ export function ActivitySession({
             onSelectOption={handleSelectMatchOption}
             onSwapPositions={() => setIsSwapped((prev) => !prev)}
             onSwitchTarget={handleSwitchTarget}
-            onSwitchToRealObjects={
-              isChildOnlyMode ? handleCompleteChildStage : handleStartRealObjects
-            }
+            onSwitchToRealObjects={handleStartRealObjects}
             onContinueToParent={handleCompleteChildStage}
           />
         ) : (
@@ -935,10 +996,16 @@ export function ActivitySession({
               <span
                 style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}
               >
-                Con chỉ đồ thật hoặc nói ngoài màn hình?
+                Con vừa làm gì ngoài màn hình?
               </span>
-              <Button variant="secondary" onClick={handleOffScreenChoice}>
-                Con chỉ / nói ngoài màn hình → Ghi nhận
+              <Button
+                variant="secondary"
+                onClick={() => handleOffScreenChoice(isGreeting ? 'gesture' : 'point-real')}
+              >
+                {isGreeting ? 'Con chào bằng cử chỉ' : 'Con chỉ vào đồ thật'} → Ghi nhận
+              </Button>
+              <Button variant="secondary" onClick={() => handleOffScreenChoice('spoken')}>
+                Con nói ngoài màn hình → Ghi nhận
               </Button>
             </div>
           </>
@@ -1015,29 +1082,21 @@ export function ActivitySession({
             }}
           >
             <CheckCircle2 size={16} aria-hidden="true" />
-            {isTurnTaking
-              ? parentConfirmed
-                ? 'Đã quan sát con tham gia trao lượt'
-                : 'Xác nhận đã quan sát con tham gia trao lượt'
-              : isRealWorldGuide
-                ? parentConfirmed
-                  ? 'Đã quan sát con thực hành ngoài đời'
-                  : 'Xác nhận đã quan sát con thực hành ngoài đời'
-                : isMatchPair
-                  ? parentConfirmed
-                    ? 'Đã quan sát con ghép đôi tất thật'
-                    : 'Xác nhận đã quan sát con ghép đôi tất thật'
-                  : parentConfirmed
-                    ? 'Đã đưa món đồ thật cho con'
-                    : 'Xác nhận đã đưa món đồ thật cho con'}
+            {parentConfirmed ? 'Đã' : 'Xác nhận đã'} {confirmation}
           </Button>
         </div>
 
         {activity.supportsBallOutcome ? (
           <div className="activity-log-field">
-            <span className="activity-log-field__label">1. Kết quả lăn bóng quan sát được</span>
-            <div className="pill-group" role="group" aria-label="Kết quả lăn bóng quan sát được">
-              {BALL_OUTCOME_OPTIONS.map((opt) => {
+            <span className="activity-log-field__label">
+              1. Kết quả {ballAction} bóng quan sát được
+            </span>
+            <div
+              className="pill-group"
+              role="group"
+              aria-label={`Kết quả ${ballAction} bóng quan sát được`}
+            >
+              {ballOutcomeOptions.map((opt) => {
                 const active = ballOutcome === opt.value;
                 return (
                   <button
@@ -1061,7 +1120,11 @@ export function ActivitySession({
         {activity.options.length > 0 && !isTurnTaking ? (
           <div className="activity-log-field">
             <span className="activity-log-field__label">
-              {isMatchPair ? '1. Đôi tất đã ghép' : '1. Món con đã chọn'}
+              {isMatchPair
+                ? '1. Đôi tất đã ghép'
+                : isGreeting
+                  ? '1. Cách chào đã chọn'
+                  : '1. Món con đã chọn'}
             </span>
             <div className="pill-group" role="group" aria-label="Chọn nội dung thực hành">
               {activity.options.map((opt) => {
@@ -1089,7 +1152,7 @@ export function ActivitySession({
           <div className="activity-log-field">
             <span className="activity-log-field__label">2. Cách con bày tỏ</span>
             <div className="pill-group" role="group" aria-label="Cách con bày tỏ">
-              {MODALITY_OPTIONS.map((opt) => {
+              {modalityOptions.map((opt) => {
                 const active = modality === opt.value;
                 return (
                   <button
@@ -1193,7 +1256,7 @@ export function ActivitySession({
           </label>
           {isTurnTaking ? (
             <div className="pill-group" role="group" aria-label="Gợi ý câu quan sát">
-              {TURN_OBSERVATION_SUGGESTIONS.map((suggestion) => (
+              {turn?.observations.map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
@@ -1213,9 +1276,7 @@ export function ActivitySession({
             type="text"
             className="activity-note-input"
             placeholder={
-              isTurnTaking
-                ? 'Ví dụ: Con lăn bóng lại cho mẹ sau một lần nhắc'
-                : 'Ví dụ: Con hào hứng tham gia cùng bố mẹ'
+              turn ? `Ví dụ: ${turn.observations[0]}` : 'Ví dụ: Con hào hứng tham gia cùng bố mẹ'
             }
             value={note}
             onChange={(e) => {

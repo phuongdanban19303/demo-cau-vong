@@ -67,12 +67,8 @@ Hệ thống quản lý danh mục 5 nhóm biểu hiện thực tế mà phụ h
 
 ### Giai đoạn 4: Đánh giá Tiến bộ bằng Biểu đồ & Báo cáo Tổng quan (Step 4)
 
-- **Theo dõi theo chu kỳ**: Bộ lọc chuyển đổi **Tuần / Tháng / Năm** với:
-  - **KPI Cards có Icon & Con số nổi bật**: Tỷ lệ duy trì (%), Số phiên đồng hành, Tăng tương tác (+%), Giảm Meltdown (-%), Tổng sao tích lũy.
-  - **Biểu đồ Xu hướng (SVG Trend Chart)**: Đường biểu diễn song song mức tăng kỹ năng tương tác và mức giảm hành vi thách thức qua các mốc (T2–CN / Tuần 1–4 / T1–T12).
-  - **Biểu đồ So sánh Trước vs. Sau (SVG Grouped Bar Chart)**: So sánh điểm từng nhóm vấn đề đã chọn kèm con số % cải thiện rõ ràng.
-- **Đánh giá Tổng quan Kết thúc Lộ trình**:
-  - Nhận xét trực quan ngắn gọn (badge + con số + điểm nổi bật) về **tác dụng cho trẻ**, **lợi ích cho phụ huynh**, và **gợi ý chặng tiếp theo**.
+- Tuần, tháng và năm dùng ngày lịch trên thiết bị. Hiển thị tỉ lệ bài đã hoàn thành trong kỳ, số buổi ghi nhận, số lượt trả lời đúng và số sao hiện có.
+- Biểu đồ hiển thị số buổi và lượt chơi theo thời gian. Phụ huynh xem các mức hỗ trợ và số bước độc lập theo từng nhóm kỹ năng. Áp dụng [quy tắc tính tiến bộ](./tien-do-dong-theo-nhat-ky.md).
 
 ---
 
@@ -95,8 +91,8 @@ Hệ thống quản lý danh mục 5 nhóm biểu hiện thực tế mà phụ h
 
 ### AC-4: Đánh giá Tiến bộ (Biểu đồ & Con số)
 
-- **Given** người dùng ở Bước 4, **When** chuyển đổi bộ lọc **Tuần / Tháng / Năm**, **Then** các KPI con số và **Biểu đồ Xu hướng SVG** cập nhật tương ứng theo khung thời gian.
-- **Given** người dùng xem mục Tổng kết Lộ trình, **When** kiểm tra **Biểu đồ So sánh Trước vs. Sau**, **Then** hiển thị trực quan cột điểm Trước/Sau, mức tăng trưởng (`+... điểm`) và nhận xét lợi ích tổng thể.
+- Khi đổi chu kỳ, số nhiệm vụ và biểu đồ hoạt động cập nhật theo các ngày nằm trong kỳ. Nhật ký và lượt chơi ngoài lịch không làm tăng tỉ lệ hoàn thành lịch.
+- Khi chọn một nhóm kỹ năng, phụ huynh thấy số buổi từng mức hỗ trợ và những bước con tự làm đã được ghi nhận.
 
 ---
 

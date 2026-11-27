@@ -1,3 +1,4 @@
+import { withStorageLock } from '@/services/storageLock';
 import {
   getRewardAppById,
   normalizeRewardConfigs,
@@ -247,36 +248,18 @@ export function applyRewardRedemptionToState<T extends RewardsPersistedShape>(
 export function redeemRewardAtomically(
   storageKey: string,
   appId: RewardAppId,
-  nowMs: number = Date.now(),
-  fallbackState?: RewardsPersistedShape
-): RedeemResult {
-  let latest: RewardsPersistedShape = fallbackState ?? { stars: 0 };
-  try {
+  nowMs?: number,
+  fallbackState?: RewardsPersistedShape,
+  onCommitted?: (result: RedeemResult) => void
+): Promise<RedeemResult> {
+  return withStorageLock(storageKey, () => {
     const raw = localStorage.getItem(storageKey);
-    if (raw) {
-      latest = JSON.parse(raw) as RewardsPersistedShape;
-    }
-  } catch {
-    // Use fallback if storage read fails.
-  }
-
-  const outcome = applyRewardRedemptionToState(latest, appId, nowMs);
-  if (outcome.ok && !outcome.alreadyActive) {
-    try {
+    const latest: RewardsPersistedShape = raw ? JSON.parse(raw) : (fallbackState ?? { stars: 0 });
+    const outcome = applyRewardRedemptionToState(latest, appId, nowMs ?? Date.now());
+    if (outcome.ok && !outcome.alreadyActive) {
       localStorage.setItem(storageKey, JSON.stringify(outcome.state));
-    } catch {
-      // Ignore quota errors in restricted environments.
     }
-  }
-
-  return {
-    ok: outcome.ok,
-    reason: outcome.reason,
-    neededStars: outcome.neededStars,
-    alreadyActive: outcome.alreadyActive,
-    starsBefore: outcome.starsBefore,
-    starsAfter: outcome.starsAfter,
-    grant: outcome.grant,
-    nextState: outcome.state,
-  };
+    onCommitted?.(outcome);
+    return outcome;
+  });
 }

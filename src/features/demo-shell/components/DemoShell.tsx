@@ -35,6 +35,8 @@ import {
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
   generateTimetable,
+  getRoadmapStartDate,
+  getRoadmapWeek,
   getTodayDayIndex,
   moveTaskInList,
   RoadmapView,
@@ -68,6 +70,7 @@ import {
 } from '@/features/kid-games';
 import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
 import { RoleGate } from './RoleGate';
+import { withStorageLock } from '@/services/storageLock';
 
 type DemoStep = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -77,6 +80,7 @@ interface DemoState {
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
   duration: RoadmapDuration;
+  roadmapStartDate: string;
   tasks: TimetableTask[];
   stars: number;
   activityLogs: ActivitySessionLog[];
@@ -84,6 +88,7 @@ interface DemoState {
   pausedChildSession: InProgressSessionSnapshot | null;
   rewardConfigs: Record<RewardAppId, RewardAppConfig>;
   activeRewardGrants: Partial<Record<RewardAppId, ActiveRewardGrant>>;
+  freeDrawing?: { dataUrl?: string; strokes: DrawingStroke[] };
   rewardRedemptions: RewardRedemptionRecord[];
   starTransactions: StarTransaction[];
 }
@@ -107,6 +112,7 @@ function createInitialState(): DemoState {
     selectedProblems: defaultProblems,
     viewedMaterialIds: [],
     duration: '1m',
+    roadmapStartDate: getRoadmapStartDate(),
     tasks: generateTimetable(['communication'], '1m'),
     stars: 0,
     activityLogs: [],
@@ -119,47 +125,61 @@ function createInitialState(): DemoState {
   };
 }
 
-function loadSavedState(): DemoState {
+function loadSavedState(migrateWithAnchor?: string): DemoState {
   const fallback = createInitialState();
+  let parsed: Partial<DemoState>;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return fallback;
     }
-    const parsed = JSON.parse(raw) as Partial<DemoState>;
-    return {
-      activeMode:
-        parsed.activeMode === 'child' || parsed.activeMode === 'parent' ? parsed.activeMode : null,
-      step:
-        parsed.step === 1 ||
-        parsed.step === 2 ||
-        parsed.step === 3 ||
-        parsed.step === 4 ||
-        parsed.step === 5 ||
-        parsed.step === 6
-          ? parsed.step
-          : fallback.step,
-      selectedProblems: Array.isArray(parsed.selectedProblems)
-        ? parsed.selectedProblems
-        : fallback.selectedProblems,
-      viewedMaterialIds: Array.isArray(parsed.viewedMaterialIds) ? parsed.viewedMaterialIds : [],
-      duration:
-        parsed.duration === '1w' || parsed.duration === '1m' || parsed.duration === '2m'
-          ? parsed.duration
-          : fallback.duration,
-      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : fallback.tasks,
-      stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
-      activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
-      pendingSessions: Array.isArray(parsed.pendingSessions) ? parsed.pendingSessions : [],
-      pausedChildSession: parsed.pausedChildSession ?? null,
-      rewardConfigs: normalizeRewardConfigs(parsed.rewardConfigs),
-      activeRewardGrants: parsed.activeRewardGrants ?? {},
-      rewardRedemptions: Array.isArray(parsed.rewardRedemptions) ? parsed.rewardRedemptions : [],
-      starTransactions: Array.isArray(parsed.starTransactions) ? parsed.starTransactions : [],
-    };
+    parsed = JSON.parse(raw) as Partial<DemoState>;
+    if (!parsed || typeof parsed !== 'object') return fallback;
   } catch {
     return fallback;
   }
+  const hasAnchor =
+    typeof parsed.roadmapStartDate === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(parsed.roadmapStartDate) &&
+    Number.isFinite(Date.parse(parsed.roadmapStartDate));
+  const roadmapStartDate = hasAnchor
+    ? parsed.roadmapStartDate!
+    : (migrateWithAnchor ?? fallback.roadmapStartDate);
+  if (!hasAnchor && migrateWithAnchor) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...parsed, roadmapStartDate }));
+  }
+  return {
+    activeMode:
+      parsed.activeMode === 'child' || parsed.activeMode === 'parent' ? parsed.activeMode : null,
+    step:
+      parsed.step === 1 ||
+      parsed.step === 2 ||
+      parsed.step === 3 ||
+      parsed.step === 4 ||
+      parsed.step === 5 ||
+      parsed.step === 6
+        ? parsed.step
+        : fallback.step,
+    selectedProblems: Array.isArray(parsed.selectedProblems)
+      ? parsed.selectedProblems
+      : fallback.selectedProblems,
+    viewedMaterialIds: Array.isArray(parsed.viewedMaterialIds) ? parsed.viewedMaterialIds : [],
+    duration:
+      parsed.duration === '1w' || parsed.duration === '1m' || parsed.duration === '2m'
+        ? parsed.duration
+        : fallback.duration,
+    tasks: Array.isArray(parsed.tasks) ? parsed.tasks : fallback.tasks,
+    roadmapStartDate,
+    stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
+    activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
+    pendingSessions: Array.isArray(parsed.pendingSessions) ? parsed.pendingSessions : [],
+    pausedChildSession: parsed.pausedChildSession ?? null,
+    rewardConfigs: normalizeRewardConfigs(parsed.rewardConfigs),
+    activeRewardGrants: parsed.activeRewardGrants ?? {},
+    freeDrawing: parsed.freeDrawing,
+    rewardRedemptions: Array.isArray(parsed.rewardRedemptions) ? parsed.rewardRedemptions : [],
+    starTransactions: Array.isArray(parsed.starTransactions) ? parsed.starTransactions : [],
+  };
 }
 
 const MENU_TABS: Array<{ step: 1 | 2 | 3 | 4; label: string; icon: typeof ClipboardCheck }> = [
@@ -176,28 +196,55 @@ const FALLBACK_CHILD_ACTIVITY_IDS = [
 ] as const;
 
 export function DemoShell() {
-  const [state, setState] = useState<DemoState>(loadSavedState);
+  const [state, displayState] = useState<DemoState>(loadSavedState);
+  const knownAnchor = useRef(state.roadmapStartDate);
+  const [storageFailed, setStorageFailed] = useState(false);
+  const [openChildExplorer, setOpenChildExplorer] = useState(false);
+  const setState = useCallback((update: DemoState | ((previous: DemoState) => DemoState)) => {
+    void withStorageLock(STORAGE_KEY, () => {
+      const latest = loadSavedState(knownAnchor.current);
+      const next = typeof update === 'function' ? update(latest) : update;
+      if (latest !== next) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        knownAnchor.current = next.roadmapStartDate;
+        displayState(next);
+      }
+    }).catch(() => setStorageFailed(true));
+  }, []);
   const [activeSession, setActiveSession] = useState<ActiveSessionState | null>(null);
   const [activeRewardAppId, setActiveRewardAppId] = useState<RewardAppId | null>(null);
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
   const [parentGateOpen, setParentGateOpen] = useState(false);
   const latestSnapshotRef = useRef<InProgressSessionSnapshot | null>(null);
+  const [calendarDay, setCalendarDay] = useState(() => new Date().toDateString());
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors in restricted browser environments.
-    }
-  }, [state]);
+    const refreshDay = () => setCalendarDay(new Date().toDateString());
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = window.setTimeout(refreshDay, midnight.getTime() - now.getTime());
+    window.addEventListener('focus', refreshDay);
+    document.addEventListener('visibilitychange', refreshDay);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', refreshDay);
+      document.removeEventListener('visibilitychange', refreshDay);
+    };
+  }, [calendarDay]);
 
   useEffect(() => {
+    const refresh = () => {
+      void withStorageLock(STORAGE_KEY, () => {
+        const latest = loadSavedState(knownAnchor.current);
+        knownAnchor.current = latest.roadmapStartDate;
+        displayState(latest);
+      }).catch(() => setStorageFailed(true));
+    };
     const handleStorageSync = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) {
-        setState(loadSavedState());
-      }
+      if (event.key === STORAGE_KEY || event.key === null) refresh();
     };
     window.addEventListener('storage', handleStorageSync);
+    refresh();
     return () => window.removeEventListener('storage', handleStorageSync);
   }, []);
 
@@ -208,7 +255,10 @@ export function DemoShell() {
   const completedTasksCount = activeTasks.filter((t) => t.completed).length;
 
   const todayDayIndex = getTodayDayIndex();
-  const todayTasks = activeTasks.filter((t) => t.weekNumber === 1 && t.dayIndex === todayDayIndex);
+  const currentWeek = getRoadmapWeek(state.roadmapStartDate);
+  const todayTasks = activeTasks.filter(
+    (t) => t.weekNumber === currentWeek && t.dayIndex === todayDayIndex
+  );
 
   const scheduledTodayActivities: Array<{ activity: ActivityDefinition; taskId?: string }> = [];
   const seenActivityIds = new Set<string>();
@@ -255,9 +305,15 @@ export function DemoShell() {
     };
   });
 
-  const handleSnapshotChange = useCallback((snapshot: InProgressSessionSnapshot) => {
-    latestSnapshotRef.current = snapshot;
-  }, []);
+  const handleSnapshotChange = useCallback(
+    (snapshot: InProgressSessionSnapshot) => {
+      latestSnapshotRef.current = snapshot;
+      if (snapshot.phase !== 'child-done') {
+        setState((prev) => ({ ...prev, pausedChildSession: snapshot }));
+      }
+    },
+    [setState]
+  );
 
   const startActivitySession = (
     activityId: string,
@@ -288,7 +344,6 @@ export function DemoShell() {
         snapshot.phase === 'resting' || snapshot.phase === 'child-done' ? 'child' : snapshot.phase,
     };
     latestSnapshotRef.current = resumeSnapshot;
-    setState((prev) => ({ ...prev, pausedChildSession: null }));
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
     setActiveSession({
@@ -320,14 +375,17 @@ export function DemoShell() {
     const snapshot: InProgressSessionSnapshot = {
       sessionId: pending.id,
       activityId: pending.activityId,
-      source: 'skills',
+      source: pending.source ?? (pending.taskId ? 'roadmap' : 'child-home'),
       mode: 'parent',
       taskId: pending.taskId,
       phase: 'parent-log',
+      finishedAt: pending.finishedAt,
       selectedOptionId: pending.selectedOptionId,
       modality: pending.modality ?? 'touch-card',
       playMode: pending.playMode ?? 'screen',
-      supportLevel: pending.outcomeStatus === 'stopped-early' ? 'prompted' : 'independent',
+      supportLevel:
+        pending.supportLevel ??
+        (pending.outcomeStatus === 'stopped-early' ? 'prompted' : 'independent'),
       stepSupportLevels: pending.stepSupportLevels ?? {},
       guideStepIndex: 0,
       currentTurn: 'child',
@@ -342,7 +400,7 @@ export function DemoShell() {
     setActiveSession({
       activityId: pending.activityId,
       sessionId: pending.id,
-      source: 'skills',
+      source: snapshot.source,
       mode: 'parent',
       taskId: pending.taskId,
       initialSnapshot: snapshot,
@@ -371,6 +429,7 @@ export function DemoShell() {
   };
 
   const handleSwitchToChildMode = () => {
+    setOpenChildExplorer(false);
     setActiveSession(null);
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
@@ -425,7 +484,12 @@ export function DemoShell() {
     });
   };
 
-  const handleScheduleToday = (activityId: string, slot: TimeSlot, customDayIndex?: number) => {
+  const handleScheduleToday = (
+    activityId: string,
+    slot: TimeSlot,
+    dayIndex: number,
+    weekNumber: number
+  ) => {
     const activity = getActivityById(activityId);
     if (!activity) {
       return;
@@ -435,8 +499,8 @@ export function DemoShell() {
       problemId: 'communication',
       materialId: '',
       activityId: activity.id,
-      weekNumber: 1,
-      dayIndex: customDayIndex ?? getTodayDayIndex(),
+      weekNumber,
+      dayIndex,
       slot,
       title: activity.title,
       goal: activity.goal,
@@ -651,18 +715,27 @@ export function DemoShell() {
     }));
   };
 
-  const handleRedeemRewardApp = (appId: RewardAppId) => {
-    const result = redeemRewardAtomically(STORAGE_KEY, appId, Date.now(), state);
-    if (result.ok) {
-      setState(loadSavedState());
-    }
-    return { ok: result.ok, neededStars: result.neededStars };
+  const handleRedeemRewardApp = (
+    appId: RewardAppId,
+    complete: (result: { ok: boolean; neededStars?: number }) => void
+  ) => {
+    void redeemRewardAtomically(STORAGE_KEY, appId, undefined, state, (result) => {
+      displayState(loadSavedState());
+      complete(result);
+    }).catch(() => setStorageFailed(true));
   };
 
-  const handleMarkRewardWarningShown = (appId: RewardAppId, milestoneSec: number) => {
+  const handleMarkRewardWarningShown = (
+    appId: RewardAppId,
+    redemptionId: string,
+    milestoneSec: number
+  ) => {
     setState((prev) => {
       const grant = prev.activeRewardGrants[appId];
-      if (!grant) {
+      if (
+        grant?.redemptionId !== redemptionId ||
+        grant.shownWarningMilestones?.includes(milestoneSec)
+      ) {
         return prev;
       }
       const crossed = (grant.warningMilestonesSeconds ?? []).filter((sec) => sec >= milestoneSec);
@@ -684,12 +757,14 @@ export function DemoShell() {
 
   const handleSaveRewardDrawing = (
     appId: RewardAppId,
+    redemptionId: string | undefined,
     dataUrl: string | undefined,
     strokes: DrawingStroke[]
   ) => {
     setState((prev) => {
       const grant = prev.activeRewardGrants[appId];
-      if (!grant) {
+      if (!redemptionId) return { ...prev, freeDrawing: { dataUrl, strokes } };
+      if (grant?.redemptionId !== redemptionId) {
         return prev;
       }
       return {
@@ -706,14 +781,17 @@ export function DemoShell() {
     });
   };
 
-  const handleFinishRewardEarly = (appId: RewardAppId) => {
+  const handleFinishRewardEarly = (appId: RewardAppId, redemptionId: string) => {
     setState((prev) => {
       const grant = prev.activeRewardGrants[appId];
-      if (!grant) {
+      if (grant?.redemptionId !== redemptionId || grant.finishedEarly) {
         return prev;
       }
       return {
         ...prev,
+        rewardRedemptions: prev.rewardRedemptions.map((entry) =>
+          entry.id === redemptionId ? { ...entry, finishedAt: Date.now() } : entry
+        ),
         activeRewardGrants: {
           ...prev.activeRewardGrants,
           [appId]: {
@@ -768,6 +846,20 @@ export function DemoShell() {
     </Modal>
   );
 
+  if (storageFailed) {
+    return (
+      <main className="app-shell" role="alert">
+        <Card>
+          <h2>Chưa lưu được thay đổi</h2>
+          <p>
+            Hãy kiểm tra dung lượng và quyền lưu dữ liệu của trình duyệt rồi tải lại để thử lại.
+          </p>
+          <Button onClick={() => window.location.reload()}>Tải lại</Button>
+        </Card>
+      </main>
+    );
+  }
+
   if (state.activeMode === null) {
     return (
       <main className="app-shell">
@@ -778,7 +870,7 @@ export function DemoShell() {
 
   if (state.activeMode === 'child' && activeRewardAppId) {
     const appConfig = state.rewardConfigs[activeRewardAppId];
-    const grant = state.activeRewardGrants[activeRewardAppId];
+    const grant = appConfig.locked ? state.activeRewardGrants[activeRewardAppId] : undefined;
     const totalMs = (grant?.durationMinutes ?? appConfig.durationMinutes) * 60_000;
     return (
       <main className="app-shell">
@@ -792,18 +884,34 @@ export function DemoShell() {
           warningMode={grant?.warningMode ?? appConfig.warningMode}
           nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
           shownWarningMilestones={grant?.shownWarningMilestones ?? []}
-          savedDrawingDataUrl={grant?.savedDrawingDataUrl}
-          savedDrawingStrokes={grant?.savedDrawingStrokes}
+          key={grant?.redemptionId ?? activeRewardAppId}
+          savedDrawingDataUrl={
+            appConfig.locked ? grant?.savedDrawingDataUrl : state.freeDrawing?.dataUrl
+          }
+          savedDrawingStrokes={
+            appConfig.locked ? grant?.savedDrawingStrokes : state.freeDrawing?.strokes
+          }
           finishedEarly={grant?.finishedEarly}
           isFreeMode={!appConfig.locked}
-          onMarkWarningShown={(milestoneSec) =>
-            handleMarkRewardWarningShown(activeRewardAppId, milestoneSec)
+          onMarkWarningShown={
+            grant &&
+            ((milestoneSec) =>
+              handleMarkRewardWarningShown(activeRewardAppId, grant.redemptionId, milestoneSec))
           }
           onSaveDrawing={(dataUrl, strokes) =>
-            handleSaveRewardDrawing(activeRewardAppId, dataUrl, strokes)
+            handleSaveRewardDrawing(activeRewardAppId, grant?.redemptionId, dataUrl, strokes)
           }
-          onFinishEarly={() => handleFinishRewardEarly(activeRewardAppId)}
-          onBackToChildHome={() => setActiveRewardAppId(null)}
+          onFinishEarly={
+            grant && (() => handleFinishRewardEarly(activeRewardAppId, grant.redemptionId))
+          }
+          onPickActivity={() => {
+            setOpenChildExplorer(true);
+            setActiveRewardAppId(null);
+          }}
+          onBackToChildHome={() => {
+            setOpenChildExplorer(false);
+            setActiveRewardAppId(null);
+          }}
           onRequestParentMode={() => setParentGateOpen(true)}
         />
         {parentGateModal}
@@ -889,6 +997,8 @@ export function DemoShell() {
     return (
       <main className="app-shell">
         <ChildHomeView
+          initiallyExplore={openChildExplorer}
+          onCloseExplorer={() => setOpenChildExplorer(false)}
           todayActivities={childHomeActivities}
           todaySlotSchedule={childTodaySlots}
           isFallbackSuggestions={isFallbackSuggestions}
@@ -1087,6 +1197,7 @@ export function DemoShell() {
 
       {state.step === 3 ? (
         <RoadmapView
+          currentWeek={currentWeek}
           selectedProblemIds={selectedProblemIds}
           duration={state.duration}
           tasks={state.tasks}
@@ -1105,6 +1216,7 @@ export function DemoShell() {
 
       {state.step === 4 ? (
         <ProgressView
+          roadmapStartDate={state.roadmapStartDate}
           selectedProblemIds={selectedProblemIds}
           stars={state.stars}
           completedTasksCount={completedTasksCount}

@@ -49,10 +49,7 @@ export function getDefaultWarningMilestonesSeconds(durationMinutes: number): num
   return [];
 }
 
-export function sanitizeWarningMilestones(
-  milestones: number[],
-  durationMinutes: number
-): number[] {
+export function sanitizeWarningMilestones(milestones: number[], durationMinutes: number): number[] {
   const maxSeconds = durationMinutes * 60;
   const unique = Array.from(new Set(milestones)).filter(
     (sec) => Number.isInteger(sec) && sec > 0 && sec < maxSeconds

@@ -95,10 +95,19 @@ export function ActivityLogList({
               </div>
               <span className="activity-log-item__time">
                 <Clock size={12} aria-hidden="true" />
-                {formatLogTimestamp(log.completedAt)}
+                {compact
+                  ? formatLogTimestamp(log.completedAt)
+                  : `Thực hành ${formatLogTimestamp(log.completedAt)}`}
               </span>
             </div>
 
+            {!compact &&
+              log.confirmedAt &&
+              formatLogTimestamp(log.completedAt) !== formatLogTimestamp(log.confirmedAt) && (
+                <p className="activity-log-item__time">
+                  Xác nhận {formatLogTimestamp(log.confirmedAt)}
+                </p>
+              )}
             <p style={{ fontSize: compact ? '0.84rem' : '0.9rem', color: 'var(--text-primary)' }}>
               {log.summaryText}
             </p>

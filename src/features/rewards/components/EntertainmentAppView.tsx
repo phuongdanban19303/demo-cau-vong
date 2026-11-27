@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bell, CheckCircle2, Eraser, Lock, Pause, Play, Unlock } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card } from '@/components/ui';
@@ -32,6 +32,7 @@ export interface EntertainmentAppViewProps {
   onSaveDrawing?: (dataUrl: string | undefined, strokes: DrawingStroke[]) => void;
   onFinishEarly?: () => void;
   onBackToChildHome: () => void;
+  onPickActivity?: () => void;
   onRequestParentMode?: () => void;
 }
 
@@ -49,35 +50,6 @@ const DRAW_COLORS = [
   { id: 'purple', label: 'Tím', hex: '#7c3aed' },
 ];
 
-function safeReadCanvas2d(canvas: HTMLCanvasElement | null): CanvasRenderingContext2D | null {
-  if (!canvas || typeof canvas.getContext !== 'function') {
-    return null;
-  }
-  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) {
-    return null;
-  }
-  try {
-    return canvas.getContext('2d');
-  } catch {
-    return null;
-  }
-}
-
-function safeCaptureDataUrl(canvas: HTMLCanvasElement | null): string | undefined {
-  if (!canvas || typeof canvas.toDataURL !== 'function') {
-    return undefined;
-  }
-  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) {
-    return undefined;
-  }
-  try {
-    const url = canvas.toDataURL('image/png');
-    return url && url.startsWith('data:image/png') && url.length > 30 ? url : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function EntertainmentAppView({
   appId,
   expiresAt,
@@ -94,20 +66,20 @@ export function EntertainmentAppView({
   onSaveDrawing,
   onFinishEarly,
   onBackToChildHome,
+  onPickActivity,
   onRequestParentMode,
 }: EntertainmentAppViewProps) {
   const app = getRewardAppById(appId);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedColor, setSelectedColor] = useState(DRAW_COLORS[0]!.hex);
-  const [localFinishedEarly, setLocalFinishedEarly] = useState(finishedEarly);
+  const [localFinishedEarly, setLocalFinishedEarly] = useState(false);
   const [activeWarning, setActiveWarning] = useState<ActiveWarningBanner | null>(null);
   const [strokes, setStrokes] = useState<DrawingStroke[]>(savedDrawingStrokes);
   const [drawingDataUrl, setDrawingDataUrl] = useState<string | undefined>(savedDrawingDataUrl);
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const isDrawingRef = useRef(false);
-  const activeStrokeRef = useRef<DrawingStroke | null>(null);
+  const [activeStroke, setActiveStroke] = useState<DrawingStroke | null>(null);
+  const pointerRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const noteIntervalRef = useRef<number | null>(null);
   const shownMilestonesRef = useRef<number[]>(shownWarningMilestones);
@@ -122,7 +94,7 @@ export function EntertainmentAppView({
 
   const remainingMs = isFreeMode ? null : Math.max(0, (expiresAt ?? 0) - nowMs);
   const isExpired = !isFreeMode && remainingMs !== null && remainingMs <= 0;
-  const isEnded = isExpired || localFinishedEarly;
+  const isEnded = isExpired || localFinishedEarly || (!isFreeMode && finishedEarly);
   const formattedTimer = remainingMs !== null ? formatCountdownMmSs(remainingMs) : null;
   const progressPercent =
     remainingMs !== null && totalDurationMs > 0
@@ -161,7 +133,12 @@ export function EntertainmentAppView({
     );
     onMarkWarningShown?.(crossed.milestone);
 
-    const message = buildPreExpiryMessage(appId, crossed.milestone, crossed.isFinal, nextActivity);
+    const message = buildPreExpiryMessage(
+      appId,
+      Math.ceil(remainingMs / 1000),
+      crossed.isFinal,
+      nextActivity
+    );
     setActiveWarning({
       milestone: crossed.milestone,
       isFinal: crossed.isFinal,
@@ -253,111 +230,101 @@ export function EntertainmentAppView({
     };
   }, [appId, isPlaying, isEnded]);
 
-  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) {
-      return { x: 20, y: 20 };
-    }
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = rect.width > 0 ? canvas.width / rect.width : 1;
-    const scaleY = rect.height > 0 ? canvas.height / rect.height : 1;
-    const clientX = Number.isFinite(e.clientX) ? e.clientX : 40;
-    const clientY = Number.isFinite(e.clientY) ? e.clientY : 40;
+  const getBoardPoint = (event: React.PointerEvent<SVGSVGElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
     return {
-      x: Math.round((clientX - rect.left) * scaleX),
-      y: Math.round((clientY - rect.top) * scaleY),
+      x: Math.round((((event.clientX || 0) - rect.left) * 520) / (rect.width || 520)),
+      y: Math.round((((event.clientY || 0) - rect.top) * 300) / (rect.height || 300)),
     };
   };
 
-  const commitActiveStroke = () => {
-    const activeStroke = activeStrokeRef.current;
-    if (!activeStroke) {
-      return;
-    }
-    activeStrokeRef.current = null;
-    isDrawingRef.current = false;
-    setStrokes((prev) => {
-      const nextStrokes = [...prev, activeStroke];
-      const url = safeCaptureDataUrl(canvasRef.current);
-      setDrawingDataUrl(url);
-      onSaveDrawing?.(url, nextStrokes);
-      return nextStrokes;
-    });
+  const inputEnded = () => isEnded || (!isFreeMode && Date.now() >= (expiresAt ?? 0));
+  const handlePointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (inputEnded() || pointerRef.current !== null) return;
+    pointerRef.current = event.pointerId;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setActiveStroke({ color: selectedColor, points: [getBoardPoint(event)] });
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (isEnded) {
-      return;
-    }
-    isDrawingRef.current = true;
-    const pt = getCanvasPoint(e);
-    activeStrokeRef.current = { color: selectedColor, points: [pt] };
-
-    const ctx = safeReadCanvas2d(canvasRef.current);
-    if (ctx) {
-      ctx.beginPath();
-      ctx.moveTo(pt.x, pt.y);
-      ctx.strokeStyle = selectedColor;
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-    }
+  const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (inputEnded() || pointerRef.current !== event.pointerId) return;
+    const point = getBoardPoint(event);
+    setActiveStroke((line) => line && { ...line, points: [...line.points, point] });
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (isEnded || !isDrawingRef.current || !activeStrokeRef.current) {
-      return;
-    }
-    const pt = getCanvasPoint(e);
-    activeStrokeRef.current.points.push(pt);
-    const ctx = safeReadCanvas2d(canvasRef.current);
-    if (ctx) {
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
-    }
-  };
+  const finishStroke = useCallback(() => {
+    if (!activeStroke) return;
+    const next = [...strokes, activeStroke];
+    pointerRef.current = null;
+    setActiveStroke(null);
+    setStrokes(next);
+    onSaveDrawing?.(drawingDataUrl, next);
+  }, [activeStroke, strokes, onSaveDrawing, drawingDataUrl]);
 
-  const handlePointerUp = () => {
-    if (!isDrawingRef.current) {
-      return;
-    }
-    commitActiveStroke();
-  };
+  // Expiry may remove the drawing surface before the finger is lifted.
+  useEffect(() => {
+    if (isEnded) finishStroke();
+  }, [isEnded, finishStroke]);
 
   const handleClearCanvas = () => {
-    if (isEnded) {
-      return;
-    }
-    const canvas = canvasRef.current;
-    const ctx = safeReadCanvas2d(canvas);
-    if (canvas && ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    if (inputEnded()) return;
+    pointerRef.current = null;
+    setActiveStroke(null);
     setStrokes([]);
     setDrawingDataUrl(undefined);
     onSaveDrawing?.(undefined, []);
   };
 
   const handleFinishEarlyClick = () => {
-    if (appId === 'drawing') {
-      const url = safeCaptureDataUrl(canvasRef.current) ?? drawingDataUrl;
-      setDrawingDataUrl(url);
-      onSaveDrawing?.(url, strokes);
-    }
+    if (inputEnded()) return;
+    finishStroke();
     setLocalFinishedEarly(true);
     onFinishEarly?.();
   };
 
+  const drawingContent = (
+    <>
+      {drawingDataUrl && <image href={drawingDataUrl} width="520" height="300" />}
+      {(activeStroke ? [...strokes, activeStroke] : strokes).map((stroke, index) => {
+        const point = stroke.points[0];
+        if (point && stroke.points.length === 1) {
+          return <circle key={index} cx={point.x} cy={point.y} r={3} fill={stroke.color} />;
+        }
+        return (
+          <polyline
+            key={index}
+            fill="none"
+            stroke={stroke.color}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={stroke.points.map((p) => `${p.x},${p.y}`).join(' ')}
+          />
+        );
+      })}
+    </>
+  );
   const nextActivityMeta = getNextActivityOptions(appId).find(
     (item) => item.value === nextActivity
   );
   const nextButtonLabel =
     nextActivity === 'pick-activity' ? 'Chọn hoạt động mới' : 'Về Góc của con';
+  const liveWarningMessage = activeWarning
+    ? activeWarning.isFinal
+      ? activeWarning.message
+      : buildPreExpiryMessage(appId, Math.ceil((remainingMs ?? 0) / 1000), false, nextActivity)
+    : null;
 
   return (
     <section aria-label={app.name} className="activity-session">
       <div className="activity-session__topbar">
-        <Button variant="secondary" onClick={onBackToChildHome}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            finishStroke();
+            onBackToChildHome();
+          }}
+        >
           <ArrowLeft size={16} aria-hidden="true" />
           Về Góc của con
         </Button>
@@ -410,13 +377,16 @@ export function EntertainmentAppView({
         </div>
       </div>
 
-      {!isEnded && activeWarning ? (
+      {!isEnded && activeWarning && liveWarningMessage ? (
         <div
           role="status"
+          aria-label={liveWarningMessage}
           className={`pre-expiry-banner ${activeWarning.isFinal ? 'pre-expiry-banner--final' : ''}`}
         >
           <Bell size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <span style={{ flex: 1, fontWeight: 800 }}>{activeWarning.message}</span>
+          <span aria-hidden="true" style={{ flex: 1, fontWeight: 800 }}>
+            {liveWarningMessage}
+          </span>
           {activeWarning.isFinal && nextActivityMeta ? (
             <span className="pre-expiry-next-chip">
               <img src={nextActivityMeta.image} alt="" className="pre-expiry-next-chip__img" />
@@ -442,29 +412,14 @@ export function EntertainmentAppView({
           {appId === 'drawing' ? (
             <div className="drawing-review-card">
               <strong style={{ fontSize: '0.96rem' }}>Tranh của con đây</strong>
-              {drawingDataUrl ? (
-                <img src={drawingDataUrl} alt="Tranh con vừa vẽ" className="drawing-review-img" />
-              ) : (
-                <svg
-                  viewBox="0 0 520 300"
-                  role="img"
-                  aria-label="Tranh con vừa vẽ"
-                  className="drawing-review-svg"
-                >
-                  <rect width="520" height="300" rx="16" fill="#FFFFFF" />
-                  {strokes.map((stroke, idx) => (
-                    <polyline
-                      key={idx}
-                      fill="none"
-                      stroke={stroke.color}
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      points={stroke.points.map((p) => `${p.x},${p.y}`).join(' ')}
-                    />
-                  ))}
-                </svg>
-              )}
+              <svg
+                viewBox="0 0 520 300"
+                role="img"
+                aria-label="Tranh con vừa vẽ"
+                className="drawing-review-svg"
+              >
+                {drawingContent}
+              </svg>
             </div>
           ) : (
             <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', maxWidth: '26rem' }}>
@@ -472,7 +427,14 @@ export function EntertainmentAppView({
             </p>
           )}
 
-          <Button onClick={onBackToChildHome} className="activity-start-btn">
+          <Button
+            onClick={
+              nextActivity === 'pick-activity'
+                ? (onPickActivity ?? onBackToChildHome)
+                : onBackToChildHome
+            }
+            className="activity-start-btn"
+          >
             {nextButtonLabel}
           </Button>
         </Card>
@@ -504,17 +466,21 @@ export function EntertainmentAppView({
                   Xóa bảng
                 </Button>
               </div>
-              <canvas
-                ref={canvasRef}
-                width={520}
-                height={300}
+              <svg
+                viewBox="0 0 520 300"
+                preserveAspectRatio="none"
+                role="img"
                 aria-label="Bảng vẽ của con"
                 className="drawing-canvas"
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerLeave={handlePointerUp}
-              />
+                onPointerUp={(event) => {
+                  if (pointerRef.current === event.pointerId) finishStroke();
+                }}
+                onPointerCancel={finishStroke}
+              >
+                {drawingContent}
+              </svg>
             </div>
           ) : null}
 

@@ -1,4 +1,23 @@
 import type { CategoryIconName } from '@/components/ui';
+import greetingWave from './cards/greeting-wave.svg';
+import greetingSay from './cards/greeting-say.svg';
+import sortBall from './cards/sort-ball.svg';
+import sortCar from './cards/sort-car.svg';
+import hideToy from './cards/hide-toy.svg';
+import findToy from './cards/find-toy.svg';
+import pinchPiece from './cards/pinch-piece.svg';
+import dropPiece from './cards/drop-piece.svg';
+import throwBall from './cards/throw-ball.svg';
+import washWet from './cards/wash-wet.svg';
+import washSoap from './cards/wash-soap.svg';
+import washDry from './cards/wash-dry.svg';
+import washClean from './cards/wash-clean.svg';
+import tidyCollect from './cards/tidy-collect.svg';
+import tidyShelf from './cards/tidy-shelf.svg';
+import peekabooChild from './cards/peekaboo-child.svg';
+import towerChild from './cards/tower-child.svg';
+import peekabooParent from './cards/peekaboo-parent.svg';
+import towerParent from './cards/tower-parent.svg';
 import appCartoonImg from './cards/app-cartoon.svg';
 import appDrawingImg from './cards/app-drawing.svg';
 import appMusicImg from './cards/app-music.svg';
@@ -31,6 +50,25 @@ export const APP_ILLUSTRATIONS = {
 };
 
 export const CARD_ILLUSTRATIONS = {
+  greetingWave,
+  greetingSay,
+  sortBall,
+  sortCar,
+  hideToy,
+  findToy,
+  pinchPiece,
+  dropPiece,
+  throwBall,
+  washWet,
+  washSoap,
+  washDry,
+  washClean,
+  tidyCollect,
+  tidyShelf,
+  peekabooChild,
+  towerChild,
+  peekabooParent,
+  towerParent,
   ball: toyBallImg,
   car: toyCarImg,
   sockBlueStripe: sockBlueStripeImg,
