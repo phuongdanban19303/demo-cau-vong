@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "supermemory": {
+      "url": "https://mcp.supermemory.ai/mcp"
+    },
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "mcp-obsidian", "c:/Users/Asus/Documents/App-cau-vong-demo-front-end/vault"]
+    }
+  }
+}
