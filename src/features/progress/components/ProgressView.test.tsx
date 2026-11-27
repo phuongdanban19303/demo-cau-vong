@@ -304,4 +304,69 @@ describe('ProgressView', () => {
       screen.queryByRole('tooltip', { name: /Chi tiết so sánh nhóm/i })
     ).not.toBeInTheDocument();
   });
+
+  it('recalculates KPIs and completion target distinctly when switching between Theo Tuần, Theo Tháng, and Theo Năm', () => {
+    const todayIso = new Date().toISOString();
+    const tasks = Array.from({ length: 16 }, (_, idx) => ({
+      id: `task-w-${Math.floor(idx / 4) + 1}-${idx % 4}`,
+      problemId: 'communication' as const,
+      weekNumber: Math.floor(idx / 4) + 1,
+      dayIndex: idx % 7,
+      slot: 'morning' as const,
+      title: `Bài ${idx + 1}`,
+      goal: 'Mục tiêu mẫu',
+      materialId: 'sol-comm-1',
+      durationMinutes: 10,
+      completed: idx < 4,
+    }));
+
+    render(
+      <ProgressView
+        selectedProblemIds={['communication']}
+        stars={5}
+        completedTasksCount={4}
+        totalTasksCount={16}
+        tasks={tasks}
+        activityLogs={[
+          {
+            id: 'sess-tf-1',
+            activityId: 'comm-what-to-play',
+            activityTitle: 'Con muốn chơi gì?',
+            groupId: 'comm-language',
+            groupTitle: 'Giao tiếp và ngôn ngữ',
+            source: 'skills',
+            completedAt: todayIso,
+            supportLevel: 'independent',
+            summaryText: 'Con tự chạm thẻ Bóng',
+          },
+        ]}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+
+    // Theo Tuần: 4/4 buổi tuần 1 = 100%, +13% tương tác, domain boost +6 điểm
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(screen.getByText('+13%')).toBeInTheDocument();
+    expect(screen.getByText(/So sánh Trước vs\. Sau lộ trình \(Theo Tuần\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nhận xét theo từng nhóm vấn đề \(Theo Tuần\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Giao tiếp & Xã hội • \+6 điểm/i)).toBeInTheDocument();
+
+    // Switch to Theo Tháng: 4/16 buổi tháng = 25%, scaled interaction & domain score update together
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Tháng' }));
+    expect(screen.getByText('25%')).toBeInTheDocument();
+    expect(screen.queryByText('100%')).not.toBeInTheDocument();
+    expect(screen.queryByText('+13%')).not.toBeInTheDocument();
+    expect(screen.getByText(/So sánh Trước vs\. Sau lộ trình \(Theo Tháng\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nhận xét theo từng nhóm vấn đề \(Theo Tháng\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Giao tiếp & Xã hội • \+4 điểm/i)).toBeInTheDocument();
+
+    // Switch to Theo Năm: 4/48 buổi năm = 8%, domain boost scales to +2 điểm
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Năm' }));
+    expect(screen.getByText('8%')).toBeInTheDocument();
+    expect(screen.queryByText('25%')).not.toBeInTheDocument();
+    expect(screen.getByText(/So sánh Trước vs\. Sau lộ trình \(Theo Năm\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nhận xét theo từng nhóm vấn đề \(Theo Năm\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Giao tiếp & Xã hội • \+2 điểm/i)).toBeInTheDocument();
+  });
 });

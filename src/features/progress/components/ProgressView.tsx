@@ -16,6 +16,7 @@ import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import type { ActivitySessionLog } from '@/features/activities';
 import type { ProblemId } from '@/features/assessment';
 import type { StarTransaction } from '@/features/rewards';
+import type { TimetableTask } from '@/features/roadmap';
 import { Badge, Button, Card, CategoryIcon, PlayfulSticker } from '@/components/ui';
 import { TIMEFRAME_METRICS } from '../data/progress.data';
 import type { LogFilterValue } from '../services/logFormatting';
@@ -30,6 +31,7 @@ export interface ProgressViewProps {
   stars: number;
   completedTasksCount: number;
   totalTasksCount: number;
+  tasks?: TimetableTask[];
   activityLogs?: ActivitySessionLog[];
   starTransactions?: StarTransaction[];
   onBack: () => void;
@@ -38,6 +40,11 @@ export interface ProgressViewProps {
 }
 
 const TIMEFRAMES: Timeframe[] = ['week', 'month', 'year'];
+const TIMEFRAME_UNIT_LABEL: Record<Timeframe, string> = {
+  week: 'Tuần 1',
+  month: 'Tháng',
+  year: 'Năm',
+};
 const COMPACT_LOG_LIMIT = 3;
 
 export function ProgressView({
@@ -45,6 +52,7 @@ export function ProgressView({
   stars,
   completedTasksCount,
   totalTasksCount,
+  tasks,
   activityLogs = [],
   starTransactions = [],
   onBack,
@@ -58,11 +66,14 @@ export function ProgressView({
     impactItems,
     hasRealData,
     kidGameWinsCount,
+    completedInPeriod,
+    targetInPeriod,
   } = buildDynamicProgressSummary({
     timeframe,
     selectedProblemIds,
     completedTasksCount,
     totalTasksCount,
+    tasks,
     activityLogs,
     starTransactions,
   });
@@ -141,7 +152,10 @@ export function ProgressView({
           <div className="kpi-value" style={{ color: 'var(--accent-primary)' }}>
             {currentMetrics.completionRate}%
           </div>
-          <Badge tone="info">{currentMetrics.sessionsCount} phiên tập</Badge>
+          <Badge tone="info">
+            {currentMetrics.sessionsCount} phiên tập ({completedInPeriod}/{targetInPeriod} buổi{' '}
+            {TIMEFRAME_UNIT_LABEL[timeframe]})
+          </Badge>
         </Card>
 
         <Card>
@@ -286,7 +300,9 @@ export function ProgressView({
               gap: '0.5rem',
             }}
           >
-            <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>So sánh Trước vs. Sau lộ trình</h3>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>
+              So sánh Trước vs. Sau lộ trình ({currentMetrics.label})
+            </h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <Badge tone={hasRealData ? 'info' : 'neutral'}>
                 {hasRealData ? 'Theo dữ liệu thực tế' : 'Chưa có nhật ký'}
@@ -299,7 +315,9 @@ export function ProgressView({
       </div>
 
       <Card>
-        <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Nhận xét theo từng nhóm vấn đề</h3>
+        <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>
+          Nhận xét theo từng nhóm vấn đề ({currentMetrics.label})
+        </h3>
         <div className="grid-2">
           {impactItems.map((item) => (
             <div

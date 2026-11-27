@@ -1,6 +1,7 @@
 import type { ActivitySessionLog, SkillGroupId } from '@/features/activities';
 import type { ProblemId } from '@/features/assessment';
 import type { StarTransaction } from '@/features/rewards';
+import type { TimetableTask } from '@/features/roadmap';
 import { DOMAIN_IMPACT_BASELINE, TIMEFRAME_METRICS } from '../data/progress.data';
 import type {
   DomainProgressPoint,
@@ -14,6 +15,7 @@ export interface DynamicProgressInput {
   selectedProblemIds: ProblemId[];
   completedTasksCount: number;
   totalTasksCount: number;
+  tasks?: TimetableTask[];
   activityLogs: ActivitySessionLog[];
   starTransactions: StarTransaction[];
   nowMs?: number;
@@ -25,12 +27,20 @@ export interface DynamicProgressSummary {
   hasRealData: boolean;
   kidGameWinsCount: number;
   parentLogsCount: number;
+  completedInPeriod: number;
+  targetInPeriod: number;
 }
 
 const TIMEFRAME_WINDOW_DAYS: Record<Timeframe, number> = {
   week: 7,
   month: 30,
   year: 365,
+};
+
+const TIMEFRAME_PROGRESS_SCALE: Record<Timeframe, number> = {
+  week: 1,
+  month: 0.65,
+  year: 0.35,
 };
 
 const SKILL_GROUP_TO_PROBLEMS: Record<SkillGroupId, ProblemId[]> = {
@@ -137,12 +147,16 @@ function buildDynamicTrendSeries(
     bucketMeltdownDelta[todayIdx]! -= Math.min(18, completedTasksCount * 3);
   }
 
+  const scale = TIMEFRAME_PROGRESS_SCALE[timeframe];
   let runningInteraction = 32;
   let runningMeltdown = 68;
 
   return labels.map((label, idx) => {
-    runningInteraction = Math.min(96, runningInteraction + bucketInteractionBoost[idx]!);
-    runningMeltdown = Math.max(14, Math.min(88, runningMeltdown + bucketMeltdownDelta[idx]!));
+    runningInteraction = Math.min(96, runningInteraction + bucketInteractionBoost[idx]! * scale);
+    runningMeltdown = Math.max(
+      14,
+      Math.min(88, runningMeltdown + bucketMeltdownDelta[idx]! * scale)
+    );
     return {
       label,
       interactionScore: Math.round(runningInteraction),
@@ -158,9 +172,11 @@ function buildDynamicDomainImpacts(
   selectedProblemIds: ProblemId[],
   logs: ActivitySessionLog[],
   kidGameTxs: StarTransaction[],
-  completedTasksCount: number
+  completedTasksCount: number,
+  timeframe: Timeframe
 ): DomainProgressPoint[] {
   const sortedLogs = [...logs].sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  const scale = TIMEFRAME_PROGRESS_SCALE[timeframe];
 
   return selectedProblemIds.map((problemId) => {
     const base = DOMAIN_IMPACT_BASELINE[problemId];
@@ -171,19 +187,20 @@ function buildDynamicDomainImpacts(
       (tx) => getProblemForKidGameTx(tx) === problemId
     ).length;
 
-    let boost = matchingGameWins * 2;
+    let rawBoost = matchingGameWins * 2;
     for (const log of matchingLogs) {
       if (log.supportLevel === 'independent') {
-        boost += 6;
+        rawBoost += 6;
       } else if (log.supportLevel === 'prompted') {
-        boost += 3;
+        rawBoost += 3;
       }
     }
 
     if (completedTasksCount > 0 && logs.length === 0 && matchingGameWins === 0) {
-      boost += Math.min(12, completedTasksCount * 2);
+      rawBoost += Math.min(12, completedTasksCount * 2);
     }
 
+    const boost = rawBoost > 0 ? Math.max(1, Math.round(rawBoost * scale)) : 0;
     const afterScore = Math.min(98, base.beforeScore + boost);
     const latestLog = matchingLogs[0];
 
@@ -223,12 +240,14 @@ export function buildDynamicProgressSummary(input: DynamicProgressInput): Dynami
     selectedProblemIds,
     completedTasksCount,
     totalTasksCount,
+    tasks,
     activityLogs,
     starTransactions,
     nowMs = Date.now(),
   } = input;
 
   const windowDays = TIMEFRAME_WINDOW_DAYS[timeframe];
+  const scale = TIMEFRAME_PROGRESS_SCALE[timeframe];
   const logsInPeriod = activityLogs.filter((log) =>
     isWithinDays(log.completedAt, windowDays, nowMs)
   );
@@ -241,41 +260,63 @@ export function buildDynamicProgressSummary(input: DynamicProgressInput): Dynami
   const notDoneCount = logsInPeriod.filter((l) => l.supportLevel === 'not-done').length;
   const kidGameWinsCount = kidGamesInPeriod.length;
 
-  const hasRealData = completedTasksCount > 0 || logsInPeriod.length > 0 || kidGameWinsCount > 0;
+  let periodCompletedTasks = completedTasksCount;
+  let periodTargetTasks = Math.max(totalTasksCount, 1);
 
-  const extraLogs = Math.max(0, logsInPeriod.length - completedTasksCount);
+  if (tasks && tasks.length > 0) {
+    const week1Tasks = tasks.filter((t) => t.weekNumber === 1);
+    const weekTarget = Math.max(week1Tasks.length, 1);
+    if (timeframe === 'week') {
+      periodCompletedTasks = week1Tasks.filter((t) => t.completed).length;
+      periodTargetTasks = weekTarget;
+    } else if (timeframe === 'month') {
+      const monthTasks = tasks.filter((t) => t.weekNumber <= 4);
+      periodCompletedTasks = monthTasks.filter((t) => t.completed).length;
+      periodTargetTasks = Math.max(monthTasks.length, weekTarget * 4);
+    } else {
+      periodCompletedTasks = tasks.filter((t) => t.completed).length;
+      periodTargetTasks = Math.max(tasks.length, weekTarget * 12);
+    }
+  } else if (timeframe === 'month') {
+    periodTargetTasks = Math.max(totalTasksCount * 4, totalTasksCount, 1);
+  } else if (timeframe === 'year') {
+    periodTargetTasks = Math.max(totalTasksCount * 12, totalTasksCount, 1);
+  }
+
+  const hasRealData =
+    periodCompletedTasks > 0 ||
+    completedTasksCount > 0 ||
+    logsInPeriod.length > 0 ||
+    kidGameWinsCount > 0;
+
+  const extraLogs = Math.max(0, logsInPeriod.length - periodCompletedTasks);
   const sessionsCount = hasRealData
-    ? Math.max(completedTasksCount, logsInPeriod.length) + kidGameWinsCount
+    ? Math.max(periodCompletedTasks, logsInPeriod.length) + kidGameWinsCount
     : 0;
 
-  const effectiveNumerator = completedTasksCount + extraLogs + Math.min(kidGameWinsCount, 6) * 0.5;
-  const effectiveDenominator = Math.max(totalTasksCount, completedTasksCount + extraLogs, 1);
+  const effectiveNumerator = periodCompletedTasks + extraLogs + Math.min(kidGameWinsCount, 6) * 0.5;
+  const effectiveDenominator = Math.max(periodTargetTasks, periodCompletedTasks + extraLogs, 1);
 
   const completionRate = hasRealData
     ? Math.min(100, Math.round((effectiveNumerator / effectiveDenominator) * 100))
     : 0;
 
+  const rawInteractionGain =
+    independentCount * 5 + promptedCount * 3 + periodCompletedTasks * 2 + kidGameWinsCount * 2;
   const interactionGainPercent = hasRealData
-    ? Math.min(
-        95,
-        Math.max(
-          0,
-          independentCount * 5 + promptedCount * 3 + completedTasksCount * 2 + kidGameWinsCount * 2
-        )
-      )
+    ? Math.min(95, Math.max(rawInteractionGain > 0 ? 1 : 0, Math.round(rawInteractionGain * scale)))
     : 0;
 
+  const rawMeltdownReduction =
+    independentCount * 3 +
+    promptedCount * 2 +
+    periodCompletedTasks * 2 +
+    kidGameWinsCount -
+    notDoneCount * 2;
   const meltdownReductionPercent = hasRealData
     ? Math.min(
         85,
-        Math.max(
-          0,
-          independentCount * 3 +
-            promptedCount * 2 +
-            completedTasksCount * 2 +
-            kidGameWinsCount -
-            notDoneCount * 2
-        )
+        Math.max(rawMeltdownReduction > 0 ? 1 : 0, Math.round(rawMeltdownReduction * scale))
       )
     : 0;
 
@@ -283,7 +324,7 @@ export function buildDynamicProgressSummary(input: DynamicProgressInput): Dynami
     timeframe,
     logsInPeriod,
     kidGamesInPeriod,
-    completedTasksCount,
+    periodCompletedTasks,
     nowMs
   );
 
@@ -291,7 +332,8 @@ export function buildDynamicProgressSummary(input: DynamicProgressInput): Dynami
     selectedProblemIds,
     logsInPeriod,
     kidGamesInPeriod,
-    completedTasksCount
+    periodCompletedTasks,
+    timeframe
   );
 
   return {
@@ -308,5 +350,7 @@ export function buildDynamicProgressSummary(input: DynamicProgressInput): Dynami
     hasRealData,
     kidGameWinsCount,
     parentLogsCount: logsInPeriod.length,
+    completedInPeriod: periodCompletedTasks,
+    targetInPeriod: periodTargetTasks,
   };
 }

@@ -34,7 +34,6 @@ export type {
   CommunicationModality,
   GuideStepItem,
   InProgressSessionSnapshot,
-  MotorSubtype,
   PendingActivitySession,
   PlayMode,
   SkillGroupDefinition,

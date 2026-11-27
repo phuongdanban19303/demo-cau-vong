@@ -778,4 +778,31 @@ describe('App Demo Flow', () => {
     expect(within(childSchedule).getByText(/Buổi Chiều/i)).toBeInTheDocument();
     expect(within(childSchedule).getByText(/Buổi Tối/i)).toBeInTheDocument();
   });
+
+  it('preserves completed week-1 progress when switching roadmap duration (1 tháng -> 2 tháng -> 1 tuần) and updates Tiến bộ across Theo Tuần / Theo Tháng / Theo Năm', () => {
+    render(<App />);
+    enterParentModeFromGate();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Hoàn thành mẫu tuần 1/i }));
+
+    // Switch duration to 2 tháng -> completed tasks in week 1 remain preserved
+    fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
+    expect(screen.getByText(/4\/32 buổi/i)).toBeInTheDocument();
+
+    // Verify Theo Tuần stays 100% (4/4 week-1 sessions), while Theo Tháng shows 25% and Theo Năm shows 8%
+    fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
+    expect(screen.getByText('100%')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Tháng' }));
+    expect(screen.getByText('25%')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Năm' }));
+    expect(screen.getByText('8%')).toBeInTheDocument();
+
+    // Switch back to 1 tuần -> week 1 progress (4/4 buổi) still intact
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: '1 tuần' }));
+    expect(screen.getByText(/4\/4 buổi/i)).toBeInTheDocument();
+  });
 });

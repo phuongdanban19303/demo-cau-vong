@@ -470,6 +470,35 @@ export function DemoShell() {
     }));
   };
 
+  const mergeTimetableWithExisting = (
+    prevTasks: TimetableTask[],
+    problemIds: ProblemId[],
+    duration: RoadmapDuration
+  ): TimetableTask[] => {
+    const generated = generateTimetable(problemIds, duration);
+    const prevById = new Map(prevTasks.map((task) => [task.id, task]));
+    const generatedIds = new Set(generated.map((task) => task.id));
+
+    const mergedGenerated = generated.map((task) => {
+      const existing = prevById.get(task.id);
+      if (!existing) {
+        return task;
+      }
+      return {
+        ...task,
+        completed: existing.completed,
+        dayIndex: existing.dayIndex,
+        slot: existing.slot,
+        durationMinutes: existing.durationMinutes,
+      };
+    });
+
+    const customTasks = prevTasks.filter(
+      (task) => Boolean(task.activityId) && !generatedIds.has(task.id)
+    );
+    return [...mergedGenerated, ...customTasks];
+  };
+
   const handleToggleProblem = (id: ProblemId) => {
     setState((prev) => {
       const exists = prev.selectedProblems.some((p) => p.id === id);
@@ -477,24 +506,20 @@ export function DemoShell() {
         ? prev.selectedProblems.filter((p) => p.id !== id)
         : [...prev.selectedProblems, { id, priority: 'moderate' as PriorityLevel }];
       const nextIds = nextSelected.map((p) => p.id);
-      const customTasks = prev.tasks.filter((t) => Boolean(t.activityId));
       return {
         ...prev,
         selectedProblems: nextSelected,
-        tasks: [...generateTimetable(nextIds, prev.duration), ...customTasks],
+        tasks: mergeTimetableWithExisting(prev.tasks, nextIds, prev.duration),
       };
     });
   };
 
   const handleApplyPreset = (problemIds: ProblemId[]) => {
-    setState((prev) => {
-      const customTasks = prev.tasks.filter((t) => Boolean(t.activityId));
-      return {
-        ...prev,
-        selectedProblems: problemIds.map((id) => ({ id, priority: 'moderate' as PriorityLevel })),
-        tasks: [...generateTimetable(problemIds, prev.duration), ...customTasks],
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      selectedProblems: problemIds.map((id) => ({ id, priority: 'moderate' as PriorityLevel })),
+      tasks: mergeTimetableWithExisting(prev.tasks, problemIds, prev.duration),
+    }));
   };
 
   const handleChangePriority = (id: ProblemId, priority: PriorityLevel) => {
@@ -514,20 +539,15 @@ export function DemoShell() {
   };
 
   const handleChangeDuration = (duration: RoadmapDuration) => {
-    setState((prev) => {
-      const customTasks = prev.tasks.filter((t) => Boolean(t.activityId));
-      return {
-        ...prev,
-        duration,
-        tasks: [
-          ...generateTimetable(
-            prev.selectedProblems.map((p) => p.id),
-            duration
-          ),
-          ...customTasks,
-        ],
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      duration,
+      tasks: mergeTimetableWithExisting(
+        prev.tasks,
+        prev.selectedProblems.map((p) => p.id),
+        duration
+      ),
+    }));
   };
 
   const handleToggleTask = (taskId: string) => {
@@ -1089,6 +1109,7 @@ export function DemoShell() {
           stars={state.stars}
           completedTasksCount={completedTasksCount}
           totalTasksCount={activeTasks.length}
+          tasks={activeTasks}
           activityLogs={state.activityLogs}
           starTransactions={state.starTransactions}
           onBack={() => setState((prev) => ({ ...prev, step: 3 }))}
