@@ -124,6 +124,7 @@ body {
 
 .topbar__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -2787,4 +2788,271 @@ body {
   border-top: 1px solid rgba(148, 163, 184, 0.25);
   padding-top: 0.25rem;
   margin-top: 0.1rem;
+}
+
+/* =========================================================
+   MOBILE-FIRST POLISH & OVERFLOW PROTECTION
+   ========================================================= */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  .timetable th .timetable-today-pill {
+    font-size: 0.58rem;
+    padding: 0.05rem 0.3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 0.65rem 0.65rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.9rem;
+  }
+
+  .app-header {
+    padding: 0.65rem 0.75rem;
+    border-radius: 1.1rem;
+    gap: 0.55rem;
+  }
+
+  .brand-mascot {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.8rem;
+  }
+
+  .topbar__title h1 {
+    font-size: 1.02rem;
+  }
+
+  .topbar__title p {
+    font-size: 0.74rem;
+  }
+
+  .topbar__actions {
+    width: 100%;
+    gap: 0.38rem;
+  }
+
+  .topbar__actions .btn {
+    padding: 0.42rem 0.68rem;
+    font-size: 0.78rem;
+  }
+
+  .bottom-nav {
+    padding: 0 0.45rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-nav__inner {
+    border-radius: 1.2rem;
+    padding: 0.28rem;
+    gap: 0.2rem;
+  }
+
+  .bottom-nav__item {
+    font-size: 0.7rem;
+    padding: 0.38rem 0.15rem;
+    border-radius: 0.95rem;
+  }
+
+  .ui-card {
+    padding: 0.85rem;
+    border-radius: 1.1rem;
+    gap: 0.55rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.05rem;
+  }
+
+  .section-header p {
+    font-size: 0.8rem;
+  }
+
+  .problem-card,
+  .preset-card {
+    min-height: auto;
+    padding: 0.85rem;
+    border-radius: 1.1rem;
+  }
+
+  .domain-illust {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .step-cta-card,
+  .step-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .step-cta-card .btn,
+  .step-footer .btn {
+    width: 100%;
+  }
+
+  .ui-modal-backdrop {
+    padding: 0.5rem;
+  }
+
+  .ui-modal {
+    padding: 0.95rem;
+    border-radius: 1.15rem;
+    max-height: 92dvh;
+    gap: 0.8rem;
+  }
+
+  .video-player {
+    padding: 0.85rem;
+  }
+
+  .chapter-chip {
+    font-size: 0.74rem;
+    padding: 0.3rem 0.52rem;
+  }
+
+  .schedule-today-bar__controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .schedule-today-bar__controls > :first-child,
+  .schedule-today-bar__controls > button:last-child {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .schedule-today-select {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.8rem;
+    padding: 0.45rem 0.6rem;
+  }
+
+  .daily-routines-chips {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .daily-routine-chip {
+    width: 100%;
+    border-radius: 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .task-modal-manage-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .kpi-value {
+    font-size: 1.4rem;
+  }
+
+  .celebration-banner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.85rem;
+    gap: 0.7rem;
+  }
+
+  .celebration-banner__img {
+    width: min(100%, 13rem);
+    height: auto;
+  }
+
+  .chart-tooltip,
+  .chart-tooltip--wide {
+    position: static;
+    transform: none !important;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-bottom: 0.45rem;
+  }
+
+  .child-home__topbar {
+    padding: 0.55rem 0.7rem;
+    gap: 0.5rem;
+  }
+
+  .child-parent-switch-btn {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+  }
+
+  .child-cards-grid,
+  .child-groups-grid,
+  .kid-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .child-activity-card {
+    min-height: 9.25rem;
+    padding: 0.8rem 0.55rem;
+    border-radius: 1.15rem;
+    gap: 0.45rem;
+  }
+
+  .child-activity-card__img {
+    width: 4.75rem;
+    height: 4.75rem;
+  }
+
+  .child-activity-card__title {
+    font-size: 0.96rem;
+  }
+
+  .kid-game-card {
+    min-height: 10rem;
+  }
+
+  .child-interactive-section {
+    padding: 0.8rem 0.7rem;
+  }
+
+  .activity-child-stage {
+    padding: 0.95rem 0.75rem;
+    gap: 0.85rem;
+  }
+
+  .activity-choice-grid,
+  .sock-pair-result__cards {
+    gap: 0.6rem;
+  }
+
+  .activity-card--interactive {
+    min-height: 9.5rem;
+    padding: 0.7rem 0.5rem;
+  }
+
+  .kid-game-options-grid {
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .kid-game-option {
+    min-height: 5.5rem;
+  }
+
+  .kid-game-text-choice {
+    font-size: 1.25rem;
+  }
+
+  .kid-game-compare-row {
+    grid-template-columns: 1fr;
+  }
 }
