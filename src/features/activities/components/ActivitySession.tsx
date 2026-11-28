@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -58,6 +58,7 @@ export interface ActivitySessionProps {
   mode?: AppMode;
   taskId?: string;
   initialSnapshot?: InProgressSessionSnapshot;
+  externalQuickCommand?: { type: 'rest' | 'stop'; nonce: number } | null;
   onSnapshotChange?: (snapshot: InProgressSessionSnapshot) => void;
   onFinishChildSession?: (pending: PendingActivitySession) => void;
   onRequestParentMode?: () => void;
@@ -90,6 +91,7 @@ export function ActivitySession({
   mode = 'parent',
   taskId,
   initialSnapshot,
+  externalQuickCommand,
   onSnapshotChange,
   onFinishChildSession,
   onRequestParentMode,
@@ -368,7 +370,11 @@ export function ActivitySession({
 
   const handlePauseToRest = () => {
     setPhase('resting');
-    speakCase({ type: 'pause-rest' });
+    if (isChildOnlyMode) {
+      stopVietnameseSpeech();
+    } else {
+      speakCase({ type: 'pause-rest' });
+    }
   };
 
   const handleResumeFromRest = () => {
@@ -443,14 +449,7 @@ export function ActivitySession({
     setModality(observedModality);
     setSupportLevel('independent');
     speakCase({ type: 'choice-offscreen' });
-    if (isChildOnlyMode) {
-      finishChildOutcome('finished', true, {
-        modality: observedModality,
-        selectedOptionId: observedOption,
-      });
-    } else {
-      openParentLog();
-    }
+    openParentLog();
   };
 
   const handleStartRealObjects = () => {
@@ -503,7 +502,7 @@ export function ActivitySession({
         outcomeStatus,
         stoppedStepLabel: stoppedStep,
         selectedOptionId,
-        modality: activity.kind === 'choice' ? modality : undefined,
+        modality: activity.kind === 'choice' && selectedOptionId ? modality : undefined,
         playMode: isMatchPair ? playMode : isRealWorldGuide ? 'real-objects' : undefined,
         retryCount: isMatchPair ? retryCount : undefined,
         stepSupportLevels: hasSubSteps ? stepSupportLevels : undefined,
@@ -551,6 +550,37 @@ export function ActivitySession({
       outcomeStatus: 'stopped-early',
     });
   };
+
+  const quickCommandHandlersRef = useRef({
+    rest: handlePauseToRest,
+    stop: handlePauseAndLog,
+  });
+  quickCommandHandlersRef.current = {
+    rest: handlePauseToRest,
+    stop: handlePauseAndLog,
+  };
+  const lastQuickCommandNonceRef = useRef<number | null>(externalQuickCommand?.nonce ?? null);
+
+  useEffect(() => {
+    if (!externalQuickCommand) {
+      return;
+    }
+    if (lastQuickCommandNonceRef.current === externalQuickCommand.nonce) {
+      return;
+    }
+    lastQuickCommandNonceRef.current = externalQuickCommand.nonce;
+    if (externalQuickCommand.type === 'rest') {
+      if (phase === 'child' || phase === 'prep') {
+        quickCommandHandlersRef.current.rest();
+      }
+      return;
+    }
+    if (externalQuickCommand.type === 'stop') {
+      if (phase === 'child' || phase === 'resting' || phase === 'prep') {
+        quickCommandHandlersRef.current.stop();
+      }
+    }
+  }, [externalQuickCommand, phase]);
 
   const handleSave = () => {
     const confirmedAt = new Date().toISOString();
@@ -835,8 +865,9 @@ export function ActivitySession({
             Không sao đâu, mình nghỉ một chút nhé!
           </h2>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', maxWidth: '28rem' }}>
-            Khi con thoải mái hơn, bố mẹ có thể quay lại trò chơi hoặc lưu lại phần con đã làm hôm
-            nay.
+            {isChildOnlyMode
+              ? 'Con có thể chơi tiếp hoặc dừng ở đây.'
+              : 'Khi con thoải mái hơn, bố mẹ có thể quay lại trò chơi hoặc lưu lại phần con đã làm hôm nay.'}
           </p>
           <div className="activity-rest-card__actions">
             <Button onClick={handleResumeFromRest}>
@@ -844,7 +875,7 @@ export function ActivitySession({
               Tiếp tục chơi
             </Button>
             <Button variant="secondary" onClick={handlePauseAndLog}>
-              Ghi nhận &amp; kết thúc buổi
+              {isChildOnlyMode ? 'Dừng chơi' : 'Ghi nhận & kết thúc buổi'}
             </Button>
           </div>
         </Card>
@@ -871,7 +902,7 @@ export function ActivitySession({
               : 'Mình nghỉ ngơi nhé!'}
           </h2>
           <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', maxWidth: '28rem' }}>
-            Bố mẹ sẽ ghi nhận phần con đã tham gia ở Góc bố mẹ.
+            Con có thể về Góc của con.
           </p>
           <div className="activity-rest-card__actions">
             <Button onClick={onExit} className="activity-start-btn">
@@ -926,6 +957,7 @@ export function ActivitySession({
           />
         ) : isRealWorldGuide ? (
           <RealWorldGuideChildStage
+            childMode={isChildOnlyMode}
             prompt={activity.childPrompt}
             steps={activity.guideSteps ?? []}
             completionStep={activity.guideCompletion}
@@ -937,6 +969,7 @@ export function ActivitySession({
           />
         ) : isMatchPair && targetOption ? (
           <MatchPairChildStage
+            childMode={isChildOnlyMode}
             prompt={activity.childPrompt}
             options={activity.options}
             targetOption={targetOption}
@@ -979,11 +1012,13 @@ export function ActivitySession({
                 })}
               </div>
 
-              {selectedOption ? (
+              {selectedOption || isChildOnlyMode ? (
                 <div className="activity-child-confirm">
-                  <p style={{ fontWeight: 800, fontSize: '0.96rem' }}>
-                    Con đã chọn: <span>{selectedOption.label}</span>
-                  </p>
+                  {selectedOption && (
+                    <p style={{ fontWeight: 800, fontSize: '0.96rem' }}>
+                      Con đã chọn: <span>{selectedOption.label}</span>
+                    </p>
+                  )}
                   <Button className="activity-start-btn" onClick={handleCompleteChildStage}>
                     {isChildOnlyMode ? 'Xong lượt chơi' : 'Chuyển sang bước phụ huynh'}
                     <ArrowRight size={17} aria-hidden="true" />
@@ -992,22 +1027,27 @@ export function ActivitySession({
               ) : null}
             </div>
 
-            <div className="activity-parent-escape">
-              <span
-                style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}
+            {!isChildOnlyMode && (
+              <aside
+                className="activity-parent-escape"
+                aria-label="Ghi nhận ngoài màn hình dành cho phụ huynh"
               >
-                Con vừa làm gì ngoài màn hình?
-              </span>
-              <Button
-                variant="secondary"
-                onClick={() => handleOffScreenChoice(isGreeting ? 'gesture' : 'point-real')}
-              >
-                {isGreeting ? 'Con chào bằng cử chỉ' : 'Con chỉ vào đồ thật'} → Ghi nhận
-              </Button>
-              <Button variant="secondary" onClick={() => handleOffScreenChoice('spoken')}>
-                Con nói ngoài màn hình → Ghi nhận
-              </Button>
-            </div>
+                <span
+                  style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 700 }}
+                >
+                  Dành cho bố mẹ (khi con làm ngoài màn hình):
+                </span>
+                <Button
+                  variant="secondary"
+                  onClick={() => handleOffScreenChoice(isGreeting ? 'gesture' : 'point-real')}
+                >
+                  {isGreeting ? 'Con chào bằng cử chỉ' : 'Con chỉ vào đồ thật'} → Ghi nhận
+                </Button>
+                <Button variant="secondary" onClick={() => handleOffScreenChoice('spoken')}>
+                  Con nói ngoài màn hình → Ghi nhận
+                </Button>
+              </aside>
+            )}
           </>
         )}
       </section>

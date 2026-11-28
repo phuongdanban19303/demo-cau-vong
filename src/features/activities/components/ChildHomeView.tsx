@@ -26,6 +26,7 @@ export interface ChildHomeViewProps {
   isFallbackSuggestions: boolean;
   pausedSession: InProgressSessionSnapshot | null;
   stars?: number;
+  nowNextSection?: ReactNode;
   kidGamesSection?: ReactNode;
   rewardsSection?: ReactNode;
   onStartActivity: (activityId: string, taskId?: string) => void;
@@ -41,6 +42,7 @@ export function ChildHomeView({
   isFallbackSuggestions,
   pausedSession,
   stars = 0,
+  nowNextSection,
   kidGamesSection,
   rewardsSection,
   onStartActivity,
@@ -205,6 +207,8 @@ export function ChildHomeView({
         </div>
       ) : (
         <>
+          {nowNextSection}
+
           <div className="child-home__hero">
             <h2 className="child-home__prompt">Hôm nay con muốn chơi gì?</h2>
             {isFallbackSuggestions ? (

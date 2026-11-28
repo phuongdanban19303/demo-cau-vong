@@ -15,6 +15,7 @@ export interface ChildRewardsSectionProps {
     complete: (result: { ok: boolean; neededStars?: number }) => void
   ) => void;
   onReturnToActivities?: () => void;
+  onOpenQuickNeed?: () => void;
 }
 
 export function ChildRewardsSection({
@@ -24,6 +25,7 @@ export function ChildRewardsSection({
   onOpenApp,
   onRedeemApp,
   onReturnToActivities,
+  onOpenQuickNeed,
 }: ChildRewardsSectionProps) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [pendingAppId, setPendingAppId] = useState<RewardAppId | null>(null);
@@ -158,7 +160,26 @@ export function ChildRewardsSection({
                 Con hiện có {stars} sao. Hãy hoàn thành thêm hoạt động để tích đủ{' '}
                 {pendingConfig.starCost} sao nhé!
               </p>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '0.6rem',
+                  flexWrap: 'wrap',
+                }}
+              >
+                {onOpenQuickNeed ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setPendingAppId(null);
+                      setNeededStarsError(null);
+                      onOpenQuickNeed();
+                    }}
+                  >
+                    Con cần…
+                  </Button>
+                ) : null}
                 <Button
                   onClick={() => {
                     setPendingAppId(null);
@@ -187,6 +208,18 @@ export function ChildRewardsSection({
                   flexWrap: 'wrap',
                 }}
               >
+                {onOpenQuickNeed ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setPendingAppId(null);
+                      setNeededStarsError(null);
+                      onOpenQuickNeed();
+                    }}
+                  >
+                    Con cần…
+                  </Button>
+                ) : null}
                 <Button
                   variant="secondary"
                   onClick={() => {

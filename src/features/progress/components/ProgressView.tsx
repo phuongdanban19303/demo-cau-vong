@@ -32,9 +32,14 @@ export interface ProgressViewProps {
   roadmapStartDate?: string;
   activityLogs?: ActivitySessionLog[];
   starTransactions?: StarTransaction[];
+  abcIncidentsCount?: number;
+  todayAbcCount?: number;
+  vocalNotesCount?: number;
+  confirmedNoIncidentToday?: boolean;
   onBack: () => void;
   onResetDemo: () => void;
   onOpenJournal?: () => void;
+  onOpenProfile?: () => void;
 }
 
 const TIMEFRAMES: Timeframe[] = ['week', 'month', 'year'];
@@ -48,9 +53,14 @@ export function ProgressView({
   roadmapStartDate,
   activityLogs = [],
   starTransactions = [],
+  abcIncidentsCount = 0,
+  todayAbcCount = 0,
+  vocalNotesCount = 0,
+  confirmedNoIncidentToday = false,
   onBack,
   onResetDemo,
   onOpenJournal,
+  onOpenProfile,
 }: ProgressViewProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('week');
   const [logFilter, setLogFilter] = useState<LogFilterValue>('all');
@@ -219,7 +229,7 @@ export function ProgressView({
             }
           />
 
-          {activityLogs.length > 0 && onOpenJournal ? (
+          {onOpenJournal ? (
             <div
               style={{
                 display: 'flex',
@@ -227,6 +237,7 @@ export function ProgressView({
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 gap: '0.5rem',
+                marginTop: '0.5rem',
               }}
             >
               <span
@@ -234,12 +245,25 @@ export function ProgressView({
               >
                 {filteredLogs.length > COMPACT_LOG_LIMIT
                   ? `Đang hiện ${COMPACT_LOG_LIMIT}/${filteredLogs.length} buổi gần nhất.`
-                  : `Đang hiện ${filteredLogs.length} buổi.`}
+                  : `Đang hiện ${filteredLogs.length} buổi.`}{' '}
+                • Sự việc ABC: {abcIncidentsCount} • Âm &amp; lời: {vocalNotesCount} •{' '}
+                {todayAbcCount > 0
+                  ? `Hôm nay có ${todayAbcCount} sự việc ABC đã ghi`
+                  : confirmedNoIncidentToday
+                    ? 'Hôm nay gia đình đã xác nhận không có sự việc'
+                    : 'Hôm nay chưa ghi dữ liệu sự việc'}
               </span>
-              <Button variant="secondary" onClick={onOpenJournal}>
-                Xem trang Nhật ký ({activityLogs.length} buổi)
-                <ArrowRight size={15} aria-hidden="true" />
-              </Button>
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                {onOpenProfile ? (
+                  <Button variant="secondary" onClick={onOpenProfile}>
+                    Hồ sơ Hiểu Con
+                  </Button>
+                ) : null}
+                <Button variant="secondary" onClick={onOpenJournal}>
+                  Xem trang Nhật ký ({activityLogs.length} buổi)
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Button>
+              </div>
             </div>
           ) : null}
         </Card>

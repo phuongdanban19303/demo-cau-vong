@@ -6,12 +6,19 @@ import {
   Check,
   ClipboardCheck,
   ClipboardList,
+  Eye,
   Gamepad2,
+  HeartHandshake,
+  MessageSquarePlus,
+  NotebookPen,
   RotateCcw,
+  ShieldAlert,
   Smile,
+  Sparkles,
 } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
+  ACTIVITIES,
   ActivitySession,
   ChildHomeView,
   getActivityById,
@@ -40,6 +47,7 @@ import {
   getTodayDayIndex,
   moveTaskInList,
   RoadmapView,
+  sanitizeLegacyTimetableTasks,
   TIME_SLOTS,
   type ChildResponse,
   type RoadmapDuration,
@@ -68,15 +76,53 @@ import {
   type KidGameDefinition,
   type KidGameRound,
 } from '@/features/kid-games';
+import { SosSafeModal } from '@/features/safety-sos';
+import {
+  DEFAULT_QUICK_NEED_PRIORITY,
+  normalizePriorityIds,
+  QuickNeedOverlay,
+  QuickNeedPrintModal,
+  QuickNeedSettingsCard,
+  type QuickNeedCardId,
+} from '@/features/quick-need';
+import {
+  AbcAndVocalJournalSection,
+  countIncidentsOnDate,
+  deduplicateRecordSave,
+  reconcileNoIncidentDates,
+  toLocalDateKey,
+  type AbcIncidentRecord,
+  type ProfilePromotionDraft,
+  type VocalNoteRecord,
+} from '@/features/family-records';
+import {
+  createDefaultNowNextPlan,
+  NowNextChildCard,
+  NowNextParentManager,
+  NowNextReminder,
+  type NowNextPlan,
+} from '@/features/now-next';
+import {
+  createDefaultUnderstandingProfile,
+  getActiveSosCustomNote,
+  GrandparentProfileView,
+  removeUntouchedProfileExamples,
+  UnderstandingProfileEditor,
+  type UnderstandingProfile,
+} from '@/features/understanding-profile';
+import {
+  buildShowcaseScenarioSeed,
+  DemoShowcasePanel,
+  type DemoScenarioId,
+} from '@/features/demo-showcase';
+import { stopVietnameseSpeech } from '@/utils/vietnameseSpeech';
 import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
 import { RoleGate } from './RoleGate';
 import { withStorageLock } from '@/services/storageLock';
 
-type DemoStep = 1 | 2 | 3 | 4 | 5 | 6;
+type DemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
-interface DemoState {
-  activeMode: AppMode | null;
-  step: DemoStep;
+interface DemoFamilyDataBackup {
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
   duration: RoadmapDuration;
@@ -91,6 +137,21 @@ interface DemoState {
   freeDrawing?: { dataUrl?: string; strokes: DrawingStroke[] };
   rewardRedemptions: RewardRedemptionRecord[];
   starTransactions: StarTransaction[];
+  quickNeedPriorityIds: QuickNeedCardId[];
+  quickNeedSoundEnabled: boolean;
+  nowNextPlan: NowNextPlan;
+  abcIncidents: AbcIncidentRecord[];
+  vocalNotes: VocalNoteRecord[];
+  confirmedNoIncidentDates: string[];
+  understandingProfile: UnderstandingProfile;
+}
+
+interface DemoState extends DemoFamilyDataBackup {
+  activeMode: AppMode | null;
+  step: DemoStep;
+  activeShowcaseScenarioId: DemoScenarioId | null;
+  showcaseFamilyBackup?: DemoFamilyDataBackup;
+  isolatedShowcase?: boolean;
 }
 
 interface ActiveSessionState {
@@ -103,6 +164,17 @@ interface ActiveSessionState {
 }
 
 const STORAGE_KEY = 'app-cau-vong-demo-state-v3';
+
+function startExample(scenarioId: DemoScenarioId, backup: DemoFamilyDataBackup): DemoState {
+  return {
+    ...createInitialState(),
+    ...buildShowcaseScenarioSeed(scenarioId),
+    activeMode: 'parent',
+    activeShowcaseScenarioId: scenarioId,
+    showcaseFamilyBackup: backup,
+    isolatedShowcase: true,
+  };
+}
 
 function createInitialState(): DemoState {
   const defaultProblems: SelectedProblem[] = [{ id: 'communication', priority: 'moderate' }];
@@ -122,6 +194,15 @@ function createInitialState(): DemoState {
     activeRewardGrants: {},
     rewardRedemptions: [],
     starTransactions: [],
+    quickNeedPriorityIds: [...DEFAULT_QUICK_NEED_PRIORITY],
+    quickNeedSoundEnabled: false,
+    nowNextPlan: createDefaultNowNextPlan(),
+    abcIncidents: [],
+    vocalNotes: [],
+    confirmedNoIncidentDates: [],
+    understandingProfile: createDefaultUnderstandingProfile(),
+    activeShowcaseScenarioId: null,
+    showcaseFamilyBackup: undefined,
   };
 }
 
@@ -137,6 +218,21 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
     if (!parsed || typeof parsed !== 'object') return fallback;
   } catch {
     return fallback;
+  }
+  // Earlier examples inherited the family's activity history, rewards and drawing.
+  if (parsed.activeShowcaseScenarioId && !parsed.isolatedShowcase && parsed.showcaseFamilyBackup) {
+    const oldExample = parsed;
+    parsed = {
+      ...startExample(parsed.activeShowcaseScenarioId, parsed.showcaseFamilyBackup),
+      activeMode: oldExample.activeMode,
+      step: oldExample.step,
+      quickNeedPriorityIds: oldExample.quickNeedPriorityIds,
+      nowNextPlan: oldExample.nowNextPlan,
+      abcIncidents: oldExample.abcIncidents,
+      vocalNotes: oldExample.vocalNotes,
+      confirmedNoIncidentDates: oldExample.confirmedNoIncidentDates,
+      understandingProfile: oldExample.understandingProfile,
+    };
   }
   const hasAnchor =
     typeof parsed.roadmapStartDate === 'string' &&
@@ -157,7 +253,9 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
       parsed.step === 3 ||
       parsed.step === 4 ||
       parsed.step === 5 ||
-      parsed.step === 6
+      parsed.step === 6 ||
+      parsed.step === 7 ||
+      parsed.step === 8
         ? parsed.step
         : fallback.step,
     selectedProblems: Array.isArray(parsed.selectedProblems)
@@ -168,7 +266,9 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
       parsed.duration === '1w' || parsed.duration === '1m' || parsed.duration === '2m'
         ? parsed.duration
         : fallback.duration,
-    tasks: Array.isArray(parsed.tasks) ? parsed.tasks : fallback.tasks,
+    tasks: Array.isArray(parsed.tasks)
+      ? sanitizeLegacyTimetableTasks(parsed.tasks)
+      : fallback.tasks,
     roadmapStartDate,
     stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
     activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
@@ -179,6 +279,33 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
     freeDrawing: parsed.freeDrawing,
     rewardRedemptions: Array.isArray(parsed.rewardRedemptions) ? parsed.rewardRedemptions : [],
     starTransactions: Array.isArray(parsed.starTransactions) ? parsed.starTransactions : [],
+    quickNeedPriorityIds: Array.isArray(parsed.quickNeedPriorityIds)
+      ? normalizePriorityIds(parsed.quickNeedPriorityIds)
+      : fallback.quickNeedPriorityIds,
+    quickNeedSoundEnabled:
+      typeof parsed.quickNeedSoundEnabled === 'boolean'
+        ? parsed.quickNeedSoundEnabled
+        : fallback.quickNeedSoundEnabled,
+    nowNextPlan:
+      parsed.nowNextPlan && typeof parsed.nowNextPlan === 'object'
+        ? { ...fallback.nowNextPlan, ...parsed.nowNextPlan }
+        : fallback.nowNextPlan,
+    abcIncidents: Array.isArray(parsed.abcIncidents) ? parsed.abcIncidents : [],
+    vocalNotes: Array.isArray(parsed.vocalNotes) ? parsed.vocalNotes : [],
+    confirmedNoIncidentDates: Array.isArray(parsed.confirmedNoIncidentDates)
+      ? parsed.confirmedNoIncidentDates
+      : [],
+    understandingProfile:
+      parsed.understandingProfile &&
+      typeof parsed.understandingProfile === 'object' &&
+      Array.isArray(parsed.understandingProfile.items)
+        ? parsed.activeShowcaseScenarioId
+          ? parsed.understandingProfile
+          : removeUntouchedProfileExamples(parsed.understandingProfile)
+        : fallback.understandingProfile,
+    activeShowcaseScenarioId: parsed.activeShowcaseScenarioId ?? null,
+    isolatedShowcase: parsed.isolatedShowcase,
+    showcaseFamilyBackup: parsed.showcaseFamilyBackup,
   };
 }
 
@@ -215,6 +342,18 @@ export function DemoShell() {
   const [activeRewardAppId, setActiveRewardAppId] = useState<RewardAppId | null>(null);
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
   const [parentGateOpen, setParentGateOpen] = useState(false);
+  const [sosOpen, setSosOpen] = useState(false);
+  const [quickNeedOpen, setQuickNeedOpen] = useState(false);
+  const [quickNeedPrintOpen, setQuickNeedPrintOpen] = useState(false);
+  const [showcaseOpen, setShowcaseOpen] = useState(false);
+  const [openAbcNonce, setOpenAbcNonce] = useState(0);
+  const [kidGamePaused, setKidGamePaused] = useState(false);
+  const [rewardPaused, setRewardPaused] = useState(false);
+  const [activityQuickCommand, setActivityQuickCommand] = useState<{
+    type: 'rest' | 'stop';
+    nonce: number;
+  } | null>(null);
+  const quickCommandSeqRef = useRef(0);
   const latestSnapshotRef = useRef<InProgressSessionSnapshot | null>(null);
   const [calendarDay, setCalendarDay] = useState(() => new Date().toDateString());
 
@@ -409,6 +548,9 @@ export function DemoShell() {
 
   const handleConfirmSwitchToParent = () => {
     setParentGateOpen(false);
+    setQuickNeedOpen(false);
+    setKidGamePaused(false);
+    setRewardPaused(false);
     const snapshot = latestSnapshotRef.current;
     const shouldPause =
       Boolean(activeSession) &&
@@ -430,6 +572,10 @@ export function DemoShell() {
 
   const handleSwitchToChildMode = () => {
     setOpenChildExplorer(false);
+    setSosOpen(false);
+    setQuickNeedOpen(false);
+    setKidGamePaused(false);
+    setRewardPaused(false);
     setActiveSession(null);
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
@@ -820,15 +966,196 @@ export function DemoShell() {
     }));
   };
 
+  const extractFamilyBackup = (src: DemoState): DemoFamilyDataBackup => ({
+    selectedProblems: src.selectedProblems,
+    viewedMaterialIds: src.viewedMaterialIds,
+    duration: src.duration,
+    roadmapStartDate: src.roadmapStartDate,
+    tasks: src.tasks,
+    stars: src.stars,
+    activityLogs: src.activityLogs,
+    pendingSessions: src.pendingSessions,
+    pausedChildSession: src.pausedChildSession,
+    rewardConfigs: src.rewardConfigs,
+    activeRewardGrants: src.activeRewardGrants,
+    freeDrawing: src.freeDrawing,
+    rewardRedemptions: src.rewardRedemptions,
+    starTransactions: src.starTransactions,
+    quickNeedPriorityIds: src.quickNeedPriorityIds,
+    quickNeedSoundEnabled: src.quickNeedSoundEnabled,
+    nowNextPlan: src.nowNextPlan,
+    abcIncidents: src.abcIncidents,
+    vocalNotes: src.vocalNotes,
+    confirmedNoIncidentDates: src.confirmedNoIncidentDates,
+    understandingProfile: src.understandingProfile,
+  });
+
+  const handleStartShowcaseScenario = (scenarioId: DemoScenarioId) => {
+    setState((prev) => {
+      const backup = prev.showcaseFamilyBackup ?? extractFamilyBackup(prev);
+      return startExample(scenarioId, backup);
+    });
+  };
+
+  const handleExitShowcaseScenario = () => {
+    setShowcaseOpen(false);
+    setState((prev) => {
+      const backup = prev.showcaseFamilyBackup;
+      if (!backup) {
+        return { ...prev, activeShowcaseScenarioId: null };
+      }
+      return {
+        ...createInitialState(),
+        ...backup,
+        activeMode: 'parent',
+        activeShowcaseScenarioId: null,
+        showcaseFamilyBackup: undefined,
+      };
+    });
+  };
+
+  const handlePromoteToProfile = (draft: ProfilePromotionDraft) => {
+    setState((prev) => ({
+      ...prev,
+      understandingProfile: {
+        ...prev.understandingProfile,
+        items: [
+          ...prev.understandingProfile.items,
+          {
+            id: `prof-promo-${draft.sourceId}-${Date.now()}`,
+            section: draft.targetSection,
+            text: draft.text,
+            shareWithGrandparents: draft.shareWithGrandparents,
+            useInSos: false,
+          },
+        ],
+        updatedAt: new Date().toISOString(),
+      },
+    }));
+  };
+
+  const handleToggleNoIncidentDate = (dateKey: string) => {
+    setState((prev) => {
+      const exists = prev.confirmedNoIncidentDates.includes(dateKey);
+      return {
+        ...prev,
+        confirmedNoIncidentDates: exists
+          ? prev.confirmedNoIncidentDates.filter((d) => d !== dateKey)
+          : [...prev.confirmedNoIncidentDates, dateKey],
+      };
+    });
+  };
+
+  const handleOpenAbcFromSos = () => {
+    setSosOpen(false);
+    setOpenAbcNonce((n) => n + 1);
+    setState((prev) => ({ ...prev, step: 6 }));
+  };
+
   const handleResetDemo = () => {
+    setSosOpen(false);
+    setQuickNeedOpen(false);
+    setShowcaseOpen(false);
+    setKidGamePaused(false);
+    setRewardPaused(false);
     setActiveSession(null);
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
     latestSnapshotRef.current = null;
-    setState({ ...createInitialState(), activeMode: 'parent' });
+    setState((prev) =>
+      prev.activeShowcaseScenarioId && prev.showcaseFamilyBackup
+        ? startExample(prev.activeShowcaseScenarioId, prev.showcaseFamilyBackup)
+        : { ...createInitialState(), activeMode: 'parent' }
+    );
   };
 
   const currentActivity = activeSession ? getActivityById(activeSession.activityId) : undefined;
+  const activeSosCustomNote = getActiveSosCustomNote(state.understandingProfile);
+  const todayDateKey = toLocalDateKey();
+  const todayAbcCount = countIncidentsOnDate(state.abcIncidents, todayDateKey);
+  const isChildInTimedPractice = Boolean(
+    (activeSession && activeSession.mode === 'child') || activeKidGameId || activeRewardAppId
+  );
+
+  const triggerChildQuickPause = () => {
+    stopVietnameseSpeech();
+    if (activeSession && activeSession.mode === 'child') {
+      quickCommandSeqRef.current += 1;
+      setActivityQuickCommand({ type: 'rest', nonce: quickCommandSeqRef.current });
+      return;
+    }
+    if (activeKidGameId) {
+      setKidGamePaused(true);
+      return;
+    }
+    if (activeRewardAppId) {
+      setRewardPaused(true);
+    }
+  };
+
+  const triggerChildQuickStop = () => {
+    stopVietnameseSpeech();
+    if (activeSession && activeSession.mode === 'child') {
+      quickCommandSeqRef.current += 1;
+      setActivityQuickCommand({ type: 'stop', nonce: quickCommandSeqRef.current });
+      return;
+    }
+    if (activeKidGameId) {
+      setKidGamePaused(false);
+      setActiveKidGameId(null);
+      return;
+    }
+    if (activeRewardAppId) {
+      setRewardPaused(false);
+      setActiveRewardAppId(null);
+    }
+  };
+
+  const handleMarkNowNextShown = useCallback(
+    (planId: string, milestones: number[]) => {
+      setState((prev) => {
+        if (prev.nowNextPlan.id !== planId) {
+          return prev;
+        }
+        const merged = Array.from(new Set([...prev.nowNextPlan.shownMilestones, ...milestones]));
+        if (merged.length === prev.nowNextPlan.shownMilestones.length) {
+          return prev;
+        }
+        return {
+          ...prev,
+          nowNextPlan: {
+            ...prev.nowNextPlan,
+            shownMilestones: merged,
+          },
+        };
+      });
+    },
+    [setState]
+  );
+
+  const childQuickNeedUi = (
+    <>
+      {activeRewardAppId || (activeSession && activeSession.mode === 'child') || activeKidGameId ? (
+        <NowNextReminder plan={state.nowNextPlan} onMarkShown={handleMarkNowNextShown} />
+      ) : null}
+      <div className="quick-need-fab-wrap no-print">
+        <button type="button" className="quick-need-fab" onClick={() => setQuickNeedOpen(true)}>
+          <MessageSquarePlus size={18} aria-hidden="true" />
+          Con cần…
+        </button>
+      </div>
+      <QuickNeedOverlay
+        open={quickNeedOpen}
+        priorityIds={state.quickNeedPriorityIds}
+        soundEnabled={state.quickNeedSoundEnabled}
+        inActivitySession={isChildInTimedPractice}
+        onClose={() => setQuickNeedOpen(false)}
+        onPauseActivity={triggerChildQuickPause}
+        onStopActivity={triggerChildQuickStop}
+        onCalmSilence={() => stopVietnameseSpeech()}
+      />
+    </>
+  );
 
   const parentGateModal = (
     <Modal isOpen={parentGateOpen} title="Mở Góc bố mẹ?" onClose={() => setParentGateOpen(false)}>
@@ -874,46 +1201,68 @@ export function DemoShell() {
     const totalMs = (grant?.durationMinutes ?? appConfig.durationMinutes) * 60_000;
     return (
       <main className="app-shell">
-        <EntertainmentAppView
-          appId={activeRewardAppId}
-          expiresAt={grant?.expiresAt}
-          totalDurationMs={totalMs}
-          warningMilestonesSeconds={
-            grant?.warningMilestonesSeconds ?? appConfig.warningMilestonesSeconds
-          }
-          warningMode={grant?.warningMode ?? appConfig.warningMode}
-          nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
-          shownWarningMilestones={grant?.shownWarningMilestones ?? []}
-          key={grant?.redemptionId ?? activeRewardAppId}
-          savedDrawingDataUrl={
-            appConfig.locked ? grant?.savedDrawingDataUrl : state.freeDrawing?.dataUrl
-          }
-          savedDrawingStrokes={
-            appConfig.locked ? grant?.savedDrawingStrokes : state.freeDrawing?.strokes
-          }
-          finishedEarly={grant?.finishedEarly}
-          isFreeMode={!appConfig.locked}
-          onMarkWarningShown={
-            grant &&
-            ((milestoneSec) =>
-              handleMarkRewardWarningShown(activeRewardAppId, grant.redemptionId, milestoneSec))
-          }
-          onSaveDrawing={(dataUrl, strokes) =>
-            handleSaveRewardDrawing(activeRewardAppId, grant?.redemptionId, dataUrl, strokes)
-          }
-          onFinishEarly={
-            grant && (() => handleFinishRewardEarly(activeRewardAppId, grant.redemptionId))
-          }
-          onPickActivity={() => {
-            setOpenChildExplorer(true);
-            setActiveRewardAppId(null);
-          }}
-          onBackToChildHome={() => {
-            setOpenChildExplorer(false);
-            setActiveRewardAppId(null);
-          }}
-          onRequestParentMode={() => setParentGateOpen(true)}
-        />
+        {rewardPaused ? (
+          <Card className="session-rest-card">
+            <h2>Con đang nghỉ một chút</h2>
+            <p>Âm thanh và hoạt động đã tạm dừng để con thở nhẹ và thư giãn.</p>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <Button onClick={() => setRewardPaused(false)}>Chơi tiếp</Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setRewardPaused(false);
+                  setActiveRewardAppId(null);
+                }}
+              >
+                Về Góc của con
+              </Button>
+            </div>
+          </Card>
+        ) : null}
+        <div style={{ display: rewardPaused ? 'none' : 'block' }}>
+          <EntertainmentAppView
+            appId={activeRewardAppId}
+            expiresAt={grant?.expiresAt}
+            totalDurationMs={totalMs}
+            warningMilestonesSeconds={
+              grant?.warningMilestonesSeconds ?? appConfig.warningMilestonesSeconds
+            }
+            warningMode={grant?.warningMode ?? appConfig.warningMode}
+            nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
+            shownWarningMilestones={grant?.shownWarningMilestones ?? []}
+            key={grant?.redemptionId ?? activeRewardAppId}
+            savedDrawingDataUrl={
+              appConfig.locked ? grant?.savedDrawingDataUrl : state.freeDrawing?.dataUrl
+            }
+            savedDrawingStrokes={
+              appConfig.locked ? grant?.savedDrawingStrokes : state.freeDrawing?.strokes
+            }
+            finishedEarly={grant?.finishedEarly}
+            paused={rewardPaused}
+            isFreeMode={!appConfig.locked}
+            onMarkWarningShown={
+              grant &&
+              ((milestoneSec) =>
+                handleMarkRewardWarningShown(activeRewardAppId, grant.redemptionId, milestoneSec))
+            }
+            onSaveDrawing={(dataUrl, strokes) =>
+              handleSaveRewardDrawing(activeRewardAppId, grant?.redemptionId, dataUrl, strokes)
+            }
+            onFinishEarly={
+              grant && (() => handleFinishRewardEarly(activeRewardAppId, grant.redemptionId))
+            }
+            onPickActivity={() => {
+              setOpenChildExplorer(true);
+              setActiveRewardAppId(null);
+            }}
+            onBackToChildHome={() => {
+              setOpenChildExplorer(false);
+              setActiveRewardAppId(null);
+            }}
+            onRequestParentMode={() => setParentGateOpen(true)}
+          />
+        </div>
+        {childQuickNeedUi}
         {parentGateModal}
       </main>
     );
@@ -936,6 +1285,10 @@ export function DemoShell() {
               </div>
             </div>
             <div className="topbar__actions">
+              <Button variant="danger" className="sos-header-btn" onClick={() => setSosOpen(true)}>
+                <ShieldAlert size={15} aria-hidden="true" />
+                SOS khẩn cấp
+              </Button>
               <Badge tone="warning">
                 <PlayfulSticker name="star" size={16} />
                 {state.stars} sao
@@ -956,6 +1309,7 @@ export function DemoShell() {
           mode={activeSession.mode}
           taskId={activeSession.taskId}
           initialSnapshot={activeSession.initialSnapshot}
+          externalQuickCommand={activeSession.mode === 'child' ? activityQuickCommand : null}
           onSnapshotChange={activeSession.mode === 'child' ? handleSnapshotChange : undefined}
           onFinishChildSession={handleFinishChildSession}
           onRequestParentMode={() => setParentGateOpen(true)}
@@ -970,6 +1324,16 @@ export function DemoShell() {
             setState((prev) => ({ ...prev, activeMode: 'parent', step: 4 }));
           }}
         />
+        {activeSession.mode === 'child' ? childQuickNeedUi : null}
+        <SosSafeModal
+          open={sosOpen}
+          customNote={activeSosCustomNote}
+          onClose={() => setSosOpen(false)}
+          onOpenAbcLog={() => {
+            setActiveSession(null);
+            handleOpenAbcFromSos();
+          }}
+        />
         {parentGateModal}
       </main>
     );
@@ -980,13 +1344,37 @@ export function DemoShell() {
     if (activeKidGame) {
       return (
         <main className="app-shell">
-          <KidGameSession
-            key={activeKidGame.id}
-            game={activeKidGame}
-            stars={state.stars}
-            onEarnStar={handleEarnKidGameStar}
-            onExit={() => setActiveKidGameId(null)}
-          />
+          {kidGamePaused ? (
+            <Card className="session-rest-card">
+              <h2>Con đang nghỉ một chút</h2>
+              <p>Trò chơi đã tạm dừng để con nghỉ ngơi. Sao con kiếm được vẫn được giữ nguyên.</p>
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <Button onClick={() => setKidGamePaused(false)}>Chơi tiếp</Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setKidGamePaused(false);
+                    setActiveKidGameId(null);
+                  }}
+                >
+                  Kết thúc trò chơi
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+          <div style={{ display: kidGamePaused ? 'none' : 'block' }}>
+            <KidGameSession
+              key={activeKidGame.id}
+              game={activeKidGame}
+              stars={state.stars}
+              onEarnStar={handleEarnKidGameStar}
+              onExit={() => {
+                setKidGamePaused(false);
+                setActiveKidGameId(null);
+              }}
+            />
+          </div>
+          {childQuickNeedUi}
           {parentGateModal}
         </main>
       );
@@ -1004,6 +1392,17 @@ export function DemoShell() {
           isFallbackSuggestions={isFallbackSuggestions}
           pausedSession={state.pausedChildSession}
           stars={state.stars}
+          nowNextSection={
+            <NowNextChildCard
+              plan={state.nowNextPlan}
+              onUpdatePlan={(nextPlan) =>
+                setState((prev) => ({
+                  ...prev,
+                  nowNextPlan: nextPlan,
+                }))
+              }
+            />
+          }
           kidGamesSection={<KidGamesSection onStartGame={(gameId) => setActiveKidGameId(gameId)} />}
           rewardsSection={
             <ChildRewardsSection
@@ -1015,6 +1414,7 @@ export function DemoShell() {
                 setActiveRewardAppId(appId);
               }}
               onRedeemApp={handleRedeemRewardApp}
+              onOpenQuickNeed={() => setQuickNeedOpen(true)}
             />
           }
           onStartActivity={(activityId, taskId) =>
@@ -1023,256 +1423,433 @@ export function DemoShell() {
           onResumePausedSession={handleResumePausedSession}
           onRequestParentMode={() => setParentGateOpen(true)}
         />
+        {childQuickNeedUi}
+        {parentGateModal}
+      </main>
+    );
+  }
+
+  if (state.step === 8) {
+    return (
+      <main className="app-shell">
+        <GrandparentProfileView
+          profile={state.understandingProfile}
+          onBack={() => setParentGateOpen(true)}
+        />
         {parentGateModal}
       </main>
     );
   }
 
   return (
-    <main className="app-shell">
-      <header className="app-header">
-        <div className="topbar__brand">
-          <img
-            src={APP_ILLUSTRATIONS.mascot}
-            alt="Linh vật App Cầu Vồng"
-            className="brand-mascot"
-          />
-          <div className="topbar__title">
-            <h1>App Cầu Vồng</h1>
-            <p>Góc bố mẹ • Cùng bé khôn lớn mỗi ngày</p>
-          </div>
-        </div>
-        <div className="topbar__actions">
-          <Button
-            variant={state.step === 5 ? 'primary' : 'secondary'}
-            onClick={() => setState((prev) => ({ ...prev, step: 5 }))}
-          >
-            <Gamepad2 size={15} aria-hidden="true" />
-            Quản lý giờ giải trí
-          </Button>
-          <Button variant="secondary" onClick={handleSwitchToChildMode}>
-            <Smile size={15} aria-hidden="true" />
-            Sang Góc của con
-          </Button>
-          <Badge tone="warning">
-            <PlayfulSticker name="star" size={16} />
-            {state.stars} sao
-          </Badge>
-          <Button variant="secondary" onClick={handleResetDemo}>
-            <RotateCcw size={14} aria-hidden="true" />
-            Reset
-          </Button>
-        </div>
-      </header>
+    <>
+      {!quickNeedPrintOpen ? (
+        <main className="app-shell" key={state.activeShowcaseScenarioId ?? 'family'}>
+          <header className="app-header">
+            <div className="topbar__brand">
+              <img
+                src={APP_ILLUSTRATIONS.mascot}
+                alt="Linh vật App Cầu Vồng"
+                className="brand-mascot"
+              />
+              <div className="topbar__title">
+                <h1>App Cầu Vồng</h1>
+                <p>Góc bố mẹ • Cùng bé khôn lớn mỗi ngày</p>
+              </div>
+            </div>
+            <div className="topbar__actions">
+              <Button variant="danger" className="sos-header-btn" onClick={() => setSosOpen(true)}>
+                <ShieldAlert size={15} aria-hidden="true" />
+                SOS khẩn cấp
+              </Button>
+              <Button variant="secondary" onClick={handleSwitchToChildMode}>
+                <Smile size={15} aria-hidden="true" />
+                Sang Góc của con
+              </Button>
+              <Badge tone="warning">
+                <PlayfulSticker name="star" size={16} />
+                {state.stars} sao
+              </Badge>
+              <Button variant="secondary" onClick={handleResetDemo}>
+                <RotateCcw size={14} aria-hidden="true" />
+                Reset
+              </Button>
+            </div>
+          </header>
 
-      {state.step === 1 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-          <div className="parent-priority-grid">
-            <section aria-label="Lịch hôm nay">
-              <Card>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <h2
-                    style={{
-                      fontSize: '1.05rem',
-                      fontWeight: 800,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                    }}
-                  >
-                    <CalendarDays size={18} color="#0284c7" aria-hidden="true" />
-                    Lịch hôm nay ({todayTasks.length})
-                  </h2>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setState((prev) => ({ ...prev, step: 3 }))}
-                  >
-                    Xếp lịch
-                  </Button>
-                </div>
-                {todayTasks.length === 0 ? (
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                    Hôm nay chưa có bài nào trong lịch. Bố mẹ có thể vào Lịch tập để thêm bài cho
-                    con.
-                  </p>
-                ) : (
-                  <div className="parent-today-list">
-                    {todayTasks.map((task) => (
-                      <div key={task.id} className="parent-today-item">
-                        <div>
-                          <strong style={{ fontSize: '0.9rem' }}>{task.title}</strong>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                            {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
-                          </div>
-                        </div>
-                        <Button variant="secondary" onClick={() => handleToggleTask(task.id)}>
-                          <Check size={14} aria-hidden="true" />
-                          {task.completed ? 'Đã xong' : 'Hoàn thành'}
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            </section>
-
-            <section aria-label="Buổi chờ ghi nhận">
-              <Card>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <h2
-                    style={{
-                      fontSize: '1.05rem',
-                      fontWeight: 800,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                    }}
-                  >
-                    <ClipboardList size={18} color="#d97706" aria-hidden="true" />
-                    Buổi chờ ghi nhận ({state.pendingSessions.length})
-                  </h2>
-                </div>
-                {state.pendingSessions.length === 0 ? (
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                    Chưa có buổi chơi nào từ Góc của con đang chờ xác nhận.
-                  </p>
-                ) : (
-                  <div className="parent-today-list">
-                    {state.pendingSessions.map((pending) => (
-                      <div key={pending.id} className="parent-today-item">
-                        <div>
-                          <strong style={{ fontSize: '0.9rem' }}>{pending.activityTitle}</strong>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                            {pending.outcomeStatus === 'stopped-early'
-                              ? `Con nghỉ sớm${pending.stoppedStepLabel ? ` ở bước ${pending.stoppedStepLabel}` : ''}`
-                              : 'Con đã xong lượt chơi'}
-                          </div>
-                        </div>
-                        <Button onClick={() => handleOpenPendingSession(pending)}>
-                          Ghi nhận ngay
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            </section>
-          </div>
-
-          <ProblemSelector
-            selectedProblems={state.selectedProblems}
-            onToggleProblem={handleToggleProblem}
-            onChangePriority={handleChangePriority}
-            onApplyPreset={handleApplyPreset}
-            onNext={() => setState((prev) => ({ ...prev, step: 2 }))}
-          />
-        </div>
-      ) : null}
-
-      {state.step === 2 ? (
-        <SolutionsView
-          selectedProblemIds={selectedProblemIds}
-          viewedMaterialIds={state.viewedMaterialIds}
-          onMarkViewed={handleMarkViewed}
-          onBack={() => setState((prev) => ({ ...prev, step: 1 }))}
-          onNext={() => setState((prev) => ({ ...prev, step: 3 }))}
-        />
-      ) : null}
-
-      {state.step === 3 ? (
-        <RoadmapView
-          currentWeek={currentWeek}
-          selectedProblemIds={selectedProblemIds}
-          duration={state.duration}
-          tasks={state.tasks}
-          stars={state.stars}
-          onChangeDuration={handleChangeDuration}
-          onToggleTask={handleToggleTask}
-          onCompleteWeekSample={handleCompleteWeekSample}
-          onScheduleToday={handleScheduleToday}
-          onMoveTask={handleMoveRoadmapTask}
-          onDeleteTask={handleDeleteRoadmapTask}
-          onAdjustWeekPace={handleAdjustWeekPace}
-          onBack={() => setState((prev) => ({ ...prev, step: 2 }))}
-          onNext={() => setState((prev) => ({ ...prev, step: 4 }))}
-        />
-      ) : null}
-
-      {state.step === 4 ? (
-        <ProgressView
-          roadmapStartDate={state.roadmapStartDate}
-          selectedProblemIds={selectedProblemIds}
-          stars={state.stars}
-          completedTasksCount={completedTasksCount}
-          totalTasksCount={activeTasks.length}
-          tasks={activeTasks}
-          activityLogs={state.activityLogs}
-          starTransactions={state.starTransactions}
-          onBack={() => setState((prev) => ({ ...prev, step: 3 }))}
-          onResetDemo={handleResetDemo}
-          onOpenJournal={() => setState((prev) => ({ ...prev, step: 6 }))}
-        />
-      ) : null}
-
-      {state.step === 6 ? (
-        <ActivityJournalView
-          activityLogs={state.activityLogs}
-          onBackToProgress={() => setState((prev) => ({ ...prev, step: 4 }))}
-        />
-      ) : null}
-
-      {state.step === 5 ? (
-        <ParentRewardsManager
-          stars={state.stars}
-          configs={state.rewardConfigs}
-          activeGrants={state.activeRewardGrants}
-          redemptions={state.rewardRedemptions}
-          starTransactions={state.starTransactions}
-          onSaveConfig={handleSaveRewardConfig}
-          onTopUpDemoStars={handleTopUpDemoStars}
-        />
-      ) : null}
-
-      <nav className="bottom-nav" aria-label="Menu điều hướng chính">
-        <div className="bottom-nav__inner">
-          {MENU_TABS.map((item) => {
-            const disabled = item.step > 1 && selectedProblemIds.length === 0;
-            const isActive = state.step === item.step || (item.step === 4 && state.step === 6);
-            const isDone = state.step <= 4 && state.step > item.step;
-            const Icon = item.icon;
-
-            return (
+          <nav className="parent-workspace-bar no-print" aria-label="Công cụ đồng hành gia đình">
+            <div className="parent-workspace-bar__group">
               <button
-                key={item.step}
                 type="button"
-                disabled={disabled}
-                aria-current={isActive ? 'page' : undefined}
-                className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : isDone ? 'bottom-nav__item--done' : ''}`}
-                onClick={() => setState((prev) => ({ ...prev, step: item.step }))}
+                className={`parent-workspace-tab ${state.step === 7 ? 'parent-workspace-tab--active' : ''}`}
+                onClick={() => setState((prev) => ({ ...prev, step: 7 }))}
               >
-                <Icon size={20} aria-hidden="true" />
-                <span>{item.label}</span>
+                <HeartHandshake size={15} aria-hidden="true" />
+                Hồ sơ Hiểu Con
               </button>
-            );
-          })}
-        </div>
-      </nav>
-    </main>
+              <button
+                type="button"
+                className="parent-workspace-tab"
+                onClick={() => setState((prev) => ({ ...prev, step: 8 }))}
+              >
+                <Eye size={15} aria-hidden="true" />
+                Cho ông bà xem
+              </button>
+              <button
+                type="button"
+                className={`parent-workspace-tab ${state.step === 6 ? 'parent-workspace-tab--active' : ''}`}
+                onClick={() => setState((prev) => ({ ...prev, step: 6 }))}
+              >
+                <NotebookPen size={15} aria-hidden="true" />
+                Nhật ký ABC
+              </button>
+              <button
+                type="button"
+                className={`parent-workspace-tab ${state.step === 5 ? 'parent-workspace-tab--active' : ''}`}
+                onClick={() => setState((prev) => ({ ...prev, step: 5 }))}
+              >
+                <Gamepad2 size={15} aria-hidden="true" />
+                Quản lý giờ giải trí
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`parent-workspace-tab parent-workspace-tab--demo ${showcaseOpen ? 'parent-workspace-tab--active' : ''}`}
+              onClick={() => setShowcaseOpen((prev) => !prev)}
+            >
+              <Sparkles size={15} aria-hidden="true" />
+              Dữ liệu minh họa
+            </button>
+          </nav>
+
+          {state.activeShowcaseScenarioId ? (
+            <div className="showcase-banner" role="status">
+              <span>
+                <strong>Chế độ Dữ liệu minh họa:</strong> Đang trình diễn tách riêng, dữ liệu thật
+                của gia đình vẫn được bảo toàn.
+              </span>
+              <Button variant="secondary" onClick={handleExitShowcaseScenario}>
+                <RotateCcw size={14} aria-hidden="true" />
+                Thoát dữ liệu minh họa
+              </Button>
+            </div>
+          ) : null}
+
+          {showcaseOpen ? (
+            <div style={{ marginBottom: '1rem' }} className="no-print">
+              <DemoShowcasePanel
+                activeScenarioId={state.activeShowcaseScenarioId}
+                onStartScenario={handleStartShowcaseScenario}
+              />
+            </div>
+          ) : null}
+
+          {state.step === 1 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+              <div className="parent-priority-grid">
+                <section aria-label="Lịch hôm nay">
+                  <Card>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <h2
+                        style={{
+                          fontSize: '1.05rem',
+                          fontWeight: 800,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.45rem',
+                        }}
+                      >
+                        <CalendarDays size={18} color="#0284c7" aria-hidden="true" />
+                        Lịch hôm nay ({todayTasks.length})
+                      </h2>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setState((prev) => ({ ...prev, step: 3 }))}
+                      >
+                        Xếp lịch
+                      </Button>
+                    </div>
+                    {todayTasks.length === 0 ? (
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                        Hôm nay chưa có bài nào trong lịch. Bố mẹ có thể vào Lịch tập để thêm bài
+                        cho con.
+                      </p>
+                    ) : (
+                      <div className="parent-today-list">
+                        {todayTasks.map((task) => (
+                          <div key={task.id} className="parent-today-item">
+                            <div>
+                              <strong style={{ fontSize: '0.9rem' }}>{task.title}</strong>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                                {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
+                              </div>
+                            </div>
+                            <Button variant="secondary" onClick={() => handleToggleTask(task.id)}>
+                              <Check size={14} aria-hidden="true" />
+                              {task.completed ? 'Đã xong' : 'Hoàn thành'}
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </Card>
+                </section>
+
+                <section aria-label="Buổi chờ ghi nhận">
+                  <Card>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <h2
+                        style={{
+                          fontSize: '1.05rem',
+                          fontWeight: 800,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.45rem',
+                        }}
+                      >
+                        <ClipboardList size={18} color="#d97706" aria-hidden="true" />
+                        Buổi chờ ghi nhận ({state.pendingSessions.length})
+                      </h2>
+                    </div>
+                    {state.pendingSessions.length === 0 ? (
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                        Chưa có buổi chơi nào từ Góc của con đang chờ xác nhận.
+                      </p>
+                    ) : (
+                      <div className="parent-today-list">
+                        {state.pendingSessions.map((pending) => (
+                          <div key={pending.id} className="parent-today-item">
+                            <div>
+                              <strong style={{ fontSize: '0.9rem' }}>
+                                {pending.activityTitle}
+                              </strong>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                                {pending.outcomeStatus === 'stopped-early'
+                                  ? `Con nghỉ sớm${pending.stoppedStepLabel ? ` ở bước ${pending.stoppedStepLabel}` : ''}`
+                                  : 'Con đã xong lượt chơi'}
+                              </div>
+                            </div>
+                            <Button onClick={() => handleOpenPendingSession(pending)}>
+                              Ghi nhận ngay
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </Card>
+                </section>
+              </div>
+
+              <ProblemSelector
+                selectedProblems={state.selectedProblems}
+                onToggleProblem={handleToggleProblem}
+                onChangePriority={handleChangePriority}
+                onApplyPreset={handleApplyPreset}
+                onNext={() => setState((prev) => ({ ...prev, step: 2 }))}
+              />
+            </div>
+          ) : null}
+
+          {state.step === 2 ? (
+            <SolutionsView
+              selectedProblemIds={selectedProblemIds}
+              viewedMaterialIds={state.viewedMaterialIds}
+              onMarkViewed={handleMarkViewed}
+              onBack={() => setState((prev) => ({ ...prev, step: 1 }))}
+              onNext={() => setState((prev) => ({ ...prev, step: 3 }))}
+            />
+          ) : null}
+
+          {state.step === 3 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+              <RoadmapView
+                currentWeek={currentWeek}
+                selectedProblemIds={selectedProblemIds}
+                duration={state.duration}
+                tasks={state.tasks}
+                stars={state.stars}
+                onChangeDuration={handleChangeDuration}
+                onToggleTask={handleToggleTask}
+                onCompleteWeekSample={handleCompleteWeekSample}
+                onScheduleToday={handleScheduleToday}
+                onMoveTask={handleMoveRoadmapTask}
+                onDeleteTask={handleDeleteRoadmapTask}
+                onAdjustWeekPace={handleAdjustWeekPace}
+                onBack={() => setState((prev) => ({ ...prev, step: 2 }))}
+                onNext={() => setState((prev) => ({ ...prev, step: 4 }))}
+              />
+              <NowNextParentManager
+                plan={state.nowNextPlan}
+                activities={ACTIVITIES}
+                onChangePlan={(nextPlan) =>
+                  setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))
+                }
+              />
+            </div>
+          ) : null}
+
+          {state.step === 4 ? (
+            <ProgressView
+              roadmapStartDate={state.roadmapStartDate}
+              selectedProblemIds={selectedProblemIds}
+              stars={state.stars}
+              completedTasksCount={completedTasksCount}
+              totalTasksCount={activeTasks.length}
+              tasks={activeTasks}
+              activityLogs={state.activityLogs}
+              starTransactions={state.starTransactions}
+              abcIncidentsCount={state.abcIncidents.length}
+              todayAbcCount={todayAbcCount}
+              vocalNotesCount={state.vocalNotes.length}
+              confirmedNoIncidentToday={state.confirmedNoIncidentDates.includes(todayDateKey)}
+              onBack={() => setState((prev) => ({ ...prev, step: 3 }))}
+              onResetDemo={handleResetDemo}
+              onOpenJournal={() => setState((prev) => ({ ...prev, step: 6 }))}
+              onOpenProfile={() => setState((prev) => ({ ...prev, step: 7 }))}
+            />
+          ) : null}
+
+          {state.step === 6 ? (
+            <ActivityJournalView
+              activityLogs={state.activityLogs}
+              extraJournalSection={
+                <AbcAndVocalJournalSection
+                  abcIncidents={state.abcIncidents}
+                  vocalNotes={state.vocalNotes}
+                  confirmedNoIncidentDates={state.confirmedNoIncidentDates}
+                  todayDateKey={todayDateKey}
+                  openAbcNonce={openAbcNonce}
+                  onConsumeOpenAbcNonce={() => setOpenAbcNonce(0)}
+                  onSaveAbc={(record) =>
+                    setState((prev) => {
+                      const nextAbc = deduplicateRecordSave(prev.abcIncidents, record);
+                      return {
+                        ...prev,
+                        abcIncidents: nextAbc,
+                        confirmedNoIncidentDates: reconcileNoIncidentDates(
+                          prev.confirmedNoIncidentDates,
+                          nextAbc
+                        ),
+                      };
+                    })
+                  }
+                  onDeleteAbc={(id) =>
+                    setState((prev) => ({
+                      ...prev,
+                      abcIncidents: prev.abcIncidents.filter((item) => item.id !== id),
+                    }))
+                  }
+                  onSaveVocal={(record) =>
+                    setState((prev) => ({
+                      ...prev,
+                      vocalNotes: deduplicateRecordSave(prev.vocalNotes, record),
+                    }))
+                  }
+                  onDeleteVocal={(id) =>
+                    setState((prev) => ({
+                      ...prev,
+                      vocalNotes: prev.vocalNotes.filter((item) => item.id !== id),
+                    }))
+                  }
+                  onToggleNoIncidentDate={handleToggleNoIncidentDate}
+                  onPromoteToProfile={handlePromoteToProfile}
+                />
+              }
+              onBackToProgress={() => setState((prev) => ({ ...prev, step: 4 }))}
+            />
+          ) : null}
+
+          {state.step === 7 ? (
+            <section
+              aria-label="Hồ sơ Hiểu Con và Hỗ trợ hằng ngày"
+              style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}
+            >
+              <UnderstandingProfileEditor
+                profile={state.understandingProfile}
+                onChange={(nextProfile) =>
+                  setState((prev) => ({ ...prev, understandingProfile: nextProfile }))
+                }
+                onOpenGrandparentView={() => setState((prev) => ({ ...prev, step: 8 }))}
+              />
+              <QuickNeedSettingsCard
+                priorityIds={state.quickNeedPriorityIds}
+                soundEnabled={state.quickNeedSoundEnabled}
+                onChangeSettings={(nextSettings) =>
+                  setState((prev) => ({
+                    ...prev,
+                    quickNeedPriorityIds: nextSettings.priorityIds,
+                    quickNeedSoundEnabled: nextSettings.soundEnabled,
+                  }))
+                }
+                onOpenPrint={() => setQuickNeedPrintOpen(true)}
+              />
+            </section>
+          ) : null}
+
+          {state.step === 5 ? (
+            <ParentRewardsManager
+              stars={state.stars}
+              configs={state.rewardConfigs}
+              activeGrants={state.activeRewardGrants}
+              redemptions={state.rewardRedemptions}
+              starTransactions={state.starTransactions}
+              onSaveConfig={handleSaveRewardConfig}
+              onTopUpDemoStars={handleTopUpDemoStars}
+            />
+          ) : null}
+
+          <SosSafeModal
+            open={sosOpen}
+            customNote={activeSosCustomNote}
+            onClose={() => setSosOpen(false)}
+            onOpenAbcLog={handleOpenAbcFromSos}
+          />
+
+          {state.step !== 6 ? (
+            <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
+              <div className="bottom-nav__inner">
+                {MENU_TABS.map((item) => {
+                  const disabled = item.step > 1 && selectedProblemIds.length === 0;
+                  const isActive = state.step === item.step;
+                  const isDone = state.step <= 4 && state.step > item.step;
+                  const Icon = item.icon;
+
+                  return (
+                    <button
+                      key={item.step}
+                      type="button"
+                      disabled={disabled}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : isDone ? 'bottom-nav__item--done' : ''}`}
+                      onClick={() => setState((prev) => ({ ...prev, step: item.step }))}
+                    >
+                      <Icon size={20} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          ) : null}
+        </main>
+      ) : null}
+      <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
+    </>
   );
 }

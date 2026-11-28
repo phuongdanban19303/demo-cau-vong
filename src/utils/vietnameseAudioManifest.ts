@@ -5,8 +5,6 @@
 export const VIETNAMESE_AUDIO_MANIFEST: Record<string, string> = {
   '3 lượt chơi tạo hứng thú. Chơi luân phiên 3 lượt vui (lăn bóng, thổi bong bóng).':
     '/audio/vi/vi-9db2b3e78b6b.mp3',
-  'Bài tập đẩy tường 10 giây. Cuộn nhẹ trẻ trong chăn mềm (để hở đầu) tạo áp lực đều toàn thân.':
-    '/audio/vi/vi-d12c257bd705.mp3',
   'Bây giờ mình chơi bằng tất thật cùng bố mẹ nhé.': '/audio/vi/vi-9785e9da4580.mp3',
   'Bên nào có nhiều con cá hơn?': '/audio/vi/vi-782daa142d85.mp3',
   'Bên nào có nhiều ngôi sao hơn?': '/audio/vi/vi-c34c97eaf76e.mp3',
@@ -284,8 +282,6 @@ export const VIETNAMESE_AUDIO_MANIFEST: Record<string, string> = {
     '/audio/vi/vi-888a4f03e964.mp3',
   'Thêm cầu trượt hoặc đường đua. Sau 2 phút đồng điệu, thêm 1 chi tiết vui (ví dụ: cho xe chạy qua đường hầm).':
     '/audio/vi/vi-99cfd37e73dd.mp3',
-  'Trò chơi cuộn bánh mì bằng chăn. Cho trẻ đứng đẩy hai tay vào tường như đang "đẩy ngã tường" trong 10 giây.':
-    '/audio/vi/vi-937338121490.mp3',
   'Tới lượt ai đặt khối lên tháp?': '/audio/vi/vi-0c53fc1060a5.mp3',
   'Xếp xe song song cùng con. Ngồi cạnh và bắt chước đúng cách con đang xếp đồ.':
     '/audio/vi/vi-167b90ef1839.mp3',

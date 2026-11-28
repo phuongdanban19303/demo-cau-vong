@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_REWARD_CONFIGS } from './data/rewards.data';
 import { EntertainmentAppView } from './components/EntertainmentAppView';
@@ -16,6 +16,31 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('opens the quick need board from the redemption dialog without spending stars', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Góc của con/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
+    const dialog = screen.getByRole('dialog', { name: 'Vẽ tranh' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Con cần…' }));
+    expect(screen.getByRole('dialog', { name: 'Con cần…' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Vẽ tranh' })).not.toBeInTheDocument();
+  });
+
+  it('stops active media and waits for the child to restart playback after a rest', () => {
+    const props = {
+      appId: 'music' as const,
+      isFreeMode: true,
+      onBackToChildHome: vi.fn(),
+      onSaveDrawing: vi.fn(),
+    };
+    const { rerender } = render(<EntertainmentAppView {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Phát nhạc' }));
+    expect(screen.getByRole('button', { name: 'Dừng nhạc' })).toBeInTheDocument();
+    rerender(<EntertainmentAppView {...props} {...{ paused: true }} />);
+    rerender(<EntertainmentAppView {...props} />);
+    expect(screen.getByRole('button', { name: 'Phát nhạc' })).toBeInTheDocument();
   });
 
   it('shows simulation notice, validates positive integers, displays summary beside Save, and supports demo top-up', () => {

@@ -25,8 +25,6 @@ function show(id: string, props: Partial<ActivitySessionProps> = {}) {
 
 describe('recording the actual activity', () => {
   it.each([
-    ['comm-what-to-play', /Con chỉ vào đồ thật/, { modality: 'point-real' }],
-    ['comm-what-to-play', /Con nói ngoài màn hình/, { modality: 'spoken' }],
     ['cog-match-socks', /Chơi bằng tất thật/, { playMode: 'real-objects' }],
   ] as const)(
     'carries the off-screen observation into parent review for %s',
@@ -37,6 +35,16 @@ describe('recording the actual activity', () => {
       expect(onFinishChildSession).toHaveBeenCalledWith(expect.objectContaining(expected));
     }
   );
+
+  it('lets the child finish an off-screen turn without recording an adult observation', () => {
+    const { onFinishChildSession } = show('comm-what-to-play');
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    expect(screen.queryByText(/Ghi nhận/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Xong lượt chơi' }));
+    expect(onFinishChildSession).toHaveBeenCalledWith(
+      expect.objectContaining({ outcomeStatus: 'finished', modality: undefined })
+    );
+  });
 
   it.each(['social-peekaboo', 'social-build-block'])(
     'keeps unrelated ball instructions out of %s',

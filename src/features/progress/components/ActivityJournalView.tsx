@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ClipboardList } from 'lucide-react';
 import type { ActivitySessionLog } from '@/features/activities';
 import { Button, Card } from '@/components/ui';
@@ -7,12 +7,17 @@ import { ActivityLogFilterBar, ActivityLogList } from './ActivityLogList';
 
 export interface ActivityJournalViewProps {
   activityLogs: ActivitySessionLog[];
+  extraJournalSection?: ReactNode;
   onBackToProgress: () => void;
 }
 
 const PAGE_SIZE = 6;
 
-export function ActivityJournalView({ activityLogs, onBackToProgress }: ActivityJournalViewProps) {
+export function ActivityJournalView({
+  activityLogs,
+  extraJournalSection,
+  onBackToProgress,
+}: ActivityJournalViewProps) {
   const [filter, setFilter] = useState<LogFilterValue>('all');
   const [page, setPage] = useState(1);
 
@@ -100,6 +105,8 @@ export function ActivityJournalView({ activityLogs, onBackToProgress }: Activity
           </div>
         ) : null}
       </Card>
+
+      {extraJournalSection}
     </section>
   );
 }

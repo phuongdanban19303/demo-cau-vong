@@ -10,6 +10,7 @@ export {
   getTodayDayIndex,
   MELTDOWN_SOS_STEPS,
   moveTaskInList,
+  sanitizeLegacyTimetableTasks,
   TIME_SLOTS,
   WEEKDAY_SHORT_LABELS,
   WEEKDAYS,

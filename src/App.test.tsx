@@ -141,7 +141,8 @@ describe('App Demo Flow', () => {
     expect(screen.getByRole('heading', { name: /^Xếp thành đôi$/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Con muốn nghỉ/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Ghi nhận & kết thúc buổi/i }));
+    expect(screen.queryByText(/Ghi nhận & kết thúc buổi/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Dừng chơi/i }));
     fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
 
     // Switch back to Parent Mode -> confirm pending session
@@ -216,7 +217,8 @@ describe('App Demo Flow', () => {
       )
     );
     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Con chỉ vào đồ thật/i }));
+    expect(screen.queryByRole('button', { name: /Con chỉ vào đồ thật/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xong lượt chơi/i }));
     fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
 
     // Parent logs both pending sessions (double-clicking Lưu kết quả deduplicates)

@@ -27,6 +27,7 @@ export interface EntertainmentAppViewProps {
   savedDrawingDataUrl?: string;
   savedDrawingStrokes?: DrawingStroke[];
   finishedEarly?: boolean;
+  paused?: boolean;
   isFreeMode: boolean;
   onMarkWarningShown?: (milestoneSec: number) => void;
   onSaveDrawing?: (dataUrl: string | undefined, strokes: DrawingStroke[]) => void;
@@ -61,6 +62,7 @@ export function EntertainmentAppView({
   savedDrawingDataUrl,
   savedDrawingStrokes = [],
   finishedEarly = false,
+  paused = false,
   isFreeMode,
   onMarkWarningShown,
   onSaveDrawing,
@@ -160,20 +162,20 @@ export function EntertainmentAppView({
     onMarkWarningShown,
   ]);
 
-  // Stop audio & playback immediately when ended
+  // Stop audio & playback immediately when ended or paused
   useEffect(() => {
-    if (isEnded) {
+    if (isEnded || paused) {
       stopVietnameseSpeech();
       if (isPlaying) {
         setIsPlaying(false);
       }
     }
-  }, [isEnded, isPlaying]);
+  }, [isEnded, paused, isPlaying]);
 
   useEffect(() => () => stopVietnameseSpeech(), []);
 
   useEffect(() => {
-    if (appId !== 'music' || !isPlaying || isEnded) {
+    if (appId !== 'music' || !isPlaying || isEnded || paused) {
       if (noteIntervalRef.current !== null) {
         window.clearInterval(noteIntervalRef.current);
         noteIntervalRef.current = null;
@@ -228,7 +230,7 @@ export function EntertainmentAppView({
         audioCtxRef.current = null;
       }
     };
-  }, [appId, isPlaying, isEnded]);
+  }, [appId, isPlaying, isEnded, paused]);
 
   const getBoardPoint = (event: React.PointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();

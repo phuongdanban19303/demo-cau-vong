@@ -1,4 +1,5 @@
 import type { ProblemId } from '@/features/assessment';
+import { SOS_SAFE_STEPS } from '@/features/safety-sos';
 import type {
   ChildResponse,
   RoadmapDuration,
@@ -127,8 +128,8 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
     {
       dayIndex: 1,
       slot: 'morning',
-      title: 'Đẩy tường & ép sâu 10s',
-      goal: 'Điều hòa cảm giác bản thể, giảm nhón chân đầu ngày.',
+      title: 'Đẩy tường & bóp bóng 10s',
+      goal: 'Hỗ trợ điều hòa cảm giác bản thể nhẹ nhàng đầu ngày.',
       materialId: 'sol-sen-2',
       durationMinutes: 10,
     },
@@ -143,8 +144,8 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
     {
       dayIndex: 5,
       slot: 'evening',
-      title: 'Cuộn chăn thư giãn cơ thể',
-      goal: 'Giúp hệ thần kinh dịu xuống trước giờ đi ngủ.',
+      title: 'Thư giãn ôm gối mềm trước ngủ',
+      goal: 'Tạo cảm giác êm dịu theo sự thoải mái của trẻ trước giờ đi ngủ.',
       materialId: 'sol-sen-2',
       durationMinutes: 10,
     },
@@ -337,9 +338,25 @@ export function adjustTasksForWeekPace(
   return tasks;
 }
 
-export const MELTDOWN_SOS_STEPS: string[] = [
-  'Bước 1 (An toàn): Di dời nhanh vật sắc nhọn hoặc dễ vỡ ra khỏi tầm tay trẻ.',
-  'Bước 2 (Giảm giác quan): Hạ ánh sáng, tắt TV/nhạc, giảm tiếng ồn xung quanh.',
-  'Bước 3 (Không ghì siết): Giữ khoảng cách quan sát an toàn, không quát mắng.',
-  'Bước 4 (Trấn an ngắn): Nói giọng trầm với cụm 3 từ ("Mẹ ở đây", "An toàn rồi").',
-];
+const LEGACY_UNSAFE_PATTERN = /cuộn chăn|cuộn bánh mì|quấn chăn|quấn trẻ|ghì chặt/i;
+
+/**
+ * Replaces legacy blanket-wrapping or unsafe restraint tasks loaded from old saved state.
+ */
+export function sanitizeLegacyTimetableTasks(tasks: TimetableTask[]): TimetableTask[] {
+  return tasks.map((task) => {
+    if (!LEGACY_UNSAFE_PATTERN.test(`${task.title} ${task.goal}`)) {
+      return task;
+    }
+    return {
+      ...task,
+      title: 'Thư giãn ôm gối mềm trước ngủ',
+      goal: 'Tạo cảm giác êm dịu theo sự thoải mái của trẻ trước giờ đi ngủ.',
+      materialId: 'sol-sen-2',
+    };
+  });
+}
+
+export const MELTDOWN_SOS_STEPS: string[] = SOS_SAFE_STEPS.map(
+  (step) => `${step.title}: ${step.action}`
+);

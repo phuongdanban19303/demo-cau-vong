@@ -8,7 +8,6 @@ import {
   Play,
   Plus,
   Repeat,
-  ShieldAlert,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -28,7 +27,6 @@ import {
   DAILY_FIXED_ROUTINES,
   DURATION_WEEKS_COUNT,
   getTodayDayIndex,
-  MELTDOWN_SOS_STEPS,
   TIME_SLOTS,
   WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
@@ -59,6 +57,7 @@ export interface RoadmapViewProps {
   onMoveTask?: (taskId: string, targetDayIndex: number, targetSlot: TimeSlot) => void;
   onDeleteTask?: (taskId: string) => void;
   onAdjustWeekPace?: (weekNumber: number, response: ChildResponse) => void;
+  onOpenNowNext?: () => void;
   onBack: () => void;
   onNext: () => void;
 }
@@ -101,6 +100,7 @@ export function RoadmapView({
   onMoveTask,
   onDeleteTask,
   onAdjustWeekPace,
+  onOpenNowNext,
   onBack,
   onNext,
 }: RoadmapViewProps) {
@@ -108,7 +108,6 @@ export function RoadmapView({
   const [activeWeek, setActiveWeek] = useState(
     Math.max(1, Math.min(currentWeek, DURATION_WEEKS_COUNT[duration]))
   );
-  const [sosOpen, setSosOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [dailyResponse, setDailyResponse] = useState<ChildResponse>('neutral');
   const [paceMessage, setPaceMessage] = useState<string | null>(null);
@@ -202,10 +201,6 @@ export function RoadmapView({
             <PlayfulSticker name="star" size={18} />
             {stars} sao khích lệ
           </Badge>
-          <Button variant="danger" onClick={() => setSosOpen(true)}>
-            <ShieldAlert size={16} aria-hidden="true" />
-            SOS Meltdown
-          </Button>
         </div>
       </div>
 
@@ -238,10 +233,18 @@ export function RoadmapView({
             </div>
           </div>
 
-          <Button variant="secondary" onClick={() => onCompleteWeekSample(safeWeek)}>
-            <Sparkles size={15} aria-hidden="true" />
-            Hoàn thành mẫu tuần {safeWeek}
-          </Button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {onOpenNowNext ? (
+              <Button variant="secondary" onClick={onOpenNowNext}>
+                <Clock size={15} aria-hidden="true" />
+                Chuyển việc Bây giờ → Tiếp theo
+              </Button>
+            ) : null}
+            <Button variant="secondary" onClick={() => onCompleteWeekSample(safeWeek)}>
+              <Sparkles size={15} aria-hidden="true" />
+              Hoàn thành mẫu tuần {safeWeek}
+            </Button>
+          </div>
         </div>
 
         <ProgressBar
@@ -709,21 +712,6 @@ export function RoadmapView({
             ) : null}
           </>
         ) : null}
-      </Modal>
-
-      <Modal
-        isOpen={sosOpen}
-        title="Quy trình SOS Hạ nhiệt Meltdown (4 bước)"
-        onClose={() => setSosOpen(false)}
-      >
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Ưu tiên an toàn và giảm kích thích khi trẻ bị quá tải giác quan/cảm xúc:
-        </p>
-        <ol className="symptom-list" style={{ fontSize: '0.925rem', color: 'var(--text-primary)' }}>
-          {MELTDOWN_SOS_STEPS.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
       </Modal>
     </section>
   );

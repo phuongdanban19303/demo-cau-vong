@@ -3,6 +3,7 @@ import { Button } from '@/components/ui';
 import type { ActivityCardOption } from '../types/activity.types';
 
 export interface MatchPairChildStageProps {
+  childMode: boolean;
   prompt: string;
   options: ActivityCardOption[];
   targetOption: ActivityCardOption;
@@ -18,6 +19,7 @@ export interface MatchPairChildStageProps {
 }
 
 export function MatchPairChildStage({
+  childMode,
   prompt,
   options,
   targetOption,
@@ -79,7 +81,7 @@ export function MatchPairChildStage({
               </p>
             ) : null}
             <Button className="activity-start-btn" onClick={onContinueToParent}>
-              Chuyển sang bước phụ huynh
+              {childMode ? 'Xong lượt chơi' : 'Chuyển sang bước phụ huynh'}
               <ArrowRight size={17} aria-hidden="true" />
             </Button>
           </div>
@@ -131,7 +133,7 @@ export function MatchPairChildStage({
           </Button>
         </div>
         <Button variant="secondary" onClick={onSwitchToRealObjects}>
-          Chơi bằng tất thật → Ghi nhận
+          {childMode ? 'Chơi bằng tất thật' : 'Chơi bằng tất thật → Ghi nhận'}
         </Button>
       </div>
     </>

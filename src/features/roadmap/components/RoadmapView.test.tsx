@@ -91,7 +91,7 @@ describe('RoadmapView', () => {
     expect(screen.getByText(/Mục tiêu buổi tập/i)).toBeInTheDocument();
   });
 
-  it('triggers onToggleTask directly and opens Meltdown SOS 4-step modal', () => {
+  it('triggers onToggleTask directly from schedule card', () => {
     const onToggleTask = vi.fn();
     const tasks = generateTimetable(['emotion-sleep'], '1w');
 
@@ -112,10 +112,7 @@ describe('RoadmapView', () => {
     const completeButtons = screen.getAllByRole('button', { name: 'Hoàn thành' });
     fireEvent.click(completeButtons[0]!);
     expect(onToggleTask).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: /SOS Meltdown/i }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Bước 1/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /SOS Meltdown/i })).not.toBeInTheDocument();
   });
 
   it('triggers onStartActivity from linked communication timetable task', () => {

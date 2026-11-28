@@ -4,6 +4,7 @@ import { Badge, Button } from '@/components/ui';
 import type { GuideStepItem } from '../types/activity.types';
 
 export interface RealWorldGuideChildStageProps {
+  childMode: boolean;
   prompt: string;
   steps: GuideStepItem[];
   completionStep?: GuideStepItem;
@@ -15,6 +16,7 @@ export interface RealWorldGuideChildStageProps {
 }
 
 export function RealWorldGuideChildStage({
+  childMode,
   prompt,
   steps,
   completionStep,
@@ -98,11 +100,13 @@ export function RealWorldGuideChildStage({
       ) : null}
 
       <div className="activity-instruction-box" style={{ width: '100%', textAlign: 'center' }}>
-        Đặt điện thoại xuống và cùng con thực hành bằng đồ thật nhé!
+        {childMode
+          ? 'Con cùng bố mẹ thử nhé!'
+          : 'Đặt điện thoại xuống và cùng con thực hành bằng đồ thật nhé!'}
       </div>
 
       <Button className="activity-start-btn" onClick={onContinueToParent}>
-        Chuyển sang bước phụ huynh
+        {childMode ? 'Xong lượt chơi' : 'Chuyển sang bước phụ huynh'}
         <ArrowRight size={17} aria-hidden="true" />
       </Button>
     </div>
