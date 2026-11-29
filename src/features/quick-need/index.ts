@@ -1,6 +1,11 @@
 export { QuickNeedIllustration } from './components/QuickNeedIllustration';
 export { QuickNeedOverlay } from './components/QuickNeedOverlay';
 export {
+  NeedRequestsSection,
+  type NeedRequestsSectionProps,
+} from './components/NeedRequestsSection';
+export { ParentNeedRequests } from './components/ParentNeedRequests';
+export {
   QuickNeedPrintModal,
   type QuickNeedPrintModalProps,
 } from './components/QuickNeedPrintModal';
@@ -17,6 +22,7 @@ export {
 export type {
   QuickNeedCard,
   QuickNeedCardId,
+  NeedRequest,
   QuickNeedOverlayProps,
   QuickNeedSettings,
 } from './types/quickNeed.types';

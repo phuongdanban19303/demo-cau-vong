@@ -22,30 +22,50 @@ it('consumes each SOS journal request once and reconciles the saved incident wit
     fireEvent.click(screen.getByRole('button', { name: /^Ghi sự việc ABC$/i }));
   };
   journal();
-  fireEvent.click(screen.getByRole('button', {name: /Xác nhận hôm nay không có sự việc/i}));
+  fireEvent.click(screen.getByRole('button', { name: /Xác nhận hôm nay không có sự việc/i }));
   profile();
   sosToAbc();
-  fireEvent.click(screen.getByRole('button', {name: /Lưu sự việc ABC/i}));
+  fireEvent.click(screen.getByRole('button', { name: /Lưu sự việc ABC/i }));
   expect(screen.getByText('Hôm nay có 1 sự việc ABC đã ghi')).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem(storageKey) ?? '{}').confirmedNoIncidentDates).toEqual([]);
   profile();
   journal();
-  expect(screen.queryByRole('region', {name: /Biểu mẫu ghi sự việc ABC/i})).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', {name: /Tiến bộ/i}));
+  expect(
+    screen.queryByRole('region', { name: /Biểu mẫu ghi sự việc ABC/i })
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Tiến bộ/i }));
   expect(screen.getByText(/Hôm nay có 1 sự việc ABC đã ghi/i)).toBeInTheDocument();
   sosToAbc();
-  expect(screen.getByRole('region', {name: /Biểu mẫu ghi sự việc ABC/i})).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: /Biểu mẫu ghi sự việc ABC/i })).toBeInTheDocument();
 });
 
 it('removes untouched legacy example items and keeps family edits and choices', () => {
-  localStorage.setItem(storageKey, JSON.stringify({
-    activeMode:'parent', step:7, understandingProfile:{
-      childNickname:'Bé Na', updatedAt:'2026-11-28', items:[
-        {id:'prof-rest-1', section:'restSigns', text:'Khi bịt tai, con thường thích người lớn lùi lại và tắt bớt âm thanh.', shareWithGrandparents:true, useInSos:true},
-        {id:'prof-strength-1', section:'strengths', text:'Con thích nhảy.', shareWithGrandparents:false}
-      ]
-    }
-  }));
+  localStorage.setItem(
+    storageKey,
+    JSON.stringify({
+      activeMode: 'parent',
+      step: 7,
+      understandingProfile: {
+        childNickname: 'Bé Na',
+        updatedAt: '2026-11-28',
+        items: [
+          {
+            id: 'prof-rest-1',
+            section: 'restSigns',
+            text: 'Khi bịt tai, con thường thích người lớn lùi lại và tắt bớt âm thanh.',
+            shareWithGrandparents: true,
+            useInSos: true,
+          },
+          {
+            id: 'prof-strength-1',
+            section: 'strengths',
+            text: 'Con thích nhảy.',
+            shareWithGrandparents: false,
+          },
+        ],
+      },
+    })
+  );
   render(<App />);
   expect(screen.getByText('Con thích nhảy.')).toBeInTheDocument();
   expect(screen.queryByText(/Khi bịt tai, con thường thích/i)).not.toBeInTheDocument();

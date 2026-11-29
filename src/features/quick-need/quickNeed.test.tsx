@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  NeedRequestsSection,
   QUICK_NEED_CARDS,
   QuickNeedOverlay,
   QuickNeedPrintModal,
@@ -88,5 +89,33 @@ describe('QuickNeed ("Con cần…")', () => {
     for (const card of QUICK_NEED_CARDS) {
       expect(printSheet).toHaveTextContent(card.label);
     }
+  });
+
+  it('hides Parent NeedRequestsSection when empty and shows polished request cards when present', () => {
+    const onSupport = vi.fn();
+    const onOpenAbc = vi.fn();
+
+    const { rerender } = render(
+      <NeedRequestsSection requests={[]} onSupport={onSupport} onOpenAbc={onOpenAbc} />
+    );
+    expect(screen.queryByRole('region', { name: 'Con vừa cần hỗ trợ' })).not.toBeInTheDocument();
+
+    rerender(
+      <NeedRequestsSection
+        requests={[
+          {
+            id: 'req-1',
+            cardId: 'pain',
+            createdAt: '2026-11-29T10:00:00.000Z',
+            context: 'Từ Góc của con',
+          },
+        ]}
+        onSupport={onSupport}
+        onOpenAbc={onOpenAbc}
+      />
+    );
+    expect(screen.getByRole('region', { name: 'Con vừa cần hỗ trợ' })).toBeInTheDocument();
+    expect(screen.getByText('1 yêu cầu chờ bố mẹ hỗ trợ')).toBeInTheDocument();
+    expect(screen.getByText('Đau')).toBeInTheDocument();
   });
 });

@@ -8,8 +8,10 @@ import {
   ShieldAlert,
   Sparkles,
   Trash2,
+  Volume2,
 } from 'lucide-react';
 import { Badge, Button, Card, Modal } from '@/components/ui';
+import { VocalAudioRecorder } from './VocalAudioRecorder';
 import {
   ABC_OBSERVATION_OPTIONS,
   CAREGIVER_VOCAL_TAGS,
@@ -35,6 +37,10 @@ export interface AbcAndVocalJournalSectionProps {
   confirmedNoIncidentDates: string[];
   todayDateKey: string;
   openAbcNonce?: number;
+  abcRequest?: Pick<
+    AbcIncidentRecord,
+    'id' | 'occurredAt' | 'context' | 'behavior' | 'adultResponse'
+  >;
   onConsumeOpenAbcNonce?: () => void;
   onSaveAbc: (record: AbcIncidentRecord) => void;
   onDeleteAbc: (id: string) => void;
@@ -59,6 +65,7 @@ export function AbcAndVocalJournalSection({
   confirmedNoIncidentDates,
   todayDateKey,
   openAbcNonce = 0,
+  abcRequest,
   onConsumeOpenAbcNonce,
   onSaveAbc,
   onDeleteAbc,
@@ -86,6 +93,7 @@ export function AbcAndVocalJournalSection({
   const [vocalDraftId, setVocalDraftId] = useState<string>('');
   const [vocalKind, setVocalKind] = useState<VocalNoteKind>('repeated-phrase');
   const [vocalText, setVocalText] = useState('');
+  const [vocalRepeatedSource, setVocalRepeatedSource] = useState('');
   const [vocalContext, setVocalContext] = useState('');
   const [vocalGesture, setVocalGesture] = useState('');
   const [vocalAdultResponse, setVocalAdultResponse] = useState('');
@@ -93,6 +101,8 @@ export function AbcAndVocalJournalSection({
   const [vocalTag, setVocalTag] = useState<CaregiverVocalTag>('unclear');
   const [vocalReaction, setVocalReaction] = useState<ChildReactionOutcome>('unclear');
   const [vocalLinkedAbcId, setVocalLinkedAbcId] = useState('');
+  const [vocalAudioDataUrl, setVocalAudioDataUrl] = useState<string | undefined>(undefined);
+  const [vocalAudioDuration, setVocalAudioDuration] = useState<number | undefined>(undefined);
   const submittedVocalRef = useRef<string | null>(null);
 
   const [promoDraft, setPromoDraft] = useState<ProfilePromotionDraft | null>(null);
@@ -118,10 +128,22 @@ export function AbcAndVocalJournalSection({
 
   useEffect(() => {
     if (openAbcNonce > 0) {
-      openNewAbcForm();
+      const saved = abcRequest && abcIncidents.find((record) => record.id === abcRequest.id);
+      if (saved) {
+        openEditAbcForm(saved);
+      } else {
+        openNewAbcForm();
+        if (abcRequest) {
+          setAbcDraftId(abcRequest.id);
+          setAbcOccurredAt(toDatetimeLocalValue(abcRequest.occurredAt));
+          setAbcContext(abcRequest.context);
+          setAbcBehavior(abcRequest.behavior);
+          setAbcAdultResponse(abcRequest.adultResponse);
+        }
+      }
       onConsumeOpenAbcNonce?.();
     }
-  }, [openAbcNonce, onConsumeOpenAbcNonce]);
+  }, [openAbcNonce, onConsumeOpenAbcNonce, abcIncidents, abcRequest]);
 
   const openEditAbcForm = (record: AbcIncidentRecord) => {
     submittedAbcRef.current = null;
@@ -170,6 +192,7 @@ export function AbcAndVocalJournalSection({
     setVocalDraftId(newId);
     setVocalKind('repeated-phrase');
     setVocalText('');
+    setVocalRepeatedSource('');
     setVocalContext(linked ? linked.context : '');
     setVocalGesture('');
     setVocalAdultResponse(linked ? linked.adultResponse : '');
@@ -177,11 +200,14 @@ export function AbcAndVocalJournalSection({
     setVocalTag('unclear');
     setVocalReaction('unclear');
     setVocalLinkedAbcId(linkedAbcId);
+    setVocalAudioDataUrl(undefined);
+    setVocalAudioDuration(undefined);
     setVocalFormOpen(true);
   };
 
   const handleSaveVocalSubmit = () => {
-    if (!vocalDraftId || submittedVocalRef.current === vocalDraftId || !vocalText.trim()) {
+    const hasContent = Boolean(vocalText.trim() || vocalAudioDataUrl);
+    if (!vocalDraftId || submittedVocalRef.current === vocalDraftId || !hasContent) {
       return;
     }
     submittedVocalRef.current = vocalDraftId;
@@ -191,7 +217,9 @@ export function AbcAndVocalJournalSection({
       occurredAt: linked ? linked.occurredAt : new Date().toISOString(),
       loggedAt: new Date().toISOString(),
       kind: vocalKind,
-      utteranceOrSound: vocalText.trim(),
+      utteranceOrSound: vocalText.trim() || 'Bản ghi âm của con',
+      repeatedSource:
+        vocalKind === 'repeated-phrase' ? vocalRepeatedSource.trim() || undefined : undefined,
       context: vocalContext.trim() || linked?.context || 'Sinh hoạt hằng ngày',
       expressionOrGesture: vocalGesture.trim() || 'Chưa ghi rõ',
       adultResponse: vocalAdultResponse.trim() || linked?.adultResponse || 'Quan sát nhẹ nhàng',
@@ -199,6 +227,8 @@ export function AbcAndVocalJournalSection({
       caregiverTag: vocalTag,
       childReaction: vocalReaction,
       linkedAbcIncidentId: vocalLinkedAbcId || undefined,
+      audioDataUrl: vocalAudioDataUrl,
+      audioDurationSeconds: vocalAudioDuration,
     };
     onSaveVocal(record);
     setVocalFormOpen(false);
@@ -482,9 +512,11 @@ export function AbcAndVocalJournalSection({
 
         {vocalFormOpen ? (
           <div className="record-form-box" role="region" aria-label="Biểu mẫu Âm và lời của con">
-            <div className="pill-group">
+            <div className="pill-group" role="tablist" aria-label="Phân loại âm và lời">
               <button
                 type="button"
+                role="tab"
+                aria-selected={vocalKind === 'sound'}
                 aria-pressed={vocalKind === 'sound'}
                 className={`pill-btn ${vocalKind === 'sound' ? 'pill-btn--active' : ''}`}
                 onClick={() => setVocalKind('sound')}
@@ -493,6 +525,8 @@ export function AbcAndVocalJournalSection({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={vocalKind === 'repeated-phrase'}
                 aria-pressed={vocalKind === 'repeated-phrase'}
                 className={`pill-btn ${vocalKind === 'repeated-phrase' ? 'pill-btn--active' : ''}`}
                 onClick={() => setVocalKind('repeated-phrase')}
@@ -501,16 +535,101 @@ export function AbcAndVocalJournalSection({
               </button>
             </div>
 
+            {vocalKind === 'sound' ? (
+              <div className="vocal-kind-guide vocal-kind-guide--sound" role="note">
+                <strong>Chế độ: Âm thanh con tạo (âm tự phát / ngân nga)</strong>
+                <p>
+                  Dùng cho âm không thành câu chữ rõ như ngân nga “ư ư”, reo vui “a a”, âm rít hoặc
+                  tiếng lặp giúp con tự điều hòa cảm giác.
+                </p>
+              </div>
+            ) : (
+              <div className="vocal-kind-guide vocal-kind-guide--repeated" role="note">
+                <strong>Chế độ: Câu nguyên văn con nhắc lại (nhại lời / echolalia)</strong>
+                <p>
+                  Ghi lại nguyên văn câu con lặp lại từ người lớn, tivi hoặc thói quen quen thuộc.
+                  Trẻ lặp lại câu hỏi (“Con uống nước không?”) chưa chắc là đồng ý — cần nhìn phản
+                  ứng thực tế sau đó.
+                </p>
+              </div>
+            )}
+
             <label className="activity-log-field">
-              <span className="activity-log-field__label">Câu nói nguyên văn hoặc âm thanh</span>
+              <span className="activity-log-field__label">
+                {vocalKind === 'sound'
+                  ? 'Âm thanh con phát ra (mô tả âm)'
+                  : 'Câu nguyên văn con nhắc lại'}
+              </span>
               <input
                 type="text"
+                aria-label="Câu nói nguyên văn hoặc âm thanh"
                 className="activity-note-input"
                 value={vocalText}
                 onChange={(e) => setVocalText(e.target.value)}
-                placeholder='Ví dụ: ngân nga "ưm ưm" hoặc "Con uống nước không?"'
+                placeholder={
+                  vocalKind === 'sound'
+                    ? 'Ví dụ: ngân nga "ư ư là lá", reo "a a a" hoặc rít nhẹ'
+                    : 'Ví dụ: "Con uống nước không?", "Đi chơi siêu thị nhé"'
+                }
               />
             </label>
+
+            {vocalKind === 'sound' ? (
+              <div className="activity-log-field">
+                <span className="activity-log-field__label">
+                  Chọn nhanh kiểu âm thanh (nếu khớp)
+                </span>
+                <div className="pill-group">
+                  {['Ngân nga "ưm ưm"', 'Reo vui "a a"', 'Âm trầm đều khi tập trung'].map(
+                    (sample) => (
+                      <button
+                        key={sample}
+                        type="button"
+                        className="pill-btn"
+                        onClick={() => setVocalText(sample)}
+                      >
+                        + {sample}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="activity-log-field">
+                <span className="activity-log-field__label">
+                  Nguồn câu con nhắc lại (nếu nhận ra)
+                </span>
+                <div className="pill-group">
+                  {[
+                    'Lời người lớn vừa nói',
+                    'Câu trong phim / bài hát',
+                    'Câu quen hằng ngày',
+                    'Chưa rõ nguồn',
+                  ].map((source) => (
+                    <button
+                      key={source}
+                      type="button"
+                      aria-pressed={vocalRepeatedSource === source}
+                      className={`pill-btn ${vocalRepeatedSource === source ? 'pill-btn--active' : ''}`}
+                      onClick={() =>
+                        setVocalRepeatedSource((prev) => (prev === source ? '' : source))
+                      }
+                    >
+                      {source}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <VocalAudioRecorder
+              audioDataUrl={vocalAudioDataUrl}
+              durationSeconds={vocalAudioDuration}
+              onChange={(nextUrl, nextDur) => {
+                setVocalAudioDataUrl(nextUrl);
+                setVocalAudioDuration(nextDur);
+              }}
+            />
 
             <div className="record-form-grid">
               <label className="activity-log-field">
@@ -520,7 +639,11 @@ export function AbcAndVocalJournalSection({
                   className="activity-note-input"
                   value={vocalContext}
                   onChange={(e) => setVocalContext(e.target.value)}
-                  placeholder="Ví dụ: Lúc đang xếp chiếc xe yêu thích"
+                  placeholder={
+                    vocalKind === 'sound'
+                      ? 'Ví dụ: Lúc đang xếp xe ô tô hoặc khi phòng hơi ồn'
+                      : 'Ví dụ: Bố vừa hỏi xong hoặc khi con nhìn thấy tủ lạnh'
+                  }
                 />
               </label>
               <label className="activity-log-field">
@@ -530,7 +653,11 @@ export function AbcAndVocalJournalSection({
                   className="activity-note-input"
                   value={vocalGesture}
                   onChange={(e) => setVocalGesture(e.target.value)}
-                  placeholder="Ví dụ: Mỉm cười hoặc nhìn cốc nước"
+                  placeholder={
+                    vocalKind === 'sound'
+                      ? 'Ví dụ: Nhún nhảy, mỉm cười hoặc đưa tay bịt tai'
+                      : 'Ví dụ: Nhìn cốc nước, kéo tay mẹ hoặc nhìn đi chỗ khác'
+                  }
                 />
               </label>
             </div>
@@ -543,7 +670,11 @@ export function AbcAndVocalJournalSection({
                   className="activity-note-input"
                   value={vocalAdultResponse}
                   onChange={(e) => setVocalAdultResponse(e.target.value)}
-                  placeholder="Ví dụ: Đưa cốc nước để con chọn"
+                  placeholder={
+                    vocalKind === 'sound'
+                      ? 'Ví dụ: Ngồi cạnh yên lặng hoặc giảm bớt âm lượng phòng'
+                      : 'Ví dụ: Đưa 2 lựa chọn thật (cốc nước / đồ chơi) để con chọn'
+                  }
                 />
               </label>
               <label className="activity-log-field">
@@ -553,7 +684,11 @@ export function AbcAndVocalJournalSection({
                   className="activity-note-input"
                   value={vocalAftermath}
                   onChange={(e) => setVocalAftermath(e.target.value)}
-                  placeholder="Ví dụ: Con quay đi hoặc cầm cốc uống"
+                  placeholder={
+                    vocalKind === 'sound'
+                      ? 'Ví dụ: Con ngân nga thêm vài giây rồi bình tĩnh chơi tiếp'
+                      : 'Ví dụ: Con quay đi (từ chối) hoặc cầm cốc uống ngay'
+                  }
                 />
               </label>
             </div>
@@ -616,7 +751,10 @@ export function AbcAndVocalJournalSection({
             </div>
 
             <div className="sos-modal-actions">
-              <Button onClick={handleSaveVocalSubmit} disabled={!vocalText.trim()}>
+              <Button
+                onClick={handleSaveVocalSubmit}
+                disabled={!vocalText.trim() && !vocalAudioDataUrl}
+              >
                 Lưu ghi chú âm và lời
               </Button>
               <Button variant="secondary" onClick={() => setVocalFormOpen(false)}>
@@ -643,8 +781,14 @@ export function AbcAndVocalJournalSection({
                   <div className="activity-log-item__head">
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                       <strong>“{note.utteranceOrSound}”</strong>
-                      <Badge tone="info">{currentTagLabel}</Badge>
+                      <Badge tone={note.kind === 'sound' ? 'info' : 'warning'}>
+                        {note.kind === 'sound' ? 'Âm thanh con tạo' : 'Câu nguyên văn nhắc lại'}
+                      </Badge>
+                      <Badge tone="neutral">{currentTagLabel}</Badge>
                       {reactionLabel ? <Badge tone="neutral">{reactionLabel}</Badge> : null}
+                      {note.repeatedSource ? (
+                        <Badge tone="neutral">{note.repeatedSource}</Badge>
+                      ) : null}
                       {note.linkedAbcIncidentId ? (
                         <Badge tone="warning">Liên kết sự việc ABC</Badge>
                       ) : null}
@@ -662,6 +806,22 @@ export function AbcAndVocalJournalSection({
                     <strong>Đáp lại:</strong> {note.adultResponse} → <strong>Sau đó:</strong>{' '}
                     {note.aftermath}
                   </p>
+
+                  {note.audioDataUrl ? (
+                    <div className="vocal-audio-player-box">
+                      <span className="vocal-audio-player-label">
+                        <Volume2 size={14} aria-hidden="true" />
+                        Audio đã ghi âm
+                        {note.audioDurationSeconds ? ` (${note.audioDurationSeconds} giây)` : ''}
+                      </span>
+                      <audio
+                        controls
+                        preload="metadata"
+                        src={note.audioDataUrl}
+                        aria-label={`Nghe lại âm thanh: ${note.utteranceOrSound}`}
+                      />
+                    </div>
+                  ) : null}
 
                   <div className="pill-group" aria-label="Sửa nhận xét của người chăm sóc">
                     {CAREGIVER_VOCAL_TAGS.map((tag) => (

@@ -16,14 +16,20 @@ export function NowNextReminder({ plan, onMarkShown }: NowNextReminderProps) {
   const seconds = remainingMs === null ? null : Math.ceil(remainingMs / 1000);
   useEffect(() => {
     if (seconds === null || seconds === 0) return;
-    const crossed = pickUnshownCrossedMilestone(plan.warningMilestonesSeconds, plan.shownMilestones, seconds * 1000);
+    const crossed = pickUnshownCrossedMilestone(
+      plan.warningMilestonesSeconds,
+      plan.shownMilestones,
+      seconds * 1000
+    );
     if (!crossed) return;
     const key = plan.id + '-' + crossed.milestone;
     if (lastAnnouncement.current === key) return;
     lastAnnouncement.current = key;
     onMarkShown(plan.id, crossed.newlyConsumed);
     if (plan.voiceEnabled) {
-      speakVietnamese(`Còn ${seconds} giây nữa mình chuyển sang ${plan.nextLabel} nhé.`, { enabled: true });
+      speakVietnamese(`Còn ${seconds} giây nữa mình chuyển sang ${plan.nextLabel} nhé.`, {
+        enabled: true,
+      });
     }
   }, [seconds, plan, onMarkShown]);
 
@@ -31,7 +37,11 @@ export function NowNextReminder({ plan, onMarkShown }: NowNextReminderProps) {
   return (
     <div role="status" className="pre-expiry-banner no-print">
       <Bell size={17} aria-hidden="true" />
-      <span>{seconds === 0 ? `Đến giờ chuyển sang ${plan.nextLabel}.` : `Còn ${seconds} giây nữa mình chuyển sang ${plan.nextLabel} nhé.`}</span>
+      <span>
+        {seconds === 0
+          ? `Đến giờ chuyển sang ${plan.nextLabel}.`
+          : `Còn ${seconds} giây nữa mình chuyển sang ${plan.nextLabel} nhé.`}
+      </span>
     </div>
   );
 }

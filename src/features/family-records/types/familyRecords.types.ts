@@ -27,6 +27,7 @@ export interface VocalNoteRecord {
   loggedAt: string;
   kind: VocalNoteKind;
   utteranceOrSound: string;
+  repeatedSource?: string;
   context: string;
   expressionOrGesture: string;
   adultResponse: string;
@@ -34,6 +35,8 @@ export interface VocalNoteRecord {
   caregiverTag: CaregiverVocalTag;
   childReaction?: ChildReactionOutcome;
   linkedAbcIncidentId?: string;
+  audioDataUrl?: string;
+  audioDurationSeconds?: number;
 }
 
 export type ProfilePromotionSection =

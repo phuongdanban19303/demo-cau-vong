@@ -9,6 +9,31 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers());
 
+it.each(['Thêm một chút', 'Cần giúp'])('keeps home reminders after choosing %s', (request) => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
+  fireEvent.click(screen.getByRole('button', { name: /Mẫu: Xem tivi/ }));
+  fireEvent.change(screen.getByLabelText('Số phút đếm ngược'), { target: { value: '1' } });
+  fireEvent.click(screen.getByRole('button', { name: /Bắt đầu hẹn giờ Bây giờ/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/ }));
+  fireEvent.click(screen.getByRole('button', { name: request }));
+  act(() => vi.advanceTimersByTime(30_000));
+  expect(screen.getByRole('status')).toHaveTextContent('Còn 30 giây nữa mình chuyển sang Đi tắm');
+  act(() => vi.advanceTimersByTime(20_000));
+  expect(screen.getByRole('status')).toHaveTextContent('Còn 10 giây nữa mình chuyển sang Đi tắm');
+});
+
+it('opens transition setup without selected assessment problems', () => {
+  localStorage.setItem(
+    'app-cau-vong-demo-state-v3',
+    JSON.stringify({ activeMode: 'parent', selectedProblems: [] })
+  );
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
+  expect(screen.getByRole('button', { name: /Mẫu: Xem tivi/ })).toBeInTheDocument();
+});
+
 it('keeps child home free of an unassigned transition', () => {
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /Góc của con/i }));
@@ -28,7 +53,9 @@ it('delivers the selected reminder outside home, keeps time after a request and 
   fireEvent.click(start);
   fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Thêm một chút' }));
-  expect(screen.getByRole('progressbar', { name: 'Thời gian chuyển hoạt động' })).toBeInTheDocument();
+  expect(
+    screen.getByRole('progressbar', { name: 'Thời gian chuyển hoạt động' })
+  ).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Ghép chữ theo hình/ }));
   act(() => vi.advanceTimersByTime(30_000));
   expect(screen.queryByText(/Còn 30 giây nữa mình chuyển/)).not.toBeInTheDocument();

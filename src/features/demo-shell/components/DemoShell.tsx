@@ -79,10 +79,13 @@ import {
 import { SosSafeModal } from '@/features/safety-sos';
 import {
   DEFAULT_QUICK_NEED_PRIORITY,
+  NeedRequestsSection,
   normalizePriorityIds,
+  QUICK_NEED_CARDS,
   QuickNeedOverlay,
   QuickNeedPrintModal,
   QuickNeedSettingsCard,
+  type NeedRequest,
   type QuickNeedCardId,
 } from '@/features/quick-need';
 import {
@@ -123,6 +126,7 @@ import { withStorageLock } from '@/services/storageLock';
 type DemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 interface DemoFamilyDataBackup {
+  needRequests: NeedRequest[];
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
   duration: RoadmapDuration;
@@ -189,6 +193,7 @@ function createInitialState(): DemoState {
     stars: 0,
     activityLogs: [],
     pendingSessions: [],
+    needRequests: [],
     pausedChildSession: null,
     rewardConfigs: DEFAULT_REWARD_CONFIGS,
     activeRewardGrants: {},
@@ -273,6 +278,7 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
     stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
     activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
     pendingSessions: Array.isArray(parsed.pendingSessions) ? parsed.pendingSessions : [],
+    needRequests: Array.isArray(parsed.needRequests) ? parsed.needRequests : [],
     pausedChildSession: parsed.pausedChildSession ?? null,
     rewardConfigs: normalizeRewardConfigs(parsed.rewardConfigs),
     activeRewardGrants: parsed.activeRewardGrants ?? {},
@@ -347,6 +353,10 @@ export function DemoShell() {
   const [quickNeedPrintOpen, setQuickNeedPrintOpen] = useState(false);
   const [showcaseOpen, setShowcaseOpen] = useState(false);
   const [openAbcNonce, setOpenAbcNonce] = useState(0);
+  const [abcRequest, setAbcRequest] =
+    useState<
+      Pick<AbcIncidentRecord, 'id' | 'occurredAt' | 'context' | 'behavior' | 'adultResponse'>
+    >();
   const [kidGamePaused, setKidGamePaused] = useState(false);
   const [rewardPaused, setRewardPaused] = useState(false);
   const [activityQuickCommand, setActivityQuickCommand] = useState<{
@@ -967,6 +977,7 @@ export function DemoShell() {
   };
 
   const extractFamilyBackup = (src: DemoState): DemoFamilyDataBackup => ({
+    needRequests: src.needRequests,
     selectedProblems: src.selectedProblems,
     viewedMaterialIds: src.viewedMaterialIds,
     duration: src.duration,
@@ -1007,6 +1018,7 @@ export function DemoShell() {
       return {
         ...createInitialState(),
         ...backup,
+        needRequests: backup.needRequests ?? [],
         activeMode: 'parent',
         activeShowcaseScenarioId: null,
         showcaseFamilyBackup: undefined,
@@ -1048,6 +1060,7 @@ export function DemoShell() {
 
   const handleOpenAbcFromSos = () => {
     setSosOpen(false);
+    setAbcRequest(undefined);
     setOpenAbcNonce((n) => n + 1);
     setState((prev) => ({ ...prev, step: 6 }));
   };
@@ -1070,6 +1083,42 @@ export function DemoShell() {
   };
 
   const currentActivity = activeSession ? getActivityById(activeSession.activityId) : undefined;
+  const handleSelectNeed = (cardId: QuickNeedCardId) => {
+    const request: NeedRequest = {
+      id: crypto.randomUUID(),
+      cardId,
+      createdAt: new Date().toISOString(),
+      context:
+        currentActivity?.title ??
+        (activeKidGameId ? getKidGameById(activeKidGameId)?.title : undefined) ??
+        (activeRewardAppId ? 'Ứng dụng giải trí' : 'Góc của con'),
+    };
+    setState((prev) => ({ ...prev, needRequests: [request, ...prev.needRequests] }));
+  };
+
+  const handleSupportNeed = (id: string, result: string) => {
+    setState((prev) => ({
+      ...prev,
+      needRequests: prev.needRequests.map((request) =>
+        request.id === id && !request.supportedAt
+          ? { ...request, supportedAt: new Date().toISOString(), result }
+          : request
+      ),
+    }));
+  };
+
+  const handleNeedAbc = (request: NeedRequest) => {
+    const label = QUICK_NEED_CARDS.find((card) => card.id === request.cardId)?.label ?? '';
+    setAbcRequest({
+      id: `abc-need-${request.id}`,
+      occurredAt: request.createdAt,
+      context: request.context,
+      behavior: `Con chọn thẻ “${label}”`,
+      adultResponse: request.result ?? '',
+    });
+    setOpenAbcNonce((nonce) => nonce + 1);
+    setState((prev) => ({ ...prev, step: 6 }));
+  };
   const activeSosCustomNote = getActiveSosCustomNote(state.understandingProfile);
   const todayDateKey = toLocalDateKey();
   const todayAbcCount = countIncidentsOnDate(state.abcIncidents, todayDateKey);
@@ -1135,7 +1184,11 @@ export function DemoShell() {
 
   const childQuickNeedUi = (
     <>
-      {activeRewardAppId || (activeSession && activeSession.mode === 'child') || activeKidGameId ? (
+      {!rewardPaused &&
+      !kidGamePaused &&
+      (activeRewardAppId ||
+        (activeSession && activeSession.mode === 'child') ||
+        activeKidGameId) ? (
         <NowNextReminder plan={state.nowNextPlan} onMarkShown={handleMarkNowNextShown} />
       ) : null}
       <div className="quick-need-fab-wrap no-print">
@@ -1152,7 +1205,8 @@ export function DemoShell() {
         onClose={() => setQuickNeedOpen(false)}
         onPauseActivity={triggerChildQuickPause}
         onStopActivity={triggerChildQuickStop}
-        onCalmSilence={() => stopVietnameseSpeech()}
+        onCalmSilence={triggerChildQuickPause}
+        onSelectNeed={handleSelectNeed}
       />
     </>
   );
@@ -1546,6 +1600,11 @@ export function DemoShell() {
 
           {state.step === 1 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+              <NeedRequestsSection
+                requests={state.needRequests}
+                onSupport={handleSupportNeed}
+                onOpenAbc={handleNeedAbc}
+              />
               <div className="parent-priority-grid">
                 <section aria-label="Lịch hôm nay">
                   <Card>
@@ -1735,6 +1794,7 @@ export function DemoShell() {
                   confirmedNoIncidentDates={state.confirmedNoIncidentDates}
                   todayDateKey={todayDateKey}
                   openAbcNonce={openAbcNonce}
+                  abcRequest={abcRequest}
                   onConsumeOpenAbcNonce={() => setOpenAbcNonce(0)}
                   onSaveAbc={(record) =>
                     setState((prev) => {
@@ -1825,7 +1885,7 @@ export function DemoShell() {
             <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
               <div className="bottom-nav__inner">
                 {MENU_TABS.map((item) => {
-                  const disabled = item.step > 1 && selectedProblemIds.length === 0;
+                  const disabled = item.step === 2 && selectedProblemIds.length === 0;
                   const isActive = state.step === item.step;
                   const isDone = state.step <= 4 && state.step > item.step;
                   const Icon = item.icon;

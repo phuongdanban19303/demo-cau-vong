@@ -96,6 +96,23 @@ describe('ABC Journal & Vocal Notes ("Âm và lời của con")', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Ghi Âm và lời của con/i }));
+
+    // Switching tabs updates guidance, field label, and mode-specific helper chips
+    expect(
+      screen.getByText(/Chế độ: Câu nguyên văn con nhắc lại \(nhại lời \/ echolalia\)/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Nguồn câu con nhắc lại \(nếu nhận ra\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Âm thanh con tạo/i }));
+    expect(
+      screen.getByText(/Chế độ: Âm thanh con tạo \(âm tự phát \/ ngân nga\)/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Âm thanh con phát ra \(mô tả âm\)/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Nguồn câu con nhắc lại/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Câu nguyên văn con nhắc lại/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lời người lớn vừa nói/i }));
+
     fireEvent.change(screen.getByLabelText(/Câu nói nguyên văn hoặc âm thanh/i), {
       target: { value: 'Con uống nước không?' },
     });
@@ -152,5 +169,102 @@ describe('ABC Journal & Vocal Notes ("Âm và lời của con")', () => {
         text: 'Khi nhìn cốc nước, con có thể lặp "Con uống nước không?"',
       })
     );
+  });
+
+  it('records child speech via microphone, converts to playable audio element, and saves without requiring typed text', async () => {
+    const onSaveVocal = vi.fn();
+    const stopTrack = vi.fn();
+
+    class MockMediaRecorder {
+      mimeType = 'audio/webm';
+      state: 'inactive' | 'recording' = 'inactive';
+      ondataavailable: ((event: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+
+      start() {
+        this.state = 'recording';
+      }
+
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['voice-bytes'], { type: 'audio/webm' }) });
+        this.onstop?.();
+      }
+    }
+
+    class MockFileReader {
+      result: string | null = null;
+      onloadend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+
+      readAsDataURL() {
+        this.result = 'data:audio/webm;base64,dm9pY2UtYnl0ZXM=';
+        this.onloadend?.();
+      }
+    }
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getTracks: () => [{ stop: stopTrack }],
+        }),
+      },
+      configurable: true,
+    });
+    vi.stubGlobal('MediaRecorder', MockMediaRecorder);
+    vi.stubGlobal('FileReader', MockFileReader);
+
+    render(
+      <AbcAndVocalJournalSection
+        abcIncidents={[]}
+        vocalNotes={[]}
+        confirmedNoIncidentDates={[]}
+        todayDateKey="2026-11-29"
+        onSaveAbc={vi.fn()}
+        onDeleteAbc={vi.fn()}
+        onSaveVocal={onSaveVocal}
+        onDeleteVocal={vi.fn()}
+        onToggleNoIncidentDate={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Ghi Âm và lời của con/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Ghi âm con nói/i }));
+
+    const stopBtn = await screen.findByRole('button', { name: /Dừng ghi âm/i });
+    fireEvent.click(stopBtn);
+
+    expect(stopTrack).toHaveBeenCalledTimes(1);
+    const previewAudio = await screen.findByLabelText(/Nghe lại bản ghi âm vừa thu/i);
+    expect(previewAudio).toHaveAttribute('src', 'data:audio/webm;base64,dm9pY2UtYnl0ZXM=');
+
+    fireEvent.click(screen.getByRole('button', { name: /Lưu ghi chú âm và lời/i }));
+    expect(onSaveVocal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        utteranceOrSound: 'Bản ghi âm của con',
+        audioDataUrl: 'data:audio/webm;base64,dm9pY2UtYnl0ZXM=',
+      })
+    );
+
+    const saved = onSaveVocal.mock.calls[0]![0];
+    render(
+      <AbcAndVocalJournalSection
+        abcIncidents={[]}
+        vocalNotes={[saved]}
+        confirmedNoIncidentDates={[]}
+        todayDateKey="2026-11-29"
+        onSaveAbc={vi.fn()}
+        onDeleteAbc={vi.fn()}
+        onSaveVocal={vi.fn()}
+        onDeleteVocal={vi.fn()}
+        onToggleNoIncidentDate={vi.fn()}
+      />
+    );
+    expect(screen.getByLabelText(/Nghe lại âm thanh: Bản ghi âm của con/i)).toHaveAttribute(
+      'src',
+      'data:audio/webm;base64,dm9pY2UtYnl0ZXM='
+    );
+
+    vi.unstubAllGlobals();
   });
 });

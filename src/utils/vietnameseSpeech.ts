@@ -10,6 +10,7 @@ export interface SpeakVietnameseOptions {
   rate?: number;
   pitch?: number;
   volume?: number;
+  fallbackAudioTexts?: string[];
 }
 
 export type ActivitySpeechPhase = 'prep' | 'child' | 'resting' | 'child-done' | 'parent-log';
@@ -147,9 +148,98 @@ export function selectVietnameseVoice(
 
 let voicesListenerAttached = false;
 let activeAudioElement: HTMLAudioElement | null = null;
+let sharedAudioContext: AudioContext | null = null;
+let pendingWebSpeech: {
+  text: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+} | null = null;
 
 function isJsdomEnvironment(): boolean {
   return typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+}
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined' || isJsdomEnvironment()) {
+    return null;
+  }
+  const win = window as Window & { webkitAudioContext?: typeof AudioContext };
+  const AudioCtx = window.AudioContext ?? win.webkitAudioContext;
+  if (typeof AudioCtx !== 'function') {
+    return null;
+  }
+  if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
+    sharedAudioContext = new AudioCtx();
+  }
+  if (sharedAudioContext.state === 'suspended') {
+    void sharedAudioContext.resume().catch(() => {
+      // Ignore autoplay resume rejection when called without a recent gesture.
+    });
+  }
+  return sharedAudioContext;
+}
+
+/**
+ * Unlocks browser Web Audio playback on a caregiver click/tap so scheduled countdown
+ * chimes can play cleanly when milestones arrive.
+ */
+export function unlockSpeechAudio(): void {
+  getAudioContext();
+}
+
+/**
+ * Checks whether the current browser exposes a Vietnamese SpeechSynthesis voice.
+ */
+export function hasVietnameseSpeechVoice(): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return false;
+  }
+  const synth = window.speechSynthesis;
+  if (!synth || typeof synth.getVoices !== 'function') {
+    return false;
+  }
+  return selectVietnameseVoice(synth.getVoices()) !== null;
+}
+
+/**
+ * Plays a soft, sensory-friendly chime via Web Audio API so countdown reminders
+ * remain audible even when the OS/browser lacks a Vietnamese TTS voice pack.
+ */
+export function playGentleTransitionChime(
+  kind: 'warning' | 'expired' | 'preview' = 'warning'
+): void {
+  const ctx = getAudioContext();
+  if (!ctx) {
+    return;
+  }
+
+  try {
+    const now = ctx.currentTime;
+    const notes =
+      kind === 'expired'
+        ? [523.25, 659.25, 783.99] // C5 -> E5 -> G5 calm rising chime
+        : [523.25, 659.25]; // C5 -> E5 soft 2-note chime
+
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.17;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.11, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.38);
+    });
+  } catch {
+    // Ignore Web Audio errors on restricted devices.
+  }
 }
 
 /**
@@ -175,7 +265,15 @@ function getSpeechSynthesisVoices(): {
   if (!voicesListenerAttached && typeof synth.addEventListener === 'function') {
     voicesListenerAttached = true;
     synth.addEventListener('voiceschanged', () => {
-      synth.getVoices();
+      const updatedVoices = synth.getVoices();
+      const loadedViVoice = selectVietnameseVoice(updatedVoices);
+      if (loadedViVoice && pendingWebSpeech) {
+        const queued = pendingWebSpeech;
+        pendingWebSpeech = null;
+        speakWithVerifiedVoice(queued.text, loadedViVoice, queued);
+      } else if (updatedVoices.length > 0 && !loadedViVoice) {
+        pendingWebSpeech = null;
+      }
     });
   }
 
@@ -187,8 +285,9 @@ function getSpeechSynthesisVoices(): {
   };
 }
 
-function speakViaWebSpeech(
+function speakWithVerifiedVoice(
   trimmed: string,
+  viVoice: SpeechSynthesisVoice | null,
   { rate, pitch, volume }: Required<Pick<SpeakVietnameseOptions, 'rate' | 'pitch' | 'volume'>>
 ): void {
   if (
@@ -200,12 +299,6 @@ function speakViaWebSpeech(
   }
 
   try {
-    const { voices, viVoice, hasGetVoices } = getSpeechSynthesisVoices();
-    // Never let an English system voice (e.g. Microsoft David/Zira) butcher Vietnamese text.
-    if (hasGetVoices && voices.length > 0 && !viVoice) {
-      return;
-    }
-
     const utterance = new window.SpeechSynthesisUtterance(trimmed);
     utterance.lang = 'vi-VN';
     utterance.rate = rate;
@@ -214,8 +307,36 @@ function speakViaWebSpeech(
     if (viVoice) {
       utterance.voice = viVoice;
     }
-
     window.speechSynthesis.speak(utterance);
+  } catch {
+    // Ignore speech synthesis errors on unsupported environments.
+  }
+}
+
+function speakViaWebSpeech(
+  trimmed: string,
+  opts: Required<Pick<SpeakVietnameseOptions, 'rate' | 'pitch' | 'volume'>>
+): void {
+  if (
+    typeof window === 'undefined' ||
+    !('speechSynthesis' in window) ||
+    typeof window.SpeechSynthesisUtterance !== 'function'
+  ) {
+    return;
+  }
+
+  try {
+    const { voices, viVoice, hasGetVoices } = getSpeechSynthesisVoices();
+    // Never let an English system voice (e.g. Microsoft David/Zira) butcher Vietnamese text,
+    // including during initial Chrome load when getVoices() synchronously returns [].
+    if (hasGetVoices && !viVoice) {
+      if (voices.length === 0) {
+        pendingWebSpeech = { text: trimmed, ...opts };
+      }
+      return;
+    }
+
+    speakWithVerifiedVoice(trimmed, viVoice, opts);
   } catch {
     // Ignore speech synthesis errors on unsupported environments.
   }
@@ -225,6 +346,7 @@ function speakViaWebSpeech(
  * Immediately stops any active Vietnamese audio clip or speech synthesis output.
  */
 export function stopVietnameseSpeech(): void {
+  pendingWebSpeech = null;
   if (activeAudioElement) {
     try {
       activeAudioElement.pause();
@@ -245,13 +367,49 @@ export function stopVietnameseSpeech(): void {
   }
 }
 
+function tryPlayAudioClip(
+  audioUrl: string,
+  volume: number,
+  onPlaybackFailure?: () => void
+): boolean {
+  if (typeof window === 'undefined' || typeof window.Audio !== 'function' || isJsdomEnvironment()) {
+    return false;
+  }
+
+  try {
+    const audio = new window.Audio(audioUrl);
+    audio.volume = volume;
+    audio.playbackRate = 1;
+    activeAudioElement = audio;
+    audio.addEventListener?.('ended', () => {
+      if (activeAudioElement === audio) {
+        activeAudioElement = null;
+      }
+    });
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      void playPromise.catch(() => {
+        if (activeAudioElement === audio) {
+          activeAudioElement = null;
+        }
+        onPlaybackFailure?.();
+      });
+    }
+    return true;
+  } catch {
+    activeAudioElement = null;
+    return false;
+  }
+}
+
 /**
  * Speaks short Vietnamese guidance gently:
  * 1) Plays native Vietnamese MP3 clip if available (real browser),
- * 2) Otherwise uses browser SpeechSynthesis ONLY when a Vietnamese voice exists (or voices aren't loaded yet).
+ * 2) Otherwise uses browser SpeechSynthesis when a Vietnamese voice exists,
+ * 3) Or falls back to a matching native Vietnamese MP3 from fallbackAudioTexts on devices without vi-VN SAPI voices.
  */
 export function speakVietnamese(text: string, options: SpeakVietnameseOptions = {}): void {
-  const { enabled = true, rate = 0.92, pitch = 1, volume = 0.85 } = options;
+  const { enabled = true, rate = 0.92, pitch = 1, volume = 0.85, fallbackAudioTexts } = options;
   const trimmed = text.trim();
   if (!enabled || !trimmed) {
     return;
@@ -262,32 +420,17 @@ export function speakVietnamese(text: string, options: SpeakVietnameseOptions = 
   const audioUrl = resolveVietnameseAudioUrl(trimmed);
   if (
     audioUrl &&
-    typeof window !== 'undefined' &&
-    typeof window.Audio === 'function' &&
-    !isJsdomEnvironment()
+    tryPlayAudioClip(audioUrl, volume, () => speakViaWebSpeech(trimmed, { rate, pitch, volume }))
   ) {
-    try {
-      const audio = new window.Audio(audioUrl);
-      audio.volume = volume;
-      audio.playbackRate = 1;
-      activeAudioElement = audio;
-      audio.addEventListener?.('ended', () => {
-        if (activeAudioElement === audio) {
-          activeAudioElement = null;
-        }
-      });
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        void playPromise.catch(() => {
-          if (activeAudioElement === audio) {
-            activeAudioElement = null;
-          }
-          speakViaWebSpeech(trimmed, { rate, pitch, volume });
-        });
+    return;
+  }
+
+  if (!hasVietnameseSpeechVoice() && Array.isArray(fallbackAudioTexts)) {
+    for (const candidate of fallbackAudioTexts) {
+      const fallbackUrl = resolveVietnameseAudioUrl(candidate);
+      if (fallbackUrl && tryPlayAudioClip(fallbackUrl, volume)) {
+        return;
       }
-      return;
-    } catch {
-      activeAudioElement = null;
     }
   }
 

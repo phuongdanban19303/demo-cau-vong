@@ -43,6 +43,53 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     expect(screen.getByRole('button', { name: 'Phát nhạc' })).toBeInTheDocument();
   });
 
+  it('silences playing music when the child chooses too loud and keeps it stopped until replay', () => {
+    const close = vi.fn().mockResolvedValue(undefined);
+    const tone = {
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+      frequency: { value: 0 },
+      type: 'sine',
+    };
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        currentTime = 0;
+        destination = {};
+        close = close;
+        createOscillator = () => tone;
+        createGain = () => ({
+          connect: vi.fn(),
+          gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+        });
+      }
+    );
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        activeMode: 'child',
+        rewardConfigs: {
+          ...DEFAULT_REWARD_CONFIGS,
+          music: { ...DEFAULT_REWARD_CONFIGS.music, locked: false },
+        },
+      })
+    );
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe nhạc' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Phát nhạc' }));
+    expect(tone.start).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Con cần…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn thẻ: Ồn quá' }));
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Sang góc yên tĩnh' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại tiếp tục' }));
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(tone.start).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Chơi tiếp' }));
+    expect(screen.getByRole('button', { name: 'Phát nhạc' })).toBeInTheDocument();
+  });
+
   it('shows simulation notice, validates positive integers, displays summary beside Save, and supports demo top-up', () => {
     const onSaveConfig = vi.fn();
     const onTopUpDemoStars = vi.fn();

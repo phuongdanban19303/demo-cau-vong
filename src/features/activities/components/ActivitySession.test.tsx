@@ -644,6 +644,7 @@ describe('ActivitySession - Âm thanh tiếng Việt theo trường hợp chuẩ
 
   it('speaks step-by-step and completion captions for multi-step guide activities when sound is enabled', () => {
     const speakMock = vi.fn();
+    const viVoice = { name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice;
     class MockUtterance {
       text: string;
       lang = '';
@@ -663,7 +664,7 @@ describe('ActivitySession - Âm thanh tiếng Việt theo trường hợp chuẩ
       value: {
         speak: speakMock,
         cancel: vi.fn(),
-        getVoices: () => [],
+        getVoices: () => [viVoice],
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       },

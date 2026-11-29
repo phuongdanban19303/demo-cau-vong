@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bell, Clock, HandHelping } from 'lucide-react';
-import { formatCountdownMmSs, pickUnshownCrossedMilestone } from '@/features/rewards';
+import { ArrowRight, Bell, CheckCircle2, Clock, HandHelping, Volume2 } from 'lucide-react';
+import {
+  formatCountdownMmSs,
+  formatMilestoneLabel,
+  pickUnshownCrossedMilestone,
+} from '@/features/rewards';
 import { Badge, Button, Card } from '@/components/ui';
-import { speakVietnamese, stopVietnameseSpeech } from '@/utils/vietnameseSpeech';
+import {
+  playGentleTransitionChime,
+  speakVietnamese,
+  stopVietnameseSpeech,
+  unlockSpeechAudio,
+} from '@/utils/vietnameseSpeech';
+import { resolveNowNextImage } from '../data/nowNext.data';
 import { useTransitionCountdown } from '../hooks/useTransitionCountdown';
 import type { NowNextPlan } from '../types/nowNext.types';
 
@@ -15,6 +25,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
   const remainingMs = useTransitionCountdown(plan);
   const [activeWarningSec, setActiveWarningSec] = useState<number | null>(null);
   const shownRef = useRef<number[]>(plan.shownMilestones);
+  const expiredAnnouncedIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     shownRef.current = plan.shownMilestones;
@@ -30,7 +41,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
   const isExpired = remainingMs !== null && remainingMs <= 0;
 
   useEffect(() => {
-    if (plan.status !== 'active' || remainingMs === null || isExpired) {
+    if (remainingMs === null || isExpired) {
       return;
     }
     const crossed = pickUnshownCrossedMilestone(
@@ -45,11 +56,17 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
     shownRef.current = nextShown;
     setActiveWarningSec(crossed.milestone);
     if (plan.voiceEnabled) {
-      const secs = Math.max(1, Math.ceil(remainingMs / 1000));
-      speakVietnamese(`Còn ${secs} giây nữa mình chuyển sang ${plan.nextLabel} nhé.`, {
+      playGentleTransitionChime('warning');
+      const milestoneLabel = formatMilestoneLabel(crossed.milestone);
+      speakVietnamese(`Còn ${milestoneLabel} nữa mình chuyển sang ${plan.nextLabel} nhé.`, {
         enabled: true,
         rate: 0.9,
-        volume: 0.7,
+        volume: 0.75,
+        fallbackAudioTexts: [
+          `Sắp đến giờ chuyển sang ${plan.nextLabel} rồi nhé.`,
+          `Còn ${milestoneLabel} nữa mình chuyển sang việc tiếp theo nhé.`,
+          'Sắp đến giờ chuyển sang việc tiếp theo rồi nhé.',
+        ],
       });
     }
     onUpdatePlan({
@@ -58,18 +75,59 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
     });
   }, [isExpired, onUpdatePlan, plan, remainingMs]);
 
+  useEffect(() => {
+    if (!isExpired || !plan.nextLabel.trim()) {
+      return;
+    }
+    if (expiredAnnouncedIdRef.current === plan.id) {
+      return;
+    }
+    expiredAnnouncedIdRef.current = plan.id;
+    if (plan.voiceEnabled) {
+      playGentleTransitionChime('expired');
+      speakVietnamese(`Đến giờ chuyển sang ${plan.nextLabel} rồi nhé.`, {
+        enabled: true,
+        rate: 0.9,
+        volume: 0.75,
+        fallbackAudioTexts: ['Đến giờ chuyển sang việc tiếp theo rồi nhé.'],
+      });
+    }
+  }, [isExpired, plan.id, plan.nextLabel, plan.voiceEnabled]);
+
   useEffect(() => () => stopVietnameseSpeech(), []);
 
   if (plan.status === 'transitioned') {
+    const cleanNowLabel = plan.nowLabel.trim();
+    if (!cleanNowLabel) {
+      return null;
+    }
+    const resolvedImage = plan.nowImage || resolveNowNextImage(cleanNowLabel);
     return (
       <section aria-label="Bây giờ và Tiếp theo" className="now-next-child-section">
         <Card>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>Con đã chuyển sang</h3>
-          <div
-            style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem' }}
-          >
-            <img src={plan.nowImage} alt="" className="now-next-tile__img" />
-            <strong>{plan.nowLabel}</strong>
+          <div className="now-next-transitioned-card">
+            <div className="now-next-transitioned-head">
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>Con đã chuyển sang</h3>
+              <Badge tone="success">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                Đã chuyển việc
+              </Badge>
+            </div>
+            <div className="now-next-transitioned-body">
+              <img src={resolvedImage} alt={cleanNowLabel} className="now-next-tile__img" />
+              <div>
+                <strong className="now-next-transitioned-title">{cleanNowLabel}</strong>
+                <p
+                  style={{
+                    fontSize: '0.84rem',
+                    color: 'var(--text-secondary)',
+                    marginTop: '0.2rem',
+                  }}
+                >
+                  Hoan hô con đã chuyển sang hoạt động mới rất êm ái!
+                </p>
+              </div>
+            </div>
           </div>
         </Card>
       </section>
@@ -78,6 +136,26 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
   if (remainingMs === null) return null;
 
   const liveSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const reminderSpeechText = isExpired
+    ? `Đến giờ chuyển sang ${plan.nextLabel} rồi nhé.`
+    : `Còn ${formatMilestoneLabel(liveSeconds)} nữa mình chuyển sang ${plan.nextLabel} nhé.`;
+
+  const handlePlayReminderCue = () => {
+    unlockSpeechAudio();
+    playGentleTransitionChime(isExpired ? 'expired' : 'warning');
+    const fallbackAudioTexts = isExpired
+      ? ['Đến giờ chuyển sang việc tiếp theo rồi nhé.']
+      : [
+          `Sắp đến giờ chuyển sang ${plan.nextLabel} rồi nhé.`,
+          'Sắp đến giờ chuyển sang việc tiếp theo rồi nhé.',
+        ];
+    speakVietnamese(reminderSpeechText, {
+      enabled: true,
+      rate: 0.9,
+      volume: 0.8,
+      fallbackAudioTexts,
+    });
+  };
 
   return (
     <section aria-label="Bây giờ và Tiếp theo" className="now-next-child-section">
@@ -114,19 +192,40 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
           />
         </div>
 
-        {plan.status === 'active' && activeWarningSec !== null && !isExpired ? (
+        {isExpired ? (
+          <div role="status" className="pre-expiry-banner pre-expiry-banner--ready">
+            <div className="now-next-banner-content">
+              <Bell size={17} aria-hidden="true" />
+              <span>Đến giờ chuyển sang {plan.nextLabel} rồi nhé.</span>
+            </div>
+            <Button variant="secondary" onClick={handlePlayReminderCue}>
+              <Volume2 size={14} aria-hidden="true" />
+              Nghe nhắc nhở
+            </Button>
+          </div>
+        ) : activeWarningSec !== null ? (
           <div role="status" className="pre-expiry-banner">
-            <Bell size={17} aria-hidden="true" />
-            <span>
-              Còn {liveSeconds} giây nữa mình chuyển sang {plan.nextLabel} nhé.
-            </span>
+            <div className="now-next-banner-content">
+              <Bell size={17} aria-hidden="true" />
+              <span>
+                Còn {formatMilestoneLabel(liveSeconds)} nữa mình chuyển sang {plan.nextLabel} nhé.
+              </span>
+            </div>
+            <Button variant="secondary" onClick={handlePlayReminderCue}>
+              <Volume2 size={14} aria-hidden="true" />
+              Nghe nhắc nhở
+            </Button>
           </div>
         ) : null}
 
         <div className="now-next-cards-pair">
           <div className="now-next-tile now-next-tile--now">
             <span className="now-next-tile__tag">Bây giờ</span>
-            <img src={plan.nowImage} alt={plan.nowLabel} className="now-next-tile__img" />
+            <img
+              src={plan.nowImage || resolveNowNextImage(plan.nowLabel)}
+              alt={plan.nowLabel}
+              className="now-next-tile__img"
+            />
             <strong className="now-next-tile__title">{plan.nowLabel}</strong>
           </div>
 
@@ -134,9 +233,17 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
             <ArrowRight size={24} color="#0284c7" />
           </div>
 
-          <div className="now-next-tile now-next-tile--next">
+          <div
+            className={`now-next-tile now-next-tile--next ${
+              isExpired ? 'now-next-tile--ready' : ''
+            }`}
+          >
             <span className="now-next-tile__tag">Tiếp theo</span>
-            <img src={plan.nextImage} alt={plan.nextLabel} className="now-next-tile__img" />
+            <img
+              src={plan.nextImage || resolveNowNextImage(plan.nextLabel)}
+              alt={plan.nextLabel}
+              className="now-next-tile__img"
+            />
             <strong className="now-next-tile__title">{plan.nextLabel}</strong>
           </div>
         </div>

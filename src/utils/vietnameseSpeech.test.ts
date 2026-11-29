@@ -119,6 +119,35 @@ describe('vietnameseSpeech', () => {
     expect(pauseMock).toHaveBeenCalled();
     expect(speakMock).not.toHaveBeenCalled();
 
+    // When Chrome returns [] before voiceschanged loads, NEVER immediately speak with null/English voice
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: speakMock,
+        cancel: cancelMock,
+        getVoices: () => [],
+        addEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+    speakVietnamese('Còn 3 phút nữa mình chuyển sang Ăn cơm nhé.', { enabled: true });
+    expect(speakMock).not.toHaveBeenCalled();
+
+    // Dynamic mid-countdown seconds play matching pre-generated Vietnamese MP3 via fallbackAudioTexts
+    const exactNowNextUrl = resolveVietnameseAudioUrl(
+      'Còn 15 giây nữa mình chuyển sang Ăn cơm nhé.'
+    );
+    expect(exactNowNextUrl).toMatch(/^\/audio\/vi\/vi-[a-f0-9]+\.mp3$/);
+
+    const playBeforeFallback = playMock.mock.calls.length;
+    speakVietnamese('Còn 45 giây nữa mình chuyển sang Ăn cơm nhé.', {
+      enabled: true,
+      fallbackAudioTexts: [
+        'Sắp đến giờ chuyển sang Ăn cơm rồi nhé.',
+        'Sắp đến giờ chuyển sang việc tiếp theo rồi nhé.',
+      ],
+    });
+    expect(playMock.mock.calls.length).toBe(playBeforeFallback + 1);
+
     vi.unstubAllGlobals();
   });
 

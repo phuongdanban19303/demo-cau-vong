@@ -24,9 +24,7 @@ function show(id: string, props: Partial<ActivitySessionProps> = {}) {
 }
 
 describe('recording the actual activity', () => {
-  it.each([
-    ['cog-match-socks', /Chơi bằng tất thật/, { playMode: 'real-objects' }],
-  ] as const)(
+  it.each([['cog-match-socks', /Chơi bằng tất thật/, { playMode: 'real-objects' }]] as const)(
     'carries the off-screen observation into parent review for %s',
     (id, button, expected) => {
       const { onFinishChildSession } = show(id);

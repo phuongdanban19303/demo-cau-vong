@@ -20,6 +20,7 @@ export function QuickNeedOverlay({
   onStopActivity,
   onCalmSilence,
   onQuietChoice,
+  onSelectNeed,
 }: QuickNeedOverlayProps) {
   const [selectedCard, setSelectedCard] = useState<QuickNeedCard | null>(null);
   const [quietOutcome, setQuietOutcome] = useState<'stay' | 'quiet-room' | null>(null);
@@ -32,6 +33,7 @@ export function QuickNeedOverlay({
   };
 
   const handlePickCard = (card: QuickNeedCard) => {
+    onSelectNeed?.(card.id);
     stopVietnameseSpeech();
     if (soundEnabled) {
       speakVietnamese(card.shortCue, { enabled: true, rate: 0.9, volume: 0.7 });

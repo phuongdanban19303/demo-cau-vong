@@ -28,7 +28,9 @@ describe('Family views on a shared device', () => {
     fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Cho ông bà xem$/ }));
     expect(screen.getByRole('region', { name: /Cho ông bà xem/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Nhật ký ABC|Reset|SOS khẩn cấp/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Nhật ký ABC|Reset|SOS khẩn cấp/ })
+    ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mở' }));
     expect(screen.getByRole('button', { name: /Nhật ký ABC/ })).toBeInTheDocument();
