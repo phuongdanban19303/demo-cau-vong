@@ -5,6 +5,7 @@
 export const VIETNAMESE_AUDIO_MANIFEST: Record<string, string> = {
   '3 lượt chơi tạo hứng thú. Chơi luân phiên 3 lượt vui (lăn bóng, thổi bong bóng).':
     '/audio/vi/vi-9db2b3e78b6b.mp3',
+  'Âm thanh đang hơi to với con': '/audio/vi/vi-01e8b6b8f143.mp3',
   'Bạn đang bơi dưới nước là ai?': '/audio/vi/vi-8b50c94b6a02.mp3',
   'Bạn nào bơi lội dưới nước?': '/audio/vi/vi-8a18f5f66b56.mp3',
   'Bạn nào có thể bay trên trời?': '/audio/vi/vi-5daa277b0a82.mp3',
@@ -219,6 +220,7 @@ export const VIETNAMESE_AUDIO_MANIFEST: Record<string, string> = {
   'Con bóc hình rồi dán vào ô nhé': '/audio/vi/vi-b7034f95050e.mp3',
   'Con bóc hình rồi dán vào ô nhé Bước 1: Bóc hình. Nhẹ nhàng nhấc một góc hình dán ra khỏi tờ giấy nền.':
     '/audio/vi/vi-035e9face389.mp3',
+  'Con cần người lớn hỗ trợ': '/audio/vi/vi-c03ef4693dc5.mp3',
   'Con chào bố mẹ thế nào nhỉ?': '/audio/vi/vi-be05079fac0e.mp3',
   'Con chọn Bóng': '/audio/vi/vi-cb2d29d84201.mp3',
   'Con chọn chữ cái còn thiếu để ghép từ bóng nhé!': '/audio/vi/vi-53cd1241a42a.mp3',
@@ -247,10 +249,13 @@ export const VIETNAMESE_AUDIO_MANIFEST: Record<string, string> = {
   'Con lăn bóng về phía rổ nhé Bước 1: Đặt bóng ở điểm bắt đầu và lăn về phía rổ. Đặt điện thoại xuống, ngồi cùng con trên sàn và lăn bóng về phía chiếc rổ.':
     '/audio/vi/vi-4c56a4fff41a.mp3',
   'Con muốn chơi gì?': '/audio/vi/vi-90d009e51880.mp3',
+  'Con muốn dừng buổi này': '/audio/vi/vi-05967c337326.mp3',
+  'Con muốn nghỉ một chút': '/audio/vi/vi-fbc04ef7266c.mp3',
   'Con muốn xin món nào?': '/audio/vi/vi-0bac7cd0ecc1.mp3',
   'Con ném bóng vào rổ nhé!': '/audio/vi/vi-7a8d2265484b.mp3',
   'Con ném bóng vào rổ nhé! Bước 1: Nhìn rổ và tung nhẹ bóng. Cầm bóng bằng hai tay, nhìn vào chiếc rổ trước mặt rồi tung nhẹ về phía trước.':
     '/audio/vi/vi-58d3647fe9dd.mp3',
+  'Con thấy đau hoặc khó chịu': '/audio/vi/vi-5ff908841332.mp3',
   'Con tìm bông hoa hồng nhé': '/audio/vi/vi-84749e3d13d2.mp3',
   'Con tìm chiếc giống mẫu nhé': '/audio/vi/vi-46c33b41a82a.mp3',
   'Con tìm chiếc giống mẫu nhé Mẫu là Tất chấm vàng.': '/audio/vi/vi-c2cf7b6ac5de.mp3',

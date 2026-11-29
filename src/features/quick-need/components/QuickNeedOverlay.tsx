@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, Volume2, VolumeX } from 'lucide-react';
 import { Badge, Button, Modal } from '@/components/ui';
-import { speakVietnamese, stopVietnameseSpeech } from '@/utils/vietnameseSpeech';
+import { speakVietnamese, stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
 import { sortQuickNeedCards } from '../data/quickNeed.data';
 import type { QuickNeedCard, QuickNeedOverlayProps } from '../types/quickNeed.types';
 import { QuickNeedIllustration } from './QuickNeedIllustration';
@@ -34,25 +34,35 @@ export function QuickNeedOverlay({
 
   const handlePickCard = (card: QuickNeedCard) => {
     onSelectNeed?.(card.id);
-    stopVietnameseSpeech();
-    if (soundEnabled) {
-      speakVietnamese(card.shortCue, { enabled: true, rate: 0.9, volume: 0.7 });
-    }
+    stopVietnameseSpeech(true);
 
     if (card.id === 'rest' && inActivitySession && onPauseActivity) {
       onPauseActivity();
+      if (soundEnabled) {
+        unlockSpeechAudio();
+        speakVietnamese(card.shortCue, { enabled: true, rate: 0.9, volume: 0.75, protectMs: 350 });
+      }
       handleClose();
       return;
     }
 
     if (card.id === 'stop' && inActivitySession && onStopActivity) {
       onStopActivity();
+      if (soundEnabled) {
+        unlockSpeechAudio();
+        speakVietnamese(card.shortCue, { enabled: true, rate: 0.9, volume: 0.75, protectMs: 350 });
+      }
       handleClose();
       return;
     }
 
     if (card.id === 'too-loud') {
       onCalmSilence?.();
+    }
+
+    if (soundEnabled) {
+      unlockSpeechAudio();
+      speakVietnamese(card.shortCue, { enabled: true, rate: 0.9, volume: 0.75, protectMs: 350 });
     }
 
     setQuietOutcome(null);
@@ -159,6 +169,18 @@ export function QuickNeedOverlay({
           ) : null}
 
           <div className="quick-need-response__footer">
+            {soundEnabled ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  unlockSpeechAudio();
+                  speakVietnamese(selectedCard.shortCue, { enabled: true, rate: 0.9, volume: 0.8 });
+                }}
+              >
+                <Volume2 size={15} aria-hidden="true" />
+                Đọc lại
+              </Button>
+            ) : null}
             <Button
               variant="secondary"
               onClick={() => {

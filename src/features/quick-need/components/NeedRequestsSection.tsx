@@ -11,7 +11,20 @@ export interface NeedRequestsSectionProps {
   onOpenAbc: (request: NeedRequest) => void;
 }
 
-function RequestRow({
+function formatShortTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+    });
+  } catch {
+    return '';
+  }
+}
+
+function PendingRequestCard({
   request,
   onSupport,
   onOpenAbc,
@@ -21,7 +34,7 @@ function RequestRow({
 
   return (
     <article
-      className={`need-request-item ${request.supportedAt ? 'need-request-item--done' : ''}`}
+      className="need-request-item"
       style={card ? { borderLeftColor: card.accentColor } : undefined}
     >
       <div className="need-request-item__head">
@@ -30,7 +43,7 @@ function RequestRow({
             className="need-request-item__icon-wrap"
             style={{ background: card?.softBg ?? '#f1f5f9' }}
           >
-            <QuickNeedIllustration cardId={request.cardId} size={30} />
+            <QuickNeedIllustration cardId={request.cardId} size={28} />
           </span>
           <div>
             <strong
@@ -45,48 +58,74 @@ function RequestRow({
 
         <time dateTime={request.createdAt} className="activity-log-item__time">
           <Clock size={12} aria-hidden="true" />
-          {new Date(request.createdAt).toLocaleString('vi-VN')}
+          {formatShortTime(request.createdAt)}
         </time>
       </div>
 
-      {request.supportedAt ? (
-        <div className="need-request-item__done-box">
-          <div className="need-request-item__done-meta">
-            <CheckCircle2 size={14} aria-hidden="true" />
-            <span>Đã hỗ trợ lúc {new Date(request.supportedAt).toLocaleString('vi-VN')}</span>
-          </div>
-          {request.result ? <p className="need-request-item__result">{request.result}</p> : null}
-          <div className="need-request-item__actions">
-            <Button variant="secondary" onClick={() => onOpenAbc(request)}>
-              <NotebookPen size={14} aria-hidden="true" />
-              Mở nhật ký ABC
-            </Button>
-          </div>
+      <div className="need-request-item__form">
+        <label className="activity-log-field">
+          <span className="activity-log-field__label">Kết quả hỗ trợ</span>
+          <textarea
+            rows={2}
+            className="activity-note-input"
+            value={result}
+            onChange={(event) => setResult(event.target.value)}
+            placeholder="Ghi ngắn điều đã giúp con ổn định (tùy chọn)"
+          />
+        </label>
+        <div className="need-request-item__actions">
+          <Button onClick={() => onSupport(request.id, result.trim())}>
+            <CheckCircle2 size={15} aria-hidden="true" />
+            Đã hỗ trợ con
+          </Button>
+          <Button variant="secondary" onClick={() => onOpenAbc(request)}>
+            <NotebookPen size={15} aria-hidden="true" />
+            Mở nhật ký ABC
+          </Button>
         </div>
-      ) : (
-        <div className="need-request-item__form">
-          <label className="activity-log-field">
-            <span className="activity-log-field__label">Kết quả hỗ trợ</span>
-            <textarea
-              rows={2}
-              className="activity-note-input"
-              value={result}
-              onChange={(event) => setResult(event.target.value)}
-              placeholder="Ghi ngắn điều đã giúp con ổn định (tùy chọn)"
-            />
-          </label>
-          <div className="need-request-item__actions">
-            <Button onClick={() => onSupport(request.id, result.trim())}>
-              <CheckCircle2 size={15} aria-hidden="true" />
-              Đã hỗ trợ con
-            </Button>
-            <Button variant="secondary" onClick={() => onOpenAbc(request)}>
-              <NotebookPen size={15} aria-hidden="true" />
-              Mở nhật ký ABC
-            </Button>
+      </div>
+    </article>
+  );
+}
+
+function SupportedRequestRow({
+  request,
+  onOpenAbc,
+}: {
+  request: NeedRequest;
+  onOpenAbc: (request: NeedRequest) => void;
+}) {
+  const card = QUICK_NEED_CARDS.find((item) => item.id === request.cardId);
+  return (
+    <article
+      className="need-request-done-row"
+      style={card ? { borderLeftColor: card.accentColor } : undefined}
+    >
+      <div className="need-request-done-row__info">
+        <span
+          className="need-request-done-row__icon"
+          style={{ background: card?.softBg ?? '#f1f5f9' }}
+        >
+          <QuickNeedIllustration cardId={request.cardId} size={22} />
+        </span>
+        <div className="need-request-done-row__text">
+          <div className="need-request-done-row__top">
+            <strong style={{ color: card?.accentColor ?? 'var(--text-primary)' }}>
+              {card?.label}
+            </strong>
+            <span className="need-request-done-row__meta">
+              {request.context} · Gửi {formatShortTime(request.createdAt)}
+              {request.supportedAt ? ` · Đã hỗ trợ ${formatShortTime(request.supportedAt)}` : ''}
+            </span>
           </div>
+          {request.result ? <p className="need-request-done-row__note">{request.result}</p> : null}
         </div>
-      )}
+      </div>
+
+      <Button variant="secondary" onClick={() => onOpenAbc(request)}>
+        <NotebookPen size={14} aria-hidden="true" />
+        Mở nhật ký ABC
+      </Button>
     </article>
   );
 }
@@ -106,16 +145,16 @@ export function NeedRequestsSection({ requests, onSupport, onOpenAbc }: NeedRequ
   return (
     <section aria-label="Con vừa cần hỗ trợ">
       <Card
-        className={`need-requests-card ${pending.length > 0 ? 'need-requests-card--active' : ''}`}
+        className={`need-requests-card ${pending.length > 0 ? 'need-requests-card--active' : 'need-requests-card--compact'}`}
       >
         <div className="progress-card-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
             <HandHeart
-              size={20}
+              size={19}
               color={pending.length > 0 ? '#b45309' : '#059669'}
               aria-hidden="true"
             />
-            <h2 style={{ fontSize: '1.05rem', fontWeight: 800 }}>Con vừa cần hỗ trợ</h2>
+            <h2 style={{ fontSize: '1.02rem', fontWeight: 800 }}>Con vừa cần hỗ trợ</h2>
           </div>
           {pending.length > 0 ? (
             <Badge tone="warning">{pending.length} yêu cầu chờ bố mẹ hỗ trợ</Badge>
@@ -125,9 +164,9 @@ export function NeedRequestsSection({ requests, onSupport, onOpenAbc }: NeedRequ
         </div>
 
         {pending.length > 0 ? (
-          <div className="need-requests-list">
+          <div className="need-requests-pending-grid">
             {pending.map((request) => (
-              <RequestRow
+              <PendingRequestCard
                 key={request.id}
                 request={request}
                 onSupport={onSupport}
@@ -138,18 +177,14 @@ export function NeedRequestsSection({ requests, onSupport, onOpenAbc }: NeedRequ
         ) : null}
 
         {supported.length > 0 ? (
-          <details className="need-requests-history" open={pending.length === 0}>
+          <details className="need-requests-history">
             <summary className="need-requests-history__summary">
-              Đã hỗ trợ ({supported.length})
+              <span>Đã hỗ trợ ({supported.length})</span>
+              <span className="need-requests-history__hint">Bấm để xem hoặc mở nhật ký ABC</span>
             </summary>
-            <div className="need-requests-list" style={{ marginTop: '0.6rem' }}>
+            <div className="need-requests-history-scroll">
               {supported.map((request) => (
-                <RequestRow
-                  key={request.id}
-                  request={request}
-                  onSupport={onSupport}
-                  onOpenAbc={onOpenAbc}
-                />
+                <SupportedRequestRow key={request.id} request={request} onOpenAbc={onOpenAbc} />
               ))}
             </div>
           </details>

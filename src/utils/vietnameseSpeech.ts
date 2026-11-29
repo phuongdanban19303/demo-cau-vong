@@ -12,6 +12,7 @@ export interface SpeakVietnameseOptions {
   volume?: number;
   fallbackAudioTexts?: string[];
   queue?: boolean;
+  protectMs?: number;
 }
 
 export type ActivitySpeechPhase = 'prep' | 'child' | 'resting' | 'child-done' | 'parent-log';
@@ -151,6 +152,7 @@ let voicesListenerAttached = false;
 let activeAudioElement: HTMLAudioElement | null = null;
 let sharedAudioContext: AudioContext | null = null;
 let speechQueue: Array<{ text: string; options: SpeakVietnameseOptions }> = [];
+let speechProtectedUntilMs = 0;
 let pendingWebSpeech: {
   text: string;
   rate: number;
@@ -372,7 +374,11 @@ function speakViaWebSpeech(
 /**
  * Immediately stops any active Vietnamese audio clip or speech synthesis output.
  */
-export function stopVietnameseSpeech(): void {
+export function stopVietnameseSpeech(force = false): void {
+  if (!force && Date.now() < speechProtectedUntilMs) {
+    return;
+  }
+  speechProtectedUntilMs = 0;
   pendingWebSpeech = null;
   speechQueue = [];
   if (activeAudioElement) {
@@ -445,6 +451,7 @@ export function speakVietnamese(text: string, options: SpeakVietnameseOptions = 
     volume = 0.85,
     fallbackAudioTexts,
     queue = false,
+    protectMs = 0,
   } = options;
   const trimmed = text.trim();
   if (!enabled || !trimmed) {
@@ -457,7 +464,10 @@ export function speakVietnamese(text: string, options: SpeakVietnameseOptions = 
   }
 
   if (!queue) {
-    stopVietnameseSpeech();
+    stopVietnameseSpeech(true);
+  }
+  if (protectMs > 0) {
+    speechProtectedUntilMs = Date.now() + protectMs;
   }
 
   const audioUrl = resolveVietnameseAudioUrl(trimmed);

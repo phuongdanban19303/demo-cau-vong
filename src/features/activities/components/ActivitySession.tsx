@@ -313,7 +313,7 @@ export function ActivitySession({
     const nextEnabled = !soundEnabled;
     setSoundEnabled(nextEnabled);
     if (!nextEnabled) {
-      stopVietnameseSpeech();
+      stopVietnameseSpeech(true);
       return;
     }
     speakCase(

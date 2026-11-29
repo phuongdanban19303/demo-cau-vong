@@ -1,5 +1,6 @@
 import { Printer, Volume2 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui';
+import { speakVietnamese, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
 import { normalizePriorityIds, QUICK_NEED_CARDS } from '../data/quickNeed.data';
 import type { QuickNeedCardId, QuickNeedSettings } from '../types/quickNeed.types';
 import { QuickNeedIllustration } from './QuickNeedIllustration';
@@ -85,12 +86,18 @@ export function QuickNeedSettingsCard({
           <input
             type="checkbox"
             checked={soundEnabled}
-            onChange={(e) =>
+            onChange={(e) => {
+              if (e.target.checked) {
+                unlockSpeechAudio();
+                const firstCard =
+                  QUICK_NEED_CARDS.find((c) => c.id === normalized[0]) ?? QUICK_NEED_CARDS[0]!;
+                speakVietnamese(firstCard.shortCue, { enabled: true, rate: 0.9, volume: 0.75 });
+              }
               onChangeSettings({
                 priorityIds: normalized,
                 soundEnabled: e.target.checked,
-              })
-            }
+              });
+            }}
           />
           <Volume2 size={16} aria-hidden="true" />
           Đọc tiếng khi con chạm thẻ (tùy chọn)

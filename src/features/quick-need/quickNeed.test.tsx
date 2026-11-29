@@ -117,5 +117,93 @@ describe('QuickNeed ("Con cần…")', () => {
     expect(screen.getByRole('region', { name: 'Con vừa cần hỗ trợ' })).toBeInTheDocument();
     expect(screen.getByText('1 yêu cầu chờ bố mẹ hỗ trợ')).toBeInTheDocument();
     expect(screen.getByText('Đau')).toBeInTheDocument();
+
+    // When all requests are supported, history starts collapsed into a compact bar
+    const { container } = render(
+      <NeedRequestsSection
+        requests={[
+          {
+            id: 'req-done',
+            cardId: 'help',
+            createdAt: '2026-11-29T10:00:00.000Z',
+            supportedAt: '2026-11-29T10:01:00.000Z',
+            context: 'Góc của con',
+            result: 'xong',
+          },
+        ]}
+        onSupport={onSupport}
+        onOpenAbc={onOpenAbc}
+      />
+    );
+    const detailsEl = container.querySelector('details.need-requests-history');
+    expect(detailsEl).not.toHaveAttribute('open');
+    fireEvent.click(screen.getByText('Đã hỗ trợ (1)'));
+    expect(detailsEl).toHaveAttribute('open');
+    expect(screen.getByText('xong')).toBeInTheDocument();
+  });
+
+  it('speaks Vietnamese cue for QuickNeed cards when soundEnabled=true and keeps playing past session pause', () => {
+    const speakMock = vi.fn();
+    const cancelMock = vi.fn();
+    const viVoice = { name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice;
+    class MockUtterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: MockUtterance,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: speakMock,
+        cancel: cancelMock,
+        getVoices: () => [viVoice],
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
+    const onPauseActivity = vi.fn();
+    render(
+      <QuickNeedOverlay
+        open
+        priorityIds={['rest', 'too-loud']}
+        soundEnabled
+        inActivitySession
+        onClose={vi.fn()}
+        onPauseActivity={onPauseActivity}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Chọn thẻ: Giúp con/i }));
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Con cần người lớn hỗ trợ',
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Đọc lại/i }));
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Con cần người lớn hỗ trợ',
+      })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Chọn lại thẻ khác/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chọn thẻ: Nghỉ/i }));
+    expect(onPauseActivity).toHaveBeenCalledTimes(1);
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Con muốn nghỉ một chút',
+      })
+    );
   });
 });

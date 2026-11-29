@@ -96,6 +96,10 @@ export function ParentRewardsManager({
   onTopUpDemoStars,
 }: ParentRewardsManagerProps) {
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [redemptionFilter, setRedemptionFilter] = useState<'all' | RewardAppId>('all');
+  const [txFilter, setTxFilter] = useState<'all' | 'earn' | 'spend'>('all');
+  const [showAllRedemptions, setShowAllRedemptions] = useState(false);
+  const [showAllTx, setShowAllTx] = useState(false);
   const [drafts, setDrafts] = useState<Record<RewardAppId, DraftValues>>(() => ({
     cartoon: createInitialDraft(configs.cartoon),
     music: createInitialDraft(configs.music),
@@ -427,76 +431,183 @@ export function ParentRewardsManager({
         })}
       </div>
 
-      <div className="grid-2">
-        <Card>
-          <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Lịch sử đổi giờ giải trí</h3>
-          {redemptions.length === 0 ? (
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Chưa có lượt đổi sao lấy giờ giải trí nào.
-            </p>
-          ) : (
-            <div className="activity-log-list">
-              {redemptions.map((rec) => {
-                const isUsing = rec.finishedAt === undefined && nowMs < rec.expiresAt;
-                return (
-                  <div key={rec.id} className="activity-log-item">
-                    <div className="activity-log-item__head">
-                      <strong>{rec.appName}</strong>
-                      <Badge tone={isUsing ? 'success' : 'neutral'}>
-                        {rec.finishedAt !== undefined
-                          ? 'Đã kết thúc sớm'
-                          : isUsing
-                            ? 'Đang dùng'
-                            : 'Đã hết giờ'}
-                      </Badge>
-                    </div>
-                    <div style={{ fontSize: '0.84rem', color: 'var(--text-primary)' }}>
-                      Đã dùng <strong>{rec.starCost} sao</strong> • Đổi{' '}
-                      <strong>{rec.durationMinutes} phút</strong>
-                    </div>
-                    <div className="activity-log-item__time">
-                      <Clock size={12} aria-hidden="true" />
-                      Bắt đầu {formatTimeHm(rec.grantedAt)} •{' '}
-                      {rec.finishedAt !== undefined ? 'Kết thúc' : 'Hết hạn'}{' '}
-                      {formatTimeHm(rec.finishedAt ?? rec.expiresAt)}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
+      <div className="grid-2 rewards-history-grid">
+        {(() => {
+          const filteredRedemptions =
+            redemptionFilter === 'all'
+              ? redemptions
+              : redemptions.filter((r) => r.appId === redemptionFilter);
+          const visibleRedemptions = showAllRedemptions
+            ? filteredRedemptions
+            : filteredRedemptions.slice(0, 5);
 
-        <Card>
-          <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Lịch sử ví sao</h3>
-          {starTransactions.length === 0 ? (
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Chưa có giao dịch sao nào. Hoàn thành nhiệm vụ hoặc dùng nút Nạp 5 sao demo.
-            </p>
-          ) : (
-            <div className="activity-log-list">
-              {starTransactions.map((tx) => {
-                const meta = TX_BADGE_MAP[tx.kind];
-                return (
-                  <div key={tx.id} className="activity-log-item">
-                    <div className="activity-log-item__head">
-                      <Badge tone={meta.tone}>{meta.label}</Badge>
-                      <strong
-                        style={{
-                          color: tx.delta >= 0 ? '#047857' : '#0369a1',
-                          fontSize: '0.9rem',
-                        }}
+          return (
+            <Card>
+              <div className="rewards-history-head">
+                <div className="rewards-history-title-row">
+                  <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Lịch sử đổi giờ giải trí</h3>
+                  <Badge tone="neutral">{redemptions.length} lượt</Badge>
+                </div>
+                {redemptions.length > 0 ? (
+                  <div
+                    className="rewards-history-filters"
+                    role="group"
+                    aria-label="Lọc theo ứng dụng"
+                  >
+                    {[
+                      { id: 'all' as const, label: 'Tất cả' },
+                      ...REWARD_APPS.map((a) => ({ id: a.id, label: a.name })),
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={redemptionFilter === opt.id}
+                        className={`pill-btn pill-btn--sm ${redemptionFilter === opt.id ? 'pill-btn--active' : ''}`}
+                        onClick={() => setRedemptionFilter(opt.id)}
                       >
-                        {tx.delta >= 0 ? `+${tx.delta}` : tx.delta} sao
-                      </strong>
-                    </div>
-                    <div style={{ fontSize: '0.86rem' }}>{tx.label}</div>
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
+                ) : null}
+              </div>
+
+              {filteredRedemptions.length === 0 ? (
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  {redemptions.length === 0
+                    ? 'Chưa có lượt đổi sao lấy giờ giải trí nào.'
+                    : 'Chưa có lượt đổi nào khớp bộ lọc.'}
+                </p>
+              ) : (
+                <>
+                  <div className="rewards-history-scroll">
+                    {visibleRedemptions.map((rec) => {
+                      const isUsing = rec.finishedAt === undefined && nowMs < rec.expiresAt;
+                      return (
+                        <div key={rec.id} className="rewards-history-row">
+                          <div className="rewards-history-row__main">
+                            <strong>{rec.appName}</strong>
+                            <span className="rewards-history-row__meta">
+                              <Clock size={12} aria-hidden="true" />
+                              {rec.starCost} sao · {rec.durationMinutes}p ·{' '}
+                              {formatTimeHm(rec.grantedAt)}–
+                              {formatTimeHm(rec.finishedAt ?? rec.expiresAt)}
+                            </span>
+                          </div>
+                          <Badge tone={isUsing ? 'success' : 'neutral'}>
+                            {rec.finishedAt !== undefined
+                              ? 'Đã kết thúc sớm'
+                              : isUsing
+                                ? 'Đang dùng'
+                                : 'Đã hết giờ'}
+                          </Badge>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {filteredRedemptions.length > 5 ? (
+                    <div className="rewards-history-footer">
+                      <Button
+                        variant="secondary"
+                        onClick={() => setShowAllRedemptions((prev) => !prev)}
+                      >
+                        {showAllRedemptions
+                          ? 'Thu gọn bớt'
+                          : `Xem tất cả (${filteredRedemptions.length} lượt)`}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </Card>
+          );
+        })()}
+
+        {(() => {
+          const filteredTx =
+            txFilter === 'all'
+              ? starTransactions
+              : txFilter === 'earn'
+                ? starTransactions.filter((tx) => tx.delta >= 0)
+                : starTransactions.filter((tx) => tx.delta < 0);
+          const visibleTx = showAllTx ? filteredTx : filteredTx.slice(0, 5);
+
+          return (
+            <Card>
+              <div className="rewards-history-head">
+                <div className="rewards-history-title-row">
+                  <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Lịch sử ví sao</h3>
+                  <Badge tone="neutral">{starTransactions.length} giao dịch</Badge>
+                </div>
+                {starTransactions.length > 0 ? (
+                  <div
+                    className="rewards-history-filters"
+                    role="group"
+                    aria-label="Lọc giao dịch sao"
+                  >
+                    {[
+                      { id: 'all' as const, label: 'Tất cả' },
+                      { id: 'earn' as const, label: '+ Nhận sao' },
+                      { id: 'spend' as const, label: '- Đổi sao' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={txFilter === opt.id}
+                        className={`pill-btn pill-btn--sm ${txFilter === opt.id ? 'pill-btn--active' : ''}`}
+                        onClick={() => setTxFilter(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              {filteredTx.length === 0 ? (
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  {starTransactions.length === 0
+                    ? 'Chưa có giao dịch sao nào. Hoàn thành nhiệm vụ hoặc dùng nút Nạp 5 sao demo.'
+                    : 'Chưa có giao dịch sao nào khớp bộ lọc.'}
+                </p>
+              ) : (
+                <>
+                  <div className="rewards-history-scroll">
+                    {visibleTx.map((tx) => {
+                      const meta = TX_BADGE_MAP[tx.kind];
+                      return (
+                        <div key={tx.id} className="rewards-history-row">
+                          <div className="rewards-history-row__main">
+                            <div className="rewards-history-row__title">
+                              <Badge tone={meta.tone}>{meta.label}</Badge>
+                              <span className="rewards-history-row__label">{tx.label}</span>
+                            </div>
+                          </div>
+                          <strong
+                            style={{
+                              color: tx.delta >= 0 ? '#047857' : '#0369a1',
+                              fontSize: '0.88rem',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {tx.delta >= 0 ? `+${tx.delta}` : tx.delta} sao
+                          </strong>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {filteredTx.length > 5 ? (
+                    <div className="rewards-history-footer">
+                      <Button variant="secondary" onClick={() => setShowAllTx((prev) => !prev)}>
+                        {showAllTx ? 'Thu gọn bớt' : `Xem tất cả (${filteredTx.length} giao dịch)`}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </Card>
+          );
+        })()}
       </div>
     </section>
   );

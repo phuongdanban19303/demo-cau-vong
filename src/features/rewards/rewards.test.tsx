@@ -714,4 +714,50 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     expect(spokenTexts).toContain('Còn 30 giây để vẽ nhé');
     expect(spokenTexts).toContain('Còn 30 giây để xem hoạt hình nhé');
   });
+
+  it('caps reward and star history lists initially to 5 items with filter pills and expand toggle', () => {
+    const now = Date.now();
+    const redemptions = Array.from({ length: 7 }, (_, idx) => ({
+      id: `red-${idx + 1}`,
+      appId: (idx % 2 === 0 ? 'drawing' : 'music') as 'drawing' | 'music',
+      appName: idx % 2 === 0 ? 'Vẽ tranh' : 'Nghe nhạc',
+      starCost: idx % 2 === 0 ? 3 : 2,
+      durationMinutes: 5,
+      grantedAt: now - (idx + 1) * 600_000,
+      expiresAt: now - idx * 600_000 - 300_000,
+    }));
+    const starTransactions = Array.from({ length: 7 }, (_, idx) => ({
+      id: `tx-${idx + 1}`,
+      kind: (idx % 2 === 0 ? 'activity' : 'reward') as 'activity' | 'reward',
+      delta: idx % 2 === 0 ? 1 : -3,
+      label: `Giao dịch số ${idx + 1}`,
+      createdAt: new Date(now - idx * 60_000).toISOString(),
+    }));
+
+    render(
+      <ParentRewardsManager
+        stars={10}
+        configs={DEFAULT_REWARD_CONFIGS}
+        activeGrants={{}}
+        redemptions={redemptions}
+        starTransactions={starTransactions}
+        onSaveConfig={vi.fn()}
+        onTopUpDemoStars={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('7 lượt')).toBeInTheDocument();
+    expect(screen.getByText('7 giao dịch')).toBeInTheDocument();
+
+    // Only first 5 transactions shown initially
+    expect(screen.getByText('Giao dịch số 5')).toBeInTheDocument();
+    expect(screen.queryByText('Giao dịch số 6')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem tất cả \(7 giao dịch\)/i }));
+    expect(screen.getByText('Giao dịch số 7')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /- Đổi sao/i }));
+    expect(screen.queryByText('Giao dịch số 1')).not.toBeInTheDocument();
+    expect(screen.getByText('Giao dịch số 2')).toBeInTheDocument();
+  });
 });
