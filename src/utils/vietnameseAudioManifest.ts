@@ -402,6 +402,9 @@ export const VIETNAMESE_AUDIO_MANIFEST: Record<string, string> = {
     '/audio/vi/vi-c1fc7092b68c.mp3',
   'Đã bật âm thanh tiếng Việt. Tới lượt ai đặt khối lên tháp?': '/audio/vi/vi-891e7d206f33.mp3',
   'Đã bật âm thanh tiếng Việt. Ú òa đến lượt ai nào?': '/audio/vi/vi-132c5e2bdd34.mp3',
+  'Đã hết giờ nghe nhạc rồi': '/audio/vi/vi-7f682a9da4d2.mp3',
+  'Đã hết giờ vẽ rồi': '/audio/vi/vi-2bb8f62e49a0.mp3',
+  'Đã hết giờ xem hoạt hình rồi': '/audio/vi/vi-f95a31852543.mp3',
   'Đặt đồng hồ trong tầm mắt trẻ. Bật đồng hồ màu đặt cạnh trẻ trước khi chơi.':
     '/audio/vi/vi-8e12441cd437.mp3',
   'Đến giờ chuyển sang Ăn cơm rồi nhé.': '/audio/vi/vi-bf43709d0282.mp3',

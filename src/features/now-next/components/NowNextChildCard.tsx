@@ -67,6 +67,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
           `Còn ${milestoneLabel} nữa mình chuyển sang việc tiếp theo nhé.`,
           'Sắp đến giờ chuyển sang việc tiếp theo rồi nhé.',
         ],
+        queue: true,
       });
     }
     onUpdatePlan({
@@ -90,6 +91,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
         rate: 0.9,
         volume: 0.75,
         fallbackAudioTexts: ['Đến giờ chuyển sang việc tiếp theo rồi nhé.'],
+        queue: true,
       });
     }
   }, [isExpired, plan.id, plan.nextLabel, plan.voiceEnabled]);

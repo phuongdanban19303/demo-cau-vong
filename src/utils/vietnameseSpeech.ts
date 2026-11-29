@@ -11,6 +11,7 @@ export interface SpeakVietnameseOptions {
   pitch?: number;
   volume?: number;
   fallbackAudioTexts?: string[];
+  queue?: boolean;
 }
 
 export type ActivitySpeechPhase = 'prep' | 'child' | 'resting' | 'child-done' | 'parent-log';
@@ -149,6 +150,7 @@ export function selectVietnameseVoice(
 let voicesListenerAttached = false;
 let activeAudioElement: HTMLAudioElement | null = null;
 let sharedAudioContext: AudioContext | null = null;
+let speechQueue: Array<{ text: string; options: SpeakVietnameseOptions }> = [];
 let pendingWebSpeech: {
   text: string;
   rate: number;
@@ -285,6 +287,29 @@ function getSpeechSynthesisVoices(): {
   };
 }
 
+function drainSpeechQueue(): void {
+  if (speechQueue.length === 0) {
+    return;
+  }
+  const next = speechQueue.shift()!;
+  speakVietnamese(next.text, { ...next.options, queue: false });
+}
+
+function isSpeechCurrentlyPlaying(): boolean {
+  if (activeAudioElement) {
+    return true;
+  }
+  if (
+    !isJsdomEnvironment() &&
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    window.speechSynthesis?.speaking
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function speakWithVerifiedVoice(
   trimmed: string,
   viVoice: SpeechSynthesisVoice | null,
@@ -307,6 +332,8 @@ function speakWithVerifiedVoice(
     if (viVoice) {
       utterance.voice = viVoice;
     }
+    utterance.onend = () => drainSpeechQueue();
+    utterance.onerror = () => drainSpeechQueue();
     window.speechSynthesis.speak(utterance);
   } catch {
     // Ignore speech synthesis errors on unsupported environments.
@@ -347,6 +374,7 @@ function speakViaWebSpeech(
  */
 export function stopVietnameseSpeech(): void {
   pendingWebSpeech = null;
+  speechQueue = [];
   if (activeAudioElement) {
     try {
       activeAudioElement.pause();
@@ -385,6 +413,7 @@ function tryPlayAudioClip(
       if (activeAudioElement === audio) {
         activeAudioElement = null;
       }
+      drainSpeechQueue();
     });
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {
@@ -409,13 +438,27 @@ function tryPlayAudioClip(
  * 3) Or falls back to a matching native Vietnamese MP3 from fallbackAudioTexts on devices without vi-VN SAPI voices.
  */
 export function speakVietnamese(text: string, options: SpeakVietnameseOptions = {}): void {
-  const { enabled = true, rate = 0.92, pitch = 1, volume = 0.85, fallbackAudioTexts } = options;
+  const {
+    enabled = true,
+    rate = 0.92,
+    pitch = 1,
+    volume = 0.85,
+    fallbackAudioTexts,
+    queue = false,
+  } = options;
   const trimmed = text.trim();
   if (!enabled || !trimmed) {
     return;
   }
 
-  stopVietnameseSpeech();
+  if (queue && isSpeechCurrentlyPlaying()) {
+    speechQueue.push({ text: trimmed, options });
+    return;
+  }
+
+  if (!queue) {
+    stopVietnameseSpeech();
+  }
 
   const audioUrl = resolveVietnameseAudioUrl(trimmed);
   if (

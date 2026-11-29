@@ -65,7 +65,7 @@ export const DEFAULT_REWARD_CONFIGS: Record<RewardAppId, RewardAppConfig> = {
     starCost: 5,
     durationMinutes: 10,
     warningMilestonesSeconds: [300, 60],
-    warningMode: 'visual',
+    warningMode: 'visual-voice',
     nextActivity: 'child-home',
   },
   music: {
@@ -74,7 +74,7 @@ export const DEFAULT_REWARD_CONFIGS: Record<RewardAppId, RewardAppConfig> = {
     starCost: 2,
     durationMinutes: 5,
     warningMilestonesSeconds: [60, 15],
-    warningMode: 'visual',
+    warningMode: 'visual-voice',
     nextActivity: 'child-home',
   },
   drawing: {
@@ -83,7 +83,7 @@ export const DEFAULT_REWARD_CONFIGS: Record<RewardAppId, RewardAppConfig> = {
     starCost: 3,
     durationMinutes: 5,
     warningMilestonesSeconds: [60, 15],
-    warningMode: 'visual',
+    warningMode: 'visual-voice',
     nextActivity: 'view-drawing',
   },
 };
@@ -138,7 +138,10 @@ export function normalizeRewardConfigs(
           : base.starCost,
       durationMinutes,
       warningMilestonesSeconds: sanitizeWarningMilestones(rawMilestones, durationMinutes),
-      warningMode: incoming?.warningMode === 'visual-voice' ? 'visual-voice' : 'visual',
+      warningMode:
+        incoming?.warningMode === 'visual' || incoming?.warningMode === 'visual-voice'
+          ? incoming.warningMode
+          : base.warningMode,
       nextActivity:
         incoming?.nextActivity === 'view-drawing' ||
         incoming?.nextActivity === 'child-home' ||

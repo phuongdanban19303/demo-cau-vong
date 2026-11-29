@@ -9,6 +9,7 @@ import {
 
 describe('vietnameseSpeech', () => {
   beforeEach(() => {
+    stopVietnameseSpeech();
     vi.restoreAllMocks();
   });
 
@@ -148,6 +149,62 @@ describe('vietnameseSpeech', () => {
     });
     expect(playMock.mock.calls.length).toBe(playBeforeFallback + 1);
 
+    vi.unstubAllGlobals();
+  });
+
+  it('queues concurrent reminders sequentially when queue=true without cutting off the active clip', () => {
+    const playMock = vi.fn().mockResolvedValue(undefined);
+    const pauseMock = vi.fn();
+    const instances: Array<{ src: string; onEnded?: () => void }> = [];
+
+    class MockQueueAudio {
+      src: string;
+      volume = 1;
+      playbackRate = 1;
+      currentTime = 0;
+      play = playMock;
+      pause = pauseMock;
+      addEventListener = (event: string, cb: () => void) => {
+        if (event === 'ended') {
+          this.endedHandler = cb;
+        }
+      };
+      endedHandler?: () => void;
+      constructor(src: string) {
+        this.src = src;
+        instances.push({
+          src,
+          onEnded: () => this.endedHandler?.(),
+        });
+      }
+    }
+
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 Chrome/130.0.0.0' });
+    Object.defineProperty(window, 'Audio', { value: MockQueueAudio, configurable: true });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: vi.fn(),
+        cancel: vi.fn(),
+        getVoices: () => [],
+        addEventListener: vi.fn(),
+        speaking: false,
+      },
+      configurable: true,
+    });
+
+    speakVietnamese('Còn 30 giây để vẽ nhé', { enabled: true, queue: true });
+    speakVietnamese('Còn 30 giây để xem hoạt hình nhé', { enabled: true, queue: true });
+
+    // Second clip waits cleanly without pausing/cancelling the first clip
+    expect(instances).toHaveLength(1);
+    expect(pauseMock).not.toHaveBeenCalled();
+
+    // Finishing the first clip automatically plays the queued second clip
+    instances[0]!.onEnded?.();
+    expect(instances).toHaveLength(2);
+    expect(instances[0]!.src).not.toBe(instances[1]!.src);
+
+    stopVietnameseSpeech();
     vi.unstubAllGlobals();
   });
 

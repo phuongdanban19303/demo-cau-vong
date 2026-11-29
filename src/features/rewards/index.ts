@@ -11,6 +11,10 @@ export {
   type ParentRewardsManagerProps,
 } from './components/ParentRewardsManager';
 export {
+  RewardGrantsReminder,
+  type RewardGrantsReminderProps,
+} from './components/RewardGrantsReminder';
+export {
   DEFAULT_REWARD_CONFIGS,
   getDefaultWarningMilestonesSeconds,
   getNextActivityOptions,

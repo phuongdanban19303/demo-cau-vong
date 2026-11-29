@@ -485,4 +485,233 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
     expect(screen.getByLabelText('Bảng vẽ của con')).toBeInTheDocument();
   });
+
+  it('defaults to visual-voice reminders, renders playful hourglass countdown, and supports voice preview & replay', () => {
+    const speakMock = vi.fn();
+    const viVoice = { name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice;
+    class MockUtterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: MockUtterance,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: speakMock,
+        cancel: vi.fn(),
+        getVoices: () => [viVoice],
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
+    expect(DEFAULT_REWARD_CONFIGS.drawing.warningMode).toBe('visual-voice');
+    expect(DEFAULT_REWARD_CONFIGS.music.warningMode).toBe('visual-voice');
+    expect(DEFAULT_REWARD_CONFIGS.cartoon.warningMode).toBe('visual-voice');
+
+    const { unmount } = render(
+      <ParentRewardsManager
+        stars={5}
+        configs={DEFAULT_REWARD_CONFIGS}
+        activeGrants={{}}
+        redemptions={[]}
+        starTransactions={[]}
+        onSaveConfig={vi.fn()}
+        onTopUpDemoStars={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Nghe thử giọng nhắc Vẽ tranh/i }));
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: expect.stringMatching(/Còn 15 giây để vẽ nhé/i),
+      })
+    );
+    unmount();
+
+    const now = Date.now();
+    const { container } = render(
+      <EntertainmentAppView
+        appId="drawing"
+        expiresAt={now + 60_000}
+        totalDurationMs={60_000}
+        warningMilestonesSeconds={[30, 10]}
+        warningMode={DEFAULT_REWARD_CONFIGS.drawing.warningMode}
+        nextActivity="view-drawing"
+        shownWarningMilestones={[]}
+        isFreeMode={false}
+        onBackToChildHome={vi.fn()}
+      />
+    );
+
+    expect(container.querySelector('.reward-hourglass-svg')).toBeInTheDocument();
+    expect(container.querySelector('.reward-hourglass-stream')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Còn 30 giây để vẽ nhé',
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Nghe nhắc nhở/i }));
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Còn 30 giây để vẽ nhé',
+      })
+    );
+  });
+
+  it('continues speaking entertainment milestone and expiry alerts automatically after exiting to Child Home', () => {
+    const speakMock = vi.fn();
+    const viVoice = { name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice;
+    class MockUtterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: MockUtterance,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: speakMock,
+        cancel: vi.fn(),
+        getVoices: () => [viVoice],
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
+    const storageKey = 'app-cau-vong-demo-state-v3';
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        activeMode: 'child',
+        stars: 5,
+        rewardConfigs: {
+          ...DEFAULT_REWARD_CONFIGS,
+          music: {
+            ...DEFAULT_REWARD_CONFIGS.music,
+            durationMinutes: 1,
+            warningMilestonesSeconds: [30, 10],
+          },
+        },
+      })
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe nhạc' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi và mở' }));
+    // Exit back to Child Home before the 30s milestone hits
+    fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
+
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Còn 30 giây để nghe nhạc nhé',
+      })
+    );
+    expect(
+      screen.getByRole('status', { name: /Còn 30 giây để nghe nhạc nhé/i })
+    ).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(speakMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Đã hết giờ nghe nhạc rồi',
+      })
+    );
+  });
+
+  it('alerts both drawing and cartoon timers when both are redeemed concurrently and cartoon is currently open', () => {
+    const speakMock = vi.fn();
+    const viVoice = { name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice;
+    class MockUtterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: MockUtterance,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: speakMock,
+        cancel: vi.fn(),
+        getVoices: () => [viVoice],
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
+    const storageKey = 'app-cau-vong-demo-state-v3';
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        activeMode: 'child',
+        stars: 15,
+        rewardConfigs: {
+          ...DEFAULT_REWARD_CONFIGS,
+          drawing: {
+            ...DEFAULT_REWARD_CONFIGS.drawing,
+            durationMinutes: 1,
+            warningMilestonesSeconds: [30, 10],
+          },
+          cartoon: {
+            ...DEFAULT_REWARD_CONFIGS.cartoon,
+            durationMinutes: 1,
+            warningMilestonesSeconds: [30, 10],
+          },
+        },
+      })
+    );
+
+    render(<App />);
+    // Redeem Vẽ tranh first, exit back to Child Home, then redeem Xem hoạt hình and stay inside Xem hoạt hình
+    fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi và mở' }));
+    fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem hoạt hình' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi và mở' }));
+
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+
+    const spokenTexts = speakMock.mock.calls.map((call) => (call[0] as MockUtterance).text);
+    expect(spokenTexts).toContain('Còn 30 giây để vẽ nhé');
+    expect(spokenTexts).toContain('Còn 30 giây để xem hoạt hình nhé');
+  });
 });

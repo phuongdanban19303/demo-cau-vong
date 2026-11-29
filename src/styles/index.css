@@ -2156,6 +2156,75 @@ body {
   gap: 0.55rem;
 }
 
+.reward-hourglass-card {
+  padding: 0.32rem 0.68rem 0.32rem 0.45rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+  border: 1.5px solid #7dd3fc;
+}
+
+.reward-hourglass-card--final {
+  background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
+  border-color: #fbbf24;
+}
+
+.reward-hourglass-card--ended {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.reward-hourglass-svg {
+  width: 34px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.reward-hourglass-svg--active {
+  animation: hourglass-wobble 3.2s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.reward-hourglass-stream {
+  stroke-dasharray: 2.5 3.2;
+  animation: hourglass-sand-flow 0.65s linear infinite;
+}
+
+.reward-hourglass-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@keyframes hourglass-sand-flow {
+  from {
+    stroke-dashoffset: 11.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hourglass-wobble {
+  0%,
+  75%,
+  100% {
+    transform: rotate(0deg);
+  }
+  82% {
+    transform: rotate(-6deg);
+  }
+  90% {
+    transform: rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-hourglass-svg--active,
+  .reward-hourglass-stream {
+    animation: none;
+  }
+}
+
 .reward-timer-track {
   width: 5.5rem;
   height: 0.65rem;

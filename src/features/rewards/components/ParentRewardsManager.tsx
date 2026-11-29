@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Bell, Check, Clock, Lock, PlusCircle, ShieldCheck, Unlock } from 'lucide-react';
+import { Bell, Check, Clock, Lock, PlusCircle, ShieldCheck, Unlock, Volume2 } from 'lucide-react';
 import { Badge, Button, Card, PlayfulSticker } from '@/components/ui';
+import {
+  playGentleTransitionChime,
+  speakVietnamese,
+  unlockSpeechAudio,
+} from '@/utils/vietnameseSpeech';
 import {
   getDefaultWarningMilestonesSeconds,
   getNextActivityOptions,
@@ -8,6 +13,7 @@ import {
   sanitizeWarningMilestones,
 } from '../data/rewards.data';
 import {
+  buildPreExpiryMessage,
   formatMilestonesList,
   isPositiveInteger,
   summarizeRewardConfig,
@@ -306,9 +312,49 @@ export function ParentRewardsManager({
                   </div>
 
                   <div className="reward-warning-config">
-                    <div className="reward-warning-config__title">
-                      <Bell size={14} aria-hidden="true" />
-                      <span>Báo trước khi hết giờ</span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '0.4rem',
+                      }}
+                    >
+                      <div className="reward-warning-config__title">
+                        <Bell size={14} aria-hidden="true" />
+                        <span>Báo trước khi hết giờ</span>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        aria-label={`Nghe thử giọng nhắc ${app.name}`}
+                        onClick={() => {
+                          unlockSpeechAudio();
+                          playGentleTransitionChime('preview');
+                          const sampleSec = validMilestones[validMilestones.length - 1] ?? 15;
+                          const sampleText = buildPreExpiryMessage(
+                            app.id,
+                            sampleSec,
+                            false,
+                            draft.nextActivity
+                          );
+                          const fallbackFinal = buildPreExpiryMessage(
+                            app.id,
+                            sampleSec,
+                            true,
+                            draft.nextActivity
+                          );
+                          speakVietnamese(sampleText, {
+                            enabled: true,
+                            rate: 0.9,
+                            volume: 0.75,
+                            fallbackAudioTexts: [fallbackFinal],
+                          });
+                        }}
+                      >
+                        <Volume2 size={13} aria-hidden="true" />
+                        Nghe thử
+                      </Button>
                     </div>
                     <div
                       style={{

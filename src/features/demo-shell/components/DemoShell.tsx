@@ -62,6 +62,7 @@ import {
   normalizeRewardConfigs,
   ParentRewardsManager,
   redeemRewardAtomically,
+  RewardGrantsReminder,
   type ActiveRewardGrant,
   type DrawingStroke,
   type RewardAppConfig,
@@ -118,7 +119,7 @@ import {
   DemoShowcasePanel,
   type DemoScenarioId,
 } from '@/features/demo-showcase';
-import { stopVietnameseSpeech } from '@/utils/vietnameseSpeech';
+import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
 import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
 import { RoleGate } from './RoleGate';
 import { withStorageLock } from '@/services/storageLock';
@@ -875,41 +876,41 @@ export function DemoShell() {
     appId: RewardAppId,
     complete: (result: { ok: boolean; neededStars?: number }) => void
   ) => {
+    unlockSpeechAudio();
     void redeemRewardAtomically(STORAGE_KEY, appId, undefined, state, (result) => {
       displayState(loadSavedState());
       complete(result);
     }).catch(() => setStorageFailed(true));
   };
 
-  const handleMarkRewardWarningShown = (
-    appId: RewardAppId,
-    redemptionId: string,
-    milestoneSec: number
-  ) => {
-    setState((prev) => {
-      const grant = prev.activeRewardGrants[appId];
-      if (
-        grant?.redemptionId !== redemptionId ||
-        grant.shownWarningMilestones?.includes(milestoneSec)
-      ) {
-        return prev;
-      }
-      const crossed = (grant.warningMilestonesSeconds ?? []).filter((sec) => sec >= milestoneSec);
-      const nextShown = Array.from(
-        new Set([...(grant.shownWarningMilestones ?? []), milestoneSec, ...crossed])
-      );
-      return {
-        ...prev,
-        activeRewardGrants: {
-          ...prev.activeRewardGrants,
-          [appId]: {
-            ...grant,
-            shownWarningMilestones: nextShown,
+  const handleMarkRewardWarningShown = useCallback(
+    (appId: RewardAppId, redemptionId: string, milestoneSec: number) => {
+      setState((prev) => {
+        const grant = prev.activeRewardGrants[appId];
+        if (
+          grant?.redemptionId !== redemptionId ||
+          grant.shownWarningMilestones?.includes(milestoneSec)
+        ) {
+          return prev;
+        }
+        const crossed = (grant.warningMilestonesSeconds ?? []).filter((sec) => sec >= milestoneSec);
+        const nextShown = Array.from(
+          new Set([...(grant.shownWarningMilestones ?? []), milestoneSec, ...crossed])
+        );
+        return {
+          ...prev,
+          activeRewardGrants: {
+            ...prev.activeRewardGrants,
+            [appId]: {
+              ...grant,
+              shownWarningMilestones: nextShown,
+            },
           },
-        },
-      };
-    });
-  };
+        };
+      });
+    },
+    [setState]
+  );
 
   const handleSaveRewardDrawing = (
     appId: RewardAppId,
@@ -1184,6 +1185,14 @@ export function DemoShell() {
 
   const childQuickNeedUi = (
     <>
+      {!rewardPaused ? (
+        <RewardGrantsReminder
+          activeGrants={state.activeRewardGrants}
+          configs={state.rewardConfigs}
+          excludeAppId={activeRewardAppId}
+          onMarkWarningShown={handleMarkRewardWarningShown}
+        />
+      ) : null}
       {!rewardPaused &&
       !kidGamePaused &&
       (activeRewardAppId ||
@@ -1464,6 +1473,7 @@ export function DemoShell() {
               configs={state.rewardConfigs}
               activeGrants={state.activeRewardGrants}
               onOpenApp={(appId) => {
+                unlockSpeechAudio();
                 setActiveKidGameId(null);
                 setActiveRewardAppId(appId);
               }}
