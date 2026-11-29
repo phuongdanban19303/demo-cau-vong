@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { CheckCircle2, Clock, HandHeart, NotebookPen } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui';
 import { QUICK_NEED_CARDS } from '../data/quickNeed.data';
@@ -9,6 +8,7 @@ export interface NeedRequestsSectionProps {
   requests: NeedRequest[];
   onSupport: (id: string, result: string) => void;
   onOpenAbc: (request: NeedRequest) => void;
+  onDraftResult: (id: string, result: string) => void;
 }
 
 function formatShortTime(iso: string): string {
@@ -28,8 +28,9 @@ function PendingRequestCard({
   request,
   onSupport,
   onOpenAbc,
+  onDraftResult,
 }: { request: NeedRequest } & Omit<NeedRequestsSectionProps, 'requests'>) {
-  const [result, setResult] = useState(request.result ?? '');
+  const result = request.result ?? '';
   const card = QUICK_NEED_CARDS.find((item) => item.id === request.cardId);
 
   return (
@@ -69,7 +70,7 @@ function PendingRequestCard({
             rows={2}
             className="activity-note-input"
             value={result}
-            onChange={(event) => setResult(event.target.value)}
+            onChange={(event) => onDraftResult(request.id, event.target.value)}
             placeholder="Ghi ngắn điều đã giúp con ổn định (tùy chọn)"
           />
         </label>
@@ -134,7 +135,12 @@ function SupportedRequestRow({
  * Displays quick-need requests sent from Child Mode on Parent Mode home.
  * Renders nothing when there are no requests so the parent home stays clutter-free.
  */
-export function NeedRequestsSection({ requests, onSupport, onOpenAbc }: NeedRequestsSectionProps) {
+export function NeedRequestsSection({
+  requests,
+  onSupport,
+  onOpenAbc,
+  onDraftResult,
+}: NeedRequestsSectionProps) {
   if (requests.length === 0) {
     return null;
   }
@@ -171,6 +177,7 @@ export function NeedRequestsSection({ requests, onSupport, onOpenAbc }: NeedRequ
                 request={request}
                 onSupport={onSupport}
                 onOpenAbc={onOpenAbc}
+                onDraftResult={onDraftResult}
               />
             ))}
           </div>

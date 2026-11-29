@@ -53,9 +53,7 @@ it('keeps family requests private and restores them after using demonstration da
   fireEvent.click(screen.getByRole('button', { name: 'Mở' }));
   fireEvent.click(screen.getByRole('button', { name: 'Dữ liệu minh họa' }));
   fireEvent.click(screen.getAllByRole('button', { name: 'Mở dữ liệu minh họa' })[0]!);
-  expect(
-    within(screen.getByRole('region', { name: 'Con vừa cần hỗ trợ' })).queryByText('Đau')
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Con vừa cần hỗ trợ' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Thoát dữ liệu minh họa' }));
   expect(
     within(screen.getByRole('region', { name: 'Con vừa cần hỗ trợ' })).getByText('Đau')
@@ -69,7 +67,15 @@ it('opens a request as an editable ABC draft and reopens the saved record', () =
   fireEvent.click(screen.getByRole('button', { name: 'Chọn thẻ: Đau' }));
   fireEvent.click(screen.getByRole('button', { name: 'Quay lại tiếp tục' }));
   openParent();
+  fireEvent.change(screen.getByLabelText('Kết quả hỗ trợ'), {
+    target: { value: 'Đã ngồi cạnh con' },
+  });
   fireEvent.click(screen.getByRole('button', { name: 'Mở nhật ký ABC' }));
+  expect(screen.getByLabelText(/Người lớn đã phản hồi/i)).toHaveValue('Đã ngồi cạnh con');
+  expect(JSON.parse(localStorage.getItem(key)!).needRequests[0]).toMatchObject({
+    result: 'Đã ngồi cạnh con',
+  });
+  expect(JSON.parse(localStorage.getItem(key)!).needRequests[0].supportedAt).toBeUndefined();
   expect(screen.getByLabelText('Con đã làm gì?')).toHaveValue('Con chọn thẻ “Đau”');
   expect(JSON.parse(localStorage.getItem(key)!).abcIncidents).toHaveLength(0);
   fireEvent.change(screen.getByLabelText('Trước đó có gì?'), { target: { value: 'Sau bữa ăn' } });

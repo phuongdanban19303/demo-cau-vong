@@ -8,9 +8,10 @@ import type { NowNextPlan } from '../types/nowNext.types';
 interface NowNextReminderProps {
   plan: NowNextPlan;
   onMarkShown: (planId: string, milestones: number[]) => void;
+  muted?: boolean;
 }
 
-export function NowNextReminder({ plan, onMarkShown }: NowNextReminderProps) {
+export function NowNextReminder({ plan, onMarkShown, muted = false }: NowNextReminderProps) {
   const remainingMs = useTransitionCountdown(plan);
   const lastAnnouncement = useRef('');
   const seconds = remainingMs === null ? null : Math.ceil(remainingMs / 1000);
@@ -26,12 +27,12 @@ export function NowNextReminder({ plan, onMarkShown }: NowNextReminderProps) {
     if (lastAnnouncement.current === key) return;
     lastAnnouncement.current = key;
     onMarkShown(plan.id, crossed.newlyConsumed);
-    if (plan.voiceEnabled) {
+    if (plan.voiceEnabled && !muted) {
       speakVietnamese(`Còn ${seconds} giây nữa mình chuyển sang ${plan.nextLabel} nhé.`, {
         enabled: true,
       });
     }
-  }, [seconds, plan, onMarkShown]);
+  }, [seconds, plan, onMarkShown, muted]);
 
   if (seconds === null || (seconds > 0 && plan.shownMilestones.length === 0)) return null;
   return (

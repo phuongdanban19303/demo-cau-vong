@@ -21,6 +21,7 @@ export function QuickNeedOverlay({
   onCalmSilence,
   onQuietChoice,
   onSelectNeed,
+  onSoundChange,
 }: QuickNeedOverlayProps) {
   const [selectedCard, setSelectedCard] = useState<QuickNeedCard | null>(null);
   const [quietOutcome, setQuietOutcome] = useState<'stay' | 'quiet-room' | null>(null);
@@ -60,7 +61,7 @@ export function QuickNeedOverlay({
       onCalmSilence?.();
     }
 
-    if (soundEnabled) {
+    if (soundEnabled && card.id !== 'too-loud') {
       unlockSpeechAudio();
       speakVietnamese(card.shortCue, { enabled: true, rate: 0.9, volume: 0.75, protectMs: 350 });
     }
@@ -71,18 +72,50 @@ export function QuickNeedOverlay({
 
   return (
     <Modal isOpen={open} title="Con cần…" onClose={handleClose}>
+      {onSoundChange ? (
+        <div
+          className="quick-need-sound-note"
+          style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}
+        >
+          <span>{soundEnabled ? 'Tiếng đọc thẻ đang bật' : 'Tiếng đọc thẻ đang tắt'}</span>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              const enabled = !soundEnabled;
+              stopVietnameseSpeech(true);
+              if (enabled) {
+                unlockSpeechAudio();
+                const sample = selectedCard ?? priorityCards[0] ?? otherCards[0];
+                if (sample) {
+                  speakVietnamese(sample.shortCue, { enabled: true, rate: 0.9, volume: 0.75 });
+                }
+              }
+              onSoundChange(enabled);
+            }}
+          >
+            {soundEnabled ? (
+              <VolumeX size={16} aria-hidden="true" />
+            ) : (
+              <Volume2 size={16} aria-hidden="true" />
+            )}
+            {soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+          </Button>
+        </div>
+      ) : null}
       {!selectedCard ? (
         <div className="quick-need-modal">
-          <div className="quick-need-sound-note">
-            <Badge tone="neutral">
-              {soundEnabled ? (
-                <Volume2 size={14} aria-hidden="true" />
-              ) : (
-                <VolumeX size={14} aria-hidden="true" />
-              )}
-              {soundEnabled ? 'Âm thanh đang bật' : 'Chế độ im lặng (tùy chọn âm thanh)'}
-            </Badge>
-          </div>
+          {!onSoundChange ? (
+            <div className="quick-need-sound-note">
+              <Badge tone="neutral">
+                {soundEnabled ? (
+                  <Volume2 size={14} aria-hidden="true" />
+                ) : (
+                  <VolumeX size={14} aria-hidden="true" />
+                )}
+                {soundEnabled ? 'Âm thanh đang bật' : 'Chế độ im lặng (tùy chọn âm thanh)'}
+              </Badge>
+            </div>
+          ) : null}
 
           <div className="quick-need-section">
             <span className="quick-need-section__label">Ưu tiên của con</span>

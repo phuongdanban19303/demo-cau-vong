@@ -19,9 +19,10 @@ import type { NowNextPlan } from '../types/nowNext.types';
 export interface NowNextChildCardProps {
   plan: NowNextPlan;
   onUpdatePlan: (next: NowNextPlan) => void;
+  muted?: boolean;
 }
 
-export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) {
+export function NowNextChildCard({ plan, onUpdatePlan, muted = false }: NowNextChildCardProps) {
   const remainingMs = useTransitionCountdown(plan);
   const [activeWarningSec, setActiveWarningSec] = useState<number | null>(null);
   const shownRef = useRef<number[]>(plan.shownMilestones);
@@ -55,7 +56,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
     const nextShown = Array.from(new Set([...shownRef.current, ...crossed.newlyConsumed]));
     shownRef.current = nextShown;
     setActiveWarningSec(crossed.milestone);
-    if (plan.voiceEnabled) {
+    if (plan.voiceEnabled && !muted) {
       playGentleTransitionChime('warning');
       const milestoneLabel = formatMilestoneLabel(crossed.milestone);
       speakVietnamese(`Còn ${milestoneLabel} nữa mình chuyển sang ${plan.nextLabel} nhé.`, {
@@ -74,7 +75,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
       ...plan,
       shownMilestones: nextShown,
     });
-  }, [isExpired, onUpdatePlan, plan, remainingMs]);
+  }, [isExpired, onUpdatePlan, plan, remainingMs, muted]);
 
   useEffect(() => {
     if (!isExpired || !plan.nextLabel.trim()) {
@@ -84,7 +85,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
       return;
     }
     expiredAnnouncedIdRef.current = plan.id;
-    if (plan.voiceEnabled) {
+    if (plan.voiceEnabled && !muted) {
       playGentleTransitionChime('expired');
       speakVietnamese(`Đến giờ chuyển sang ${plan.nextLabel} rồi nhé.`, {
         enabled: true,
@@ -94,7 +95,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
         queue: true,
       });
     }
-  }, [isExpired, plan.id, plan.nextLabel, plan.voiceEnabled]);
+  }, [isExpired, plan.id, plan.nextLabel, plan.voiceEnabled, muted]);
 
   useEffect(() => () => stopVietnameseSpeech(), []);
 
@@ -143,6 +144,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
     : `Còn ${formatMilestoneLabel(liveSeconds)} nữa mình chuyển sang ${plan.nextLabel} nhé.`;
 
   const handlePlayReminderCue = () => {
+    if (muted) return;
     unlockSpeechAudio();
     playGentleTransitionChime(isExpired ? 'expired' : 'warning');
     const fallbackAudioTexts = isExpired
@@ -200,7 +202,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
               <Bell size={17} aria-hidden="true" />
               <span>Đến giờ chuyển sang {plan.nextLabel} rồi nhé.</span>
             </div>
-            <Button variant="secondary" onClick={handlePlayReminderCue}>
+            <Button variant="secondary" onClick={handlePlayReminderCue} disabled={muted}>
               <Volume2 size={14} aria-hidden="true" />
               Nghe nhắc nhở
             </Button>
@@ -213,7 +215,7 @@ export function NowNextChildCard({ plan, onUpdatePlan }: NowNextChildCardProps) 
                 Còn {formatMilestoneLabel(liveSeconds)} nữa mình chuyển sang {plan.nextLabel} nhé.
               </span>
             </div>
-            <Button variant="secondary" onClick={handlePlayReminderCue}>
+            <Button variant="secondary" onClick={handlePlayReminderCue} disabled={muted}>
               <Volume2 size={14} aria-hidden="true" />
               Nghe nhắc nhở
             </Button>

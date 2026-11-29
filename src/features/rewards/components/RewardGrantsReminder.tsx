@@ -9,6 +9,7 @@ export interface RewardGrantsReminderProps {
   activeGrants: Partial<Record<RewardAppId, ActiveRewardGrant>>;
   configs: Record<RewardAppId, RewardAppConfig>;
   excludeAppId?: RewardAppId | null;
+  muted?: boolean;
   onMarkWarningShown: (appId: RewardAppId, redemptionId: string, milestoneSec: number) => void;
 }
 
@@ -26,6 +27,7 @@ export function RewardGrantsReminder({
   activeGrants,
   configs,
   excludeAppId = null,
+  muted = false,
   onMarkWarningShown,
 }: RewardGrantsReminderProps) {
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -66,7 +68,7 @@ export function RewardGrantsReminder({
             message: app.expiredMessage,
             isFinal: true,
           });
-          if (warningMode === 'visual-voice') {
+          if (warningMode === 'visual-voice' && !muted) {
             playGentleTransitionChime('expired');
             speakVietnamese(app.expiredMessage, {
               enabled: true,
@@ -112,7 +114,7 @@ export function RewardGrantsReminder({
         message: liveMessage,
         isFinal: crossed.isFinal,
       });
-      if (warningMode === 'visual-voice') {
+      if (warningMode === 'visual-voice' && !muted) {
         playGentleTransitionChime(crossed.isFinal ? 'expired' : 'warning');
         speakVietnamese(spokenMessage, {
           enabled: true,
@@ -123,7 +125,7 @@ export function RewardGrantsReminder({
         });
       }
     }
-  }, [activeGrants, configs, excludeAppId, nowMs, onMarkWarningShown]);
+  }, [activeGrants, configs, excludeAppId, nowMs, onMarkWarningShown, muted]);
 
   if (!banner) {
     return null;

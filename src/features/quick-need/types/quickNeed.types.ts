@@ -34,4 +34,5 @@ export interface QuickNeedOverlayProps {
   onCalmSilence?: () => void;
   onQuietChoice?: (choice: 'stay' | 'quiet-room') => void;
   onSelectNeed?: (id: QuickNeedCardId) => void;
+  onSoundChange?: (enabled: boolean) => void;
 }

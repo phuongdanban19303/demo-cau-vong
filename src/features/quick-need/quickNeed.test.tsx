@@ -96,12 +96,18 @@ describe('QuickNeed ("Con cần…")', () => {
     const onOpenAbc = vi.fn();
 
     const { rerender } = render(
-      <NeedRequestsSection requests={[]} onSupport={onSupport} onOpenAbc={onOpenAbc} />
+      <NeedRequestsSection
+        requests={[]}
+        onSupport={onSupport}
+        onOpenAbc={onOpenAbc}
+        onDraftResult={vi.fn()}
+      />
     );
     expect(screen.queryByRole('region', { name: 'Con vừa cần hỗ trợ' })).not.toBeInTheDocument();
 
     rerender(
       <NeedRequestsSection
+        onDraftResult={vi.fn()}
         requests={[
           {
             id: 'req-1',
@@ -121,6 +127,7 @@ describe('QuickNeed ("Con cần…")', () => {
     // When all requests are supported, history starts collapsed into a compact bar
     const { container } = render(
       <NeedRequestsSection
+        onDraftResult={vi.fn()}
         requests={[
           {
             id: 'req-done',

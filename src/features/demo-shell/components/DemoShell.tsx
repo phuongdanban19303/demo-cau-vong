@@ -127,6 +127,7 @@ import { withStorageLock } from '@/services/storageLock';
 type DemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 interface DemoFamilyDataBackup {
+  remindersMuted: boolean;
   needRequests: NeedRequest[];
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
@@ -194,6 +195,7 @@ function createInitialState(): DemoState {
     stars: 0,
     activityLogs: [],
     pendingSessions: [],
+    remindersMuted: false,
     needRequests: [],
     pausedChildSession: null,
     rewardConfigs: DEFAULT_REWARD_CONFIGS,
@@ -279,6 +281,7 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
     stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
     activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
     pendingSessions: Array.isArray(parsed.pendingSessions) ? parsed.pendingSessions : [],
+    remindersMuted: parsed.remindersMuted === true,
     needRequests: Array.isArray(parsed.needRequests) ? parsed.needRequests : [],
     pausedChildSession: parsed.pausedChildSession ?? null,
     rewardConfigs: normalizeRewardConfigs(parsed.rewardConfigs),
@@ -978,6 +981,7 @@ export function DemoShell() {
   };
 
   const extractFamilyBackup = (src: DemoState): DemoFamilyDataBackup => ({
+    remindersMuted: src.remindersMuted,
     needRequests: src.needRequests,
     selectedProblems: src.selectedProblems,
     viewedMaterialIds: src.viewedMaterialIds,
@@ -1020,6 +1024,7 @@ export function DemoShell() {
         ...createInitialState(),
         ...backup,
         needRequests: backup.needRequests ?? [],
+        remindersMuted: backup.remindersMuted ?? false,
         activeMode: 'parent',
         activeShowcaseScenarioId: null,
         showcaseFamilyBackup: undefined,
@@ -1120,6 +1125,14 @@ export function DemoShell() {
     setOpenAbcNonce((nonce) => nonce + 1);
     setState((prev) => ({ ...prev, step: 6 }));
   };
+  const handleDraftNeedResult = (id: string, result: string) => {
+    setState((prev) => ({
+      ...prev,
+      needRequests: prev.needRequests.map((request) =>
+        request.id === id && !request.supportedAt ? { ...request, result } : request
+      ),
+    }));
+  };
   const activeSosCustomNote = getActiveSosCustomNote(state.understandingProfile);
   const todayDateKey = toLocalDateKey();
   const todayAbcCount = countIncidentsOnDate(state.abcIncidents, todayDateKey);
@@ -1187,6 +1200,7 @@ export function DemoShell() {
     <>
       {!rewardPaused ? (
         <RewardGrantsReminder
+          muted={state.remindersMuted}
           activeGrants={state.activeRewardGrants}
           configs={state.rewardConfigs}
           excludeAppId={activeRewardAppId}
@@ -1198,9 +1212,22 @@ export function DemoShell() {
       (activeRewardAppId ||
         (activeSession && activeSession.mode === 'child') ||
         activeKidGameId) ? (
-        <NowNextReminder plan={state.nowNextPlan} onMarkShown={handleMarkNowNextShown} />
+        <NowNextReminder
+          plan={state.nowNextPlan}
+          onMarkShown={handleMarkNowNextShown}
+          muted={state.remindersMuted}
+        />
       ) : null}
-      <div className="quick-need-fab-wrap no-print">
+      <div className="quick-need-fab-wrap no-print" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+        {state.remindersMuted ? (
+          <Button
+            variant="secondary"
+            style={{ pointerEvents: 'auto' }}
+            onClick={() => setState((prev) => ({ ...prev, remindersMuted: false }))}
+          >
+            Bật lại âm báo
+          </Button>
+        ) : null}
         <button type="button" className="quick-need-fab" onClick={() => setQuickNeedOpen(true)}>
           <MessageSquarePlus size={18} aria-hidden="true" />
           Con cần…
@@ -1209,12 +1236,22 @@ export function DemoShell() {
       <QuickNeedOverlay
         open={quickNeedOpen}
         priorityIds={state.quickNeedPriorityIds}
-        soundEnabled={state.quickNeedSoundEnabled}
+        soundEnabled={state.quickNeedSoundEnabled && !state.remindersMuted}
+        onSoundChange={(enabled) =>
+          setState((prev) => ({
+            ...prev,
+            quickNeedSoundEnabled: enabled,
+            remindersMuted: enabled ? false : prev.remindersMuted,
+          }))
+        }
         inActivitySession={isChildInTimedPractice}
         onClose={() => setQuickNeedOpen(false)}
         onPauseActivity={triggerChildQuickPause}
         onStopActivity={triggerChildQuickStop}
-        onCalmSilence={triggerChildQuickPause}
+        onCalmSilence={() => {
+          triggerChildQuickPause();
+          setState((prev) => ({ ...prev, remindersMuted: true }));
+        }}
         onSelectNeed={handleSelectNeed}
       />
     </>
@@ -1290,7 +1327,9 @@ export function DemoShell() {
             warningMilestonesSeconds={
               grant?.warningMilestonesSeconds ?? appConfig.warningMilestonesSeconds
             }
-            warningMode={grant?.warningMode ?? appConfig.warningMode}
+            warningMode={
+              state.remindersMuted ? 'visual' : (grant?.warningMode ?? appConfig.warningMode)
+            }
             nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
             shownWarningMilestones={grant?.shownWarningMilestones ?? []}
             key={grant?.redemptionId ?? activeRewardAppId}
@@ -1457,6 +1496,7 @@ export function DemoShell() {
           stars={state.stars}
           nowNextSection={
             <NowNextChildCard
+              muted={state.remindersMuted}
               plan={state.nowNextPlan}
               onUpdatePlan={(nextPlan) =>
                 setState((prev) => ({
@@ -1614,6 +1654,7 @@ export function DemoShell() {
                 requests={state.needRequests}
                 onSupport={handleSupportNeed}
                 onOpenAbc={handleNeedAbc}
+                onDraftResult={handleDraftNeedResult}
               />
               <div className="parent-priority-grid">
                 <section aria-label="Lịch hôm nay">
