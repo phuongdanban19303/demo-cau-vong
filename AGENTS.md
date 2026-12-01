@@ -22,6 +22,7 @@
   - `vault/02-Specs/` — Đặc tả tính năng (Spec-first)
   - `vault/03-Decisions/` — Architecture Decision Records (ADR)
   - `vault/04-Checkpoints/` — Nhật ký checkpoint theo phiên
+  - `vault/05-Plans/` — Kế hoạch triển khai chi tiết (`/plan`) trước khi `/build`
 - **Mã nguồn (`src/`)**: React 19 + TypeScript (strict) + Vite theo kiến trúc **feature-based**:
   - `src/app/` — App providers, router
   - `src/features/<feature>/` — Feature slices độc lập (`components/`, `hooks/`, `services/`, `types/`, `index.ts`)
@@ -36,7 +37,7 @@
 Các quy trình chuẩn nằm trong `.agents/skills/` (theo chuẩn Antigravity progressive disclosure):
 
 - **`spec`** (`/spec`): Thu thập yêu cầu, viết đặc tả tại `vault/02-Specs/`.
-- **`plan`** (`/plan`): Phân rã spec thành các bước nhỏ, xác định file, test case và subagent cần dùng.
+- **`plan`** (`/plan`): Phân rã spec thành các bước nhỏ, xác định file, test case, subagent cần dùng và lưu tại `vault/05-Plans/`.
 - **`build`** (`/build`): Triển khai code theo TDD và kiến trúc feature-based.
 - **`test`** (`/test`): Chạy `npm run verify` (`typecheck` + `lint` + `format:check` + `test` + `build`).
 - **`review`** (`/review`): Rà soát code theo hiến pháp dự án (no-placeholder, type safety, feature isolation).

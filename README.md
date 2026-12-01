@@ -33,7 +33,8 @@ npm run dev
 │   ├── 01-Architecture/
 │   ├── 02-Specs/
 │   ├── 03-Decisions/
-│   └── 04-Checkpoints/
+│   ├── 04-Checkpoints/
+│   └── 05-Plans/
 ├── src/                      # Mã nguồn ReactJS + TypeScript
 ├── AGENTS.md                 # Hiến pháp dự án
 └── package.json

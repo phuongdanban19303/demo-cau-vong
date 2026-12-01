@@ -1,8 +1,8 @@
-# Plan: Thiết kế lại Giao diện Thân thiện Trẻ em (Sensory-Safe Storybook UI, Hình ảnh & Icon Ngộ nghĩnh)
+﻿# Plan: Thiết kế lại Giao diện Thân thiện Trẻ em (Sensory-Safe Storybook UI, Hình ảnh & Icon Ngộ nghĩnh)
 
 - **Trạng thái**: Implemented
 - **Ngày lập**: 2026-11-27
-- **Spec liên quan**: [asd-companion-demo-flow.md](./asd-companion-demo-flow.md)
+- **Spec liên quan**: [asd-companion-demo-flow.md](../02-Specs/asd-companion-demo-flow.md)
 - **Tuân thủ**: `AGENTS.md` (TDD Red → Green → Refactor, Feature Isolation, Sensory-Safe ASD Design, Checkpoint)
 
 ---

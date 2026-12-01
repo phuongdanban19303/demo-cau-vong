@@ -1,4 +1,4 @@
-# Checkpoint: YYYY-MM-DD — <Tên cột mốc>
+﻿# Checkpoint: YYYY-MM-DD — <Tên cột mốc>
 
 ## 1. Đã hoàn thành
 

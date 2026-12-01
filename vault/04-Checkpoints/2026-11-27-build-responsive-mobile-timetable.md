@@ -1,4 +1,4 @@
-# Checkpoint: 2026-11-27 — Hoàn tất `/build` & `/test` (Thời khóa biểu Responsive Mobile)
+﻿# Checkpoint: 2026-11-27 — Hoàn tất `/build` & `/test` (Thời khóa biểu Responsive Mobile)
 
 ## 1. Đã hoàn thành
 

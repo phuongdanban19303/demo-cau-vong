@@ -37,4 +37,28 @@ describe('App Demo Flow', () => {
     expect(screen.getByLabelText(/Biểu đồ xu hướng tiến bộ/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Biểu đồ so sánh Trước và Sau lộ trình/i)).toBeInTheDocument();
   });
+
+  it('opens login modal from header, persists multi-role session, and logs out cleanly', () => {
+    const { unmount } = render(<App />);
+
+    const headerLoginBtn = screen.getByRole('button', { name: /^Đăng nhập$/i });
+    fireEvent.click(headerLoginBtn);
+
+    expect(screen.getByRole('dialog', { name: /Đăng nhập App Cầu Vồng/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Vào nhanh Giáo viên/i }));
+
+    expect(
+      screen.queryByRole('dialog', { name: /Đăng nhập App Cầu Vồng/i })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Cô Thu Hà/i)).toBeInTheDocument();
+    expect(screen.getByText(/Chế độ Giáo viên/i)).toBeInTheDocument();
+
+    unmount();
+    render(<App />);
+    expect(screen.getByText(/Cô Thu Hà/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Đăng xuất$/i }));
+    expect(screen.queryByText(/Cô Thu Hà/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Đăng nhập$/i })).toBeInTheDocument();
+  });
 });

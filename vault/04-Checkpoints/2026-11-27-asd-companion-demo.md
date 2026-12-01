@@ -1,4 +1,4 @@
-# Checkpoint: 2026-11-27 — Hoàn thiện Luồng Demo Tổng thể (App Cầu Vồng)
+﻿# Checkpoint: 2026-11-27 — Hoàn thiện Luồng Demo Tổng thể (App Cầu Vồng)
 
 ## 1. Đã hoàn thành
 

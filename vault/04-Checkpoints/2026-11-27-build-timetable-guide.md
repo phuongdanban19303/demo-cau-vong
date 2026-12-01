@@ -1,4 +1,4 @@
-# Checkpoint: 2026-11-27 — Hoàn tất `/build` & `/test` (Chi tiết Nhiệm vụ & Học liệu trong Thời khóa biểu)
+﻿# Checkpoint: 2026-11-27 — Hoàn tất `/build` & `/test` (Chi tiết Nhiệm vụ & Học liệu trong Thời khóa biểu)
 
 ## 1. Đã hoàn thành
 

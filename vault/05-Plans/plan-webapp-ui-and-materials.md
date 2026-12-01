@@ -1,8 +1,8 @@
-# Plan: Web App Hoàn Chỉnh — Giao diện Icon, Tinh gọn chữ, Học liệu Chuyên sâu, Thời khóa biểu & Biểu đồ Trực quan
+﻿# Plan: Web App Hoàn Chỉnh — Giao diện Icon, Tinh gọn chữ, Học liệu Chuyên sâu, Thời khóa biểu & Biểu đồ Trực quan
 
 - **Trạng thái**: Implemented
 - **Ngày lập**: 2026-11-27
-- **Spec liên quan**: [asd-companion-demo-flow.md](./asd-companion-demo-flow.md) (v2)
+- **Spec liên quan**: [asd-companion-demo-flow.md](../02-Specs/asd-companion-demo-flow.md) (v2)
 - **Tuân thủ**: `AGENTS.md` (TDD Red → Green → Refactor, Feature Isolation, No-Placeholder, Checkpoint)
 
 ---

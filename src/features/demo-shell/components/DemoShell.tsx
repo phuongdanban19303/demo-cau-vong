@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, CalendarDays, ClipboardCheck, RotateCcw } from 'lucide-react';
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  ClipboardCheck,
+  LogIn,
+  LogOut,
+  RotateCcw,
+} from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
+import { LoginModal, RoleIcon, USER_ROLE_META, useAuth } from '@/features/auth';
 import {
   ProblemSelector,
   type PriorityLevel,
@@ -63,6 +72,8 @@ const MENU_TABS: Array<{ step: DemoStep; label: string; icon: typeof ClipboardCh
 
 export function DemoShell() {
   const [state, setState] = useState<DemoState>(loadSavedState);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const { session, logout } = useAuth();
 
   useEffect(() => {
     try {
@@ -185,12 +196,42 @@ export function DemoShell() {
             <PlayfulSticker name="star" size={16} />
             {state.stars} sao
           </Badge>
+          {session ? (
+            <>
+              <div className="user-pill" aria-label="Tài khoản đang đăng nhập">
+                <span className={`user-pill__role user-pill__role--${session.user.role}`}>
+                  <RoleIcon role={session.user.role} size={13} />
+                  {USER_ROLE_META[session.user.role].label}
+                </span>
+                <span className="user-pill__name">{session.user.fullName}</span>
+              </div>
+              <Button variant="secondary" onClick={logout}>
+                <LogOut size={14} aria-hidden="true" />
+                Đăng xuất
+              </Button>
+            </>
+          ) : (
+            <Button variant="primary" onClick={() => setIsLoginOpen(true)}>
+              <LogIn size={14} aria-hidden="true" />
+              Đăng nhập
+            </Button>
+          )}
           <Button variant="secondary" onClick={handleResetDemo}>
             <RotateCcw size={14} aria-hidden="true" />
             Reset
           </Button>
         </div>
       </header>
+
+      {session ? (
+        <div className={`role-context-bar role-context-bar--${session.user.role}`} role="status">
+          <span className="role-context-bar__label">
+            <RoleIcon role={session.user.role} size={15} />
+            {USER_ROLE_META[session.user.role].workspaceContext}
+          </span>
+          <span className="role-context-bar__badge">{session.user.contextLabel}</span>
+        </div>
+      ) : null}
 
       {state.step === 1 ? (
         <ProblemSelector
@@ -261,6 +302,8 @@ export function DemoShell() {
           })}
         </div>
       </nav>
+
+      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </main>
   );
 }

@@ -1,8 +1,8 @@
-# Checkpoint: 2026-11-27 — Hoàn tất `/build` & `/test` (UI/UX Polish)
+﻿# Checkpoint: 2026-11-27 — Hoàn tất `/build` & `/test` (UI/UX Polish)
 
 ## 1. Đã hoàn thành
 
-- Triển khai đủ 6 hạng mục trong [plan-ui-ux-polish.md](../02-Specs/plan-ui-ux-polish.md):
+- Triển khai đủ 6 hạng mục trong [plan-ui-ux-polish.md](../05-Plans/plan-ui-ux-polish.md):
   1. **Bento 3×2**: 5 thẻ vấn đề + ô thứ 6 "Hồ sơ Demo nhanh" (2 preset 1-click), chiều cao thẻ cố định.
   2. **Compact Header & Connected Stepper**: Gộp header và thanh tiến trình 4 bước gọn nhẹ, disclaimer chuyển thành pill 1 dòng.
   3. **Bảng màu Cầu Vồng Dịu mắt**: CSS variables `.domain-*` (Teal, Violet, Amber, Emerald, Indigo) đồng bộ xuyên suốt 4 bước.

@@ -1,8 +1,8 @@
-# Plan: Chi tiết Nhiệm vụ & Kéo Học liệu vào Thời khóa biểu + Cân đối Lưới Lịch
+﻿# Plan: Chi tiết Nhiệm vụ & Kéo Học liệu vào Thời khóa biểu + Cân đối Lưới Lịch
 
 - **Trạng thái**: Implemented
 - **Ngày lập**: 2026-11-27
-- **Spec liên quan**: [asd-companion-demo-flow.md](./asd-companion-demo-flow.md)
+- **Spec liên quan**: [asd-companion-demo-flow.md](../02-Specs/asd-companion-demo-flow.md)
 - **Tuân thủ**: `AGENTS.md` (TDD Red → Green → Refactor, Feature Isolation qua `index.ts`, No-Duplicate, Checkpoint)
 
 ---
