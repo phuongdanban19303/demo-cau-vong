@@ -1,8 +1,11 @@
+import type { AgeBand, MeasurementMode, SessionMeasurement } from '@/types/care';
+
 export type AppMode = 'child' | 'parent';
 
 export type SkillGroupId = 'comm-language' | 'cognition' | 'motor' | 'self-care' | 'social-play';
 
-export type ActivityKind = 'choice' | 'match-pair' | 'real-world-guide' | 'turn-taking';
+export type ActivityKind =
+  'choice' | 'match-pair' | 'real-world-guide' | 'turn-taking' | 'need-choice' | 'visual-sequence';
 
 export type TurnActor = 'child' | 'parent';
 
@@ -76,7 +79,15 @@ export interface ActivityDefinition {
   options: ActivityCardOption[];
   guideSteps?: GuideStepItem[];
   guideCompletion?: GuideStepItem;
+  sequenceSteps?: GuideStepItem[];
+  needResponses?: Record<string, string>;
   subSteps?: ActivitySubStep[];
+  measurementMode?: MeasurementMode;
+  measurementUnit?: string;
+  recommendedMinutes?: number;
+  ageBands?: AgeBand[];
+  goalId?: string;
+  goalVersion?: number;
 }
 
 export interface SkillGroupDefinition {
@@ -114,6 +125,13 @@ export interface ActivitySessionLog {
   ballOutcome?: BallRollOutcome;
   parentGaveToy?: boolean;
   note?: string;
+  goalId?: string;
+  goalVersion?: number;
+  difficultyLabel?: string;
+  usualSupportCondition?: string;
+  arrangedStepIds?: string[];
+  screenSequenceCompleted?: boolean;
+  measurement?: SessionMeasurement;
 }
 
 export interface PendingActivitySession {
@@ -124,6 +142,8 @@ export interface PendingActivitySession {
   groupId: SkillGroupId;
   groupTitle: string;
   taskId?: string;
+  goalId?: string;
+  goalVersion?: number;
   finishedAt: string;
   source?: ActivitySource;
   supportLevel?: SupportLevel;
@@ -136,6 +156,9 @@ export interface PendingActivitySession {
   stepSupportLevels?: Record<string, SupportLevel>;
   ballOutcome?: BallRollOutcome;
   note?: string;
+  arrangedStepIds?: string[];
+  screenSequenceCompleted?: boolean;
+  measurement?: SessionMeasurement;
 }
 
 export interface InProgressSessionSnapshot {
@@ -158,5 +181,7 @@ export interface InProgressSessionSnapshot {
   isMatched: boolean;
   retryCount: number;
   ballOutcome: BallRollOutcome;
+  arrangedStepIds?: string[];
+  screenSequenceCompleted?: boolean;
   note: string;
 }

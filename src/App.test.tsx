@@ -1,6 +1,24 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { generateTimetable, getRoadmapStartDate } from '@/features/roadmap';
 import { App } from './App';
+
+function seedReturningParent(withDefaultCommunication = true) {
+  localStorage.setItem(
+    'app-cau-vong-demo-state-v3',
+    JSON.stringify({
+      schemaVersion: 4,
+      activeMode: 'parent',
+      parentTab: 'today',
+      onboardingState: { step: 'completed', completed: true },
+      roadmapStartDate: getRoadmapStartDate(),
+      selectedProblems: withDefaultCommunication
+        ? [{ id: 'communication', priority: 'moderate' }]
+        : [],
+      tasks: withDefaultCommunication ? generateTimetable(['communication'], '1m') : [],
+    })
+  );
+}
 
 function enterParentModeFromGate() {
   expect(screen.getByRole('heading', { name: /Ai đang dùng Cầu Vồng\?/i })).toBeInTheDocument();
@@ -41,68 +59,85 @@ describe('App Demo Flow', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders bottom app menu with Đánh giá in Parent Mode without mixing activity games, and walks through all 4 steps cleanly', () => {
+  it('renders 4-tab mobile menu (Hôm nay / Học liệu / Lịch tập / Tiến bộ) in Parent Mode and walks through tabs cleanly', () => {
+    seedReturningParent();
     render(<App />);
-    enterParentModeFromGate();
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/App Cầu Vồng/i);
     const bottomNav = screen.getByRole('navigation', { name: /Menu điều hướng chính/i });
     expect(bottomNav).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Đánh giá$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Hôm nay$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Tiến bộ$/i })).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('heading', { name: /Bước 1: Bé đang cần hỗ trợ ở nhóm nào\?/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: /Bước 1: Chọn hoạt động tương tác cùng con/i })
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Bài hôm nay/i })).toBeInTheDocument();
 
-    // Step 1 -> Step 2
-    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục: Xem Học liệu/i }));
+    // Hôm nay -> Học liệu
+    fireEvent.click(screen.getByRole('button', { name: /^Học liệu$/i }));
     expect(screen.getAllByRole('button', { name: /Mở học liệu/i }).length).toBeGreaterThanOrEqual(
       2
     );
 
-    // Step 2 -> Step 3 (Timetable)
-    fireEvent.click(screen.getByRole('button', { name: /Lên Thời khóa biểu/i }));
+    // Học liệu -> Lịch tập (Timetable)
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
     expect(screen.getByRole('table', { name: /Thời khóa biểu đồng hành/i })).toBeInTheDocument();
 
     // Complete first task on timetable and verify star increment
     fireEvent.click(screen.getAllByRole('button', { name: 'Hoàn thành' })[0]!);
     expect(screen.getByText(/1 sao khích lệ/i)).toBeInTheDocument();
 
-    // Step 3 -> Step 4 (Charts & Summary)
-    fireEvent.click(screen.getByRole('button', { name: /Xem Biểu đồ & Đánh giá/i }));
+    // Lịch tập -> Tiến bộ (Charts & Summary)
+    fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
     expect(screen.getByLabelText(/Biểu đồ số buổi và lượt chơi/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Ghi nhận theo nhóm kỹ năng/i)).toBeInTheDocument();
   });
 
-  it('shows up to 3 fallback games when today schedule is empty and lets child explore all 5 child-friendly groups', () => {
-    render(<App />);
+  it('shows empty state when unconfigured and filters suitable child activities when assessment problems exist', () => {
+    const firstView = render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Góc của con/i }));
+    expect(screen.getByText(/Chưa có bài phù hợp được chọn/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Chơi ngay:/i })).not.toBeInTheDocument();
+    firstView.unmount();
 
-    // Empty today schedule still suggests up to 3 ready cards
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'child',
+        onboardingState: { step: 'completed', completed: true },
+        selectedProblems: [{ id: 'communication', priority: 'moderate' }],
+        tasks: [],
+      })
+    );
+    render(<App />);
     const playCards = screen.getAllByRole('button', { name: /Chơi ngay:/i });
     expect(playCards.length).toBeGreaterThanOrEqual(1);
     expect(playCards.length).toBeLessThanOrEqual(3);
 
     fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/i }));
     expect(screen.getByText('Con muốn nói')).toBeInTheDocument();
-    expect(screen.getByText('Con tìm hình')).toBeInTheDocument();
-    expect(screen.getByText('Con vận động')).toBeInTheDocument();
-    expect(screen.getByText('Con tự làm')).toBeInTheDocument();
     expect(screen.getByText('Chơi cùng nhau')).toBeInTheDocument();
   });
 
   it('preserves turn-taking state across mid-session switch between Child Mode and Parent Mode with Chơi tiếp', () => {
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'child',
+        onboardingState: { step: 'completed', completed: true },
+        selectedProblems: [
+          { id: 'communication', priority: 'moderate' },
+          { id: 'repetitive', priority: 'moderate' },
+        ],
+        tasks: [],
+      })
+    );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Góc của con/i }));
     fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/i }));
     fireEvent.click(screen.getByRole('button', { name: /Chơi cùng nhau/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Chơi ngay: Chơi bóng/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chơi ngay: Xếp tháp/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i }));
 
     expect(screen.getByText(/^Lượt con$/i)).toBeInTheDocument();
@@ -122,8 +157,8 @@ describe('App Demo Flow', () => {
   });
 
   it('completes full acceptance flow: parent schedules Cất giày today -> child stops after step 2 -> parent confirms pending session once -> Tiến bộ shows 1 log', () => {
+    seedReturningParent();
     const { unmount } = render(<App />);
-    enterParentModeFromGate();
 
     // Schedule Cất giày khi về nhà into today
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
@@ -156,8 +191,8 @@ describe('App Demo Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
     expect(screen.getByText(/Chưa có buổi thực hành nào được lưu/i)).toBeInTheDocument();
 
-    // Return to Đánh giá tab, open pending session, confirm levels, save twice
-    fireEvent.click(screen.getByRole('button', { name: /^Đánh giá$/i }));
+    // Return to Hôm nay tab, open pending session, confirm levels, save twice
+    fireEvent.click(screen.getByRole('button', { name: /^Hôm nay$/i }));
     fireEvent.click(
       within(screen.getByRole('region', { name: /Buổi chờ ghi nhận/i })).getByRole('button', {
         name: /Ghi nhận ngay/i,
@@ -185,37 +220,23 @@ describe('App Demo Flow', () => {
     expect(within(logList).getByText(/^Đặt lên kệ: Chưa thực hiện$/i)).toBeInTheDocument();
   });
 
-  it('keeps Parent Mode free of Bắt đầu cùng con in Đánh giá, Học liệu, and Lịch tập; launches Con muốn chơi gì? from Child Mode, deduplicates double save, and persists across reload and timetable regeneration', () => {
+  it('launches Con muốn chơi gì? from Child Mode, deduplicates double save, and persists across reload and timetable regeneration', () => {
+    seedReturningParent();
     const { unmount } = render(<App />);
-    enterParentModeFromGate();
 
-    expect(screen.queryByRole('button', { name: /Bắt đầu cùng con/i })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /^Học liệu$/i }));
-    expect(screen.queryByRole('button', { name: /Bắt đầu cùng con/i })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
-    expect(screen.queryByRole('button', { name: /Bắt đầu cùng con/i })).not.toBeInTheDocument();
-
-    // Switch to Child Mode to play interactive Con muốn chơi gì? (on-screen + off-screen)
+    // Switch to Child Mode to play interactive Con muốn chơi gì? (on-screen + off-screen) via Chọn trò khác
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
-    const interactiveSection = screen.getByRole('region', { name: /Chơi tương tác cùng bố mẹ/i });
-    fireEvent.click(
-      within(interactiveSection).getByRole('button', {
-        name: /Chơi tương tác: Chọn đồ chơi/i,
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con muốn nói/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chơi ngay: Chọn đồ chơi/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Ô tô/i }));
     fireEvent.click(screen.getByRole('button', { name: /Xong lượt chơi/i }));
     fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
 
-    fireEvent.click(
-      within(screen.getByRole('region', { name: /Chơi tương tác cùng bố mẹ/i })).getByRole(
-        'button',
-        { name: /Chơi tương tác: Chọn đồ chơi/i }
-      )
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con muốn nói/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chơi ngay: Chọn đồ chơi/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i }));
     expect(screen.queryByRole('button', { name: /Con chỉ vào đồ thật/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Xong lượt chơi/i }));
@@ -291,11 +312,11 @@ describe('App Demo Flow', () => {
     });
 
     it('runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup', () => {
+      seedReturningParent();
       const { unmount } = render(<App />);
-      enterParentModeFromGate();
 
-      // Parent configures Vẽ tranh = 3 stars / 1 min, Nghe nhạc = unlocked (Mở tự do), and tops up 5 demo stars
-      fireEvent.click(screen.getByRole('button', { name: /Quản lý giờ giải trí/i }));
+      // Parent configures Vẽ tranh = 3 stars / 1 min, Nghe nhạc = unlocked (Mở tự do), and tops up 5 demo stars via Cài đặt
+      fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
       fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
         target: { value: '1' },
       });
@@ -306,6 +327,7 @@ describe('App Demo Flow', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /Nạp 5 sao demo/i }));
       expect(screen.getAllByText(/5 sao/i).length).toBeGreaterThanOrEqual(1);
+      fireEvent.click(screen.getByRole('button', { name: /^Đóng$/i }));
 
       // Switch to Child Mode
       fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
@@ -406,15 +428,16 @@ describe('App Demo Flow', () => {
     });
 
     it('shows 00:30 and 00:10 pre-expiry warnings during 1-minute drawing, persists shown milestones across reload, and preserves drawing at 00:00', () => {
+      seedReturningParent();
       const { unmount } = render(<App />);
-      enterParentModeFromGate();
 
-      fireEvent.click(screen.getByRole('button', { name: /Quản lý giờ giải trí/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
       fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
         target: { value: '1' },
       });
       fireEvent.click(screen.getByRole('button', { name: /Lưu cấu hình Vẽ tranh/i }));
       fireEvent.click(screen.getByRole('button', { name: /Nạp 5 sao demo/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Đóng$/i }));
 
       fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
       fireEvent.click(screen.getByRole('button', { name: /Vẽ tranh/i }));
@@ -493,8 +516,8 @@ describe('App Demo Flow', () => {
   });
 
   it('keeps parent-interactive activities inside Child Mode and awards +1 star when parent logs pending interactive sessions, while self-play games need no parent confirmation', () => {
+    seedReturningParent();
     render(<App />);
-    enterParentModeFromGate();
 
     expect(
       screen.queryByRole('heading', { name: /Chọn hoạt động tương tác cùng con/i })
@@ -502,18 +525,10 @@ describe('App Demo Flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
 
-    // Child Mode shows Chơi tương tác cùng bố mẹ section with group filters and newly added interactive activities
-    const interactiveSection = screen.getByRole('region', { name: /Chơi tương tác cùng bố mẹ/i });
-    expect(
-      within(interactiveSection).getByRole('button', {
-        name: /Chơi tương tác: Chào bố mẹ/i,
-      })
-    ).toBeInTheDocument();
-
-    // Play an interactive parent-child activity from Child Mode
-    fireEvent.click(
-      within(interactiveSection).getByRole('button', { name: /Chơi tương tác: Chào bố mẹ/i })
-    );
+    // Play an interactive parent-child activity from Child Mode via Chọn trò khác
+    fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con muốn nói/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chơi ngay: Chào bố mẹ/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i }));
     fireEvent.click(screen.getByRole('button', { name: /Vẫy tay chào/i }));
     fireEvent.click(screen.getByRole('button', { name: /Xong lượt chơi/i }));
@@ -543,23 +558,23 @@ describe('App Demo Flow', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /^Quay lại$/i })[0]!);
 
-    // Open Tiến bộ -> compact journal -> switch to dedicated Journal page -> back to Tiến bộ
+    // Open Tiến bộ -> shows compact journal log directly
     fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Xem trang Nhật ký \(1 buổi\)/i }));
-    expect(
-      screen.getByRole('region', { name: /Trang Nhật ký thực hành tại nhà/i })
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Quay lại Tiến bộ/i }));
     expect(screen.getByLabelText(/Đánh giá tiến bộ và báo cáo tổng quan/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: /Nhật ký thực hành tại nhà/i })).getByText(
+        /Vẫy tay chào/i
+      )
+    ).toBeInTheDocument();
   });
 
   it('supports drag-and-drop timetable rescheduling, pace adaptation, and renders today visual schedule in Child Mode', () => {
+    seedReturningParent();
     render(<App />);
-    enterParentModeFromGate();
 
-    fireEvent.click(screen.getByRole('button', { name: /Lịch tập/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
     expect(screen.getByText(/Nếp sinh hoạt lặp đều mỗi ngày/i)).toBeInTheDocument();
-    expect(screen.getByText(/^Hôm nay$/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Hôm nay$/i).length).toBeGreaterThanOrEqual(1);
 
     // Drag & drop first card to CN (index 6) evening
     const table = screen.getByRole('table', { name: /Thời khóa biểu đồng hành/i });
@@ -600,8 +615,8 @@ describe('App Demo Flow', () => {
   it('preserves completed week-1 progress when switching roadmap duration (1 tháng -> 2 tháng -> 1 tuần) and updates Tiến bộ across Theo Tuần / Theo Tháng / Theo Năm', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2021, 1, 1, 10));
+    seedReturningParent();
     render(<App />);
-    enterParentModeFromGate();
 
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
     fireEvent.click(screen.getByRole('button', { name: /Hoàn thành mẫu tuần 1/i }));
@@ -626,27 +641,142 @@ describe('App Demo Flow', () => {
     expect(screen.getByText(/4\/4 buổi/i)).toBeInTheDocument();
   });
 
-  it('opens login modal from header, persists multi-role session, and logs out cleanly', () => {
-    const { unmount } = render(<App />);
+  it('guides a brand-new parent through onboarding -> assessment -> results -> 7-day schedule preview -> Hôm nay and supports non-destructive re-assessment', () => {
+    render(<App />);
+    enterParentModeFromGate();
 
-    const headerLoginBtn = screen.getByRole('button', { name: /^Đăng nhập$/i });
-    fireEvent.click(headerLoginBtn);
+    // Fresh parent enters initial setup without forced default communication schedule
+    expect(
+      screen.getByRole('heading', { name: /Bước 1: Thông tin ban đầu của bé/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: /Menu điều hướng chính/i })
+    ).not.toBeInTheDocument();
 
-    expect(screen.getByRole('dialog', { name: /Đăng nhập App Cầu Vồng/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Vào nhanh Giáo viên/i }));
+    fireEvent.change(screen.getByLabelText(/Tên gọi của con/i), { target: { value: 'Bé Na' } });
+    fireEvent.click(screen.getByRole('button', { name: /Buổi tối/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục: Đánh giá quan sát/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Chậm nói \/ nhại lời: Thường xuyên/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Xem kết quả & mục tiêu gợi ý/i }));
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Chọn mục tiêu ưu tiên/i })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục: Học liệu & Lịch tập/i }));
+
+    expect(screen.getByText(/Lịch đề xuất 7 ngày/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Áp dụng lịch/i }));
+
+    // Now parent lands on Hôm nay with 4 bottom tabs
+    expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Hôm nay$/i })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+
+    // Open Tiến bộ -> start Đánh giá lại -> cancel without applying -> existing tasks preserved
+    fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Đánh giá lại dấu hiệu & mục tiêu/i }));
+    expect(
+      screen.getByRole('heading', { name: /Cập nhật thông tin trước khi đánh giá lại/i })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Quay lại Tiến bộ/i }));
+    expect(screen.getByRole('button', { name: /^Tiến bộ$/i })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  });
+
+  it('keeps MVP free of login, teacher/specialist roles, Hiểu con, ABC, grandparent, and showcase controls', () => {
+    seedReturningParent();
+    render(<App />);
 
     expect(
-      screen.queryByRole('dialog', { name: /Đăng nhập App Cầu Vồng/i })
+      screen.queryByRole('button', {
+        name: /Đăng nhập|Đăng xuất|Hồ sơ Hiểu Con|Cho ông bà xem|Nhật ký ABC|Dữ liệu minh họa/i,
+      })
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/Cô Thu Hà/i)).toBeInTheDocument();
-    expect(screen.getByText(/Chế độ Giáo viên/i)).toBeInTheDocument();
+  });
 
-    unmount();
+  it('updates measurement via Tiến bộ edit flow without duplicating stars', () => {
+    seedReturningParent();
     render(<App />);
-    expect(screen.getByText(/Cô Thu Hà/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Đăng xuất$/i }));
-    expect(screen.queryByText(/Cô Thu Hà/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Đăng nhập$/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Học liệu$/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con chỉ vào đồ thật/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lưu kết quả/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Xem Tiến bộ/i }));
+
+    expect(screen.getByText('1 ⭐')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Sửa ghi nhận/i }));
+    fireEvent.change(screen.getByLabelText('Con tự làm'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu kết quả đo/i }));
+
+    expect(screen.getByText('1 ⭐')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Kết quả theo mục tiêu kỹ năng' })).toHaveTextContent(
+      'Tự làm gộp: 100% (3/3'
+    );
+  });
+
+  it('evaluates a scheduled session directly inside Lịch tập with what child did and % achieved, syncing to Tiến bộ without double stars', () => {
+    seedReturningParent();
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Thêm vào hôm nay/i }));
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Đánh giá buổi tập/i })[0]!);
+    fireEvent.change(screen.getByLabelText(/Con đã làm được gì trong buổi này/i), {
+      target: { value: 'Con tự chọn thẻ bóng 3 lần, 1 lần cần mẹ chỉ tay' },
+    });
+    fireEvent.change(screen.getByLabelText('Con tự làm'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Đạt có hỗ trợ'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu đánh giá/i }));
+
+    expect(screen.getByText(/Tự làm: 75% \(3\/4 lượt\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đạt gồm hỗ trợ: 100% \(4\/4 lượt\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Con tự chọn thẻ bóng 3 lần, 1 lần cần mẹ chỉ tay/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
+    expect(screen.getByText('1 ⭐')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Kết quả theo mục tiêu kỹ năng' })).toHaveTextContent(
+      'Tự làm gộp: 75% (3/4 lượt)'
+    );
+  });
+
+  it('launches integrated 5-step Feeding Demo from Hôm nay, awards +1 star into family wallet on meal check-in, and shows 14-day impact improvement', () => {
+    seedReturningParent();
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Mở Luồng Demo Kén ăn \(5 bước\)/i }));
+    expect(
+      screen.getByRole('heading', { name: /Đồng hành cùng con vượt qua Kén ăn/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Chọn nhanh ví dụ: Bé chỉ ăn cơm\/mì, kén rau/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục sang Bước 2/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sang Bước 3: Kiểm tra hiểu biết/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Mở khóa nhanh \(Chế độ Demo\)/i }));
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Hoàn thành & đánh giá/i })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Con đã ăn/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lưu đánh giá bữa ăn/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Tạo dữ liệu mẫu 14 ngày/i }));
+    fireEvent.click(screen.getByRole('button', { name: /5\. Phân tích hiệu quả/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Theo Tháng$/i }));
+    expect(
+      screen.getByRole('heading', { name: /Kết luận tổng quan: Cải thiện rõ rệt/i })
+    ).toBeInTheDocument();
+
+    // Return to main app -> star wallet incremented from 0 to 1!
+    fireEvent.click(screen.getByRole('button', { name: /Về Góc bố mẹ/i }));
+    expect(screen.getByText('1 sao')).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ACTIVITIES } from '../data/activities.data';
+import { ACTIVITIES, getActivityById } from '../data/activities.data';
 import { ActivitySession } from './ActivitySession';
 
 describe('ActivitySession - Con muốn chơi gì?', () => {
@@ -702,6 +702,49 @@ describe('ActivitySession - Âm thanh tiếng Việt theo trường hợp chuẩ
     expect(speakMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
         text: expect.stringMatching(/Hoan hô! Đôi giày đã nằm ngay ngắn trên kệ/i),
+      })
+    );
+  });
+
+  it('forwards optional goal measurement, difficultyLabel, and usualSupportCondition on save', () => {
+    const choiceActivity = getActivityById('comm-what-to-play')!;
+    const onSaveLog = vi.fn();
+    render(
+      <ActivitySession
+        activity={choiceActivity}
+        sessionId="sess-measure-1"
+        source="roadmap"
+        goalId="goal-comm-request"
+        goalVersion={2}
+        difficultyLabel="Mở rộng"
+        usualSupportCondition="Giảm nhắc lời"
+        onSaveLog={onSaveLog}
+        onExit={vi.fn()}
+        onOpenProgress={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Con chỉ vào đồ thật/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Ghi đo lường kết quả mục tiêu/i }));
+
+    fireEvent.change(screen.getByLabelText('Con tự làm'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Đạt có hỗ trợ'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu kết quả/i }));
+
+    expect(onSaveLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'sess-measure-1',
+        goalId: 'goal-comm-request',
+        goalVersion: 2,
+        difficultyLabel: 'Mở rộng',
+        usualSupportCondition: 'Giảm nhắc lời',
+        measurement: expect.objectContaining({
+          mode: 'counts',
+          independent: 2,
+          supported: 1,
+          notYet: 0,
+        }),
       })
     );
   });

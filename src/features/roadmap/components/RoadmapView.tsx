@@ -1,19 +1,40 @@
-import { useState, type DragEvent } from 'react';
 import {
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import {
+  ArrowUp,
   BookOpen,
   CalendarDays,
   Check,
+  ClipboardCheck,
   Clock,
+  Edit3,
   GripVertical,
+  Heart,
   Play,
   Plus,
   Repeat,
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { ACTIVITIES, getActivityForTask } from '@/features/activities';
-import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
+import {
+  ACTIVITIES,
+  calculateMeasurement,
+  getActivityForTask,
+  type ActivitySessionLog,
+} from '@/features/activities';
+import {
+  getGoalDefinitionById,
+  GOAL_DEFINITIONS,
+  PROBLEM_DOMAINS,
+  type ProblemId,
+} from '@/features/assessment';
 import { LEARNING_MATERIALS, LearningMaterialDetail } from '@/features/solutions';
+import type { ChildProfile, GoalSelection } from '@/types/care';
 import {
   Badge,
   Button,
@@ -37,17 +58,30 @@ import type {
   TimeSlot,
   TimetableTask,
 } from '../types/roadmap.types';
+import { findLatestTaskLog } from '../services/taskEvaluation';
+import { TaskEvaluationPanel, TaskEvaluationSummary } from './TaskEvaluationPanel';
 
 export interface RoadmapViewProps {
   selectedProblemIds: ProblemId[];
   duration: RoadmapDuration;
   currentWeek?: number;
   tasks: TimetableTask[];
+  activityLogs?: ActivitySessionLog[];
   stars: number;
+  childProfile?: ChildProfile;
+  selectedGoals?: GoalSelection[];
   onChangeDuration: (duration: RoadmapDuration) => void;
   onToggleTask: (taskId: string) => void;
   onCompleteWeekSample: (weekNumber: number) => void;
   onStartActivity?: (activityId: string, taskId: string) => void;
+  onSaveTaskEvaluation?: (log: ActivitySessionLog) => void;
+  onAddCustomTask?: (task: TimetableTask) => void;
+  onUpdateTask?: (task: TimetableTask) => void;
+  onUpdateChildInterests?: (favoriteNote: string) => void;
+  onTogglePreferredSlot?: (slot: TimeSlot) => void;
+  onChangeSelectedGoals?: (nextGoals: GoalSelection[]) => void;
+  onRegeneratePersonalizedSchedule?: () => void;
+  onReassess?: () => void;
   onScheduleToday?: (
     activityId: string,
     slot: TimeSlot,
@@ -91,11 +125,22 @@ export function RoadmapView({
   duration,
   currentWeek = 1,
   tasks,
+  activityLogs = [],
   stars,
+  childProfile,
+  selectedGoals = [],
   onChangeDuration,
   onToggleTask,
   onCompleteWeekSample,
   onStartActivity,
+  onSaveTaskEvaluation,
+  onAddCustomTask,
+  onUpdateTask,
+  onUpdateChildInterests,
+  onTogglePreferredSlot,
+  onChangeSelectedGoals,
+  onRegeneratePersonalizedSchedule,
+  onReassess,
   onScheduleToday,
   onMoveTask,
   onDeleteTask,
@@ -116,6 +161,221 @@ export function RoadmapView({
   const [scheduleSlot, setScheduleSlot] = useState<TimeSlot>('morning');
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{ dayIndex: number; slot: TimeSlot } | null>(null);
+  const [layoutMode, setLayoutMode] = useState<'day' | 'week'>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 760 ? 'day' : 'week'
+  );
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
+  const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editTaskDraft, setEditTaskDraft] = useState<TimetableTask | null>(null);
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customTitle, setCustomTitle] = useState('');
+  const [customGoal, setCustomGoal] = useState('');
+  const [customNote, setCustomNote] = useState('');
+  const [customProblemId, setCustomProblemId] = useState<ProblemId>(
+    selectedProblemIds[0] ?? 'communication'
+  );
+  const [customDayIdx, setCustomDayIdx] = useState<number>(todayDayIndex);
+  const [customSlot, setCustomSlot] = useState<TimeSlot>(
+    childProfile?.preferredSlots?.[0] ?? 'morning'
+  );
+  const [customMinutes, setCustomMinutes] = useState(10);
+  const [customError, setCustomError] = useState('');
+  const [favoriteDraft, setFavoriteDraft] = useState(childProfile?.favoriteNote ?? '');
+  const [showGoalPicker, setShowGoalPicker] = useState(false);
+  const [pendingPromoteGoalId, setPendingPromoteGoalId] = useState<string | null>(null);
+
+  const skillGoalCatalog = GOAL_DEFINITIONS.filter((g) => g.category === 'skill');
+  const buildNormalizedGoalSelections = (orderedGoalIds: string[]): GoalSelection[] => {
+    const existingById = new Map(selectedGoals.map((g) => [g.goalId, g]));
+    const nowIso = new Date().toISOString();
+    const list: GoalSelection[] = [];
+    orderedGoalIds.forEach((goalId, index) => {
+      const existing = existingById.get(goalId);
+      if (existing) {
+        list.push({ ...existing, isPriority: index < 2 });
+        return;
+      }
+      const def = getGoalDefinitionById(goalId);
+      if (!def) return;
+      list.push({
+        goalId: def.id,
+        version: def.version,
+        problemId: def.problemId,
+        selectedAt: nowIso,
+        sourceSnapshotId: 'manual-schedule-switch',
+        sourceSymptoms: def.sourceSymptoms,
+        usualSupportCondition: def.usualSupportCondition,
+        difficultyLabel: def.difficultyLabel,
+        isPriority: index < 2,
+      });
+    });
+    return list;
+  };
+
+  const handlePromoteGoalQuick = (goalId: string) => {
+    if (!onChangeSelectedGoals) return;
+    const currentPriorityIds = selectedGoals
+      .filter((g) => g.isPriority !== false)
+      .map((g) => g.goalId);
+    if (currentPriorityIds.length >= 2 && !currentPriorityIds.includes(goalId)) {
+      setPendingPromoteGoalId(goalId);
+      return;
+    }
+    const currentIds = selectedGoals.map((g) => g.goalId);
+    const nextIds = [goalId, ...currentIds.filter((id) => id !== goalId)];
+    onChangeSelectedGoals(buildNormalizedGoalSelections(nextIds));
+  };
+
+  const handleReplacePrioritySlot = (slotIndex: 0 | 1) => {
+    if (!onChangeSelectedGoals || !pendingPromoteGoalId) return;
+    const priorityIds = selectedGoals
+      .filter((g) => g.isPriority !== false)
+      .map((g) => g.goalId)
+      .slice(0, 2);
+    const replacedId = priorityIds[slotIndex];
+    const nextPriorityIds = [...priorityIds];
+    nextPriorityIds[slotIndex] = pendingPromoteGoalId;
+    const secondaryIds = selectedGoals
+      .map((g) => g.goalId)
+      .filter((id) => !nextPriorityIds.includes(id) && id !== replacedId);
+    const orderedIds = replacedId
+      ? [...nextPriorityIds, replacedId, ...secondaryIds]
+      : [...nextPriorityIds, ...secondaryIds];
+    onChangeSelectedGoals(buildNormalizedGoalSelections(orderedIds));
+    setPendingPromoteGoalId(null);
+  };
+
+  const handleToggleGoalQuick = (goalId: string) => {
+    if (!onChangeSelectedGoals) return;
+    const currentIds = selectedGoals.map((g) => g.goalId);
+    const exists = currentIds.includes(goalId);
+    const nextIds = exists ? currentIds.filter((id) => id !== goalId) : [...currentIds, goalId];
+    onChangeSelectedGoals(buildNormalizedGoalSelections(nextIds));
+  };
+
+  const childDisplayName = childProfile?.name?.trim() || 'bé';
+  const priorityGoalDefs = selectedGoals
+    .filter((g) => g.isPriority !== false)
+    .map((g) => getGoalDefinitionById(g.goalId))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const secondaryGoalDefs = selectedGoals
+    .filter((g) => g.isPriority === false)
+    .map((g) => getGoalDefinitionById(g.goalId))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const activeGoalDefs = [...priorityGoalDefs, ...secondaryGoalDefs];
+  const selectedGoalIdSet = new Set(
+    selectedGoals.filter((g) => g.isPriority !== false).map((g) => g.goalId)
+  );
+  const [pointerDrag, setPointerDrag] = useState<{
+    taskId: string;
+    title: string;
+    originDayIndex: number;
+    originSlot: TimeSlot;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [moveFeedback, setMoveFeedback] = useState<string | null>(null);
+  const timetableWrapRef = useRef<HTMLDivElement | null>(null);
+  const dropTargetRef = useRef<{ dayIndex: number; slot: TimeSlot } | null>(null);
+  dropTargetRef.current = dropTarget;
+
+  const resolveDropTargetAtPoint = (
+    clientX: number,
+    clientY: number
+  ): { dayIndex: number; slot: TimeSlot } | null => {
+    if (typeof document.elementsFromPoint !== 'function') {
+      return null;
+    }
+    const elements = document.elementsFromPoint(clientX, clientY);
+    for (const el of elements) {
+      const zone = (el as HTMLElement).closest?.(
+        '[data-drop-day][data-drop-slot]'
+      ) as HTMLElement | null;
+      if (zone) {
+        const dayRaw = zone.getAttribute('data-drop-day');
+        const slotRaw = zone.getAttribute('data-drop-slot') as TimeSlot | null;
+        const dayIndex = dayRaw !== null ? Number(dayRaw) : NaN;
+        if (
+          Number.isInteger(dayIndex) &&
+          dayIndex >= 0 &&
+          dayIndex <= 6 &&
+          (slotRaw === 'morning' || slotRaw === 'afternoon' || slotRaw === 'evening')
+        ) {
+          return { dayIndex, slot: slotRaw };
+        }
+      }
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    if (!pointerDrag) {
+      return;
+    }
+
+    const handlePointerMove = (e: PointerEvent) => {
+      setPointerDrag((prev) => (prev ? { ...prev, x: e.clientX, y: e.clientY } : null));
+
+      const wrap = timetableWrapRef.current;
+      if (wrap) {
+        const rect = wrap.getBoundingClientRect();
+        if (e.clientX < rect.left + 44) {
+          wrap.scrollLeft -= 14;
+        } else if (e.clientX > rect.right - 44) {
+          wrap.scrollLeft += 14;
+        }
+      }
+
+      const found = resolveDropTargetAtPoint(e.clientX, e.clientY);
+      setDropTarget(found);
+    };
+
+    const handlePointerEnd = (e: PointerEvent) => {
+      const resolved = resolveDropTargetAtPoint(e.clientX, e.clientY) ?? dropTargetRef.current;
+      if (
+        resolved &&
+        (resolved.dayIndex !== pointerDrag.originDayIndex ||
+          resolved.slot !== pointerDrag.originSlot)
+      ) {
+        onMoveTask?.(pointerDrag.taskId, resolved.dayIndex, resolved.slot);
+        const slotLabel = TIME_SLOTS.find((s) => s.key === resolved.slot)?.label ?? resolved.slot;
+        setMoveFeedback(
+          `Đã chuyển “${pointerDrag.title}” sang ${WEEKDAYS[resolved.dayIndex]} · Buổi ${slotLabel}.`
+        );
+      }
+      setPointerDrag(null);
+      setDraggingTaskId(null);
+      setDropTarget(null);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+    };
+  }, [onMoveTask, pointerDrag]);
+
+  const handleStartPointerDrag = (e: ReactPointerEvent<HTMLButtonElement>, task: TimetableTask) => {
+    if (!onMoveTask) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    setMoveFeedback(null);
+    setDraggingTaskId(task.id);
+    setPointerDrag({
+      taskId: task.id,
+      title: task.title,
+      originDayIndex: task.dayIndex,
+      originSlot: task.slot,
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
 
   const totalWeeks = DURATION_WEEKS_COUNT[duration];
   const safeWeek = activeWeek > totalWeeks ? 1 : activeWeek;
@@ -123,10 +383,10 @@ export function RoadmapView({
   const weekTasks = tasks.filter(
     (t) =>
       t.weekNumber === safeWeek &&
-      (selectedProblemIds.includes(t.problemId) || Boolean(t.activityId))
+      (selectedProblemIds.includes(t.problemId) || Boolean(t.activityId) || Boolean(t.isCustom))
   );
   const allActiveTasks = tasks.filter(
-    (t) => selectedProblemIds.includes(t.problemId) || Boolean(t.activityId)
+    (t) => selectedProblemIds.includes(t.problemId) || Boolean(t.activityId) || Boolean(t.isCustom)
   );
   const completedCount = allActiveTasks.filter((t) => t.completed).length;
 
@@ -189,11 +449,13 @@ export function RoadmapView({
         <div>
           <h2>
             <CalendarDays size={22} aria-hidden="true" />
-            Bước 3: Thời khóa biểu Đồng hành
+            {childProfile?.name?.trim()
+              ? `Lịch tập riêng cho ${childProfile.name.trim()}`
+              : 'Lịch tập cá nhân hóa cho bé'}
           </h2>
           <p>
-            Kéo &amp; thả thẻ giữa các ngày/buổi để đổi lịch, bấm vào thẻ xem hướng dẫn hoặc điều
-            chỉnh nhịp độ theo sức của con.
+            Điều chỉnh từng bài theo mục tiêu, khung giờ thuận tiện và sở thích riêng của{' '}
+            {childDisplayName}.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -203,6 +465,217 @@ export function RoadmapView({
           </Badge>
         </div>
       </div>
+
+      {childProfile || activeGoalDefs.length > 0 || onUpdateChildInterests ? (
+        <Card className="feeding-hero-header">
+          <div className="progress-card-head">
+            <div
+              style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}
+            >
+              <Heart size={17} color="#059669" aria-hidden="true" />
+              <strong style={{ fontSize: '0.96rem' }}>Hồ sơ cá nhân hóa: {childDisplayName}</strong>
+              {childProfile?.companionName?.trim() ? (
+                <Badge tone="info">Đồng hành cùng {childProfile.companionName.trim()}</Badge>
+              ) : null}
+            </div>
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              {onChangeSelectedGoals ? (
+                <Button
+                  variant="secondary"
+                  className="btn-eval"
+                  onClick={() => setShowGoalPicker((prev) => !prev)}
+                >
+                  <Edit3 size={15} aria-hidden="true" />
+                  {showGoalPicker ? 'Đóng chọn mục tiêu' : 'Đổi mục tiêu ưu tiên'}
+                </Button>
+              ) : null}
+              {onRegeneratePersonalizedSchedule ? (
+                <Button onClick={onRegeneratePersonalizedSchedule}>
+                  <Sparkles size={15} aria-hidden="true" />
+                  Gợi ý lại lịch theo hồ sơ của bé
+                </Button>
+              ) : null}
+              {onReassess ? (
+                <Button variant="secondary" onClick={onReassess}>
+                  Đánh giá lại
+                </Button>
+              ) : null}
+            </div>
+          </div>
+
+          {childProfile ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
+              <span
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}
+              >
+                Khung giờ thuận tiện:
+              </span>
+              {TIME_SLOTS.map((slot) => {
+                const active = childProfile.preferredSlots.includes(slot.key);
+                return onTogglePreferredSlot ? (
+                  <button
+                    key={slot.key}
+                    type="button"
+                    aria-pressed={active}
+                    className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                    onClick={() => onTogglePreferredSlot(slot.key)}
+                  >
+                    Buổi {slot.label}
+                  </button>
+                ) : active ? (
+                  <Badge key={slot.key} tone="neutral">
+                    Buổi {slot.label}
+                  </Badge>
+                ) : null;
+              })}
+            </div>
+          ) : null}
+
+          {priorityGoalDefs.length > 0 ? (
+            <div
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}
+            >
+              <span
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}
+              >
+                Mục tiêu ưu tiên tuần này:
+              </span>
+              {priorityGoalDefs.map((goal) => (
+                <Badge key={goal.id} tone="success">
+                  {goal.title}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
+
+          {secondaryGoalDefs.length > 0 ? (
+            <div
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}
+            >
+              <span
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}
+              >
+                Theo dõi thêm:
+              </span>
+              {secondaryGoalDefs.map((goal) =>
+                onChangeSelectedGoals ? (
+                  <button
+                    key={goal.id}
+                    type="button"
+                    className="pill-btn"
+                    title="Chạm để đưa lên ưu tiên tuần này"
+                    onClick={() => handlePromoteGoalQuick(goal.id)}
+                  >
+                    <ArrowUp size={13} aria-hidden="true" />
+                    {goal.title}
+                  </button>
+                ) : (
+                  <Badge key={goal.id} tone="info">
+                    {goal.title}
+                  </Badge>
+                )
+              )}
+            </div>
+          ) : null}
+
+          {showGoalPicker && onChangeSelectedGoals ? (
+            <div className="task-eval-panel">
+              <strong style={{ fontSize: '0.94rem' }}>
+                Chọn nhanh mục tiêu ưu tiên cho {childDisplayName} (không cần đánh giá lại)
+              </strong>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                2 mục tiêu đầu tiên là <strong>Ưu tiên tuần này</strong> để gợi ý lịch tập; các mục
+                tiêu còn lại thuộc nhóm <strong>Theo dõi thêm</strong>.
+              </p>
+              <div className="mobile-stack" style={{ gap: '0.5rem' }}>
+                {skillGoalCatalog.map((goal) => {
+                  const idx = selectedGoals.findIndex((g) => g.goalId === goal.id);
+                  const isPriority = idx >= 0 && idx < 2;
+                  const isSecondary = idx >= 2;
+                  return (
+                    <div
+                      key={goal.id}
+                      className="task-eval-summary"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                      }}
+                    >
+                      <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <strong style={{ fontSize: '0.88rem' }}>{goal.title}</strong>
+                          {isPriority ? (
+                            <Badge tone="success">Ưu tiên #{idx + 1}</Badge>
+                          ) : isSecondary ? (
+                            <Badge tone="info">Theo dõi thêm</Badge>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                        {!isPriority ? (
+                          <Button
+                            variant="secondary"
+                            className="btn-eval"
+                            onClick={() => handlePromoteGoalQuick(goal.id)}
+                          >
+                            <ArrowUp size={13} aria-hidden="true" />
+                            Đưa lên ưu tiên
+                          </Button>
+                        ) : null}
+                        <Button variant="secondary" onClick={() => handleToggleGoalQuick(goal.id)}>
+                          {idx >= 0 ? 'Bỏ chọn' : 'Thêm theo dõi'}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {onRegeneratePersonalizedSchedule ? (
+                <div className="mobile-card-actions">
+                  <Button
+                    onClick={() => {
+                      onRegeneratePersonalizedSchedule();
+                      setShowGoalPicker(false);
+                    }}
+                  >
+                    <Sparkles size={15} aria-hidden="true" />
+                    Áp dụng &amp; gợi ý lại lịch tuần này
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {onUpdateChildInterests ? (
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">
+                Sở thích / đồ vật quen để khích lệ {childDisplayName}
+              </span>
+              <input
+                type="text"
+                className="activity-note-input"
+                placeholder="Ví dụ: Xe buýt vàng, bong bóng, nho xanh, sticker ngôi sao..."
+                value={favoriteDraft}
+                onChange={(e) => {
+                  setFavoriteDraft(e.target.value);
+                  onUpdateChildInterests(e.target.value);
+                }}
+              />
+            </label>
+          ) : null}
+        </Card>
+      ) : null}
 
       <Card>
         <div
@@ -380,6 +853,160 @@ export function RoadmapView({
             </div>
           </div>
         ) : null}
+
+        {onAddCustomTask ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div>
+              <Button
+                variant="secondary"
+                className="btn-eval"
+                onClick={() => setShowCustomForm((prev) => !prev)}
+              >
+                <Plus size={15} aria-hidden="true" />+ Tự tạo bài riêng cho bé
+              </Button>
+            </div>
+
+            {showCustomForm ? (
+              <div className="task-eval-panel">
+                <strong style={{ fontSize: '0.94rem' }}>
+                  Tự thiết kế bài tập riêng cho {childDisplayName}
+                </strong>
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">Tên bài tập riêng của con</span>
+                  <input
+                    type="text"
+                    className="activity-note-input"
+                    placeholder={`Ví dụ: ${childDisplayName} tự xin mở hộp nho xanh`}
+                    value={customTitle}
+                    onChange={(e) => {
+                      setCustomTitle(e.target.value);
+                      setCustomError('');
+                    }}
+                  />
+                </label>
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">Mục tiêu cụ thể của buổi này</span>
+                  <input
+                    type="text"
+                    className="activity-note-input"
+                    placeholder="Ví dụ: Con chạm thẻ hoặc nói 2 từ khi muốn mở hộp"
+                    value={customGoal}
+                    onChange={(e) => setCustomGoal(e.target.value)}
+                  />
+                </label>
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">
+                    Gợi ý / đồ vật quen dùng (tùy chọn)
+                  </span>
+                  <input
+                    type="text"
+                    className="activity-note-input"
+                    placeholder="Ví dụ: Dùng hộp nho xanh hoặc xe buýt con thích"
+                    value={customNote}
+                    onChange={(e) => setCustomNote(e.target.value)}
+                  />
+                </label>
+                <div className="grid-2">
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">Nhóm kỹ năng</span>
+                    <select
+                      className="activity-note-input"
+                      value={customProblemId}
+                      onChange={(e) => setCustomProblemId(e.target.value as ProblemId)}
+                    >
+                      {PROBLEM_DOMAINS.map((domain) => (
+                        <option key={domain.id} value={domain.id}>
+                          {domain.shortTitle}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">Ngày thực hành</span>
+                    <select
+                      className="activity-note-input"
+                      value={customDayIdx}
+                      onChange={(e) => setCustomDayIdx(Number(e.target.value))}
+                    >
+                      {WEEKDAYS.map((day, idx) => (
+                        <option key={day} value={idx}>
+                          {day}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">Buổi tập</span>
+                    <select
+                      className="activity-note-input"
+                      value={customSlot}
+                      onChange={(e) => setCustomSlot(e.target.value as TimeSlot)}
+                    >
+                      {TIME_SLOTS.map((slot) => (
+                        <option key={slot.key} value={slot.key}>
+                          Buổi {slot.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">Thời lượng (phút)</span>
+                    <input
+                      type="number"
+                      min={5}
+                      max={30}
+                      className="activity-note-input"
+                      value={customMinutes}
+                      onChange={(e) => setCustomMinutes(Math.max(5, Number(e.target.value) || 10))}
+                    />
+                  </label>
+                </div>
+                {customError ? (
+                  <p className="error-text" role="alert">
+                    {customError}
+                  </p>
+                ) : null}
+                <div className="mobile-card-actions">
+                  <Button variant="secondary" onClick={() => setShowCustomForm(false)}>
+                    Hủy
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      if (!customTitle.trim()) {
+                        setCustomError('Vui lòng nhập tên bài tập riêng cho con.');
+                        return;
+                      }
+                      onAddCustomTask({
+                        id: `custom-task-${Date.now()}`,
+                        problemId: customProblemId,
+                        materialId: `custom-mat-${customProblemId}`,
+                        goalId: selectedGoals[0]?.goalId,
+                        goalVersion: selectedGoals[0]?.version,
+                        isPriorityGoal: true,
+                        isCustom: true,
+                        weekNumber: safeWeek,
+                        dayIndex: customDayIdx,
+                        slot: customSlot,
+                        title: customTitle.trim(),
+                        goal: customGoal.trim() || `Thực hành riêng cùng ${childDisplayName}`,
+                        personalNote: customNote.trim() || undefined,
+                        durationMinutes: customMinutes,
+                        completed: false,
+                      });
+                      setCustomTitle('');
+                      setCustomGoal('');
+                      setCustomNote('');
+                      setCustomError('');
+                      setShowCustomForm(false);
+                    }}
+                  >
+                    Thêm bài riêng vào lịch
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </Card>
 
       <div className="timetable-mobile-legend">
@@ -392,189 +1019,508 @@ export function RoadmapView({
             </span>
           );
         })}
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', width: '100%' }}>
-          Kéo &amp; thả thẻ để đổi ngày/buổi hoặc chạm để xem hướng dẫn &amp; đánh dấu hoàn thành.
+        <div className="pill-group" role="group" aria-label="Chế độ xem lịch">
+          <button
+            type="button"
+            aria-pressed={layoutMode === 'day'}
+            className={`pill-btn ${layoutMode === 'day' ? 'pill-btn--active' : ''}`}
+            onClick={() => setLayoutMode('day')}
+          >
+            Theo ngày
+          </button>
+          <button
+            type="button"
+            aria-pressed={layoutMode === 'week'}
+            className={`pill-btn ${layoutMode === 'week' ? 'pill-btn--active' : ''}`}
+            onClick={() => setLayoutMode('week')}
+          >
+            Bảng tuần
+          </button>
+        </div>
+        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', width: '100%' }}>
+          {layoutMode === 'day'
+            ? 'Chọn ngày để xem chi tiết. Giữ nút ⋮⋮ trên thẻ bài để kéo thả đổi buổi Sáng / Chiều / Tối.'
+            : 'Vuốt ngang để xem Thứ 2 → CN. Giữ nút ⋮⋮ trên thẻ để kéo thả sang ngày hoặc buổi khác.'}
         </span>
+        {moveFeedback ? (
+          <div className="schedule-move-feedback" role="status">
+            {moveFeedback}
+          </div>
+        ) : null}
       </div>
 
-      <div className="timetable-wrap">
-        <table className="timetable" aria-label="Thời khóa biểu đồng hành">
-          <thead>
-            <tr>
-              <th className="slot-header">Buổi</th>
-              {WEEKDAYS.map((day, idx) => {
-                const isToday = safeWeek === currentWeek && idx === todayDayIndex;
-                return (
-                  <th key={day} className={isToday ? 'timetable-col--today' : undefined}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '0.2rem',
-                      }}
-                    >
-                      {day === WEEKDAY_SHORT_LABELS[idx] ? (
-                        <span>{day}</span>
-                      ) : (
-                        <>
-                          <span className="day-full">{day}</span>
-                          <span className="day-short">{WEEKDAY_SHORT_LABELS[idx]}</span>
-                        </>
-                      )}
-                      {isToday ? <span className="timetable-today-pill">Hôm nay</span> : null}
+      {layoutMode === 'day' ? (
+        <section aria-label="Lịch theo ngày" className="mobile-stack">
+          <div className="pill-group" role="group" aria-label="Chọn ngày trong tuần">
+            {WEEKDAYS.map((day, idx) => {
+              const isSelected = selectedDayIndex === idx;
+              const isToday = safeWeek === currentWeek && idx === todayDayIndex;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={`pill-btn ${isSelected ? 'pill-btn--active' : ''}`}
+                  onClick={() => setSelectedDayIndex(idx)}
+                >
+                  {WEEKDAY_SHORT_LABELS[idx]}
+                  {isToday ? ' • Hôm nay' : ''}
+                </button>
+              );
+            })}
+          </div>
+
+          {TIME_SLOTS.map((slot) => {
+            const slotTasks = weekTasks.filter(
+              (t) => t.dayIndex === selectedDayIndex && t.slot === slot.key
+            );
+            const isSlotDropActive =
+              dropTarget?.dayIndex === selectedDayIndex && dropTarget?.slot === slot.key;
+            return (
+              <div
+                key={slot.key}
+                data-drop-day={selectedDayIndex}
+                data-drop-slot={slot.key}
+                className={isSlotDropActive ? 'day-slot-drop-wrap--active' : undefined}
+              >
+                <Card>
+                  <div className="progress-card-head">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <PlayfulSticker name={slot.key} size={24} />
+                      <strong style={{ fontSize: '1rem' }}>Buổi {slot.label}</strong>
                     </div>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {TIME_SLOTS.map((slot) => (
-              <tr key={slot.key}>
-                <td className="slot-header">
-                  <div className="slot-header__inner">
-                    <PlayfulSticker name={slot.key} size={26} />
-                    <span>{slot.label}</span>
+                    <Badge tone="neutral">{slotTasks.length} bài</Badge>
                   </div>
-                </td>
-                {WEEKDAYS.map((dayLabel, dayIdx) => {
-                  const cellTasks = weekTasks.filter(
-                    (t) => t.slot === slot.key && t.dayIndex === dayIdx
-                  );
-                  const isTodayCol = safeWeek === currentWeek && dayIdx === todayDayIndex;
-                  const isDropActive =
-                    dropTarget?.dayIndex === dayIdx && dropTarget?.slot === slot.key;
 
-                  return (
-                    <td
-                      key={`${slot.key}-${dayLabel}`}
-                      data-day-index={dayIdx}
-                      data-slot={slot.key}
-                      className={`${isTodayCol ? 'timetable-col--today' : ''} ${
-                        isDropActive ? 'timetable-cell--drop-active' : ''
-                      }`}
-                      onDragOver={(e) => handleDragOver(e, dayIdx, slot.key)}
-                      onDragLeave={() => {
-                        if (isDropActive) {
-                          setDropTarget(null);
-                        }
-                      }}
-                      onDrop={(e) => handleDropOnCell(e, dayIdx, slot.key)}
-                    >
-                      <div className="timetable-cell-list">
-                        {cellTasks.map((task) => {
-                          const problem = PROBLEM_DOMAINS.find((p) => p.id === task.problemId);
-                          const isDragging = draggingTaskId === task.id;
-                          return (
-                            <div key={task.id}>
-                              <button
-                                type="button"
-                                className={`timetable-dot domain-${task.problemId} ${task.completed ? 'timetable-dot--done' : ''}`}
-                                onClick={() => setSelectedTaskId(task.id)}
-                                aria-label={`Mở chi tiết: ${task.title}`}
-                              >
-                                {task.completed ? (
-                                  <Check size={14} strokeWidth={3} aria-hidden="true" />
-                                ) : (
-                                  <CategoryIcon name={task.problemId} size={15} />
-                                )}
-                              </button>
-
+                  {slotTasks.length === 0 ? (
+                    <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                      {pointerDrag
+                        ? `Thả thẻ vào đây để chuyển sang buổi ${slot.label.toLowerCase()}.`
+                        : `Chưa có bài nào trong buổi ${slot.label.toLowerCase()}.`}
+                    </p>
+                  ) : (
+                    <div className="parent-today-list">
+                      {slotTasks.map((task) => {
+                        const linked = getActivityForTask(task);
+                        const taskLog = findLatestTaskLog(activityLogs, task.id);
+                        const isEvaluating = evaluatingTaskId === task.id;
+                        const isDragging = draggingTaskId === task.id;
+                        return (
+                          <div
+                            key={task.id}
+                            className={`parent-today-item mobile-task-card ${
+                              isDragging ? 'timetable-card--dragging' : ''
+                            }`}
+                          >
+                            <div className="mobile-task-header">
                               <div
-                                draggable
-                                data-task-id={task.id}
-                                onDragStart={(e) => handleDragStart(e, task.id)}
-                                onDragEnd={() => {
-                                  setDraggingTaskId(null);
-                                  setDropTarget(null);
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'flex-start',
+                                  gap: '0.5rem',
+                                  minWidth: 0,
+                                  flex: 1,
                                 }}
-                                className={`timetable-card domain-${task.problemId} ${task.completed ? 'timetable-card--done' : ''} ${
-                                  isDragging ? 'timetable-card--dragging' : ''
-                                }`}
                               >
+                                {onMoveTask ? (
+                                  <button
+                                    type="button"
+                                    className="drag-handle-btn"
+                                    aria-label={`Kéo thả để đổi lịch: ${task.title}`}
+                                    onPointerDown={(e) => handleStartPointerDrag(e, task)}
+                                  >
+                                    <GripVertical size={16} aria-hidden="true" />
+                                  </button>
+                                ) : null}
+                                <div style={{ minWidth: 0 }}>
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '0.35rem',
+                                      flexWrap: 'wrap',
+                                    }}
+                                  >
+                                    <strong className="mobile-task-title">{task.title}</strong>
+                                    {task.isCustom ? (
+                                      <Badge tone="info">Bài riêng</Badge>
+                                    ) : task.isPriorityGoal ||
+                                      (task.goalId && selectedGoalIdSet.has(task.goalId)) ? (
+                                      <Badge tone="success">Mục tiêu ưu tiên</Badge>
+                                    ) : null}
+                                  </div>
+                                  <div className="mobile-task-meta">
+                                    {task.durationMinutes} phút ·{' '}
+                                    {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
+                                  </div>
+                                  {task.goal ? (
+                                    <div
+                                      style={{
+                                        fontSize: '0.82rem',
+                                        color: 'var(--text-secondary)',
+                                        marginTop: '0.2rem',
+                                      }}
+                                    >
+                                      <strong>Mục tiêu:</strong> {task.goal}
+                                    </div>
+                                  ) : null}
+                                  {task.personalNote ? (
+                                    <div
+                                      style={{
+                                        fontSize: '0.82rem',
+                                        color: '#0f766e',
+                                        fontWeight: 700,
+                                        marginTop: '0.2rem',
+                                      }}
+                                    >
+                                      Gợi ý riêng cho {childDisplayName}: {task.personalNote}
+                                    </div>
+                                  ) : null}
+                                </div>
+                              </div>
+                              <Badge tone={task.completed ? 'success' : 'neutral'}>
+                                {task.completed ? 'Đã xong' : `${task.durationMinutes} phút`}
+                              </Badge>
+                            </div>
+
+                            {taskLog ? <TaskEvaluationSummary log={taskLog} /> : null}
+
+                            <div className="mobile-task-actions">
+                              {onStartActivity && linked ? (
+                                <Button
+                                  className="mobile-task-primary-btn"
+                                  onClick={() => onStartActivity(linked.id, task.id)}
+                                >
+                                  <Play size={15} aria-hidden="true" />
+                                  Bắt đầu cùng con
+                                </Button>
+                              ) : null}
+                              {onSaveTaskEvaluation ? (
+                                <Button
+                                  variant="secondary"
+                                  className="btn-eval"
+                                  onClick={() =>
+                                    setEvaluatingTaskId((prev) =>
+                                      prev === task.id ? null : task.id
+                                    )
+                                  }
+                                >
+                                  <ClipboardCheck size={15} aria-hidden="true" />
+                                  {taskLog ? 'Sửa đánh giá' : 'Đánh giá buổi tập'}
+                                </Button>
+                              ) : null}
+                              {onUpdateTask ? (
+                                <Button
+                                  variant="secondary"
+                                  onClick={() => {
+                                    if (editingTaskId === task.id) {
+                                      setEditingTaskId(null);
+                                      setEditTaskDraft(null);
+                                    } else {
+                                      setEditingTaskId(task.id);
+                                      setEditTaskDraft({ ...task });
+                                    }
+                                  }}
+                                >
+                                  <Edit3 size={15} aria-hidden="true" />
+                                  Tùy chỉnh cho bé
+                                </Button>
+                              ) : null}
+                              <Button
+                                variant="secondary"
+                                onClick={() => setSelectedTaskId(task.id)}
+                              >
+                                <BookOpen size={15} aria-hidden="true" />
+                                Xem cách làm
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                className={task.completed ? 'btn-done' : undefined}
+                                onClick={() => onToggleTask(task.id)}
+                              >
+                                <Check size={15} aria-hidden="true" />
+                                {task.completed ? 'Đã xong' : 'Hoàn thành'}
+                              </Button>
+                            </div>
+
+                            {editingTaskId === task.id && editTaskDraft && onUpdateTask ? (
+                              <div className="task-eval-panel">
+                                <strong style={{ fontSize: '0.92rem' }}>
+                                  Tùy chỉnh bài tập cho {childDisplayName}
+                                </strong>
+                                <label className="activity-log-field">
+                                  <span className="activity-log-field__label">
+                                    Tên bài tập cho con
+                                  </span>
+                                  <input
+                                    type="text"
+                                    className="activity-note-input"
+                                    value={editTaskDraft.title}
+                                    onChange={(e) =>
+                                      setEditTaskDraft({ ...editTaskDraft, title: e.target.value })
+                                    }
+                                  />
+                                </label>
+                                <label className="activity-log-field">
+                                  <span className="activity-log-field__label">
+                                    Mục tiêu của buổi này
+                                  </span>
+                                  <input
+                                    type="text"
+                                    className="activity-note-input"
+                                    value={editTaskDraft.goal}
+                                    onChange={(e) =>
+                                      setEditTaskDraft({ ...editTaskDraft, goal: e.target.value })
+                                    }
+                                  />
+                                </label>
+                                <label className="activity-log-field">
+                                  <span className="activity-log-field__label">
+                                    Gợi ý riêng cho {childDisplayName}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    className="activity-note-input"
+                                    placeholder="Ví dụ: Dùng đồ chơi/món quen con thích để bắt đầu"
+                                    value={editTaskDraft.personalNote ?? ''}
+                                    onChange={(e) =>
+                                      setEditTaskDraft({
+                                        ...editTaskDraft,
+                                        personalNote: e.target.value,
+                                      })
+                                    }
+                                  />
+                                </label>
+                                <div className="mobile-card-actions">
+                                  <Button
+                                    variant="secondary"
+                                    onClick={() => {
+                                      setEditingTaskId(null);
+                                      setEditTaskDraft(null);
+                                    }}
+                                  >
+                                    Hủy
+                                  </Button>
+                                  <Button
+                                    onClick={() => {
+                                      onUpdateTask({
+                                        ...editTaskDraft,
+                                        title: editTaskDraft.title.trim() || task.title,
+                                        goal: editTaskDraft.goal.trim() || task.goal,
+                                        personalNote:
+                                          editTaskDraft.personalNote?.trim() || undefined,
+                                      });
+                                      setEditingTaskId(null);
+                                      setEditTaskDraft(null);
+                                    }}
+                                  >
+                                    Lưu tùy chỉnh
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : null}
+
+                            {isEvaluating && onSaveTaskEvaluation ? (
+                              <TaskEvaluationPanel
+                                task={task}
+                                existingLog={taskLog}
+                                onSave={(log) => {
+                                  onSaveTaskEvaluation(log);
+                                  setEvaluatingTaskId(null);
+                                }}
+                                onCancel={() => setEvaluatingTaskId(null)}
+                              />
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Card>
+              </div>
+            );
+          })}
+        </section>
+      ) : (
+        <div className="timetable-wrap" ref={timetableWrapRef}>
+          <table className="timetable" aria-label="Thời khóa biểu đồng hành">
+            <thead>
+              <tr>
+                <th className="slot-header">Buổi</th>
+                {WEEKDAYS.map((day, idx) => {
+                  const isToday = safeWeek === currentWeek && idx === todayDayIndex;
+                  return (
+                    <th key={day} className={isToday ? 'timetable-col--today' : undefined}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          gap: '0.2rem',
+                        }}
+                      >
+                        {day === WEEKDAY_SHORT_LABELS[idx] ? (
+                          <span>{day}</span>
+                        ) : (
+                          <>
+                            <span className="day-full">{day}</span>
+                            <span className="day-short">{WEEKDAY_SHORT_LABELS[idx]}</span>
+                          </>
+                        )}
+                        {isToday ? <span className="timetable-today-pill">Hôm nay</span> : null}
+                      </div>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {TIME_SLOTS.map((slot) => (
+                <tr key={slot.key}>
+                  <td className="slot-header">
+                    <div className="slot-header__inner">
+                      <PlayfulSticker name={slot.key} size={26} />
+                      <span>{slot.label}</span>
+                    </div>
+                  </td>
+                  {WEEKDAYS.map((dayLabel, dayIdx) => {
+                    const cellTasks = weekTasks.filter(
+                      (t) => t.slot === slot.key && t.dayIndex === dayIdx
+                    );
+                    const isTodayCol = safeWeek === currentWeek && dayIdx === todayDayIndex;
+                    const isDropActive =
+                      dropTarget?.dayIndex === dayIdx && dropTarget?.slot === slot.key;
+
+                    return (
+                      <td
+                        key={`${slot.key}-${dayLabel}`}
+                        data-day-index={dayIdx}
+                        data-slot={slot.key}
+                        data-drop-day={dayIdx}
+                        data-drop-slot={slot.key}
+                        className={`${isTodayCol ? 'timetable-col--today' : ''} ${
+                          isDropActive ? 'timetable-cell--drop-active' : ''
+                        }`}
+                        onDragOver={(e) => handleDragOver(e, dayIdx, slot.key)}
+                        onDragLeave={() => {
+                          if (isDropActive) {
+                            setDropTarget(null);
+                          }
+                        }}
+                        onDrop={(e) => handleDropOnCell(e, dayIdx, slot.key)}
+                      >
+                        <div className="timetable-cell-list">
+                          {cellTasks.map((task) => {
+                            const problem = PROBLEM_DOMAINS.find((p) => p.id === task.problemId);
+                            const taskLog = findLatestTaskLog(activityLogs, task.id);
+                            let evalRate: number | null = null;
+                            if (taskLog?.measurement) {
+                              try {
+                                const calc = calculateMeasurement(taskLog.measurement);
+                                evalRate = calc.hasEnoughData ? calc.independentRate : null;
+                              } catch {
+                                evalRate = null;
+                              }
+                            }
+                            const isDragging = draggingTaskId === task.id;
+                            return (
+                              <div key={task.id}>
                                 <button
                                   type="button"
-                                  className="timetable-card__trigger"
+                                  className={`timetable-dot domain-${task.problemId} ${task.completed ? 'timetable-dot--done' : ''}`}
                                   onClick={() => setSelectedTaskId(task.id)}
-                                  aria-label={`Xem cách làm: ${task.title}`}
+                                  aria-label={`Mở chi tiết: ${task.title}`}
                                 >
-                                  <div className="timetable-card__top">
-                                    <span
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 3,
-                                      }}
+                                  {task.completed ? (
+                                    <Check size={14} strokeWidth={3} aria-hidden="true" />
+                                  ) : (
+                                    <CategoryIcon name={task.problemId} size={15} />
+                                  )}
+                                </button>
+
+                                <div
+                                  draggable
+                                  data-task-id={task.id}
+                                  onDragStart={(e) => handleDragStart(e, task.id)}
+                                  onDragEnd={() => {
+                                    setDraggingTaskId(null);
+                                    setDropTarget(null);
+                                  }}
+                                  className={`timetable-card domain-${task.problemId} ${task.completed ? 'timetable-card--done' : ''} ${
+                                    isDragging ? 'timetable-card--dragging' : ''
+                                  }`}
+                                >
+                                  <div className="timetable-card__bar">
+                                    <button
+                                      type="button"
+                                      className="drag-handle-btn drag-handle-btn--sm"
+                                      aria-label={`Kéo thả để đổi lịch: ${task.title}`}
+                                      onPointerDown={(e) => handleStartPointerDrag(e, task)}
                                     >
-                                      <GripVertical
-                                        size={12}
-                                        color="var(--text-secondary)"
-                                        aria-hidden="true"
-                                      />
-                                      <CategoryIcon name={task.problemId} size={13} />
+                                      <GripVertical size={13} aria-hidden="true" />
+                                    </button>
+                                    <span className="timetable-card__domain">
+                                      <CategoryIcon name={task.problemId} size={12} />
                                       {problem?.shortTitle}
                                     </span>
-                                    <span
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 2,
-                                        color: 'var(--text-secondary)',
-                                      }}
-                                    >
+                                    <span className="timetable-card__dur">
                                       <Clock size={11} aria-hidden="true" />
                                       {task.durationMinutes}p
                                     </span>
                                   </div>
-                                  <div
-                                    style={{
-                                      fontWeight: 700,
-                                      color: 'var(--text-primary)',
-                                      textAlign: 'left',
-                                    }}
-                                  >
-                                    {task.title}
-                                  </div>
-                                  <span className="timetable-card__guide-hint">
-                                    <BookOpen size={11} aria-hidden="true" />
-                                    Xem cách làm
-                                  </span>
-                                </button>
 
-                                <button
-                                  type="button"
-                                  className="timetable-card__btn"
-                                  onClick={() => onToggleTask(task.id)}
-                                >
-                                  <Check size={12} aria-hidden="true" />
-                                  {task.completed ? 'Đã xong (+1⭐)' : 'Hoàn thành'}
-                                </button>
-                                {onStartActivity && getActivityForTask(task) ? (
                                   <button
                                     type="button"
-                                    className="timetable-card__btn timetable-card__btn--play"
-                                    onClick={() =>
-                                      onStartActivity(getActivityForTask(task)!.id, task.id)
-                                    }
+                                    className="timetable-card__trigger"
+                                    onClick={() => setSelectedTaskId(task.id)}
+                                    aria-label={`Xem cách làm: ${task.title}`}
                                   >
-                                    <Play size={12} aria-hidden="true" />
-                                    Bắt đầu cùng con
+                                    <div className="timetable-card__title">{task.title}</div>
+                                    {evalRate !== null ? (
+                                      <span className="timetable-card__rate">
+                                        Tự làm: {evalRate}%
+                                      </span>
+                                    ) : null}
+                                    <span className="timetable-card__guide-hint">
+                                      <BookOpen size={11} aria-hidden="true" />
+                                      Xem &amp; đánh giá
+                                    </span>
                                   </button>
-                                ) : null}
+
+                                  <button
+                                    type="button"
+                                    className="timetable-card__btn"
+                                    onClick={() => onToggleTask(task.id)}
+                                  >
+                                    <Check size={12} aria-hidden="true" />
+                                    {task.completed ? 'Đã xong (+1⭐)' : 'Hoàn thành'}
+                                  </button>
+                                  {onStartActivity && getActivityForTask(task) ? (
+                                    <button
+                                      type="button"
+                                      className="timetable-card__btn timetable-card__btn--play"
+                                      onClick={() =>
+                                        onStartActivity(getActivityForTask(task)!.id, task.id)
+                                      }
+                                    >
+                                      <Play size={12} aria-hidden="true" />
+                                      Bắt đầu cùng con
+                                    </button>
+                                  ) : null}
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                            );
+                          })}
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="step-footer">
         <Button variant="secondary" onClick={onBack}>
@@ -707,12 +1653,73 @@ export function RoadmapView({
               </div>
             ) : null}
 
+            {onSaveTaskEvaluation ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                {findLatestTaskLog(activityLogs, selectedTask.id) ? (
+                  <TaskEvaluationSummary log={findLatestTaskLog(activityLogs, selectedTask.id)!} />
+                ) : null}
+                <TaskEvaluationPanel
+                  key={selectedTask.id}
+                  task={selectedTask}
+                  existingLog={findLatestTaskLog(activityLogs, selectedTask.id)}
+                  onSave={(log) => onSaveTaskEvaluation(log)}
+                />
+              </div>
+            ) : null}
+
             {linkedMaterial ? (
               <LearningMaterialDetail key={linkedMaterial.id} material={linkedMaterial} />
             ) : null}
           </>
         ) : null}
       </Modal>
+
+      <Modal
+        isOpen={Boolean(pendingPromoteGoalId)}
+        title="Chọn mục tiêu ưu tiên cần thay thế"
+        onClose={() => setPendingPromoteGoalId(null)}
+      >
+        {pendingPromoteGoalId ? (
+          <div className="mobile-stack">
+            <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
+              Bạn muốn đưa{' '}
+              <strong>
+                “{getGoalDefinitionById(pendingPromoteGoalId)?.title ?? pendingPromoteGoalId}”
+              </strong>{' '}
+              lên nhóm <strong>Ưu tiên tuần này</strong> thay cho mục tiêu nào? (Mục tiêu được thay
+              sẽ chuyển xuống <em>Theo dõi thêm</em>, không bị mất.)
+            </p>
+            <div className="mobile-stack" style={{ gap: '0.55rem' }}>
+              {priorityGoalDefs.slice(0, 2).map((goal, idx) => (
+                <Button
+                  key={goal.id}
+                  variant="secondary"
+                  className="btn-eval"
+                  onClick={() => handleReplacePrioritySlot(idx === 0 ? 0 : 1)}
+                >
+                  Thay cho Ưu tiên #{idx + 1}: {goal.title}
+                </Button>
+              ))}
+            </div>
+            <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
+              <Button variant="secondary" onClick={() => setPendingPromoteGoalId(null)}>
+                Hủy
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      {pointerDrag ? (
+        <div
+          className="touch-drag-ghost"
+          style={{ left: `${pointerDrag.x}px`, top: `${pointerDrag.y}px` }}
+          aria-hidden="true"
+        >
+          <GripVertical size={15} />
+          <span>{pointerDrag.title}</span>
+        </div>
+      ) : null}
     </section>
   );
 }

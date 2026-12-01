@@ -4,7 +4,7 @@ import {
   SUPPORT_LEVEL_OPTIONS,
   type ActivitySessionLog,
 } from '@/features/activities';
-import { Badge } from '@/components/ui';
+import { Badge, Button } from '@/components/ui';
 import {
   formatLogTimestamp,
   SUPPORT_BADGE_TONE,
@@ -57,12 +57,14 @@ export interface ActivityLogListProps {
   logs: ActivitySessionLog[];
   compact?: boolean;
   emptyMessage?: string;
+  onEditLog?: (log: ActivitySessionLog) => void;
 }
 
 export function ActivityLogList({
   logs,
   compact = false,
   emptyMessage = 'Không có buổi thực hành nào phù hợp bộ lọc này.',
+  onEditLog,
 }: ActivityLogListProps) {
   if (logs.length === 0) {
     return <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{emptyMessage}</p>;
@@ -126,6 +128,14 @@ export function ActivityLogList({
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                 Ghi chú: {log.note}
               </p>
+            ) : null}
+
+            {onEditLog ? (
+              <div style={{ marginTop: '0.25rem' }}>
+                <Button variant="secondary" onClick={() => onEditLog(log)}>
+                  Sửa ghi nhận
+                </Button>
+              </div>
             ) : null}
           </article>
         );

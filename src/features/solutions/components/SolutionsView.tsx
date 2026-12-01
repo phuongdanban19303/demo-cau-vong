@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, Film, Layers, Play, Sparkles } from 'lucide-react';
 import { DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getActivityByMaterialId } from '@/features/activities';
-import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
+import {
+  PROBLEM_DOMAINS,
+  RECOMMENDATION_RULES,
+  isReferenceOnlyMaterial,
+  type ProblemId,
+} from '@/features/assessment';
 import { Badge, Button, Card, CategoryIcon, Modal } from '@/components/ui';
 import { LEARNING_MATERIALS } from '../data/solutions.data';
 import type { LearningMaterial } from '../types/solution.types';
@@ -26,16 +31,25 @@ export function SolutionsView({
   onNext,
 }: SolutionsViewProps) {
   const [filterProblem, setFilterProblem] = useState<'all' | ProblemId>('all');
+  const [showAllCatalog, setShowAllCatalog] = useState(false);
   const [activeMaterial, setActiveMaterial] = useState<LearningMaterial | null>(null);
 
-  const relevantMaterials = LEARNING_MATERIALS.filter((item) =>
+  const relevantMaterials =
+    selectedProblemIds.length > 0 && !showAllCatalog
+      ? LEARNING_MATERIALS.filter((item) => selectedProblemIds.includes(item.problemId))
+      : showAllCatalog
+        ? LEARNING_MATERIALS
+        : [];
+  const viewedRelevantCount = LEARNING_MATERIALS.filter(
+    (item) => selectedProblemIds.includes(item.problemId) && viewedMaterialIds.includes(item.id)
+  ).length;
+  const relevantTotalCount = LEARNING_MATERIALS.filter((item) =>
     selectedProblemIds.includes(item.problemId)
-  );
-  const viewedRelevantCount = relevantMaterials.filter((item) =>
-    viewedMaterialIds.includes(item.id)
   ).length;
   const activeFilter =
-    filterProblem !== 'all' && !selectedProblemIds.includes(filterProblem) ? 'all' : filterProblem;
+    filterProblem !== 'all' && !showAllCatalog && !selectedProblemIds.includes(filterProblem)
+      ? 'all'
+      : filterProblem;
   const visibleMaterials =
     activeFilter === 'all'
       ? relevantMaterials
@@ -61,7 +75,7 @@ export function SolutionsView({
         </div>
         <Badge tone="success">
           <CheckCircle2 size={14} aria-hidden="true" />
-          Đã xem {viewedRelevantCount}/{relevantMaterials.length}
+          Đã xem {viewedRelevantCount}/{relevantTotalCount}
         </Badge>
       </div>
 
@@ -92,9 +106,16 @@ export function SolutionsView({
             })
           )}
         </div>
-        <Button variant="secondary" onClick={onBack}>
-          Điều chỉnh ở Bước 1
-        </Button>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+          {LEARNING_MATERIALS.length > relevantTotalCount ? (
+            <Button variant="secondary" onClick={() => setShowAllCatalog((prev) => !prev)}>
+              {showAllCatalog ? 'Chỉ xem bài phù hợp' : 'Xem thêm học liệu khác'}
+            </Button>
+          ) : null}
+          <Button variant="secondary" onClick={onBack}>
+            Điều chỉnh ở Bước 1
+          </Button>
+        </div>
       </div>
 
       <div className="pill-group" role="group" aria-label="Lọc học liệu theo vấn đề">
@@ -137,6 +158,11 @@ export function SolutionsView({
         {visibleMaterials.map((material) => {
           const problem = PROBLEM_DOMAINS.find((p) => p.id === material.problemId);
           const isViewed = viewedMaterialIds.includes(material.id);
+          const linkedActivity = getActivityByMaterialId(material.id);
+          const referenceOnly = isReferenceOnlyMaterial(material.id) && !linkedActivity;
+          const matchingRule = RECOMMENDATION_RULES.find((rule) =>
+            rule.materialIds.includes(material.id)
+          );
 
           return (
             <Card key={material.id} selected={isViewed} className={`domain-${material.problemId}`}>
@@ -152,14 +178,15 @@ export function SolutionsView({
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: '0.5rem',
+                  flexWrap: 'wrap',
                 }}
               >
                 <Badge tone="info">
                   <CategoryIcon name={material.problemId} size={13} />
                   {problem?.shortTitle ?? material.problemId}
                 </Badge>
-                <Badge tone={isViewed ? 'success' : 'neutral'}>
-                  {isViewed ? 'Đã xem' : material.methodTag}
+                <Badge tone={isViewed ? 'success' : referenceOnly ? 'warning' : 'neutral'}>
+                  {isViewed ? 'Đã xem' : referenceOnly ? 'Tài liệu tham khảo' : material.methodTag}
                 </Badge>
               </div>
 
@@ -167,6 +194,11 @@ export function SolutionsView({
               <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 {material.summary}
               </p>
+              {matchingRule ? (
+                <p style={{ fontSize: '0.8rem', color: '#0369a1', fontWeight: 600 }}>
+                  Vì sao gợi ý: {matchingRule.rationale}
+                </p>
+              ) : null}
 
               <div className="chip-list">
                 <span className="chip">

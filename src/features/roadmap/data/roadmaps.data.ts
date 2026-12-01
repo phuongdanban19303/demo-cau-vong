@@ -1,5 +1,7 @@
 import type { ProblemId } from '@/features/assessment';
+import { getActivityById } from '@/features/activities';
 import { SOS_SAFE_STEPS } from '@/features/safety-sos';
+import type { GoalDefinition } from '@/types/care';
 import type {
   ChildResponse,
   RoadmapDuration,
@@ -360,3 +362,132 @@ export function sanitizeLegacyTimetableTasks(tasks: TimetableTask[]): TimetableT
 export const MELTDOWN_SOS_STEPS: string[] = SOS_SAFE_STEPS.map(
   (step) => `${step.title}: ${step.action}`
 );
+
+export function generateSevenDayPreviewSchedule(input: {
+  goals: GoalDefinition[];
+  preferredSlots: TimeSlot[];
+  weekNumber?: number;
+}): TimetableTask[] {
+  const { goals, preferredSlots, weekNumber = 1 } = input;
+  const skillGoals = goals.filter((g) => g.category === 'skill').slice(0, 2);
+  if (skillGoals.length === 0) {
+    return [];
+  }
+
+  const allowedSlots: TimeSlot[] =
+    preferredSlots.length > 0 ? preferredSlots : (['evening'] as TimeSlot[]);
+  const tasks: TimetableTask[] = [];
+
+  for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+    const goal = skillGoals[dayIndex % skillGoals.length]!;
+    const activityId =
+      goal.activityIds.length > 0
+        ? goal.activityIds[Math.floor(dayIndex / skillGoals.length) % goal.activityIds.length]
+        : undefined;
+    const activity = activityId ? getActivityById(activityId) : undefined;
+    const slot = allowedSlots[dayIndex % allowedSlots.length]!;
+    const materialId = goal.materialIds[0] ?? '';
+
+    tasks.push({
+      id: `preview-w${weekNumber}-d${dayIndex}-${goal.id}`,
+      problemId: goal.problemId,
+      materialId,
+      activityId: activity?.id,
+      goalId: goal.id,
+      goalVersion: goal.version,
+      isPriorityGoal: true,
+      weekNumber,
+      dayIndex,
+      slot,
+      title: activity?.title ?? goal.title,
+      goal: goal.observableBehavior,
+      durationMinutes: activity?.recommendedMinutes ?? 10,
+      completed: false,
+    });
+  }
+
+  return tasks;
+}
+
+export function applySchedulePreviewPreservingHistory(
+  existingTasks: TimetableTask[],
+  incomingTasks: TimetableTask[],
+  currentWeek: number,
+  todayDayIndex: number
+): TimetableTask[] {
+  const preserved = existingTasks.filter((task) => {
+    if (task.completed) {
+      return true;
+    }
+    return (
+      task.weekNumber < currentWeek ||
+      (task.weekNumber === currentWeek && task.dayIndex < todayDayIndex)
+    );
+  });
+
+  const existingIds = new Set(preserved.map((t) => t.id));
+  const filteredIncoming = incomingTasks.filter((t) => !existingIds.has(t.id));
+  return [...preserved, ...filteredIncoming];
+}
+
+export function generatePersonalizedSchedule(input: {
+  goals: GoalDefinition[];
+  selectedProblemIds: ProblemId[];
+  preferredSlots: TimeSlot[];
+  duration: RoadmapDuration;
+  favoriteNote?: string;
+  childName?: string;
+}): TimetableTask[] {
+  const { goals, selectedProblemIds, preferredSlots, duration, favoriteNote, childName } = input;
+  const weekCount = DURATION_WEEKS_COUNT[duration];
+  const allowedSlots: TimeSlot[] =
+    preferredSlots.length > 0 ? preferredSlots : (['evening'] as TimeSlot[]);
+  const skillGoals = goals.filter((g) => g.category === 'skill').slice(0, 2);
+  const trimmedFav = favoriteNote?.trim();
+  const displayName = childName?.trim() || 'bé';
+  const personalCue = trimmedFav ? `Kết hợp sở thích của ${displayName}: ${trimmedFav}` : undefined;
+
+  if (skillGoals.length > 0) {
+    const allWeeks: TimetableTask[] = [];
+    for (let week = 1; week <= weekCount; week += 1) {
+      const weekPreview = generateSevenDayPreviewSchedule({
+        goals: skillGoals,
+        preferredSlots: allowedSlots,
+        weekNumber: week,
+      }).map((task) => ({
+        ...task,
+        personalNote: personalCue,
+      }));
+      allWeeks.push(...weekPreview);
+    }
+    return allWeeks;
+  }
+
+  // Fallback when no explicit skill goals were picked: still strictly respect preferredSlots & 1 focused task/day
+  const activeProblems =
+    selectedProblemIds.length > 0 ? selectedProblemIds : (['communication'] as ProblemId[]);
+  const pool = activeProblems.flatMap((problemId) =>
+    BLUEPRINTS_BY_PROBLEM[problemId].map((bp, idx) => ({ problemId, bp, idx }))
+  );
+  const result: TimetableTask[] = [];
+  for (let week = 1; week <= weekCount; week += 1) {
+    for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+      const entry = pool[(dayIndex + (week - 1) * 2) % pool.length]!;
+      const slot = allowedSlots[dayIndex % allowedSlots.length]!;
+      result.push({
+        id: `pers-w${week}-d${dayIndex}-${entry.problemId}-${entry.idx}`,
+        problemId: entry.problemId,
+        materialId: entry.bp.materialId,
+        weekNumber: week,
+        dayIndex,
+        slot,
+        title: entry.bp.title,
+        goal: entry.bp.goal,
+        personalNote: personalCue,
+        durationMinutes: entry.bp.durationMinutes,
+        completed: false,
+      });
+    }
+  }
+  return result;
+}
