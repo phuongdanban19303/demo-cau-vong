@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Ứng dụng Xem hoạt hình">
+  <rect width="240" height="240" rx="28" fill="#EEF2FF" />
+  <rect x="34" y="54" width="172" height="124" rx="22" fill="#4F46E5" stroke="#1E293B" stroke-width="4.5" />
+  <rect x="48" y="68" width="144" height="96" rx="14" fill="#E0F2FE" stroke="#1E293B" stroke-width="3.5" />
+  <!-- Cảnh hoạt hình cầu vồng + đám mây -->
+  <path d="M74 134a46 46 0 0 1 92 0" fill="none" stroke="#FB7185" stroke-width="8" stroke-linecap="round" />
+  <path d="M84 134a36 36 0 0 1 72 0" fill="none" stroke="#FACC15" stroke-width="8" stroke-linecap="round" />
+  <path d="M94 134a26 26 0 0 1 52 0" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" />
+  <path d="M70 144h100a10 10 0 0 0 0-20 12 12 0 0 0-22-4 14 14 0 0 0-26 0 12 12 0 0 0-22 4 10 10 0 0 0 0 20Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5" />
+  <!-- Nút play nhỏ và chân màn hình -->
+  <path d="M90 192h60" stroke="#1E293B" stroke-width="6" stroke-linecap="round" />
+  <line x1="120" y1="178" x2="120" y2="192" stroke="#1E293B" stroke-width="6" />
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220" role="img" aria-label="Cận cảnh bàn tay dán hình vào ô">
+  <rect width="280" height="220" rx="24" fill="#F8FAFC" />
+  <!-- Cùng tờ giấy có ô đích -->
+  <rect x="26" y="34" width="228" height="152" rx="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3" />
+  <rect x="148" y="64" width="84" height="84" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" stroke-dasharray="8 6" />
+  <text x="190" y="166" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0369A1">Ô đích</text>
+  <!-- Đế trắng bên trái sau khi đã bóc hình dán -->
+  <rect x="38" y="60" width="78" height="78" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="5 5" />
+  <!-- Cùng hình dán ngôi sao vàng đặt gọn vào đúng ô đích -->
+  <g transform="translate(151, 67)">
+    <rect x="0" y="0" width="78" height="78" rx="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3" />
+    <path
+      d="M39 14l7.5 15.2 16.8 2.4-12.1 11.8 2.9 16.7L39 52.2l-15.1 7.9 2.9-16.7L14.7 31.6l16.8-2.4Z"
+      fill="#FACC15"
+      stroke="#B45309"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+  </g>
+  <!-- Bàn tay cận cảnh ấn nhẹ đặt hình vào ô -->
+  <g stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M196 42c6-10 19-9 24 1l7 16c3 8-2 17-10 19-9 2-18-4-20-13l-2-14Z" fill="#FED7AA" />
+    <path d="M174 70c0-8 9-14 17-11l14 6c7 3 10 11 6 17-4 6-12 8-20 5l-12-5c-3-2-5-7-5-12Z" fill="#FDBA74" />
+  </g>
+</svg>

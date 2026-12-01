@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Dùng hai ngón tay gắp miếng bông">
+  <rect width="180" height="120" rx="16" fill="#f2f8f5"/>
+  <ellipse cx="90" cy="105" rx="66" ry="5" fill="#deebe5"/>
+  <g stroke="#475864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 26q17-9 30-11 20-4 28 2l21 13q7 5 3 9-3 4-9 1L60 31l15 11q6 4 2 8-3 4-10 1L49 39l-12 8-29 4Z" fill="#f5c5a2"/>
+    <g transform="translate(86 48) rotate(0) scale(0.9)">
+    <circle r="9" fill="#e390aa"/>
+    <circle cx="-5" cy="-4" r="3" fill="#f8c6d9" stroke="none"/>
+    </g>
+    <g transform="translate(128 91) rotate(0) scale(0.8)">
+    <path d="M-32-12h64l-6 32h-52Z" fill="#e8b66b"/>
+    <rect x="-34" y="-16" width="68" height="8" rx="3" fill="#f6d596"/>
+    <path d="M-15-4v17M0-4v17M15-4v17" fill="none" stroke="#b67b40"/>
+    </g>
+  </g>
+</svg>

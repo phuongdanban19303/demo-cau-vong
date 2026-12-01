@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Linh vật Cầu Vồng đang ôm quả bóng">
+  <rect width="240" height="240" rx="28" fill="#F0F9FF" />
+  <ellipse cx="120" cy="204" rx="68" ry="12" fill="#BAE6FD" />
+  <!-- Cầu vồng nhỏ phía sau đầu linh vật -->
+  <path d="M52 104a68 68 0 0 1 136 0" fill="none" stroke="#FB7185" stroke-width="10" stroke-linecap="round" />
+  <path d="M64 104a56 56 0 0 1 112 0" fill="none" stroke="#FACC15" stroke-width="10" stroke-linecap="round" />
+  <path d="M76 104a44 44 0 0 1 88 0" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" />
+  <!-- Thân linh vật mây trắng đáng yêu -->
+  <path d="M62 150c-10 0-18-9-16-20 2-10 11-16 21-15 6-18 23-30 53-30s47 12 53 30c10-1 19 5 21 15 2 11-6 20-16 20Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round" />
+  <circle cx="102" cy="116" r="4" fill="#1E293B" />
+  <circle cx="138" cy="116" r="4" fill="#1E293B" />
+  <circle cx="90" cy="124" r="5" fill="#FDA4AF" opacity="0.75" />
+  <circle cx="150" cy="124" r="5" fill="#FDA4AF" opacity="0.75" />
+  <path d="M110 126c5 6 15 6 20 0" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Tay ôm quả bóng màu sắc -->
+  <path d="M68 148c10 12 22 18 32 18" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M172 148c-10 12-22 18-32 18" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round" />
+  <g transform="translate(88, 134)">
+    <circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" />
+    <path d="M32 3a29 29 0 0 1 25 14c-8 6-16 10-25 10S15 23 7 17A29 29 0 0 1 32 3Z" fill="#EF4444" />
+    <path d="M5 26c8 5 17 8 27 8s19-3 27-8a29 29 0 0 1 0 13c-8 5-17 8-27 8S13 44 5 39a29 29 0 0 1 0-13Z" fill="#FACC15" />
+    <path d="M7 47c8 6 16 10 25 10s17-4 25-10a29 29 0 0 1-50 0Z" fill="#38BDF8" />
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#1E293B" stroke-width="4" />
+  </g>
+</svg>

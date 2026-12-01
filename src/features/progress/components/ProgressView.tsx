@@ -1,45 +1,88 @@
 import { useState } from 'react';
 import {
   Activity,
-  Award,
+  ArrowRight,
   BarChart3,
   CheckCircle2,
-  HeartHandshake,
+  ClipboardList,
+  Layers,
   RotateCcw,
+  Sparkles,
   Star,
-  TrendingDown,
-  TrendingUp,
 } from 'lucide-react';
-import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
+import type { ActivitySessionLog } from '@/features/activities';
 import type { ProblemId } from '@/features/assessment';
-import { Badge, Button, Card, CategoryIcon, PlayfulSticker } from '@/components/ui';
-import { DOMAIN_IMPACT_BASELINE, TIMEFRAME_METRICS } from '../data/progress.data';
+import type { StarTransaction } from '@/features/rewards';
+import type { TimetableTask } from '@/features/roadmap';
+import { Badge, Button, Card } from '@/components/ui';
+import { TIMEFRAME_LABELS } from '../data/progress.data';
+import type { LogFilterValue } from '../services/logFormatting';
+import { buildDynamicProgressSummary } from '../services/progressCalculator';
 import type { Timeframe } from '../types/progress.types';
-import { BeforeAfterChart } from './BeforeAfterChart';
+import { ActivityLogFilterBar, ActivityLogList } from './ActivityLogList';
 import { ProgressTrendChart } from './ProgressTrendChart';
+import { SkillGroupProgressPanel } from './SkillGroupProgressPanel';
 
 export interface ProgressViewProps {
-  selectedProblemIds: ProblemId[];
+  selectedProblemIds?: ProblemId[];
   stars: number;
   completedTasksCount: number;
   totalTasksCount: number;
+  tasks?: TimetableTask[];
+  roadmapStartDate?: string;
+  activityLogs?: ActivitySessionLog[];
+  starTransactions?: StarTransaction[];
+  abcIncidentsCount?: number;
+  todayAbcCount?: number;
+  vocalNotesCount?: number;
+  confirmedNoIncidentToday?: boolean;
   onBack: () => void;
   onResetDemo: () => void;
+  onOpenJournal?: () => void;
+  onOpenProfile?: () => void;
 }
 
 const TIMEFRAMES: Timeframe[] = ['week', 'month', 'year'];
+const COMPACT_LOG_LIMIT = 3;
 
 export function ProgressView({
-  selectedProblemIds,
   stars,
   completedTasksCount,
   totalTasksCount,
+  tasks,
+  roadmapStartDate,
+  activityLogs = [],
+  starTransactions = [],
+  abcIncidentsCount = 0,
+  todayAbcCount = 0,
+  vocalNotesCount = 0,
+  confirmedNoIncidentToday = false,
   onBack,
   onResetDemo,
+  onOpenJournal,
+  onOpenProfile,
 }: ProgressViewProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('week');
-  const currentMetrics = TIMEFRAME_METRICS[timeframe];
-  const impactItems = selectedProblemIds.map((id) => DOMAIN_IMPACT_BASELINE[id]);
+  const [logFilter, setLogFilter] = useState<LogFilterValue>('all');
+  const {
+    logs: sortedLogs,
+    series,
+    winsCount,
+    scheduled,
+    completed,
+    completionRate,
+  } = buildDynamicProgressSummary({
+    timeframe,
+    completedTasksCount,
+    totalTasksCount,
+    tasks,
+    roadmapStartDate,
+    activityLogs,
+    starTransactions,
+  });
+  const filteredLogs =
+    logFilter === 'all' ? sortedLogs : sortedLogs.filter((log) => log.supportLevel === logFilter);
+  const compactLogs = filteredLogs.slice(0, COMPACT_LOG_LIMIT);
 
   return (
     <section
@@ -50,9 +93,9 @@ export function ProgressView({
         <div>
           <h2>
             <BarChart3 size={22} aria-hidden="true" />
-            Bước 4: Biểu đồ Tiến bộ &amp; Tổng kết Lộ trình
+            Tiến bộ của con
           </h2>
-          <p>Số liệu trực quan theo Tuần / Tháng / Năm và so sánh Trước – Sau can thiệp.</p>
+          <p>Theo dõi duy trì lịch tập, buổi bố mẹ ghi nhận và trò chơi con hoàn thành.</p>
         </div>
 
         <div className="pill-group" role="group" aria-label="Chọn chu kỳ đánh giá">
@@ -60,175 +103,171 @@ export function ProgressView({
             <button
               key={tf}
               type="button"
+              aria-pressed={timeframe === tf}
               className={`pill-btn ${timeframe === tf ? 'pill-btn--active' : ''}`}
               onClick={() => setTimeframe(tf)}
             >
-              {TIMEFRAME_METRICS[tf].label}
+              {TIMEFRAME_LABELS[tf]}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="celebration-banner">
-        <img
-          src={APP_ILLUSTRATIONS.celebration}
-          alt="Chúc mừng tiến bộ của bé dưới cầu vồng"
-          className="celebration-banner__img"
-        />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
-          <Badge tone="warning">
-            <PlayfulSticker name="rainbow" size={18} />
-            Hành trình cùng bé tỏa sáng
-          </Badge>
-          <h3 style={{ fontSize: '1.05rem', fontWeight: 800 }}>
-            Mỗi bước nhỏ đều là một chiến thắng lớn của con và bố mẹ!
-          </h3>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Bé đã tích lũy <strong>{stars} sao khích lệ</strong> qua{' '}
-            <strong>
-              {completedTasksCount}/{totalTasksCount} buổi
-            </strong>{' '}
-            đồng hành thực tế.
-          </p>
-        </div>
-      </div>
-
       <div className="grid-4">
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              Duy trì lộ trình
-            </span>
+        <Card className="progress-kpi-card">
+          <div className="progress-kpi-card__head">
+            <h3>Duy trì lộ trình</h3>
             <CheckCircle2 size={18} color="#0284c7" aria-hidden="true" />
           </div>
-          <div className="kpi-value" style={{ color: 'var(--accent-primary)' }}>
-            {currentMetrics.completionRate}%
-          </div>
-          <Badge tone="info">{currentMetrics.sessionsCount} phiên tập</Badge>
+          <strong className="kpi-value" style={{ color: 'var(--accent-primary)' }}>
+            {completionRate === null ? '—' : `${completionRate}%`}
+          </strong>
+          <Badge tone="info">
+            {scheduled === 0
+              ? 'Chưa có bài trong lịch'
+              : `${completed}/${scheduled} bài trong lịch`}
+          </Badge>
         </Card>
 
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              Tăng tương tác
-            </span>
-            <TrendingUp size={18} color="#059669" aria-hidden="true" />
+        <Card className="progress-kpi-card">
+          <div className="progress-kpi-card__head">
+            <h3>Buổi bố mẹ ghi nhận</h3>
+            <ClipboardList size={18} color="#047857" aria-hidden="true" />
           </div>
-          <div className="kpi-value" style={{ color: 'var(--accent-success)' }}>
-            +{currentMetrics.interactionGainPercent}%
-          </div>
-          <Badge tone="success">Giao tiếp &amp; chú ý</Badge>
+          <strong className="kpi-value" style={{ color: '#047857' }}>
+            {sortedLogs.length}
+          </strong>
+          <Badge tone="success">{TIMEFRAME_LABELS[timeframe]}</Badge>
         </Card>
 
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              Giảm Meltdown
-            </span>
-            <TrendingDown size={18} color="#dc2626" aria-hidden="true" />
+        <Card className="progress-kpi-card">
+          <div className="progress-kpi-card__head">
+            <h3>Lượt chơi đúng</h3>
+            <Sparkles size={18} color="#0369a1" aria-hidden="true" />
           </div>
-          <div className="kpi-value" style={{ color: 'var(--accent-danger)' }}>
-            -{currentMetrics.meltdownReductionPercent}%
-          </div>
-          <Badge tone="danger">Quá tải &amp; căng thẳng</Badge>
+          <strong className="kpi-value" style={{ color: '#0369a1' }}>
+            {winsCount}
+          </strong>
+          <Badge tone="neutral">Trò chơi tự lập</Badge>
         </Card>
 
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              Sao khích lệ
-            </span>
+        <Card className="progress-kpi-card">
+          <div className="progress-kpi-card__head">
+            <h3>Số sao hiện có</h3>
             <Star size={18} color="#d97706" aria-hidden="true" />
           </div>
-          <div className="kpi-value" style={{ color: 'var(--accent-warning)' }}>
+          <strong className="kpi-value" style={{ color: 'var(--accent-warning)' }}>
             {stars} ⭐
-          </div>
-          <Badge tone="warning">
-            {completedTasksCount}/{totalTasksCount} buổi thực tế
-          </Badge>
+          </strong>
+          <Badge tone="warning">Ví sao khích lệ</Badge>
         </Card>
       </div>
 
       <div className="grid-2">
         <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>
-              Xu hướng cải thiện ({currentMetrics.label})
+          <div className="progress-card-head">
+            <h3>
+              <Activity size={18} color="#0284c7" aria-hidden="true" />
+              Hoạt động theo thời gian ({TIMEFRAME_LABELS[timeframe]})
             </h3>
-            <Activity size={18} color="#0284c7" aria-hidden="true" />
+            <Badge tone="info">
+              {sortedLogs.length} buổi · {winsCount} lượt đúng
+            </Badge>
           </div>
-          <ProgressTrendChart series={currentMetrics.series} />
+          <ProgressTrendChart key={timeframe} series={series} />
         </Card>
 
         <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>So sánh Trước vs. Sau lộ trình</h3>
-            <Award size={18} color="#059669" aria-hidden="true" />
+          <div className="progress-card-head">
+            <h3>
+              <Layers size={18} color="#059669" aria-hidden="true" />
+              Mức hỗ trợ theo nhóm kỹ năng
+            </h3>
+            <Badge tone="neutral">{sortedLogs.length} ghi nhận</Badge>
           </div>
-          <BeforeAfterChart items={impactItems} />
+          <SkillGroupProgressPanel logs={sortedLogs} />
         </Card>
       </div>
 
-      <Card>
-        <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Nhận xét theo từng nhóm vấn đề</h3>
-        <div className="grid-2">
-          {impactItems.map((item) => (
-            <div
-              key={item.problemId}
-              className={`domain-${item.problemId}`}
+      <section aria-label="Nhật ký thực hành tại nhà">
+        <Card>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+            }}
+          >
+            <h3
               style={{
+                fontSize: '1.05rem',
+                fontWeight: 800,
                 display: 'flex',
-                gap: '0.65rem',
-                padding: '0.75rem',
-                borderRadius: '0.75rem',
-                background: 'var(--bg-subtle)',
+                alignItems: 'center',
+                gap: '0.45rem',
               }}
             >
-              <div className="icon-box">
-                <CategoryIcon name={item.problemId} size={18} />
-              </div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                  {item.label} • +{item.afterScore - item.beforeScore} điểm
-                </div>
-                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  {item.highlight}
-                </p>
+              <ClipboardList size={18} color="#0284c7" aria-hidden="true" />
+              Nhật ký thực hành tại nhà ({sortedLogs.length} buổi)
+            </h3>
+            <ActivityLogFilterBar
+              logs={sortedLogs}
+              activeFilter={logFilter}
+              onChangeFilter={setLogFilter}
+            />
+          </div>
+
+          <ActivityLogList
+            logs={compactLogs}
+            compact
+            emptyMessage={
+              sortedLogs.length === 0
+                ? 'Chưa có buổi thực hành nào được lưu trong kỳ này.'
+                : 'Không có buổi nào thuộc mức hỗ trợ đang chọn.'
+            }
+          />
+
+          {onOpenJournal ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '0.5rem',
+                marginTop: '0.5rem',
+              }}
+            >
+              <span
+                style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}
+              >
+                {filteredLogs.length > COMPACT_LOG_LIMIT
+                  ? `Đang hiện ${COMPACT_LOG_LIMIT}/${filteredLogs.length} buổi gần nhất.`
+                  : `Đang hiện ${filteredLogs.length} buổi.`}{' '}
+                • Sự việc ABC: {abcIncidentsCount} • Âm &amp; lời: {vocalNotesCount} •{' '}
+                {todayAbcCount > 0
+                  ? `Hôm nay có ${todayAbcCount} sự việc ABC đã ghi`
+                  : confirmedNoIncidentToday
+                    ? 'Hôm nay gia đình đã xác nhận không có sự việc'
+                    : 'Hôm nay chưa ghi dữ liệu sự việc'}
+              </span>
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                {onOpenProfile ? (
+                  <Button variant="secondary" onClick={onOpenProfile}>
+                    Hồ sơ Hiểu Con
+                  </Button>
+                ) : null}
+                <Button variant="secondary" onClick={onOpenJournal}>
+                  Xem trang Nhật ký ({activityLogs.length} buổi)
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Button>
               </div>
             </div>
-          ))}
-        </div>
-      </Card>
-
-      <div className="grid-3">
-        <Card selected>
-          <Badge tone="success">
-            <HeartHandshake size={14} aria-hidden="true" />
-            Giá trị cho Trẻ
-          </Badge>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-            Thoát màn hình thụ động, tăng tương tác 1-1 và biết dùng thẻ/tín hiệu khi quá tải.
-          </p>
+          ) : null}
         </Card>
-        <Card selected>
-          <Badge tone="info">
-            <Award size={14} aria-hidden="true" />
-            Giá trị cho Phụ huynh
-          </Badge>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-            Có sẵn học liệu ngắn 2p + thời khóa biểu rõ ràng, giảm kiệt sức tâm lý mỗi ngày.
-          </p>
-        </Card>
-        <Card selected>
-          <Badge tone="warning">
-            <BarChart3 size={14} aria-hidden="true" />
-            Chặng tiếp theo
-          </Badge>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-            Duy trì lịch trình thêm 1 tháng hoặc xuất dữ liệu chia sẻ cho Giáo viên (IEP) / Bác sĩ.
-          </p>
-        </Card>
-      </div>
+      </section>
 
       <div className="step-footer">
         <Button variant="secondary" onClick={onBack}>

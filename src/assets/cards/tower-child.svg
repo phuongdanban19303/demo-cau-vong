@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Bé đặt khối lên tháp">
+  <rect width="180" height="120" rx="16" fill="#f2f8f5"/>
+  <ellipse cx="90" cy="105" rx="66" ry="5" fill="#deebe5"/>
+  <g stroke="#475864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(36 68) rotate(0) scale(0.68)">
+    <path d="M-25 33q0-20 25-21t25 21" fill="#ed986f"/>
+    <ellipse cy="-1" rx="18" ry="21" fill="#f3c79f"/>
+    <path d="M-18-3q-3-22 17-21 22 0 20 21-8-4-13-14-5 11-24 14Z" fill="#55483d"/>
+    <path d="M-9 0h2m12 0h2m-12 9q5 5 10 0" fill="none"/>
+    </g>
+    <rect x="65" y="85" width="50" height="18" rx="3" fill="#71b5c0"/>
+    <rect x="72" y="66" width="36" height="19" rx="3" fill="#ebab84"/>
+    <rect x="79" y="47" width="22" height="19" rx="3" fill="#edc469"/>
+    <g transform="translate(90 25) rotate(0) scale(0.82)">
+    <rect x="-10" y="-10" width="20" height="20" rx="3" fill="#eab566"/>
+    <path d="m-5 5 4-10 5 10Z" fill="#fff3bc" stroke-width="1"/>
+    </g>
+    <g transform="translate(124 24) rotate(112) scale(0.55)">
+    <path d="M-14 17c-4-4-12-14-10-17 2-3 5-2 8 1l5 5-5-26c-1-5 5-7 7-2l5 17-2-26c0-5 6-6 7 0l3 23 2-22c1-4 6-4 6 1L9-7l4-12c2-4 6-3 5 2L15 5c-1 10-6 17-12 21H-4Z" fill="#fac6a5"/>
+    </g>
+  </g>
+</svg>

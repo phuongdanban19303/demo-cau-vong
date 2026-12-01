@@ -1,43 +1,294 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ActivitySessionLog } from '@/features/activities';
+import type { TimetableTask } from '@/features/roadmap';
+import { ActivityJournalView } from './ActivityJournalView';
 import { ProgressView } from './ProgressView';
 
+const pendingLog: ActivitySessionLog = {
+  id: 'skipped',
+  activityId: 'comm-what-to-play',
+  activityTitle: 'Con muốn chơi gì?',
+  groupId: 'comm-language',
+  groupTitle: 'Giao tiếp và ngôn ngữ',
+  source: 'roadmap',
+  completedAt: new Date(2026, 10, 27, 12).toISOString(),
+  supportLevel: 'not-done',
+  summaryText: 'Chưa thực hiện bài trong lịch',
+};
+
+const task: TimetableTask = {
+  id: 'week-2',
+  problemId: 'communication',
+  materialId: 'sol-comm-1',
+  weekNumber: 2,
+  dayIndex: 4,
+  slot: 'morning',
+  title: 'Con muốn chơi gì?',
+  goal: 'Chọn một món',
+  durationMinutes: 5,
+  completed: false,
+};
+
 describe('ProgressView', () => {
-  it('switches KPI metrics, celebration illustration, and SVG trend chart series', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 27, 23, 59));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps one unfinished task at 0% even after a skipped log and a game win', () => {
     render(
       <ProgressView
-        selectedProblemIds={['communication', 'repetitive']}
-        stars={5}
-        completedTasksCount={4}
-        totalTasksCount={6}
+        stars={1}
+        selectedProblemIds={['communication']}
+        completedTasksCount={0}
+        totalTasksCount={1}
+        roadmapStartDate="2026-11-16"
+        tasks={[task]}
+        activityLogs={[pendingLog]}
+        starTransactions={[
+          {
+            id: 'tx-kidgame-demo',
+            kind: 'activity',
+            delta: 1,
+            label: 'Đáp án đúng',
+            createdAt: pendingLog.completedAt,
+          },
+        ]}
         onBack={vi.fn()}
         onResetDemo={vi.fn()}
       />
     );
-
-    expect(screen.getByAltText(/Chúc mừng tiến bộ/i)).toBeInTheDocument();
-    expect(screen.getByText('72%')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Biểu đồ xu hướng tiến bộ/i)).toBeInTheDocument();
-    expect(screen.getByText('T2')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Theo Năm' }));
-    expect(screen.getByText('91%')).toBeInTheDocument();
-    expect(screen.getByText('Q1')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    expect(screen.getByText('0/1 bài trong lịch')).toBeInTheDocument();
+    expect(screen.queryByText(/meltdown|tăng tương tác|trước vs. sau/i)).not.toBeInTheDocument();
+    const series = screen.getByRole('group', { name: 'Biểu đồ số buổi và lượt chơi' });
+    const fri = within(series).getByRole('button', {
+      name: /T6.*1 buổi ghi nhận.*1 lượt chơi đúng/i,
+    });
+    fireEvent.focus(fri);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/1 buổi ghi nhận/);
+    const group = screen.getByRole('button', { name: /Giao tiếp và ngôn ngữ.*1 buổi/ });
+    fireEvent.click(group);
+    expect(screen.getByRole('region', { name: 'Chi tiết nhóm kỹ năng' })).toHaveTextContent(
+      'Chưa thực hiện: 1'
+    );
   });
 
-  it('renders Before-vs-After SVG comparison chart with numeric deltas', () => {
+  it('counts only tasks on real dates inside each calendar period and ignores future or invalid log timestamps', () => {
+    const tasks = [
+      task,
+      { ...task, id: 'same-week', completed: true },
+      { ...task, id: 'previous-week', weekNumber: 1, completed: true },
+      { ...task, id: 'next-month', weekNumber: 4 },
+    ];
+    const logs = [
+      pendingLog,
+      { ...pendingLog, id: 'older', completedAt: new Date(2026, 10, 18, 10).toISOString() },
+      { ...pendingLog, id: 'future', completedAt: new Date(2026, 11, 4, 12).toISOString() },
+      { ...pendingLog, id: 'invalid', completedAt: 'invalid' },
+    ];
+    render(
+      <ProgressView
+        stars={0}
+        selectedProblemIds={[]}
+        completedTasksCount={2}
+        totalTasksCount={4}
+        tasks={tasks}
+        roadmapStartDate="2026-11-16"
+        activityLogs={logs}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+    expect(screen.getByText('1/2 bài trong lịch')).toBeInTheDocument();
+    expect(screen.getByText('50%')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Nhật ký thực hành tại nhà (1 buổi)' })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Tháng' }));
+    expect(screen.getByText('2/3 bài trong lịch')).toBeInTheDocument();
+    expect(screen.getByText('67%')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Nhật ký thực hành tại nhà (2 buổi)' })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Năm' }));
+    expect(screen.getByText('2/4 bài trong lịch')).toBeInTheDocument();
+  });
+  it('renders saved home practice logs with timestamp, activity title, and support level', () => {
     render(
       <ProgressView
         selectedProblemIds={['communication']}
-        stars={8}
-        completedTasksCount={3}
+        stars={2}
+        completedTasksCount={1}
         totalTasksCount={3}
+        activityLogs={[
+          {
+            id: 'sess-a',
+            activityId: 'comm-what-to-play',
+            activityTitle: 'Con muốn chơi gì?',
+            groupId: 'comm-language',
+            groupTitle: 'Giao tiếp và ngôn ngữ',
+            source: 'solutions',
+            completedAt: '2026-11-27T13:30:00.000Z',
+            supportLevel: 'independent',
+            summaryText: 'Con tự chỉ quả bóng',
+          },
+          {
+            id: 'sess-b',
+            activityId: 'comm-what-to-play',
+            activityTitle: 'Con muốn chơi gì?',
+            groupId: 'comm-language',
+            groupTitle: 'Giao tiếp và ngôn ngữ',
+            source: 'roadmap',
+            completedAt: '2026-11-27T14:00:00.000Z',
+            supportLevel: 'prompted',
+            summaryText: 'Con chạm thẻ Ô tô (có gợi ý)',
+          },
+        ]}
         onBack={vi.fn()}
         onResetDemo={vi.fn()}
       />
     );
 
-    expect(screen.getByLabelText(/Biểu đồ so sánh Trước và Sau lộ trình/i)).toBeInTheDocument();
-    expect(screen.getByText(/74 \(\+42 điểm\)/i)).toBeInTheDocument();
+    expect(screen.getByText('Con tự chỉ quả bóng')).toBeInTheDocument();
+    expect(screen.getByText('Con chạm thẻ Ô tô (có gợi ý)')).toBeInTheDocument();
+    expect(screen.getAllByText('Con muốn chơi gì?')).toHaveLength(2);
+    expect(screen.getAllByText('Con tự làm').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Có gợi ý').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('caps compact preview to 3 recent logs, supports filtering by Chưa thực hiện, and opens full ActivityJournalView page', () => {
+    const sampleLogs: ActivitySessionLog[] = [
+      {
+        id: 'log-1',
+        activityId: 'comm-what-to-play',
+        activityTitle: 'Con muốn chơi gì?',
+        groupId: 'comm-language',
+        groupTitle: 'Giao tiếp và ngôn ngữ',
+        source: 'skills',
+        completedAt: '2026-11-27T10:00:00.000Z',
+        supportLevel: 'not-done',
+        summaryText: 'Chưa thực hiện (gợi ý ô tô)',
+      },
+      {
+        id: 'log-2',
+        activityId: 'cog-match-socks',
+        activityTitle: 'Tìm chiếc tất giống nhau',
+        groupId: 'cognition',
+        groupTitle: 'Nhận thức',
+        source: 'skills',
+        completedAt: '2026-11-27T11:00:00.000Z',
+        supportLevel: 'independent',
+        summaryText: 'Con tự ghép đôi tất sọc xanh',
+      },
+      {
+        id: 'log-3',
+        activityId: 'cog-match-socks',
+        activityTitle: 'Tìm chiếc tất giống nhau',
+        groupId: 'cognition',
+        groupTitle: 'Nhận thức',
+        source: 'skills',
+        completedAt: '2026-11-27T12:00:00.000Z',
+        supportLevel: 'independent',
+        summaryText: 'Con tự ghép đôi tất chấm vàng',
+      },
+      {
+        id: 'log-4',
+        activityId: 'motor-gross-roll-ball',
+        activityTitle: 'Lăn bóng tới rổ',
+        groupId: 'motor',
+        groupTitle: 'Vận động tinh và thô',
+        source: 'skills',
+        completedAt: '2026-11-27T13:00:00.000Z',
+        supportLevel: 'prompted',
+        summaryText: 'Con lăn bóng tới rổ có gợi ý',
+      },
+    ];
+
+    const onOpenJournal = vi.fn();
+    const { unmount } = render(
+      <ProgressView
+        selectedProblemIds={['communication']}
+        stars={3}
+        completedTasksCount={1}
+        totalTasksCount={3}
+        activityLogs={sampleLogs}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+        onOpenJournal={onOpenJournal}
+      />
+    );
+
+    // Compact view hides the 4th oldest item by default (only shows 3 most recent)
+    expect(screen.getByText('Con lăn bóng tới rổ có gợi ý')).toBeInTheDocument();
+    expect(screen.queryByText('Chưa thực hiện (gợi ý ô tô)')).not.toBeInTheDocument();
+
+    // Clicking Chưa thực hiện filter reveals the not-done log clearly
+    fireEvent.click(screen.getByRole('button', { name: /Chưa thực hiện: 1/i }));
+    expect(screen.getByText('Chưa thực hiện (gợi ý ô tô)')).toBeInTheDocument();
+    expect(screen.queryByText('Con lăn bóng tới rổ có gợi ý')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem trang Nhật ký \(4 buổi\)/i }));
+    expect(onOpenJournal).toHaveBeenCalledTimes(1);
+    unmount();
+
+    const onBackToProgress = vi.fn();
+    render(<ActivityJournalView activityLogs={sampleLogs} onBackToProgress={onBackToProgress} />);
+    expect(
+      screen.getByRole('heading', { name: /Nhật ký thực hành tại nhà \(4 buổi\)/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Chưa thực hiện (gợi ý ô tô)').length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: /Quay lại Tiến bộ/i }));
+    expect(onBackToProgress).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains the practice date and shows the later confirmation date in the full journal', () => {
+    const log = { ...pendingLog, confirmedAt: new Date(2026, 10, 28, 8).toISOString() };
+    render(<ActivityJournalView activityLogs={[log]} onBackToProgress={vi.fn()} />);
+    expect(screen.getByText(/Thực hành.*27.11.2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Xác nhận.*28.11.2026/)).toBeInTheDocument();
+  });
+
+  it('summarises recorded steps independently from overall session support or demo top-ups', () => {
+    render(
+      <ProgressView
+        stars={9}
+        completedTasksCount={0}
+        totalTasksCount={0}
+        tasks={[]}
+        activityLogs={[
+          {
+            ...pendingLog,
+            supportLevel: 'prompted',
+            stepSummaries: [
+              { id: 'one', label: 'Bước một', supportLevel: 'independent' },
+              { id: 'two', label: 'Bước hai', supportLevel: 'prompted' },
+              { id: 'three', label: 'Bước ba', supportLevel: 'not-done' },
+            ],
+          },
+        ]}
+        starTransactions={[
+          {
+            id: 'top-up',
+            kind: 'demo',
+            label: 'Sao demo',
+            delta: 5,
+            createdAt: pendingLog.completedAt,
+          },
+        ]}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+    expect(screen.getByText('Chưa có bài trong lịch')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Giao tiếp và ngôn ngữ.*1 buổi/ }));
+    const group = screen.getByRole('region', { name: 'Chi tiết nhóm kỹ năng' });
+    expect(group).toHaveTextContent('Có gợi ý: 1 buổi');
+    expect(group).toHaveTextContent('Con tự làm 1/3 bước đã ghi nhận');
+    expect(
+      screen.getByRole('button', { name: /T6.*1 buổi ghi nhận.*0 lượt chơi đúng/ })
+    ).toBeInTheDocument();
   });
 });

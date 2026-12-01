@@ -1,127 +1,98 @@
+import { useState } from 'react';
 import type { TrendPoint } from '../types/progress.types';
 
 export interface ProgressTrendChartProps {
   series: TrendPoint[];
 }
 
+function describePoint(point: TrendPoint) {
+  return `${point.label} · ${point.logsCount} buổi ghi nhận · ${point.gameWinsCount} lượt chơi đúng`;
+}
+
 export function ProgressTrendChart({ series }: ProgressTrendChartProps) {
-  const width = 560;
-  const height = 220;
-  const padX = 44;
-  const padY = 24;
-  const plotW = width - padX * 2;
-  const plotH = height - padY * 2;
-  const baselineY = padY + plotH;
-
-  const getX = (idx: number) =>
-    series.length <= 1 ? padX + plotW / 2 : padX + (idx / (series.length - 1)) * plotW;
-  const getY = (val: number) => padY + ((100 - val) / 100) * plotH;
-
-  const interactionCoords = series.map((pt, idx) => `${getX(idx)},${getY(pt.interactionScore)}`);
-  const interactionPoints = interactionCoords.join(' ');
-  const interactionAreaPoints =
-    series.length > 0
-      ? `${getX(0)},${baselineY} ${interactionPoints} ${getX(series.length - 1)},${baselineY}`
-      : '';
-  const meltdownPoints = series
-    .map((pt, idx) => `${getX(idx)},${getY(pt.meltdownLevel)}`)
-    .join(' ');
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const active = series.find((point) => point.label === selectedLabel);
+  const maximum = Math.max(1, ...series.flatMap((point) => [point.logsCount, point.gameWinsCount]));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+    <div
+      role="group"
+      aria-label="Biểu đồ số buổi và lượt chơi"
+      className="progress-trend-container"
+    >
       <div className="chart-legend">
         <span>
-          <span className="legend-dot" style={{ background: '#059669' }} />
-          Tương tác &amp; Tự chủ (tăng)
+          <i className="legend-dot progress-log-bar" />
+          Buổi ghi nhận
         </span>
         <span>
-          <span className="legend-dot" style={{ background: '#dc2626' }} />
-          Căng thẳng / Meltdown (giảm)
+          <i className="legend-dot progress-game-bar" />
+          Lượt chơi đúng
         </span>
       </div>
 
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="chart-svg"
-        role="img"
-        aria-label="Biểu đồ xu hướng tiến bộ"
-      >
-        <defs>
-          <linearGradient id="interactionAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#059669" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#059669" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
+      <div className="progress-period-chart-wrap" onMouseLeave={() => setSelectedLabel(null)}>
+        <div className="progress-period-grid-lines" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="progress-period-chart">
+          {series.map((point) => {
+            const isSelected = selectedLabel === point.label;
+            const logHeight =
+              point.logsCount > 0 ? Math.max(8, (100 * point.logsCount) / maximum) : 0;
+            const gameHeight =
+              point.gameWinsCount > 0 ? Math.max(8, (100 * point.gameWinsCount) / maximum) : 0;
 
-        {[0, 25, 50, 75, 100].map((tick) => {
-          const y = getY(tick);
-          return (
-            <g key={tick}>
-              <line
-                x1={padX}
-                y1={y}
-                x2={width - padX}
-                y2={y}
-                stroke="#e2e8f0"
-                strokeDasharray="4 4"
-              />
-              <text x={padX - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#64748b">
-                {tick}
-              </text>
-            </g>
-          );
-        })}
-
-        {interactionAreaPoints ? (
-          <polygon fill="url(#interactionAreaGradient)" points={interactionAreaPoints} />
-        ) : null}
-        <polyline fill="none" stroke="#059669" strokeWidth="3" points={interactionPoints} />
-        <polyline fill="none" stroke="#dc2626" strokeWidth="3" points={meltdownPoints} />
-
-        {series.map((pt, idx) => {
-          const cx = getX(idx);
-          const cyInt = getY(pt.interactionScore);
-          const cyMel = getY(pt.meltdownLevel);
-          return (
-            <g key={pt.label}>
-              <circle cx={cx} cy={cyInt} r="4.5" fill="#059669" />
-              <text
-                x={cx}
-                y={cyInt - 9}
-                textAnchor="middle"
-                fontSize="11"
-                fontWeight="700"
-                fill="#047857"
+            return (
+              <button
+                type="button"
+                key={point.label}
+                className={`progress-period-column ${
+                  isSelected ? 'progress-period-column--active' : ''
+                }`}
+                aria-label={describePoint(point)}
+                aria-pressed={isSelected}
+                onMouseEnter={() => setSelectedLabel(point.label)}
+                onFocus={() => setSelectedLabel(point.label)}
+                onBlur={() => setSelectedLabel(null)}
+                onClick={() =>
+                  setSelectedLabel((prev) => (prev === point.label ? null : point.label))
+                }
               >
-                {pt.interactionScore}
-              </text>
+                <span className="progress-period-bars" aria-hidden="true">
+                  <span className="progress-bar-col">
+                    {point.logsCount > 0 ? (
+                      <em className="progress-bar-val progress-bar-val--log">{point.logsCount}</em>
+                    ) : null}
+                    <span className="progress-log-bar" style={{ height: `${logHeight}%` }} />
+                  </span>
+                  <span className="progress-bar-col">
+                    {point.gameWinsCount > 0 ? (
+                      <em className="progress-bar-val progress-bar-val--game">
+                        {point.gameWinsCount}
+                      </em>
+                    ) : null}
+                    <span className="progress-game-bar" style={{ height: `${gameHeight}%` }} />
+                  </span>
+                </span>
+                <span className="progress-period-label">{point.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-              <circle cx={cx} cy={cyMel} r="4.5" fill="#dc2626" />
-              <text
-                x={cx}
-                y={cyMel + 15}
-                textAnchor="middle"
-                fontSize="11"
-                fontWeight="700"
-                fill="#b91c1c"
-              >
-                {pt.meltdownLevel}
-              </text>
-
-              <text
-                x={cx}
-                y={height - 4}
-                textAnchor="middle"
-                fontSize="12"
-                fontWeight="600"
-                fill="#334155"
-              >
-                {pt.label}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      {active ? (
+        <p role="tooltip" className="progress-period-detail progress-period-detail--active">
+          {describePoint(active)}
+        </p>
+      ) : (
+        <p className="progress-period-detail progress-period-detail--hint">
+          Di chuột hoặc chạm vào một cột để xem chi tiết số buổi và lượt chơi.
+        </p>
+      )}
     </div>
   );
 }

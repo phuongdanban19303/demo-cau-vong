@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { BookOpen, CheckCircle2, Clock, Film, Layers, Play } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Film, Layers, Play, Sparkles } from 'lucide-react';
 import { DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
+import { getActivityByMaterialId } from '@/features/activities';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { Badge, Button, Card, CategoryIcon, Modal } from '@/components/ui';
 import { LEARNING_MATERIALS } from '../data/solutions.data';
@@ -11,6 +12,7 @@ export interface SolutionsViewProps {
   selectedProblemIds: ProblemId[];
   viewedMaterialIds: string[];
   onMarkViewed: (materialId: string) => void;
+  onStartActivity?: (activityId: string) => void;
   onBack: () => void;
   onNext: () => void;
 }
@@ -19,6 +21,7 @@ export function SolutionsView({
   selectedProblemIds,
   viewedMaterialIds,
   onMarkViewed,
+  onStartActivity,
   onBack,
   onNext,
 }: SolutionsViewProps) {
@@ -28,10 +31,15 @@ export function SolutionsView({
   const relevantMaterials = LEARNING_MATERIALS.filter((item) =>
     selectedProblemIds.includes(item.problemId)
   );
+  const viewedRelevantCount = relevantMaterials.filter((item) =>
+    viewedMaterialIds.includes(item.id)
+  ).length;
+  const activeFilter =
+    filterProblem !== 'all' && !selectedProblemIds.includes(filterProblem) ? 'all' : filterProblem;
   const visibleMaterials =
-    filterProblem === 'all'
+    activeFilter === 'all'
       ? relevantMaterials
-      : relevantMaterials.filter((item) => item.problemId === filterProblem);
+      : relevantMaterials.filter((item) => item.problemId === activeFilter);
 
   const handleOpenMaterial = (material: LearningMaterial) => {
     setActiveMaterial(material);
@@ -49,18 +57,50 @@ export function SolutionsView({
             <BookOpen size={22} aria-hidden="true" />
             Bước 2: Kho Giải pháp &amp; Học liệu cho Bé
           </h2>
-          <p>Video mô phỏng, quy trình Nên/Tránh và thẻ hình ảnh ngộ nghĩnh dễ áp dụng.</p>
+          <p>Video demo ~2 phút theo từng nhóm, các bước thực hành và thẻ hình dễ áp dụng.</p>
         </div>
         <Badge tone="success">
           <CheckCircle2 size={14} aria-hidden="true" />
-          Đã xem {viewedMaterialIds.length}/{relevantMaterials.length}
+          Đã xem {viewedRelevantCount}/{relevantMaterials.length}
         </Badge>
+      </div>
+
+      <div className="step1-selection-banner">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.45rem',
+            flexWrap: 'wrap',
+            flex: 1,
+          }}
+        >
+          <strong style={{ fontSize: '0.84rem' }}>Đang hiển thị học liệu theo Bước 1:</strong>
+          {selectedProblemIds.length === 0 ? (
+            <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              Chưa chọn nhóm hỗ trợ nào
+            </span>
+          ) : (
+            selectedProblemIds.map((problemId) => {
+              const problem = PROBLEM_DOMAINS.find((p) => p.id === problemId);
+              return (
+                <Badge key={problemId} tone="info">
+                  <CategoryIcon name={problemId} size={13} />
+                  {problem?.shortTitle ?? problemId}
+                </Badge>
+              );
+            })
+          )}
+        </div>
+        <Button variant="secondary" onClick={onBack}>
+          Điều chỉnh ở Bước 1
+        </Button>
       </div>
 
       <div className="pill-group" role="group" aria-label="Lọc học liệu theo vấn đề">
         <button
           type="button"
-          className={`pill-btn ${filterProblem === 'all' ? 'pill-btn--active' : ''}`}
+          className={`pill-btn ${activeFilter === 'all' ? 'pill-btn--active' : ''}`}
           onClick={() => setFilterProblem('all')}
         >
           Tất cả ({relevantMaterials.length})
@@ -71,7 +111,7 @@ export function SolutionsView({
             <button
               key={problemId}
               type="button"
-              className={`pill-btn ${filterProblem === problemId ? 'pill-btn--active' : ''}`}
+              className={`pill-btn ${activeFilter === problemId ? 'pill-btn--active' : ''}`}
               onClick={() => setFilterProblem(problemId)}
             >
               <CategoryIcon name={problemId} size={14} />
@@ -80,6 +120,18 @@ export function SolutionsView({
           );
         })}
       </div>
+
+      {visibleMaterials.length === 0 ? (
+        <Card>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+            Hãy chọn ít nhất 1 nhóm hỗ trợ ở Bước 1 (Đánh giá) để hệ thống gợi ý bộ học liệu phù hợp
+            cho bé.
+          </p>
+          <div>
+            <Button onClick={onBack}>Quay lại Bước 1 để chọn nhóm</Button>
+          </div>
+        </Card>
+      ) : null}
 
       <div className="grid-2">
         {visibleMaterials.map((material) => {
@@ -143,11 +195,25 @@ export function SolutionsView({
                 </span>
               </div>
 
-              <div style={{ marginTop: 'auto', paddingTop: '0.25rem' }}>
-                <Button onClick={() => handleOpenMaterial(material)}>
+              <div
+                style={{
+                  marginTop: 'auto',
+                  paddingTop: '0.25rem',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                }}
+              >
+                <Button variant="secondary" onClick={() => handleOpenMaterial(material)}>
                   <Play size={15} aria-hidden="true" />
                   Mở học liệu
                 </Button>
+                {onStartActivity && getActivityByMaterialId(material.id) ? (
+                  <Button onClick={() => onStartActivity(getActivityByMaterialId(material.id)!.id)}>
+                    <Sparkles size={15} aria-hidden="true" />
+                    Bắt đầu cùng con
+                  </Button>
+                ) : null}
               </div>
             </Card>
           );
@@ -167,7 +233,39 @@ export function SolutionsView({
         onClose={() => setActiveMaterial(null)}
       >
         {activeMaterial ? (
-          <LearningMaterialDetail key={activeMaterial.id} material={activeMaterial} />
+          <>
+            {onStartActivity && getActivityByMaterialId(activeMaterial.id) ? (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                  padding: '0.75rem',
+                  borderRadius: '0.85rem',
+                  background: '#f0f9ff',
+                  border: '1.5px solid #bae6fd',
+                }}
+              >
+                <div style={{ fontSize: '0.86rem', fontWeight: 700 }}>
+                  Thực hành ngay bài:{' '}
+                  <strong>{getActivityByMaterialId(activeMaterial.id)!.title}</strong>
+                </div>
+                <Button
+                  onClick={() => {
+                    const activity = getActivityByMaterialId(activeMaterial.id)!;
+                    setActiveMaterial(null);
+                    onStartActivity(activity.id);
+                  }}
+                >
+                  <Sparkles size={15} aria-hidden="true" />
+                  Bắt đầu cùng con
+                </Button>
+              </div>
+            ) : null}
+            <LearningMaterialDetail key={activeMaterial.id} material={activeMaterial} />
+          </>
         ) : null}
       </Modal>
     </section>

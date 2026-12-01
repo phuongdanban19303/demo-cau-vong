@@ -179,6 +179,35 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
     ],
   },
   {
+    id: 'sol-cog-socks',
+    problemId: 'repetitive',
+    title: 'Ghép đôi đồ vật quen thuộc (Tìm chiếc tất giống nhau)',
+    methodTag: 'Nhận thức trực quan',
+    durationLabel: '10 phút/ngày',
+    summary: 'Luyện quan sát màu sắc và họa tiết giống nhau bằng thẻ hình hoặc tất thật ở nhà.',
+    video: {
+      title: 'Cách bày 1 chiếc tất mẫu trong giỏ và 2 lựa chọn bên dưới',
+      duration: '01:55',
+      keyTakeaway:
+        'Giữ nguyên chiếc tất mẫu nếu trẻ chọn nhầm và khích lệ trẻ nhìn lại để thử lại.',
+      chapters: [
+        { time: '00:00', label: 'Chuẩn bị 2 đôi tất dễ phân biệt' },
+        { time: '00:55', label: 'Ghép thành đôi hoặc đổi vị trí' },
+      ],
+    },
+    steps: [
+      'Chọn 2 đôi tất có họa tiết khác nhau rõ rệt (ví dụ sọc xanh và chấm vàng).',
+      'Đặt 1 chiếc làm mẫu trong giỏ nhỏ và 2 chiếc khác nhau bên dưới.',
+      'Mời con tìm chiếc giống mẫu, khen ngay khi con ghép thành đôi.',
+    ],
+    doList: ['Dùng đồ vật cùng kích thước, nền đơn giản', 'Cho thử lại nhẹ nhàng trong cùng lượt'],
+    dontList: ['Không vội thay mẫu khác ngay khi con chọn nhầm lần đầu'],
+    visualCards: [
+      { title: 'Tất sọc xanh', cue: 'Nhìn sọc ngang' },
+      { title: 'Tất chấm vàng', cue: 'Nhìn chấm tròn' },
+    ],
+  },
+  {
     id: 'sol-sen-1',
     problemId: 'sensory',
     title: 'Thiết lập Góc yên tĩnh (Calm Corner) chống quá tải',
@@ -209,29 +238,30 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
   {
     id: 'sol-sen-2',
     problemId: 'sensory',
-    title: 'Thực đơn giác quan (Sensory Diet): Ép sâu & Đẩy tường',
+    title: 'Thực đơn giác quan (Sensory Diet): Đẩy tường & Đồ chơi bóp tay',
     methodTag: 'OT tại nhà',
     durationLabel: '10 phút × 2 lần',
-    summary: 'Cung cấp kích thích bản thể lành mạnh giúp giảm nhón chân và tìm cảm giác.',
+    summary: 'Cung cấp hoạt động giác quan lành mạnh để trẻ tự điều hòa theo nhu cầu cá nhân.',
     video: {
-      title: '3 bài tập điều hòa giác quan bằng gối & tường nhà',
+      title: 'Bài tập điều hòa giác quan bằng đẩy tường & đồ chơi mềm',
       duration: '02:20',
-      keyTakeaway: 'Lực ép sâu (Deep Pressure) giúp hệ thần kinh dịu xuống nhanh chóng.',
+      keyTakeaway:
+        'Hoạt động bản thể nhẹ nhàng theo nhịp tự chọn giúp trẻ dễ chịu hơn khi tìm cảm giác.',
       chapters: [
-        { time: '00:00', label: 'Trò chơi cuộn bánh mì bằng chăn' },
-        { time: '01:15', label: 'Bài tập đẩy tường 10 giây' },
+        { time: '00:00', label: 'Bài tập đẩy tường 10 giây' },
+        { time: '01:15', label: 'Bóp bóng mềm hoặc ôm gối êm' },
       ],
     },
     steps: [
-      'Cho trẻ đứng đẩy hai tay vào tường như đang "đẩy ngã tường" trong 10 giây.',
-      'Cuộn nhẹ trẻ trong chăn mềm (để hở đầu) tạo áp lực đều toàn thân.',
-      'Cho trẻ bóp bóng cao su hoặc chơi đất nặn trước giờ học.',
+      'Cho trẻ đứng đẩy hai tay vào tường như đang "đẩy ngã tường" trong 10 giây nếu trẻ hợp tác.',
+      'Mời trẻ ôm gối mềm hoặc chơi bóng bóp tay êm ái tạo cảm giác dễ chịu.',
+      'Quan sát biểu hiện thoải mái của trẻ; dừng ngay nếu trẻ lùi lại hoặc từ chối.',
     ],
-    doList: ['Quan sát nét mặt dễ chịu của trẻ', 'Thực hiện đều sáng & chiều'],
-    dontList: ['Không ép lực mạnh nếu trẻ gồng mình phản kháng'],
+    doList: ['Quan sát nét mặt dễ chịu của trẻ', 'Tôn trọng mức lực con thấy thoải mái'],
+    dontList: ['Không ép lực mạnh hay giữ chặt khi trẻ lùi lại'],
     visualCards: [
       { title: 'Đẩy tường', cue: 'Giải tỏa năng lượng' },
-      { title: 'Ôm gối nặng', cue: 'Thư giãn cơ thể' },
+      { title: 'Ôm gối mềm', cue: 'Thư giãn theo nhịp con' },
     ],
   },
   {
@@ -309,10 +339,10 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
       ],
     },
     steps: [
-      'Di dời vật sắc nhọn, góc cứng xung quanh trẻ.',
-      'Hạ ánh sáng, tắt tiếng ồn xung quanh ngay lập tức.',
-      'Không quát mắng, không ghì chặt trừ khi trẻ tự làm đau.',
-      'Khi nhịp thở dịu lại, nói ngắn 3 từ: "Mẹ ở đây", "An toàn rồi".',
+      'Dọn nhanh vật sắc nhọn hoặc đồ dễ vỡ xung quanh nếu có thể làm an toàn.',
+      'Hạ ánh sáng, tắt tiếng ồn xung quanh và cho trẻ không gian.',
+      'Không quát mắng, không ghì siết; giữ khoảng cách quan sát an toàn.',
+      'Khi nhịp thở dịu lại, nói ngắn: "Mẹ ở đây", "An toàn rồi". Nếu có nguy cơ chấn thương nghiêm trọng hoặc không giữ được an toàn, gọi cấp cứu địa phương (115).',
     ],
     doList: ['Giữ giọng trầm, ít chữ', 'Ghi lại tiền đề A-B-C sau khi con ổn'],
     dontList: ['Không giảng giải đạo lý giữa lúc con hoảng loạn'],

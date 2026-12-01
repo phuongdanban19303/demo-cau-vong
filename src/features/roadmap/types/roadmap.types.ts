@@ -10,6 +10,7 @@ export interface TimetableTask {
   id: string;
   problemId: ProblemId;
   materialId: string;
+  activityId?: string;
   weekNumber: number;
   dayIndex: number; // 0 = Thứ 2 ... 6 = CN
   slot: TimeSlot;

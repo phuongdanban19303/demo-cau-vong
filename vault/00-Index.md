@@ -7,8 +7,12 @@
 - [[01-Architecture/Front-End-Architecture|Kiến trúc Front-End (ReactJS + Feature-Based)]]
 - [[03-Decisions/ADR-001-Agent-Harness|ADR-001: Cấu trúc Agent Harness 5 thành phần]]
 - [[02-Specs/asd-companion-demo-flow|Spec: Luồng Demo Tổng Thể — App Cầu Vồng (ASD Companion)]]
+<<<<<<< HEAD
 - [[02-Specs/auth-login|Spec: Tính năng Đăng nhập Đa vai trò (Auth Login)]]
 - [[05-Plans/plan-auth-login|Plan: Tính năng Đăng nhập Đa vai trò (TDD)]]
+=======
+- [[02-Specs/sau-chuc-nang-gia-dinh-va-an-toan-sos|Spec: Gói An toàn SOS & 6 Chức năng Hỗ trợ Trẻ Tự kỷ và Gia đình]]
+>>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 
 ## Templates
 

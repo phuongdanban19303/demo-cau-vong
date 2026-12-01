@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Phủ khăn lên ô tô">
+  <rect width="180" height="120" rx="16" fill="#f2f8f5"/>
+  <ellipse cx="90" cy="105" rx="66" ry="5" fill="#deebe5"/>
+  <g stroke="#475864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(88 81) rotate(0) scale(1.8)">
+    <path d="m-17-2 5-9H4l7 8 6 1v9h-35v-7Z" fill="#76b5ce"/>
+    <path d="M-9-7h7v5h-10Zm11 0h2l5 5H2Z" fill="#def7fb" stroke="none"/>
+    <circle cx="-10" cy="7" r="4" fill="#43566d"/>
+    <circle cx="10" cy="7" r="4" fill="#43566d"/>
+    </g>
+    <g transform="translate(86 58) rotate(0) scale(1.15)">
+    <path d="M-29-15q12 3 20 0 15-5 29 2l11 36q-12-5-21-1-12 7-23 1l-18 2Z" fill="#ab9fcd"/>
+    <path d="m-20 17 4-20m16 16 3-15m13 16-4-16" stroke="#81759d" fill="none"/>
+    </g>
+    <path d="M146 40v23" fill="none" stroke="#377a83" stroke-width="4" stroke-dasharray="4 6"/>
+    <path d="m141 57 5 8 5-8" fill="none" stroke="#377a83" stroke-width="4"/>
+  </g>
+</svg>

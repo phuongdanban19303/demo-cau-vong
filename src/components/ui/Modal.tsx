@@ -15,7 +15,7 @@ export function Modal({ isOpen, title, onClose, children }: ModalProps) {
   return (
     <div className="ui-modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
       <div className="ui-modal">
-        <div className="ui-modal__header">
+        <div className="ui-modal__header no-print">
           <h2>{title}</h2>
           <Button variant="secondary" onClick={onClose} aria-label="Đóng">
             Đóng
