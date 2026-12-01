@@ -1,6 +1,15 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { AuthProvider } from '@/features/auth';
 import { DemoShell } from './DemoShell';
+
+function renderDemoShell() {
+  return render(
+    <AuthProvider>
+      <DemoShell />
+    </AuthProvider>
+  );
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -11,7 +20,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 it('adds a Monday activity to week two and shows it to the child on that Monday', () => {
-  const view = render(<DemoShell />);
+  const view = renderDemoShell();
   fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
   fireEvent.click(screen.getByRole('button', { name: 'Tuần 2' }));
@@ -27,12 +36,12 @@ it('adds a Monday activity to week two and shows it to the child on that Monday'
   act(() => window.dispatchEvent(new Event('focus')));
   expect(screen.getByRole('button', { name: 'Chơi ngay: Rửa tay sạch' })).toBeInTheDocument();
   view.unmount();
-  render(<DemoShell />);
+  renderDemoShell();
   expect(screen.getByRole('button', { name: 'Chơi ngay: Rửa tay sạch' })).toBeInTheDocument();
 });
 
 it('retains the current turn when reloading a child activity before switching modes', () => {
-  const view = render(<DemoShell />);
+  const view = renderDemoShell();
   fireEvent.click(screen.getByRole('button', { name: /Góc của con/ }));
   fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/ }));
   fireEvent.click(screen.getByRole('button', { name: /Chơi cùng nhau/ }));
@@ -40,7 +49,7 @@ it('retains the current turn when reloading a child activity before switching mo
   fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
   fireEvent.click(screen.getByRole('button', { name: /Đổi lượt/ }));
   view.unmount();
-  render(<DemoShell />);
+  renderDemoShell();
   fireEvent.click(screen.getByRole('button', { name: /Chơi tiếp/ }));
   expect(screen.getByText('Lượt bố/mẹ')).toBeInTheDocument();
 });

@@ -628,6 +628,7 @@ describe('App Demo Flow', () => {
 
   it('opens login modal from header, persists multi-role session, and logs out cleanly', () => {
     const { unmount } = render(<App />);
+    enterParentModeFromGate();
 
     const headerLoginBtn = screen.getByRole('button', { name: /^Đăng nhập$/i });
     fireEvent.click(headerLoginBtn);

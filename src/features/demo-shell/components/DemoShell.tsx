@@ -1,31 +1,22 @@
-<<<<<<< HEAD
-import { useEffect, useState } from 'react';
-=======
 import { useCallback, useEffect, useRef, useState } from 'react';
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 import {
   BarChart3,
   BookOpen,
   CalendarDays,
-<<<<<<< HEAD
-  ClipboardCheck,
-  LogIn,
-  LogOut,
-  RotateCcw,
-=======
   Check,
   ClipboardCheck,
   ClipboardList,
   Eye,
   Gamepad2,
   HeartHandshake,
+  LogIn,
+  LogOut,
   MessageSquarePlus,
   NotebookPen,
   RotateCcw,
   ShieldAlert,
   Smile,
   Sparkles,
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { LoginModal, RoleIcon, USER_ROLE_META, useAuth } from '@/features/auth';
@@ -345,12 +336,9 @@ const FALLBACK_CHILD_ACTIVITY_IDS = [
 ] as const;
 
 export function DemoShell() {
-<<<<<<< HEAD
-  const [state, setState] = useState<DemoState>(loadSavedState);
+  const [state, displayState] = useState<DemoState>(loadSavedState);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { session, logout } = useAuth();
-=======
-  const [state, displayState] = useState<DemoState>(loadSavedState);
   const knownAnchor = useRef(state.roadmapStartDate);
   const [storageFailed, setStorageFailed] = useState(false);
   const [openChildExplorer, setOpenChildExplorer] = useState(false);
@@ -387,7 +375,6 @@ export function DemoShell() {
   const quickCommandSeqRef = useRef(0);
   const latestSnapshotRef = useRef<InProgressSessionSnapshot | null>(null);
   const [calendarDay, setCalendarDay] = useState(() => new Date().toDateString());
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 
   useEffect(() => {
     const refreshDay = () => setCalendarDay(new Date().toDateString());
@@ -876,50 +863,6 @@ export function DemoShell() {
     }));
   };
 
-<<<<<<< HEAD
-  return (
-    <main className="app-shell">
-      <header className="app-header">
-        <div className="topbar__brand">
-          <img
-            src={APP_ILLUSTRATIONS.mascot}
-            alt="Linh vật App Cầu Vồng"
-            className="brand-mascot"
-          />
-          <div className="topbar__title">
-            <h1>App Cầu Vồng</h1>
-            <p>Cùng bé khôn lớn mỗi ngày</p>
-          </div>
-        </div>
-        <div className="topbar__actions">
-          <Badge tone="warning">
-            <PlayfulSticker name="star" size={16} />
-            {state.stars} sao
-          </Badge>
-          {session ? (
-            <>
-              <div className="user-pill" aria-label="Tài khoản đang đăng nhập">
-                <span className={`user-pill__role user-pill__role--${session.user.role}`}>
-                  <RoleIcon role={session.user.role} size={13} />
-                  {USER_ROLE_META[session.user.role].label}
-                </span>
-                <span className="user-pill__name">{session.user.fullName}</span>
-              </div>
-              <Button variant="secondary" onClick={logout}>
-                <LogOut size={14} aria-hidden="true" />
-                Đăng xuất
-              </Button>
-            </>
-          ) : (
-            <Button variant="primary" onClick={() => setIsLoginOpen(true)}>
-              <LogIn size={14} aria-hidden="true" />
-              Đăng nhập
-            </Button>
-          )}
-          <Button variant="secondary" onClick={handleResetDemo}>
-            <RotateCcw size={14} aria-hidden="true" />
-            Reset
-=======
   const handleTopUpDemoStars = () => {
     setState((prev) => ({
       ...prev,
@@ -1288,7 +1231,6 @@ export function DemoShell() {
             onClick={() => setState((prev) => ({ ...prev, remindersMuted: false }))}
           >
             Bật lại âm báo
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
           </Button>
         ) : null}
         <button type="button" className="quick-need-fab" onClick={() => setQuickNeedOpen(true)}>
@@ -1320,27 +1262,6 @@ export function DemoShell() {
     </>
   );
 
-<<<<<<< HEAD
-      {session ? (
-        <div className={`role-context-bar role-context-bar--${session.user.role}`} role="status">
-          <span className="role-context-bar__label">
-            <RoleIcon role={session.user.role} size={15} />
-            {USER_ROLE_META[session.user.role].workspaceContext}
-          </span>
-          <span className="role-context-bar__badge">{session.user.contextLabel}</span>
-        </div>
-      ) : null}
-
-      {state.step === 1 ? (
-        <ProblemSelector
-          selectedProblems={state.selectedProblems}
-          onToggleProblem={handleToggleProblem}
-          onChangePriority={handleChangePriority}
-          onApplyPreset={handleApplyPreset}
-          onNext={() => setState((prev) => ({ ...prev, step: 2 }))}
-        />
-      ) : null}
-=======
   const parentGateModal = (
     <Modal isOpen={parentGateOpen} title="Mở Góc bố mẹ?" onClose={() => setParentGateOpen(false)}>
       <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
@@ -1356,7 +1277,6 @@ export function DemoShell() {
       </div>
     </Modal>
   );
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 
   if (storageFailed) {
     return (
@@ -1449,12 +1369,6 @@ export function DemoShell() {
             onRequestParentMode={() => setParentGateOpen(true)}
           />
         </div>
-<<<<<<< HEAD
-      </nav>
-
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
-    </main>
-=======
         {childQuickNeedUi}
         {parentGateModal}
       </main>
@@ -1665,12 +1579,45 @@ export function DemoShell() {
                 <PlayfulSticker name="star" size={16} />
                 {state.stars} sao
               </Badge>
+              {session ? (
+                <>
+                  <div className="user-pill" aria-label="Tài khoản đang đăng nhập">
+                    <span className={`user-pill__role user-pill__role--${session.user.role}`}>
+                      <RoleIcon role={session.user.role} size={13} />
+                      {USER_ROLE_META[session.user.role].label}
+                    </span>
+                    <span className="user-pill__name">{session.user.fullName}</span>
+                  </div>
+                  <Button variant="secondary" onClick={logout}>
+                    <LogOut size={14} aria-hidden="true" />
+                    Đăng xuất
+                  </Button>
+                </>
+              ) : (
+                <Button variant="primary" onClick={() => setIsLoginOpen(true)}>
+                  <LogIn size={14} aria-hidden="true" />
+                  Đăng nhập
+                </Button>
+              )}
               <Button variant="secondary" onClick={handleResetDemo}>
                 <RotateCcw size={14} aria-hidden="true" />
                 Reset
               </Button>
             </div>
           </header>
+
+          {session ? (
+            <div
+              className={`role-context-bar role-context-bar--${session.user.role}`}
+              role="status"
+            >
+              <span className="role-context-bar__label">
+                <RoleIcon role={session.user.role} size={15} />
+                {USER_ROLE_META[session.user.role].workspaceContext}
+              </span>
+              <span className="role-context-bar__badge">{session.user.contextLabel}</span>
+            </div>
+          ) : null}
 
           <nav className="parent-workspace-bar no-print" aria-label="Công cụ đồng hành gia đình">
             <div className="parent-workspace-bar__group">
@@ -2052,7 +1999,7 @@ export function DemoShell() {
         </main>
       ) : null}
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
+      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </>
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
   );
 }
