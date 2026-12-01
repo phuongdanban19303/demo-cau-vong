@@ -1009,21 +1009,14 @@ export function RoadmapView({
         ) : null}
       </Card>
 
-      <div className="timetable-mobile-legend">
-        {selectedProblemIds.map((problemId) => {
-          const problem = PROBLEM_DOMAINS.find((p) => p.id === problemId);
-          return (
-            <span key={problemId} className={`selected-tag domain-${problemId}`}>
-              <CategoryIcon name={problemId} size={12} />
-              {problem?.shortTitle}
-            </span>
-          );
-        })}
-        <div className="pill-group" role="group" aria-label="Chế độ xem lịch">
+      <div className="schedule-view-switch-bar">
+        <div className="schedule-segmented-toggle" role="group" aria-label="Chế độ xem lịch">
           <button
             type="button"
             aria-pressed={layoutMode === 'day'}
-            className={`pill-btn ${layoutMode === 'day' ? 'pill-btn--active' : ''}`}
+            className={`schedule-segmented-btn ${
+              layoutMode === 'day' ? 'schedule-segmented-btn--active' : ''
+            }`}
             onClick={() => setLayoutMode('day')}
           >
             Theo ngày
@@ -1031,13 +1024,15 @@ export function RoadmapView({
           <button
             type="button"
             aria-pressed={layoutMode === 'week'}
-            className={`pill-btn ${layoutMode === 'week' ? 'pill-btn--active' : ''}`}
+            className={`schedule-segmented-btn ${
+              layoutMode === 'week' ? 'schedule-segmented-btn--active' : ''
+            }`}
             onClick={() => setLayoutMode('week')}
           >
             Bảng tuần
           </button>
         </div>
-        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', width: '100%' }}>
+        <span className="schedule-view-hint">
           {layoutMode === 'day'
             ? 'Chọn ngày để xem chi tiết. Giữ nút ⋮⋮ trên thẻ bài để kéo thả đổi buổi Sáng / Chiều / Tối.'
             : 'Vuốt ngang để xem Thứ 2 → CN. Giữ nút ⋮⋮ trên thẻ để kéo thả sang ngày hoặc buổi khác.'}
@@ -1048,6 +1043,20 @@ export function RoadmapView({
           </div>
         ) : null}
       </div>
+
+      {selectedProblemIds.length > 0 ? (
+        <div className="timetable-mobile-legend" aria-label="Chú thích màu nhóm kỹ năng">
+          {selectedProblemIds.map((problemId) => {
+            const problem = PROBLEM_DOMAINS.find((p) => p.id === problemId);
+            return (
+              <span key={problemId} className={`selected-tag domain-${problemId}`}>
+                <CategoryIcon name={problemId} size={12} />
+                {problem?.shortTitle}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
 
       {layoutMode === 'day' ? (
         <section aria-label="Lịch theo ngày" className="mobile-stack">
