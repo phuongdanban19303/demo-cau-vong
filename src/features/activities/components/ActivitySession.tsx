@@ -26,6 +26,7 @@ import {
   formatMatchPairSummary,
   formatMotorFineSummary,
   formatMotorGrossSummary,
+  formatNeedChoiceSummary,
   formatObservedAction,
   formatStepSequenceSummary,
   formatTurnTakingSummary,
@@ -47,9 +48,13 @@ import type {
   SupportLevel,
   TurnActor,
 } from '../types/activity.types';
+import type { SessionMeasurement } from '@/types/care';
 import { MatchPairChildStage } from './MatchPairChildStage';
+import { NeedChoiceChildStage } from './NeedChoiceChildStage';
 import { RealWorldGuideChildStage } from './RealWorldGuideChildStage';
+import { SessionReviewForm } from './SessionReviewForm';
 import { TurnTakingChildStage } from './TurnTakingChildStage';
+import { VisualSequenceChildStage } from './VisualSequenceChildStage';
 
 export interface ActivitySessionProps {
   activity: ActivityDefinition;
@@ -57,6 +62,10 @@ export interface ActivitySessionProps {
   source: ActivitySource;
   mode?: AppMode;
   taskId?: string;
+  goalId?: string;
+  goalVersion?: number;
+  difficultyLabel?: string;
+  usualSupportCondition?: string;
   initialSnapshot?: InProgressSessionSnapshot;
   externalQuickCommand?: { type: 'rest' | 'stop'; nonce: number } | null;
   onSnapshotChange?: (snapshot: InProgressSessionSnapshot) => void;
@@ -90,6 +99,10 @@ export function ActivitySession({
   source,
   mode = 'parent',
   taskId,
+  goalId,
+  goalVersion,
+  difficultyLabel,
+  usualSupportCondition,
   initialSnapshot,
   externalQuickCommand,
   onSnapshotChange,
@@ -103,6 +116,8 @@ export function ActivitySession({
   const isMatchPair = activity.kind === 'match-pair';
   const isRealWorldGuide = activity.kind === 'real-world-guide';
   const isTurnTaking = activity.kind === 'turn-taking';
+  const isNeedChoice = activity.kind === 'need-choice';
+  const isVisualSequence = activity.kind === 'visual-sequence';
   const turn = activity.turnInstructions;
   const isGreeting = activity.id === 'comm-greet-wave';
   const ballAction = activity.ballAction ?? 'lăn';
@@ -151,6 +166,10 @@ export function ActivitySession({
   const [childOutcomeStatus, setChildOutcomeStatus] = useState<'finished' | 'stopped-early'>(
     'finished'
   );
+  const [showMeasurementCapture, setShowMeasurementCapture] = useState(false);
+  const [draftMeasurement, setDraftMeasurement] = useState<SessionMeasurement | null>(null);
+  const [measurementInputError, setMeasurementInputError] = useState(false);
+  const [measurementSaveError, setMeasurementSaveError] = useState('');
 
   // Match-pair specific state
   const [targetOptionId, setTargetOptionId] = useState<string>(
@@ -160,6 +179,12 @@ export function ActivitySession({
   const [isMatched, setIsMatched] = useState(initialSnapshot?.isMatched ?? false);
   const [retryCount, setRetryCount] = useState(initialSnapshot?.retryCount ?? 0);
   const [lastWrongOptionId, setLastWrongOptionId] = useState<string | null>(null);
+  const [arrangedStepIds, setArrangedStepIds] = useState<string[]>(
+    initialSnapshot?.arrangedStepIds ?? []
+  );
+  const sequenceSteps = activity.sequenceSteps ?? [];
+  const screenSequenceCompleted =
+    sequenceSteps.length > 0 && arrangedStepIds.length >= sequenceSteps.length;
 
   useEffect(() => {
     if (!onSnapshotChange) {
@@ -185,6 +210,8 @@ export function ActivitySession({
       isMatched,
       retryCount,
       ballOutcome,
+      arrangedStepIds,
+      screenSequenceCompleted,
       note,
     });
   }, [
@@ -208,6 +235,8 @@ export function ActivitySession({
     isMatched,
     retryCount,
     ballOutcome,
+    arrangedStepIds,
+    screenSequenceCompleted,
     note,
   ]);
 
@@ -275,6 +304,7 @@ export function ActivitySession({
 
   function summarizeObservation(): string {
     if (turn) return formatTurnTakingSummary(supportLevel, note, activity.title, turn.action);
+    if (isNeedChoice) return formatNeedChoiceSummary(selectedOption, supportLevel, activity.title);
     if (isFineMotor)
       return formatMotorFineSummary(stepSupportLevels.peel!, stepSupportLevels.place!);
     if (stepSummaries) return formatStepSequenceSummary(activity.title, stepSummaries);
@@ -496,6 +526,8 @@ export function ActivitySession({
         groupId: activity.groupId,
         groupTitle: group?.title ?? 'Kỹ năng tại nhà',
         taskId,
+        goalId: goalId ?? activity.goalId,
+        goalVersion: goalVersion ?? activity.goalVersion,
         source,
         supportLevel: outcomeStatus === 'stopped-early' ? 'not-done' : effectiveSupportLevel,
         finishedAt: new Date().toISOString(),
@@ -507,6 +539,8 @@ export function ActivitySession({
         retryCount: isMatchPair ? retryCount : undefined,
         stepSupportLevels: hasSubSteps ? stepSupportLevels : undefined,
         ballOutcome: activity.supportsBallOutcome ? ballOutcome : undefined,
+        arrangedStepIds: isVisualSequence ? arrangedStepIds : undefined,
+        screenSequenceCompleted: isVisualSequence ? screenSequenceCompleted : undefined,
         note: note.trim() ? note.trim() : undefined,
         ...observation,
       });
@@ -583,6 +617,11 @@ export function ActivitySession({
   }, [externalQuickCommand, phase]);
 
   const handleSave = () => {
+    if (showMeasurementCapture && measurementInputError) {
+      setMeasurementSaveError('Vui lòng nhập số nguyên không âm hợp lệ cho các ô đo lường.');
+      return;
+    }
+    setMeasurementSaveError('');
     const confirmedAt = new Date().toISOString();
     const log: ActivitySessionLog = {
       id: sessionId,
@@ -593,6 +632,10 @@ export function ActivitySession({
       groupTitle: group?.title ?? 'Kỹ năng tại nhà',
       source,
       taskId,
+      goalId: goalId ?? activity.goalId,
+      goalVersion: goalVersion ?? activity.goalVersion,
+      difficultyLabel,
+      usualSupportCondition,
       completedAt: finishedAt ?? confirmedAt,
       confirmedAt,
       supportLevel: effectiveSupportLevel,
@@ -605,7 +648,10 @@ export function ActivitySession({
       stepSummaries,
       ballOutcome: activity.supportsBallOutcome ? ballOutcome : undefined,
       parentGaveToy: parentConfirmed,
+      arrangedStepIds: isVisualSequence ? arrangedStepIds : undefined,
+      screenSequenceCompleted: isVisualSequence ? screenSequenceCompleted : undefined,
       note: !isTurnTaking && note.trim() ? note.trim() : undefined,
+      measurement: showMeasurementCapture && draftMeasurement ? draftMeasurement : undefined,
     };
     onSaveLog(log);
     setIsSaved(true);
@@ -695,7 +741,14 @@ export function ActivitySession({
           image: step.image,
           alt: step.alt,
         }))
-      : activity.options;
+      : isVisualSequence
+        ? sequenceSteps.map((step) => ({
+            id: step.id,
+            label: step.title,
+            image: step.image,
+            alt: step.alt,
+          }))
+        : activity.options;
 
     return (
       <section aria-label="Chuẩn bị hoạt động cùng con" className="activity-session">
@@ -955,6 +1008,34 @@ export function ActivitySession({
             onSwitchTurn={handleSwitchTurn}
             onFinishToParent={handleCompleteChildStage}
           />
+        ) : isNeedChoice ? (
+          <NeedChoiceChildStage
+            childMode={isChildOnlyMode}
+            prompt={activity.childPrompt}
+            options={activity.options}
+            selectedOptionId={selectedOptionId}
+            needResponses={activity.needResponses}
+            onSelectChoice={handleSelectChildChoice}
+            onFinish={handleCompleteChildStage}
+          />
+        ) : isVisualSequence ? (
+          <VisualSequenceChildStage
+            childMode={isChildOnlyMode}
+            prompt={activity.childPrompt}
+            steps={sequenceSteps}
+            arrangedStepIds={arrangedStepIds}
+            onToggleStepInOrder={(stepId) => {
+              setArrangedStepIds((prev) =>
+                prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId]
+              );
+              setIsSaved(false);
+            }}
+            onResetOrder={() => {
+              setArrangedStepIds([]);
+              setIsSaved(false);
+            }}
+            onFinish={handleCompleteChildStage}
+          />
         ) : isRealWorldGuide ? (
           <RealWorldGuideChildStage
             childMode={isChildOnlyMode}
@@ -1157,6 +1238,22 @@ export function ActivitySession({
           </div>
         ) : null}
 
+        {isVisualSequence ? (
+          <div className="activity-log-field">
+            <span className="activity-log-field__label">
+              Kết quả xếp hình trên màn hình (tập làm quen ban ngày)
+            </span>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+              {screenSequenceCompleted
+                ? `Con đã xếp đủ ${sequenceSteps.length}/${sequenceSteps.length} bước trên màn hình.`
+                : `Con mới xếp ${arrangedStepIds.length}/${sequenceSteps.length} bước trên màn hình.`}
+            </p>
+            <span className="activity-log-field__label" style={{ marginTop: '0.35rem' }}>
+              Thực hành ngoài đời buổi tối (bố mẹ xác nhận riêng từng bước)
+            </span>
+          </div>
+        ) : null}
+
         {activity.options.length > 0 && !isTurnTaking ? (
           <div className="activity-log-field">
             <span className="activity-log-field__label">
@@ -1164,7 +1261,9 @@ export function ActivitySession({
                 ? '1. Đôi tất đã ghép'
                 : isGreeting
                   ? '1. Cách chào đã chọn'
-                  : '1. Món con đã chọn'}
+                  : isNeedChoice
+                    ? '1. Nhu cầu con đã bày tỏ'
+                    : '1. Món con đã chọn'}
             </span>
             <div className="pill-group" role="group" aria-label="Chọn nội dung thực hành">
               {activity.options.map((opt) => {
@@ -1282,6 +1381,53 @@ export function ActivitySession({
             </div>
           </div>
         )}
+
+        <div className="activity-log-field">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setShowMeasurementCapture((prev) => !prev);
+              setMeasurementSaveError('');
+              setIsSaved(false);
+            }}
+          >
+            {showMeasurementCapture
+              ? 'Ẩn đo lường mục tiêu'
+              : 'Ghi đo lường kết quả mục tiêu (tùy chọn)'}
+          </Button>
+          {showMeasurementCapture ? (
+            <SessionReviewForm
+              mode={activity.measurementMode ?? (hasSubSteps ? 'steps' : 'counts')}
+              unitLabel={
+                activity.measurementUnit ??
+                ((activity.measurementMode ?? (hasSubSteps ? 'steps' : 'counts')) === 'steps'
+                  ? 'bước'
+                  : 'lượt')
+              }
+              initialSteps={(activity.subSteps ?? []).map((sub) => ({
+                id: sub.id,
+                label: sub.label,
+                status: 'unobserved' as const,
+              }))}
+              initialStoppedEarly={childOutcomeStatus === 'stopped-early'}
+              hideActions
+              onChange={(next, hasInvalid) => {
+                setDraftMeasurement(next);
+                setMeasurementInputError(hasInvalid);
+                if (!hasInvalid) {
+                  setMeasurementSaveError('');
+                }
+                setIsSaved(false);
+              }}
+              onSubmit={() => {}}
+            />
+          ) : null}
+          {measurementSaveError ? (
+            <p className="error-text" role="alert">
+              {measurementSaveError}
+            </p>
+          ) : null}
+        </div>
 
         <div className="activity-log-preview">
           <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>

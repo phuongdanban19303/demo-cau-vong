@@ -1,0 +1,64 @@
+import type {
+  ActivitySessionLog,
+  AppMode,
+  InProgressSessionSnapshot,
+  PendingActivitySession,
+} from '@/features/activities';
+import type { PriorityLevel, SelectedProblem } from '@/features/assessment';
+import type { NowNextPlan } from '@/features/now-next';
+import type { NeedRequest, QuickNeedCardId } from '@/features/quick-need';
+import type {
+  ActiveRewardGrant,
+  DrawingStroke,
+  RewardAppConfig,
+  RewardAppId,
+  RewardRedemptionRecord,
+  StarTransaction,
+} from '@/features/rewards';
+import type { RoadmapDuration, TimetableTask } from '@/features/roadmap';
+import type {
+  AssessmentSnapshot,
+  BehaviorObservation,
+  ChildProfile,
+  GoalSelection,
+  OnboardingState,
+} from '@/types/care';
+
+export type ParentTab = 'today' | 'materials' | 'schedule' | 'progress';
+
+export interface FamilyState {
+  schemaVersion: 4;
+  activeMode: AppMode | null;
+  parentTab: ParentTab;
+  onboardingState: OnboardingState;
+  childProfile: ChildProfile;
+  assessmentHistory: AssessmentSnapshot[];
+  selectedGoals: GoalSelection[];
+  behaviorObservations: BehaviorObservation[];
+  selectedProblems: SelectedProblem[];
+  viewedMaterialIds: string[];
+  duration: RoadmapDuration;
+  roadmapStartDate: string;
+  tasks: TimetableTask[];
+  stars: number;
+  activityLogs: ActivitySessionLog[];
+  pendingSessions: PendingActivitySession[];
+  pausedChildSession: InProgressSessionSnapshot | null;
+  remindersMuted: boolean;
+  needRequests: NeedRequest[];
+  rewardConfigs: Record<RewardAppId, RewardAppConfig>;
+  activeRewardGrants: Partial<Record<RewardAppId, ActiveRewardGrant>>;
+  freeDrawing?: { dataUrl?: string; strokes: DrawingStroke[] };
+  rewardRedemptions: RewardRedemptionRecord[];
+  starTransactions: StarTransaction[];
+  quickNeedPriorityIds: QuickNeedCardId[];
+  quickNeedSoundEnabled: boolean;
+  nowNextPlan: NowNextPlan;
+}
+
+export type LegacyDemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
+export interface LegacySelectedProblemShape {
+  id: SelectedProblem['id'];
+  priority: PriorityLevel;
+}

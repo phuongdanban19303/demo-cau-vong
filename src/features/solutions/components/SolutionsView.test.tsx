@@ -117,4 +117,24 @@ describe('SolutionsView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
     expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play');
   });
+
+  it('explains why materials are recommended, marks reference-only guides, and lets parents browse additional catalog items', () => {
+    render(
+      <SolutionsView
+        selectedProblemIds={['feeding-gi']}
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onStartActivity={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.getAllByText(/Vì sao gợi ý:/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Tài liệu tham khảo/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem thêm học liệu khác/i }));
+    expect(screen.getByText(/Tìm chiếc tất giống nhau/i)).toBeInTheDocument();
+  });
 });

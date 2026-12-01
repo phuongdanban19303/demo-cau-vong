@@ -1,4 +1,6 @@
-export type ProblemId = 'communication' | 'repetitive' | 'sensory' | 'feeding-gi' | 'emotion-sleep';
+import type { ProblemId } from '@/types/care';
+
+export type { ProblemId };
 
 export type PriorityLevel = 'mild' | 'moderate' | 'high';
 

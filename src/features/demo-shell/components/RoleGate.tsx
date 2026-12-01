@@ -1,11 +1,14 @@
+import { Sparkles } from 'lucide-react';
 import { CARD_ILLUSTRATIONS } from '@/assets/illustrations';
 import type { AppMode } from '@/features/activities';
+import { Badge, Button, Card } from '@/components/ui';
 
 export interface RoleGateProps {
   onSelectMode: (mode: AppMode) => void;
+  onOpenFeedingDemo?: () => void;
 }
 
-export function RoleGate({ onSelectMode }: RoleGateProps) {
+export function RoleGate({ onSelectMode, onOpenFeedingDemo }: RoleGateProps) {
   return (
     <section aria-label="Chọn chế độ sử dụng" className="role-gate">
       <div className="role-gate__header">
@@ -46,6 +49,30 @@ export function RoleGate({ onSelectMode }: RoleGateProps) {
           </span>
         </button>
       </div>
+
+      {onOpenFeedingDemo ? (
+        <Card className="feeding-showcase-cta">
+          <div className="feeding-entry-row">
+            <div className="feeding-entry-copy">
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}
+              >
+                <Badge tone="success">Luồng mẫu • 5 Bước</Badge>
+                <strong style={{ fontSize: '0.98rem' }}>
+                  Can thiệp Kén ăn &amp; Theo dõi 3 Cấp
+                </strong>
+              </div>
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                Học liệu khoa học → Bài test Pass → Lộ trình bữa ăn → Biểu đồ tiến triển.
+              </p>
+            </div>
+            <Button onClick={onOpenFeedingDemo} className="feeding-entry-btn">
+              <Sparkles size={15} aria-hidden="true" />
+              Mở Luồng Demo Kén ăn (5 bước)
+            </Button>
+          </div>
+        </Card>
+      ) : null}
     </section>
   );
 }

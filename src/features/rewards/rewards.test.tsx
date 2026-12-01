@@ -463,6 +463,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
       JSON.stringify({
         activeMode: 'child',
         stars: 5,
+        selectedProblems: [{ id: 'communication', priority: 'moderate' }],
         rewardConfigs: {
           ...DEFAULT_REWARD_CONFIGS,
           drawing: { ...DEFAULT_REWARD_CONFIGS.drawing, nextActivity: 'pick-activity' },
@@ -477,7 +478,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     expect(screen.getByRole('heading', { name: 'Con muốn chơi nhóm nào?' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Dành cho bố mẹ' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mở' }));
-    fireEvent.click(screen.getByRole('button', { name: /Quản lý giờ giải trí/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
     expect(screen.getByText('Đã kết thúc sớm')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Khóa bằng sao Vẽ tranh'));
     fireEvent.click(screen.getByLabelText('Lưu cấu hình Vẽ tranh'));
@@ -607,6 +608,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
       JSON.stringify({
         activeMode: 'child',
         stars: 5,
+        selectedProblems: [{ id: 'communication', priority: 'moderate' }],
         rewardConfigs: {
           ...DEFAULT_REWARD_CONFIGS,
           music: {
@@ -759,5 +761,32 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     fireEvent.click(screen.getByRole('button', { name: /- Đổi sao/i }));
     expect(screen.queryByText('Giao dịch số 1')).not.toBeInTheDocument();
     expect(screen.getByText('Giao dịch số 2')).toBeInTheDocument();
+  });
+
+  it('prevents concurrent reward redemptions from spending below zero under the shared lock', async () => {
+    const key = 'app-cau-vong-demo-state-v3';
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        schemaVersion: 4,
+        stars: 3,
+        rewardConfigs: DEFAULT_REWARD_CONFIGS,
+        activeRewardGrants: {},
+        rewardRedemptions: [],
+        starTransactions: [],
+      })
+    );
+
+    const [first, second] = await Promise.all([
+      redeemRewardAtomically(key, 'drawing'),
+      redeemRewardAtomically(key, 'music'),
+    ]);
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(false);
+    expect(second.reason).toBe('insufficient-stars');
+    const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+    expect(saved.stars).toBe(0);
+    expect(saved.rewardRedemptions).toHaveLength(1);
   });
 });

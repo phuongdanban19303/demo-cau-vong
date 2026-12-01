@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowLeft, HeartHandshake, Lock, Play, Sparkles, Shapes } from 'lucide-react';
+import { ArrowLeft, Lock, Play, Shapes, Sparkles } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card, PlayfulSticker } from '@/components/ui';
 import { getActivityById, SKILL_GROUPS } from '../data/activities.data';
@@ -25,6 +25,7 @@ export interface ChildHomeViewProps {
   todaySlotSchedule?: ChildTodaySlotItem[];
   isFallbackSuggestions: boolean;
   pausedSession: InProgressSessionSnapshot | null;
+  recommendedActivityIds?: string[];
   stars?: number;
   nowNextSection?: ReactNode;
   kidGamesSection?: ReactNode;
@@ -41,6 +42,7 @@ export function ChildHomeView({
   todaySlotSchedule = [],
   isFallbackSuggestions,
   pausedSession,
+  recommendedActivityIds,
   stars = 0,
   nowNextSection,
   kidGamesSection,
@@ -51,29 +53,30 @@ export function ChildHomeView({
 }: ChildHomeViewProps) {
   const [showExplorer, setShowExplorer] = useState(initiallyExplore);
   const [expandedGroupId, setExpandedGroupId] = useState<SkillGroupId | null>(null);
-  const [interactiveGroupId, setInteractiveGroupId] = useState<SkillGroupId>('comm-language');
 
   const pausedActivity = pausedSession ? getActivityById(pausedSession.activityId) : undefined;
   const visibleCards = todayActivities.slice(0, 3);
-  const activeInteractiveGroup =
-    SKILL_GROUPS.find((g) => g.id === interactiveGroupId) ?? SKILL_GROUPS[0]!;
-  const interactiveActivities = (
-    activeInteractiveGroup.activityIds ??
-    (activeInteractiveGroup.primaryActivityId ? [activeInteractiveGroup.primaryActivityId] : [])
-  )
-    .map((id) => getActivityById(id))
-    .filter((item): item is ActivityDefinition => Boolean(item));
+
+  const allowedIdsSet =
+    recommendedActivityIds !== undefined
+      ? new Set([...recommendedActivityIds, ...todayActivities.map((item) => item.activity.id)])
+      : null;
+
+  const getGroupActivities = (groupId: SkillGroupId) => {
+    const group = SKILL_GROUPS.find((g) => g.id === groupId);
+    if (!group) return [];
+    const baseIds = group.activityIds ?? (group.primaryActivityId ? [group.primaryActivityId] : []);
+    return baseIds
+      .filter((id) => (allowedIdsSet ? allowedIdsSet.has(id) : true))
+      .map((id) => getActivityById(id))
+      .filter((item): item is ActivityDefinition => Boolean(item));
+  };
+
+  const visibleGroups = SKILL_GROUPS.filter((g) => getGroupActivities(g.id).length > 0);
   const expandedGroup = expandedGroupId
-    ? SKILL_GROUPS.find((g) => g.id === expandedGroupId)
+    ? visibleGroups.find((g) => g.id === expandedGroupId)
     : undefined;
-  const expandedActivities = expandedGroup
-    ? (
-        expandedGroup.activityIds ??
-        (expandedGroup.primaryActivityId ? [expandedGroup.primaryActivityId] : [])
-      )
-        .map((id) => getActivityById(id))
-        .filter((item): item is ActivityDefinition => Boolean(item))
-    : [];
+  const expandedActivities = expandedGroup ? getGroupActivities(expandedGroup.id) : [];
 
   return (
     <section aria-label="Góc của con" className="child-home">
@@ -146,7 +149,16 @@ export function ChildHomeView({
             </Button>
           </div>
 
-          {expandedGroup && expandedActivities.length > 1 ? (
+          {visibleGroups.length === 0 ? (
+            <Card>
+              <p
+                style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', textAlign: 'center' }}
+              >
+                Chưa có bài tương tác phù hợp trong danh sách hiện tại. Bố mẹ có thể chọn thêm mục
+                tiêu hoặc lên lịch cho con.
+              </p>
+            </Card>
+          ) : expandedGroup && expandedActivities.length > 1 ? (
             <>
               <h2 className="child-home__prompt">{expandedGroup.childTitle}</h2>
               <div className="child-cards-grid">
@@ -172,13 +184,8 @@ export function ChildHomeView({
             <>
               <h2 className="child-home__prompt">Con muốn chơi nhóm nào?</h2>
               <div className="child-groups-grid">
-                {SKILL_GROUPS.map((group) => {
-                  const groupActivities = (
-                    group.activityIds ?? (group.primaryActivityId ? [group.primaryActivityId] : [])
-                  )
-                    .map((id) => getActivityById(id))
-                    .filter((item): item is ActivityDefinition => Boolean(item));
-
+                {visibleGroups.map((group) => {
+                  const groupActivities = getGroupActivities(group.id);
                   return (
                     <button
                       key={group.id}
@@ -211,32 +218,43 @@ export function ChildHomeView({
 
           <div className="child-home__hero">
             <h2 className="child-home__prompt">Hôm nay con muốn chơi gì?</h2>
-            {isFallbackSuggestions ? (
+            {isFallbackSuggestions && visibleCards.length > 0 ? (
               <p className="child-home__hint">
                 <Sparkles size={15} aria-hidden="true" />
-                Gợi ý trò chơi sẵn sàng cho con
+                Bài phù hợp sẵn sàng cho con
               </p>
             ) : null}
           </div>
 
-          <div className="child-cards-grid">
-            {visibleCards.map(({ activity, taskId }) => (
-              <button
-                key={`${activity.id}-${taskId ?? 'suggested'}`}
-                type="button"
-                aria-label={`Chơi ngay: ${activity.childTitle}`}
-                className="child-activity-card"
-                onClick={() => onStartActivity(activity.id, taskId)}
+          {visibleCards.length === 0 ? (
+            <Card>
+              <p
+                style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', textAlign: 'center' }}
               >
-                <img
-                  src={activity.childImage}
-                  alt={activity.childTitle}
-                  className="child-activity-card__img"
-                />
-                <span className="child-activity-card__title">{activity.childTitle}</span>
-              </button>
-            ))}
-          </div>
+                Chưa có bài phù hợp được chọn cho hôm nay. Con có thể bấm Chọn trò khác hoặc chơi
+                trò tự chơi bên dưới nhé!
+              </p>
+            </Card>
+          ) : (
+            <div className="child-cards-grid">
+              {visibleCards.map(({ activity, taskId }) => (
+                <button
+                  key={`${activity.id}-${taskId ?? 'suggested'}`}
+                  type="button"
+                  aria-label={`Chơi ngay: ${activity.childTitle}`}
+                  className="child-activity-card"
+                  onClick={() => onStartActivity(activity.id, taskId)}
+                >
+                  <img
+                    src={activity.childImage}
+                    alt={activity.childTitle}
+                    className="child-activity-card__img"
+                  />
+                  <span className="child-activity-card__title">{activity.childTitle}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.35rem' }}>
             <Button
@@ -297,71 +315,6 @@ export function ChildHomeView({
               </div>
             </section>
           ) : null}
-
-          <section aria-label="Chơi tương tác cùng bố mẹ" className="child-interactive-section">
-            <div className="kid-games-header">
-              <div
-                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}
-              >
-                <HeartHandshake size={20} color="#0284c7" aria-hidden="true" />
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Chơi tương tác cùng bố mẹ</h3>
-                <Badge tone="info">Bố mẹ ghi nhận để cộng +1 sao</Badge>
-              </div>
-              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                Chơi 1-1 cùng bố mẹ bằng đồ vật thật. Xong lượt chơi sẽ gửi sang Góc bố mẹ ghi nhận!
-              </p>
-            </div>
-
-            <div className="pill-group" role="group" aria-label="Chọn nhóm tương tác cùng bố mẹ">
-              {SKILL_GROUPS.map((group) => {
-                const count = (
-                  group.activityIds ?? (group.primaryActivityId ? [group.primaryActivityId] : [])
-                ).length;
-                const active = group.id === activeInteractiveGroup.id;
-                return (
-                  <button
-                    key={group.id}
-                    type="button"
-                    aria-pressed={active}
-                    className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                    onClick={() => setInteractiveGroupId(group.id)}
-                  >
-                    {group.childTitle} ({count})
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="child-cards-grid">
-              {interactiveActivities.map((act) => (
-                <button
-                  key={act.id}
-                  type="button"
-                  aria-label={`Chơi tương tác: ${act.childTitle}`}
-                  className={`child-activity-card ${activeInteractiveGroup.toneClass}`}
-                  onClick={() => onStartActivity(act.id)}
-                >
-                  <img
-                    src={act.childImage}
-                    alt={act.childTitle}
-                    className="child-activity-card__img"
-                  />
-                  <span className="child-activity-card__title">{act.childTitle}</span>
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      color: 'var(--text-secondary)',
-                      fontWeight: 700,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {act.title}
-                  </span>
-                  <Badge tone="info">{act.badgeLabel ?? 'Tương tác'} · +1 sao</Badge>
-                </button>
-              ))}
-            </div>
-          </section>
 
           {kidGamesSection}
 

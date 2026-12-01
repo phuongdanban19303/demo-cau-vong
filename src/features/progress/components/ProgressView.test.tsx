@@ -291,4 +291,91 @@ describe('ProgressView', () => {
       screen.getByRole('button', { name: /T6.*1 buổi ghi nhận.*0 lượt chơi đúng/ })
     ).toBeInTheDocument();
   });
+
+  it('renders goal outcome summaries with temporary baseline, session detail inspection, separate behavior observations, and log editing', () => {
+    const onAddBehaviorObservation = vi.fn();
+    const onUpdateActivityLog = vi.fn();
+    const measuredLog: ActivitySessionLog = {
+      id: 'log-measured-1',
+      activityId: 'comm-need-choice',
+      activityTitle: 'Nói hoặc chạm thẻ khi muốn chọn',
+      groupId: 'comm-language',
+      groupTitle: 'Giao tiếp và ngôn ngữ',
+      source: 'roadmap',
+      goalId: 'goal-comm-request',
+      goalVersion: 1,
+      completedAt: new Date(2026, 10, 27, 9, 30).toISOString(),
+      confirmedAt: new Date(2026, 10, 27, 10, 0).toISOString(),
+      supportLevel: 'independent',
+      summaryText: 'Chọn nhu cầu nước uống — Tự làm',
+      measurement: {
+        mode: 'counts',
+        unitLabel: 'lượt',
+        independent: 2,
+        supported: 1,
+        notYet: 1,
+        unobservedCount: 1,
+        source: 'parent-confirmed',
+      },
+    };
+
+    render(
+      <ProgressView
+        stars={3}
+        completedTasksCount={1}
+        totalTasksCount={2}
+        tasks={[{ ...task, completed: true }]}
+        activityLogs={[measuredLog]}
+        behaviorObservations={[
+          {
+            id: 'obs-1',
+            problemId: 'sensory',
+            status: 'observed-absent',
+            observedAt: new Date(2026, 10, 27, 14).toISOString(),
+            dateKey: '2026-11-27',
+            observationScope: 'Trong giờ ăn trưa',
+            contextNote: 'Không bịt tai khi nghe tiếng bát đĩa',
+          },
+        ]}
+        onAddBehaviorObservation={onAddBehaviorObservation}
+        onUpdateActivityLog={onUpdateActivityLog}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+
+    const goalRegion = screen.getByRole('region', { name: 'Kết quả theo mục tiêu kỹ năng' });
+    expect(goalRegion).toHaveTextContent('Mốc ban đầu tạm thời (buổi 1: 50%)');
+    expect(goalRegion).toHaveTextContent('Tự làm gộp: 50% (2/4 lượt)');
+    expect(goalRegion).toHaveTextContent('Chưa quan sát: 1 lượt (không đưa vào mẫu số)');
+
+    fireEvent.click(within(goalRegion).getByRole('button', { name: /Buổi 1: 50% \(2\/4\)/i }));
+    expect(goalRegion).toHaveTextContent('Nguồn ghi nhận: Phụ huynh xác nhận');
+    expect(goalRegion).toHaveTextContent('Ngày thực hành:');
+    expect(goalRegion).toHaveTextContent('Ngày xác nhận:');
+
+    const obsRegion = screen.getByRole('region', { name: 'Quan sát hành vi và sinh hoạt' });
+    expect(obsRegion).toHaveTextContent('Đã ghi 1 ngày');
+    expect(obsRegion).toHaveTextContent('Quan sát không xuất hiện: 1 ngày');
+
+    fireEvent.click(within(obsRegion).getByRole('button', { name: /Ghi nhận quan sát mới/i }));
+    fireEvent.change(screen.getByLabelText(/Thời điểm & phạm vi quan sát/i), {
+      target: { value: 'Buổi chiều ở nhà' },
+    });
+    fireEvent.change(screen.getByLabelText(/Điều quan sát được/i), {
+      target: { value: 'Con kéo tay mẹ ra cửa' },
+    });
+    fireEvent.click(within(obsRegion).getByRole('button', { name: /Lưu quan sát/i }));
+    expect(onAddBehaviorObservation).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Sửa ghi nhận/i }));
+    fireEvent.change(screen.getByLabelText('Con tự làm'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu kết quả đo/i }));
+    expect(onUpdateActivityLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'log-measured-1',
+        measurement: expect.objectContaining({ independent: 3, supported: 1, notYet: 1 }),
+      })
+    );
+  });
 });
