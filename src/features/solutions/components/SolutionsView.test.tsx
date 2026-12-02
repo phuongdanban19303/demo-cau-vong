@@ -137,4 +137,34 @@ describe('SolutionsView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Xem thêm học liệu khác/i }));
     expect(screen.getByText(/Tìm chiếc tất giống nhau/i)).toBeInTheDocument();
   });
+
+  it('caps initial list to 5 cards when all 5 groups (13 materials) are active and expands/collapses on demand without duplicate Step 1 badges', () => {
+    render(
+      <SolutionsView
+        selectedProblemIds={[
+          'communication',
+          'repetitive',
+          'sensory',
+          'feeding-gi',
+          'emotion-sleep',
+        ]}
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onStartActivity={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Đang hiển thị học liệu theo Bước 1 \(5 nhóm\)/i)).toBeInTheDocument();
+    // Filter buttons show each group once with count, no duplicate static Step 1 badges
+    expect(screen.getAllByText(/Giao tiếp & Xã hội/i)).toHaveLength(4); // 1 filter pill + 3 communication cards in first 5
+
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: /Xem thêm 8 học liệu/i }));
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(13);
+
+    fireEvent.click(screen.getByRole('button', { name: /Thu gọn bớt/i }));
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(5);
+  });
 });

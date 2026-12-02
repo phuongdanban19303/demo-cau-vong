@@ -465,6 +465,7 @@ export function FeedingStep4Roadmap({
 
       <Modal
         isOpen={Boolean(evaluatingTask)}
+        variant="sheet"
         title={
           evaluatingTask
             ? `Đánh giá sau bữa ăn: ${evaluatingTask.title}`

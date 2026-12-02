@@ -26,7 +26,10 @@ function enterParentModeFromGate() {
 }
 
 describe('App Demo Flow', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
 
   beforeEach(() => {
     localStorage.clear();
@@ -317,11 +320,16 @@ describe('App Demo Flow', () => {
 
       // Parent configures Vẽ tranh = 3 stars / 1 min, Nghe nhạc = unlocked (Mở tự do), and tops up 5 demo stars via Cài đặt
       fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
+      expect(screen.queryByLabelText(/Số phút mỗi lượt Vẽ tranh/i)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+
+      fireEvent.click(screen.getByRole('tab', { name: /Vẽ tranh/i }));
       fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
         target: { value: '1' },
       });
       fireEvent.click(screen.getByRole('button', { name: /Lưu cấu hình Vẽ tranh/i }));
 
+      fireEvent.click(screen.getByRole('tab', { name: /Nghe nhạc/i }));
       fireEvent.click(screen.getByRole('checkbox', { name: /Khóa bằng sao Nghe nhạc/i }));
       fireEvent.click(screen.getByRole('button', { name: /Lưu cấu hình Nghe nhạc/i }));
 
@@ -432,6 +440,8 @@ describe('App Demo Flow', () => {
       const { unmount } = render(<App />);
 
       fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Vẽ tranh/i }));
       fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
         target: { value: '1' },
       });
@@ -778,5 +788,75 @@ describe('App Demo Flow', () => {
     // Return to main app -> star wallet incremented from 0 to 1!
     fireEvent.click(screen.getByRole('button', { name: /Về Góc bố mẹ/i }));
     expect(screen.getByText('1 sao')).toBeInTheDocument();
+  });
+
+  it('keeps synchronous input value during rapid Vietnamese IME typing even when async storage lock is pending', async () => {
+    const resolvers: Array<() => void> = [];
+    vi.stubGlobal(
+      'navigator',
+      Object.create(navigator, {
+        locks: {
+          value: {
+            request: (_name: string, action: () => unknown) =>
+              new Promise<unknown>((resolve) => {
+                resolvers.push(() => resolve(action()));
+              }),
+          },
+        },
+      })
+    );
+
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'parent',
+        onboardingState: { step: 'profile', completed: false },
+      })
+    );
+
+    render(<App />);
+    const nameInput = screen.getByLabelText(/Tên gọi của con/i) as HTMLInputElement;
+
+    // Simulate rapid Unikey sequence: Be -> Backspace (B) -> é (Bé) before async lock settles
+    fireEvent.change(nameInput, { target: { value: 'Be' } });
+    expect(nameInput.value).toBe('Be');
+
+    fireEvent.change(nameInput, { target: { value: 'B' } });
+    expect(nameInput.value).toBe('B');
+
+    fireEvent.change(nameInput, { target: { value: 'Bé Bi' } });
+    expect(nameInput.value).toBe('Bé Bi');
+
+    // Flush queued async locks in order; stale earlier writes must NOT overwrite "Bé Bi"
+    await act(async () => {
+      while (resolvers.length > 0) {
+        const next = resolvers.shift()!;
+        next();
+        await Promise.resolve();
+      }
+    });
+
+    expect(nameInput.value).toBe('Bé Bi');
+    const saved = JSON.parse(localStorage.getItem('app-cau-vong-demo-state-v3')!) as {
+      onboardingState: { profileDraft: { name: string } };
+    };
+    expect(saved.onboardingState.profileDraft.name).toBe('Bé Bi');
+  });
+
+  it('keeps Now → Next builder collapsed behind a modal button inside Lịch tập', () => {
+    seedReturningParent();
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    expect(
+      screen.queryByRole('button', { name: /Mẫu: Xem tivi → Đi tắm/i })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Chuyển việc Bây giờ → Tiếp theo/i }));
+    const dialog = screen.getByRole('dialog', { name: /Chuyển hoạt động: Bây giờ → Tiếp theo/i });
+    expect(
+      within(dialog).getByRole('button', { name: /Mẫu: Xem tivi → Đi tắm/i })
+    ).toBeInTheDocument();
   });
 });

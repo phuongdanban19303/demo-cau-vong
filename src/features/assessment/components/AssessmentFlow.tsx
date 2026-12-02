@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ShieldAlert, UserRound } from 'lucide-react';
-import { Badge, Button, Card } from '@/components/ui';
+import { Badge, Button, Card, ImeInput } from '@/components/ui';
 import type {
   AssessmentAnswerValue,
   AssessmentSnapshot,
@@ -231,12 +231,12 @@ export function AssessmentFlow({
 
           <label className="activity-log-field">
             <span className="activity-log-field__label">Tên gọi của con</span>
-            <input
+            <ImeInput
               type="text"
               className="activity-note-input"
               placeholder="Ví dụ: Bé Bông, Bi..."
               value={profileDraft.name}
-              onChange={(e) => updateProfile({ name: e.target.value })}
+              onValueChange={(nextName) => updateProfile({ name: nextName })}
             />
           </label>
 
@@ -282,12 +282,12 @@ export function AssessmentFlow({
 
           <label className="activity-log-field">
             <span className="activity-log-field__label">Người đồng hành chính</span>
-            <input
+            <ImeInput
               type="text"
               className="activity-note-input"
               placeholder="Ví dụ: Mẹ, Bố, Bố mẹ"
               value={profileDraft.companionName}
-              onChange={(e) => updateProfile({ companionName: e.target.value })}
+              onValueChange={(nextCompanion) => updateProfile({ companionName: nextCompanion })}
             />
           </label>
 

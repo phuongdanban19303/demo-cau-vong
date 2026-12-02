@@ -28,4 +28,32 @@ describe('Task 7 — BehaviorObservationForm', () => {
       })
     );
   });
+
+  it('supports embedded modal mode without duplicate card heading and saves count & duration minutes', () => {
+    const onSave = vi.fn();
+    render(<BehaviorObservationForm embedded onSave={onSave} onCancel={vi.fn()} />);
+
+    expect(
+      screen.queryByRole('heading', { name: /Ghi nhận dấu hiệu & bối cảnh/i })
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Thời điểm & phạm vi quan sát/i), {
+      target: { value: 'Buổi sáng khi ăn' },
+    });
+    fireEvent.change(screen.getByLabelText(/Điều quan sát được/i), {
+      target: { value: 'Nhăn mặt khi chạm thìa lạnh' },
+    });
+    fireEvent.change(screen.getByLabelText(/Số lần/i), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/Số phút/i), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu quan sát/i }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        observationScope: 'Buổi sáng khi ăn',
+        contextNote: 'Nhăn mặt khi chạm thìa lạnh',
+        count: 2,
+        durationMinutes: 3,
+      })
+    );
+  });
 });

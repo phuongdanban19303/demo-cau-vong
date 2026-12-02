@@ -5,3 +5,4 @@ export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { Modal, type ModalProps } from './Modal';
 export { CategoryIcon, type CategoryIconName, type CategoryIconProps } from './CategoryIcon';
 export { PlayfulSticker, type StickerName, type PlayfulStickerProps } from './PlayfulSticker';
+export { ImeInput, type ImeInputProps } from './ImeInput';

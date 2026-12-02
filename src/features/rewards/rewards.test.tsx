@@ -90,7 +90,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     expect(screen.getByRole('button', { name: 'Phát nhạc' })).toBeInTheDocument();
   });
 
-  it('shows simulation notice, validates positive integers, displays summary beside Save, and supports demo top-up', () => {
+  it('renders compact 1-button summary initially, opens entertainment selector on click, validates positive integers, displays summary beside Save, and supports demo top-up', () => {
     const onSaveConfig = vi.fn();
     const onTopUpDemoStars = vi.fn();
 
@@ -106,7 +106,20 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
       />
     );
 
+    // Compact summary card only — no inline forms or top-up button until clicked
+    expect(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Số phút mỗi lượt Vẽ tranh/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Nạp 5 sao demo/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+
     expect(screen.getByText(/Mô phỏng khóa ứng dụng trên thiết bị/i)).toBeInTheDocument();
+    expect(screen.getByRole('tablist', { name: /Chọn hình thức giải trí/i })).toBeInTheDocument();
+    // Defaults to Xem hoạt hình tab; Vẽ tranh form is hidden until selected
+    expect(screen.getByLabelText(/Số phút mỗi lượt Xem hoạt hình/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Số phút mỗi lượt Vẽ tranh/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Vẽ tranh/i }));
     expect(
       screen.getByText(/Mỗi lần mở Vẽ tranh, con dùng 3 sao và được chơi 5 phút/i)
     ).toBeInTheDocument();
@@ -235,10 +248,13 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+
     expect(screen.getAllByText(/Báo trước khi hết giờ/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/5 phút, 1 phút/i)).toBeInTheDocument();
 
-    // Change Vẽ tranh duration to 1 minute -> milestones update to 30 giây, 10 giây
+    // Select Vẽ tranh and change duration to 1 minute -> milestones update to 30 giây, 10 giây
+    fireEvent.click(screen.getByRole('tab', { name: /Vẽ tranh/i }));
     fireEvent.change(screen.getByLabelText(/Số phút mỗi lượt Vẽ tranh/i), {
       target: { value: '1' },
     });
@@ -479,9 +495,15 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dành cho bố mẹ' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mở' }));
     fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Xem lịch sử đổi giờ & ví sao/i }));
     expect(screen.getByText('Đã kết thúc sớm')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Vẽ tranh/i }));
     fireEvent.click(screen.getByLabelText('Khóa bằng sao Vẽ tranh'));
     fireEvent.click(screen.getByLabelText('Lưu cấu hình Vẽ tranh'));
+    fireEvent.click(screen.getByRole('button', { name: /Quay lại cài đặt/i }));
+    expect(screen.getByText('Thông tin ban đầu của bé')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Đóng$/i }));
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
     expect(screen.getByLabelText('Bảng vẽ của con')).toBeInTheDocument();
@@ -531,6 +553,8 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
         onTopUpDemoStars={vi.fn()}
       />
     );
+    fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Vẽ tranh/i }));
     fireEvent.click(screen.getByRole('button', { name: /Nghe thử giọng nhắc Vẽ tranh/i }));
     expect(speakMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -747,6 +771,9 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
         onTopUpDemoStars={vi.fn()}
       />
     );
+
+    fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Xem lịch sử đổi giờ & ví sao/i }));
 
     expect(screen.getByText('7 lượt')).toBeInTheDocument();
     expect(screen.getByText('7 giao dịch')).toBeInTheDocument();

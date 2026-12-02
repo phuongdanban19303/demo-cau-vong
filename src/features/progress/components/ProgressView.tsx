@@ -531,6 +531,7 @@ export function ProgressView({
 
       <Modal
         isOpen={Boolean(editingLog)}
+        variant="sheet"
         onClose={() => setEditingLog(null)}
         title={editingLog ? `Sửa ghi nhận: ${editingLog.activityTitle}` : 'Sửa ghi nhận'}
       >

@@ -132,4 +132,27 @@ describe('Task 5 — AssessmentFlow & onboarding draft', () => {
     ).toHaveLength(1);
     expect(payload.goalDefinitions).toHaveLength(2);
   });
+
+  it('preserves Vietnamese IME composition without committing intermediate keystrokes until compositionEnd', () => {
+    const onUpdateOnboarding = vi.fn();
+    render(
+      <AssessmentFlow
+        onboardingState={createDefaultOnboardingState()}
+        onUpdateOnboarding={onUpdateOnboarding}
+        onComplete={vi.fn()}
+      />
+    );
+
+    const nameInput = screen.getByLabelText(/Tên gọi của con/i) as HTMLInputElement;
+    fireEvent.compositionStart(nameInput);
+    fireEvent.change(nameInput, { target: { value: 'Bee' } });
+    expect(nameInput.value).toBe('Bee');
+    expect(onUpdateOnboarding).not.toHaveBeenCalled();
+
+    fireEvent.change(nameInput, { target: { value: 'Bé' } });
+    fireEvent.compositionEnd(nameInput, { currentTarget: { value: 'Bé' } });
+    expect(nameInput.value).toBe('Bé');
+    expect(onUpdateOnboarding).toHaveBeenCalledTimes(1);
+    expect(onUpdateOnboarding.mock.calls[0]![0].profileDraft.name).toBe('Bé');
+  });
 });
