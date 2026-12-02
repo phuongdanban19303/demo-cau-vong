@@ -1,6 +1,6 @@
 # Plan: Luồng Demo Can thiệp Kén ăn & Đánh giá Hiệu quả 3 Cấp cho Phụ huynh Lần đầu
 
-- **Trạng thái**: Draft (Chờ duyệt trước khi `/build`)
+- **Trạng thái**: Implemented
 - **Ngày lập**: 2026-12-02
 - **User Stories liên quan**: [feeding-demo-flow.md](../06-User-Stories/feeding-demo-flow.md) (`US-01` → `US-08`)
 - **Spec liên quan**: [feeding-demo-flow.md](../02-Specs/feeding-demo-flow.md) (`AC-1` → `AC-7`)

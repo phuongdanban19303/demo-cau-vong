@@ -1,6 +1,6 @@
 # Spec: Luồng Demo Can thiệp Kén ăn & Đánh giá Hiệu quả 3 Cấp cho Phụ huynh Lần đầu
 
-- **Trạng thái**: Approved
+- **Trạng thái**: Implemented
 - **Ngày tạo**: 2026-12-01
 - **User Stories liên quan**: [feeding-demo-flow.md](../06-User-Stories/feeding-demo-flow.md) (`US-01` → `US-08`)
 - **Tài liệu nguồn**: `docs/nghiên cứu.docx` (Mục 1: _Kén ăn cực độ & Mối liên hệ với táo bón_)
@@ -104,19 +104,19 @@ Xây dựng một **luồng demo khép kín, trực quan và dễ hiểu cho ph�
 
 ## 3. Tiêu chí nghiệm thu (Acceptance Criteria / TDD Cases)
 
-- [ ] **AC-1 (Nhận diện vấn đề & Giải thích dễ hiểu)**:
+- [x] **AC-1 (Nhận diện vấn đề & Giải thích dễ hiểu)**:
   - **Given** phụ huynh lần đầu mở Bước 1, **When** bấm nút chọn nhanh ví dụ _“Bé chỉ ăn cơm/mì, kén rau”_ hoặc tự tick biểu hiện kén ăn, **Then** các biểu hiện được chọn nổi bật, hiển thị giải thích nguyên nhân giác quan dễ hiểu kèm lưu ý y khoa; nếu chưa chọn biểu hiện nào mà bấm Tiếp tục thì hiện nhắc nhở tiếng Việt và không chuyển bước.
-- [ ] **AC-2 (Học liệu & Video hướng dẫn theo nghiên cứu)**:
+- [x] **AC-2 (Học liệu & Video hướng dẫn theo nghiên cứu)**:
   - **Given** phụ huynh chuyển sang Bước 2, **When** xem danh sách học liệu, **Then** thấy đủ 3 bài học gắn phương pháp từ `nghiên cứu.docx` (_SOS 6 nấc_, _Food Chaining_, _90-90-90 & Thang Bristol_); **When** mở chi tiết 1 bài, **Then** thấy video mô phỏng có Phát/Tạm dừng + các mốc chương, hướng dẫn từng bước, Nên làm/Cần tránh, thẻ hình trực quan, và trạng thái bài học cập nhật thành _Đã xem_.
-- [ ] **AC-3 (Bài test & Quy tắc Pass mở khóa Lộ trình)**:
+- [x] **AC-3 (Bài test & Quy tắc Pass mở khóa Lộ trình)**:
   - **Given** phụ huynh ở Bước 3 chưa Pass bài kiểm tra, **When** kiểm tra điều hướng sang Bước 4, **Then** Bước 4 bị khóa và hiển thị hướng dẫn hoàn thành bài test ≥ 4/5 câu đúng; **When** nộp bài với `< 4/5` câu đúng, **Then** hiển thị giải thích cho các câu sai, cho phép làm lại ngay và Bước 4 vẫn khóa; **When** nộp bài đạt `≥ 4/5` câu đúng, **Then** hiển thị trạng thái **Pass** và mở khóa Bước 4 (và có nút tắt Demo nhanh riêng biệt hoạt động khi bấm).
-- [ ] **AC-4 (Lập/Chỉnh sửa Lộ trình & Tự thêm lịch cá nhân)**:
+- [x] **AC-4 (Lập/Chỉnh sửa Lộ trình & Tự thêm lịch cá nhân)**:
   - **Given** phụ huynh đã mở khóa Bước 4, **When** chọn gói lộ trình mẫu (`1 tuần` / `1 tháng` / `2 tháng`), **Then** bảng lịch theo buổi ăn (`Sáng` / `Trưa` / `Tối`) cập nhật đúng phương pháp đã học; **When** chỉnh sửa tên món/ngày/buổi hoặc xóa một hoạt động hoặc tự thêm hoạt động cá nhân mới, **Then** lịch cập nhật ngay và lưu bền vững vào `localStorage`.
-- [ ] **AC-5 (Form Đánh giá 3 Cấp cuối hoạt động hằng ngày)**:
+- [x] **AC-5 (Form Đánh giá 3 Cấp cuối hoạt động hằng ngày)**:
   - **Given** phụ huynh bấm **“Hoàn thành”** một hoạt động trên lộ trình, **When** form đánh giá hiện ra, **Then** thấy đủ 3 lựa chọn **Con chưa ăn**, **Con đã ăn**, **Con thích ăn** và ô ghi chú tùy chọn; **When** chọn **Con chưa ăn** rồi lưu, **Then** hoạt động được đánh dấu đã ghi nhận theo ngày, lưu bản ghi `not-eaten`, và số sao vẫn tăng **+1 sao** (không trừ sao).
-- [ ] **AC-6 (Tổng hợp Ngày / Tuần / Tháng / Năm & Phân tích Tổng quan)**:
+- [x] **AC-6 (Tổng hợp Ngày / Tuần / Tháng / Năm & Phân tích Tổng quan)**:
   - **Given** đã có các bản ghi đánh giá 3 cấp qua nhiều ngày, **When** phụ huynh mở Bước 5 và chuyển qua lại giữa **Theo Ngày**, **Theo Tuần**, **Theo Tháng**, **Theo Năm**, **Then** các chỉ số tác động (% duy trì, % Đã ăn + Thích ăn, % Thích ăn, số lượt tiếp xúc) và biểu đồ phân bố 3 cấp cập nhật khớp chính xác theo kỳ; **When** chuỗi đánh giá cải thiện từ `Con chưa ăn` sang `Con đã ăn` / `Con thích ăn`, **Then** khối phân tích tổng quan kết luận **“Cải thiện rõ rệt”** kèm thống kê phương pháp hiệu quả; ngược lại khi đa số là `Con chưa ăn` sau nhiều lượt, kết luận **“Chưa cải thiện rõ”** kèm gợi ý điều chỉnh phù hợp.
-- [ ] **AC-7 (Khả năng chịu lỗi & Lưu trữ bền vững)**:
+- [x] **AC-7 (Khả năng chịu lỗi & Lưu trữ bền vững)**:
   - **Given** dữ liệu trong `localStorage` bị xóa hoặc sai định dạng JSON, **When** tải lại ứng dụng, **Then** ứng dụng khôi phục về trạng thái mặc định an toàn mà không bị lỗi màn hình trắng.
 
 ---

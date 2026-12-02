@@ -1,6 +1,6 @@
 # User Stories: Luồng Demo Can thiệp Kén ăn & Đánh giá Hiệu quả 3 Cấp cho Phụ huynh Lần đầu
 
-- **Trạng thái**: Approved
+- **Trạng thái**: Implemented
 - **Ngày tạo**: 2026-12-01
 - **Spec liên quan**: [feeding-demo-flow.md](../02-Specs/feeding-demo-flow.md)
 - **Tài liệu nguồn**: `docs/nghiên cứu.docx` (Mục 1: _Kén ăn cực độ & Mối liên hệ với táo bón_)
