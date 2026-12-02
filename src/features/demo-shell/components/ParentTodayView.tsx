@@ -9,7 +9,6 @@ import {
   Play,
   RotateCcw,
   Smile,
-  Sparkles,
 } from 'lucide-react';
 import {
   getActivityById,
@@ -44,7 +43,6 @@ export interface ParentTodayViewProps {
   onOpenSchedule: () => void;
   onOpenMaterials: () => void;
   onOpenObservation?: () => void;
-  onOpenFeedingDemo?: () => void;
   onSwitchToChild: () => void;
 }
 
@@ -65,7 +63,6 @@ export function ParentTodayView({
   onOpenSchedule,
   onOpenMaterials,
   onOpenObservation,
-  onOpenFeedingDemo,
   onSwitchToChild,
 }: ParentTodayViewProps) {
   const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
@@ -79,30 +76,6 @@ export function ParentTodayView({
 
   return (
     <div className="mobile-stack" aria-label="Tổng quan hôm nay">
-      {onOpenFeedingDemo ? (
-        <Card className="feeding-showcase-cta">
-          <div className="feeding-entry-row">
-            <div className="feeding-entry-copy">
-              <div
-                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}
-              >
-                <Badge tone="success">Luồng mẫu • 5 Bước</Badge>
-                <strong style={{ fontSize: '0.96rem' }}>
-                  Can thiệp Kén ăn &amp; Đánh giá 3 Cấp
-                </strong>
-              </div>
-              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                SOS 6 nấc • Food Chaining • Theo dõi Ngày/Tuần/Tháng/Năm.
-              </p>
-            </div>
-            <Button onClick={onOpenFeedingDemo} className="feeding-entry-btn">
-              <Sparkles size={15} aria-hidden="true" />
-              Mở Luồng Demo Kén ăn (5 bước)
-            </Button>
-          </div>
-        </Card>
-      ) : null}
-
       <NeedRequestsSection
         requests={needRequests}
         onSupport={onSupportNeed}
