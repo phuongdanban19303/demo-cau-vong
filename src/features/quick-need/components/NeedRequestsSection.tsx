@@ -7,7 +7,7 @@ import { QuickNeedIllustration } from './QuickNeedIllustration';
 export interface NeedRequestsSectionProps {
   requests: NeedRequest[];
   onSupport: (id: string, result: string) => void;
-  onOpenAbc: (request: NeedRequest) => void;
+  onOpenAbc?: (request: NeedRequest) => void;
   onDraftResult: (id: string, result: string) => void;
 }
 
@@ -79,10 +79,12 @@ function PendingRequestCard({
             <CheckCircle2 size={15} aria-hidden="true" />
             Đã hỗ trợ con
           </Button>
-          <Button variant="secondary" onClick={() => onOpenAbc(request)}>
-            <NotebookPen size={15} aria-hidden="true" />
-            Mở nhật ký ABC
-          </Button>
+          {onOpenAbc ? (
+            <Button variant="secondary" onClick={() => onOpenAbc(request)}>
+              <NotebookPen size={15} aria-hidden="true" />
+              Mở nhật ký ABC
+            </Button>
+          ) : null}
         </div>
       </div>
     </article>
@@ -94,7 +96,7 @@ function SupportedRequestRow({
   onOpenAbc,
 }: {
   request: NeedRequest;
-  onOpenAbc: (request: NeedRequest) => void;
+  onOpenAbc?: (request: NeedRequest) => void;
 }) {
   const card = QUICK_NEED_CARDS.find((item) => item.id === request.cardId);
   return (
@@ -123,10 +125,12 @@ function SupportedRequestRow({
         </div>
       </div>
 
-      <Button variant="secondary" onClick={() => onOpenAbc(request)}>
-        <NotebookPen size={14} aria-hidden="true" />
-        Mở nhật ký ABC
-      </Button>
+      {onOpenAbc ? (
+        <Button variant="secondary" onClick={() => onOpenAbc(request)}>
+          <NotebookPen size={14} aria-hidden="true" />
+          Mở nhật ký ABC
+        </Button>
+      ) : null}
     </article>
   );
 }
@@ -187,7 +191,9 @@ export function NeedRequestsSection({
           <details className="need-requests-history">
             <summary className="need-requests-history__summary">
               <span>Đã hỗ trợ ({supported.length})</span>
-              <span className="need-requests-history__hint">Bấm để xem hoặc mở nhật ký ABC</span>
+              <span className="need-requests-history__hint">
+                {onOpenAbc ? 'Bấm để xem hoặc mở nhật ký ABC' : 'Bấm để xem lịch sử hỗ trợ'}
+              </span>
             </summary>
             <div className="need-requests-history-scroll">
               {supported.map((request) => (

@@ -1,38 +1,34 @@
 export { RoadmapView, type RoadmapViewProps } from './components/RoadmapView';
+export { SchedulePreview, type SchedulePreviewProps } from './components/SchedulePreview';
 export {
-  FeedingOutcomeModal,
-  type FeedingOutcomeModalProps,
-  type FeedingOutcomePayload,
-} from './components/FeedingOutcomeModal';
+  TaskEvaluationPanel,
+  TaskEvaluationSummary,
+  type TaskEvaluationPanelProps,
+  type TaskEvaluationSummaryProps,
+} from './components/TaskEvaluationPanel';
+export { findLatestTaskLog } from './services/taskEvaluation';
 export {
   adjustTasksForWeekPace,
+  applySchedulePreviewPreservingHistory,
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
   DURATION_WEEKS_COUNT,
-  FEEDING_METHOD_LABELS,
-  FEEDING_PLAN_PRESETS,
-  generateFeedingSample14Days,
-  generateFeedingTimetablePreset,
+  generatePersonalizedSchedule,
+  generateSevenDayPreviewSchedule,
   generateTimetable,
   getRoadmapStartDate,
   getRoadmapWeek,
   getTodayDayIndex,
   MELTDOWN_SOS_STEPS,
   moveTaskInList,
-  resolveTaskCalendarDate,
   sanitizeLegacyTimetableTasks,
   TIME_SLOTS,
   WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
   type DailyFixedRoutine,
-  type FeedingPlanPreset,
 } from './data/roadmaps.data';
 export type {
   ChildResponse,
-  DailyOutcomeRating,
-  DailyOutcomeRecord,
-  FeedingMethodId,
-  FeedingPlanPresetId,
   RoadmapDuration,
   TimeSlot,
   TimetableTask,

@@ -217,51 +217,425 @@ describe('RoadmapView', () => {
     expect(onDeleteTask).toHaveBeenCalledWith(firstTask.id);
   });
 
-  it('opens 3-level feeding outcome modal when completing a feeding task and supports custom feeding task creation', () => {
-    const onRecordFeedingOutcome = vi.fn();
-    const onAddCustomTask = vi.fn();
-    const feedingTasks = generateTimetable(['feeding-gi'], '1w');
+  it('supports mobile day-strip and slot-list view without relying on 7-column table or drag-and-drop', () => {
+    const onStartActivity = vi.fn();
+    const tasks = generateTimetable(['communication'], '1w');
 
     render(
       <RoadmapView
-        selectedProblemIds={['feeding-gi']}
+        selectedProblemIds={['communication']}
         duration="1w"
-        tasks={feedingTasks}
+        tasks={tasks}
         stars={0}
         onChangeDuration={vi.fn()}
         onToggleTask={vi.fn()}
         onCompleteWeekSample={vi.fn()}
-        onRecordFeedingOutcome={onRecordFeedingOutcome}
-        onAddCustomTask={onAddCustomTask}
+        onStartActivity={onStartActivity}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
 
-    // Completing a feeding-gi task opens the 3-level outcome modal
-    fireEvent.click(screen.getAllByRole('button', { name: 'Hoàn thành' })[0]!);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Con thích ăn/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
+    expect(screen.getByRole('region', { name: /Lịch theo ngày/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('table', { name: /Thời khóa biểu đồng hành/i })
+    ).not.toBeInTheDocument();
+
+    // Select Thứ 4 (dayIndex 2) where comm-what-to-play sits in afternoon
+    fireEvent.click(screen.getByRole('button', { name: /^T4/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
+    expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play', expect.any(String));
+  });
+
+  it('supports inline evaluation (what child did + %) directly inside each scheduled task card', () => {
+    const onSaveTaskEvaluation = vi.fn();
+    const tasks = [
+      {
+        id: 'task-teacch-1',
+        problemId: 'communication' as const,
+        materialId: 'sol-comm-2',
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'morning' as const,
+        title: 'Dán lịch thẻ TEACCH',
+        goal: 'Nhận biết trình tự sáng',
+        durationMinutes: 10,
+        completed: false,
+      },
+      {
+        id: 'task-choice-2',
+        problemId: 'communication' as const,
+        materialId: 'sol-comm-1',
+        activityId: 'comm-what-to-play',
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'morning' as const,
+        title: 'Con muốn chơi gì?',
+        goal: 'Chọn 1 trong 2 đồ chơi',
+        durationMinutes: 10,
+        completed: true,
+      },
+    ];
+
+    const existingLogs = [
+      {
+        id: 'task-eval-task-choice-2',
+        activityId: 'comm-what-to-play',
+        activityTitle: 'Con muốn chơi gì?',
+        groupId: 'comm-language' as const,
+        groupTitle: 'Giao tiếp và ngôn ngữ',
+        source: 'roadmap' as const,
+        taskId: 'task-choice-2',
+        completedAt: '2026-12-01T08:30:00.000Z',
+        confirmedAt: '2026-12-01T08:31:00.000Z',
+        supportLevel: 'prompted' as const,
+        summaryText: 'Con tự chỉ đúng quả bóng 3/4 lượt',
+        note: 'Con tự chỉ đúng quả bóng 3/4 lượt',
+        measurement: {
+          mode: 'counts' as const,
+          unitLabel: 'lượt',
+          independent: 3,
+          supported: 1,
+          notYet: 0,
+          source: 'parent-confirmed' as const,
+        },
+      },
+    ];
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        currentWeek={1}
+        tasks={tasks}
+        activityLogs={existingLogs}
+        stars={1}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onSaveTaskEvaluation={onSaveTaskEvaluation}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
+
+    // Existing evaluated task shows what child did + % inline
+    expect(screen.getByText(/Tự làm: 75%/i)).toBeInTheDocument();
+    expect(screen.getByText(/Con tự chỉ đúng quả bóng 3\/4 lượt/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sửa đánh giá/i })).toBeInTheDocument();
+
+    // Unevaluated reference task opens evaluation in a bottom-sheet dialog
+    fireEvent.click(screen.getByRole('button', { name: /Đánh giá buổi tập/i }));
+    const evalDialog = screen.getByRole('dialog', { name: /Đánh giá buổi tập/i });
+    expect(evalDialog).toHaveClass('ui-modal-backdrop--sheet');
+    fireEvent.change(screen.getByLabelText(/Con đã làm được gì trong buổi này/i), {
+      target: { value: 'Con tự dán 2 thẻ đầu, thẻ cuối mẹ chỉ tay' },
+    });
+    fireEvent.change(screen.getByLabelText('Con tự làm'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Đạt có hỗ trợ'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Chưa đạt'), { target: { value: '1' } });
+
+    expect(screen.getByText(/Tự làm: 50% \(2\/4 lượt\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đạt gồm hỗ trợ: 75% \(3\/4 lượt\)/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Lưu đánh giá/i }));
 
-    expect(onRecordFeedingOutcome).toHaveBeenCalledWith(
+    expect(onSaveTaskEvaluation).toHaveBeenCalledWith(
       expect.objectContaining({
-        taskId: feedingTasks[0]!.id,
-        rating: 'liked',
+        taskId: 'task-teacch-1',
+        note: 'Con tự dán 2 thẻ đầu, thẻ cuối mẹ chỉ tay',
+        measurement: expect.objectContaining({
+          mode: 'counts',
+          independent: 2,
+          supported: 1,
+          notYet: 1,
+        }),
+      })
+    );
+  });
+
+  it('supports touch/pointer drag-and-drop via drag handle across slots and days', () => {
+    const onMoveTask = vi.fn();
+    const tasks = [
+      {
+        id: 'task-drag-1',
+        problemId: 'communication' as const,
+        materialId: 'sol-comm-1',
+        activityId: 'comm-what-to-play',
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'morning' as const,
+        title: 'Con muốn chơi gì?',
+        goal: 'Chọn 1 trong 2 đồ chơi',
+        durationMinutes: 10,
+        completed: false,
+      },
+    ];
+
+    const { container } = render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        currentWeek={1}
+        tasks={tasks}
+        stars={0}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onMoveTask={onMoveTask}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Bảng tuần$/i }));
+    const targetCell = container.querySelector(
+      'td[data-drop-day="2"][data-drop-slot="afternoon"]'
+    ) as HTMLElement;
+    expect(targetCell).toBeTruthy();
+
+    const originalElementsFromPoint = document.elementsFromPoint;
+    document.elementsFromPoint = vi.fn(() => [targetCell]);
+
+    try {
+      const handle = screen.getByRole('button', {
+        name: /Kéo thả để đổi lịch: Con muốn chơi gì\?/i,
+      });
+      fireEvent.pointerDown(handle, { clientX: 50, clientY: 50, pointerId: 1 });
+      fireEvent.pointerMove(window, { clientX: 200, clientY: 180, pointerId: 1 });
+      fireEvent.pointerUp(window, { clientX: 200, clientY: 180, pointerId: 1 });
+
+      expect(onMoveTask).toHaveBeenCalledWith('task-drag-1', 2, 'afternoon');
+    } finally {
+      document.elementsFromPoint = originalElementsFromPoint;
+    }
+  });
+
+  it('personalizes schedule header with child profile, preferred slots, priority goals, custom task creation, and per-task adaptation editing', () => {
+    const onAddCustomTask = vi.fn();
+    const onUpdateTask = vi.fn();
+    const onUpdateChildInterests = vi.fn();
+    const tasks = [
+      {
+        id: 'task-pers-1',
+        problemId: 'communication' as const,
+        materialId: 'sol-comm-1',
+        activityId: 'comm-what-to-play',
+        goalId: 'goal-comm-request',
+        isPriorityGoal: true,
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'evening' as const,
+        title: 'Con muốn chơi gì?',
+        goal: 'Chọn 1 trong 2 đồ chơi bằng chỉ tay hoặc chạm thẻ',
+        durationMinutes: 10,
+        completed: false,
+      },
+    ];
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        currentWeek={1}
+        tasks={tasks}
+        stars={2}
+        childProfile={{
+          name: 'Bé Na',
+          companionName: 'Mẹ',
+          preferredSlots: ['evening'],
+          favoriteNote: 'Xe buýt vàng, nho xanh',
+        }}
+        selectedGoals={[
+          {
+            goalId: 'goal-comm-request',
+            version: 1,
+            problemId: 'communication',
+            selectedAt: '2026-12-01',
+            sourceSnapshotId: 'snap-1',
+            sourceSymptoms: ['Chậm nói / nhại lời'],
+            usualSupportCondition: 'Gợi ý 2 thẻ hình quen thuộc',
+            difficultyLabel: 'Cơ bản',
+            isPriority: true,
+          },
+        ]}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onAddCustomTask={onAddCustomTask}
+        onUpdateTask={onUpdateTask}
+        onUpdateChildInterests={onUpdateChildInterests}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    // Personalized header shows child's name, companion, preferred slot; favorite note & goals are tucked behind Mục tiêu & sở thích toggle
+    expect(screen.getByRole('heading', { name: /Lịch tập riêng cho Bé Na/i })).toBeInTheDocument();
+    expect(screen.getByText(/Đồng hành cùng Mẹ/i)).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Xe buýt vàng, nho xanh')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Mục tiêu & sở thích/i }));
+    expect(screen.getByDisplayValue('Xe buýt vàng, nho xanh')).toBeInTheDocument();
+
+    // Daily routines strip stays compact by default and expands on click
+    expect(screen.queryByText(/Cất giày khi về nhà/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xem 3 nếp/i }));
+    expect(screen.getByText(/Cất giày khi về nhà/i)).toBeInTheDocument();
+
+    // Parent creates a custom personal task for Bé Na
+    fireEvent.click(screen.getByRole('button', { name: /\+ Tự tạo bài riêng cho bé/i }));
+    fireEvent.change(screen.getByLabelText(/Tên bài tập riêng của con/i), {
+      target: { value: 'Bé Na xin mở hộp nho xanh' },
+    });
+    fireEvent.change(screen.getByLabelText(/Mục tiêu cụ thể của buổi này/i), {
+      target: { value: 'Con nói hoặc chạm thẻ Mở giúp con' },
+    });
+    fireEvent.change(screen.getByLabelText(/Gợi ý \/ đồ vật quen dùng/i), {
+      target: { value: 'Dùng hộp nho xanh con thích' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Thêm bài riêng vào lịch/i }));
+
+    expect(onAddCustomTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Bé Na xin mở hộp nho xanh',
+        goal: 'Con nói hoặc chạm thẻ Mở giúp con',
+        personalNote: 'Dùng hộp nho xanh con thích',
+        isCustom: true,
       })
     );
 
-    // Add custom feeding task
-    fireEvent.click(screen.getByRole('button', { name: /Tự lên kế hoạch cá nhân/i }));
-    fireEvent.change(screen.getByLabelText(/Tên hoạt động hoặc món làm quen/i), {
-      target: { value: 'Thử 2 miếng bí đỏ hấp' },
+    // Parent customizes an existing scheduled task directly in Theo ngày
+    fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh cho bé/i }));
+    fireEvent.change(screen.getByLabelText(/Gợi ý riêng cho Bé Na/i), {
+      target: { value: 'Đưa xe buýt vàng và bóng xanh để con chọn' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Lưu hoạt động vào lịch/i }));
-    expect(onAddCustomTask).toHaveBeenCalledWith(
+    fireEvent.click(screen.getByRole('button', { name: /Lưu tùy chỉnh/i }));
+
+    expect(onUpdateTask).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Thử 2 miếng bí đỏ hấp',
-        problemId: 'feeding-gi',
+        id: 'task-pers-1',
+        personalNote: 'Đưa xe buýt vàng và bóng xanh để con chọn',
       })
     );
+  });
+
+  it('lets parent toggle preferred slots and regenerate a personalized suggested schedule while keeping manual edit/move', () => {
+    const onTogglePreferredSlot = vi.fn();
+    const onRegeneratePersonalizedSchedule = vi.fn();
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1w"
+        currentWeek={1}
+        tasks={[]}
+        stars={0}
+        childProfile={{
+          name: 'Bé Na',
+          companionName: 'Mẹ',
+          preferredSlots: ['evening'],
+          favoriteNote: 'Xe buýt vàng',
+        }}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onTogglePreferredSlot={onTogglePreferredSlot}
+        onRegeneratePersonalizedSchedule={onRegeneratePersonalizedSchedule}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Buổi Sáng$/i }));
+    expect(onTogglePreferredSlot).toHaveBeenCalledWith('morning');
+
+    fireEvent.click(screen.getByRole('button', { name: /Gợi ý lại lịch theo hồ sơ của bé/i }));
+    expect(onRegeneratePersonalizedSchedule).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets parent switch priority goals directly inside Lịch tập without redoing full assessment', () => {
+    const onChangeSelectedGoals = vi.fn();
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication', 'sensory']}
+        duration="1w"
+        currentWeek={1}
+        tasks={[]}
+        stars={1}
+        childProfile={{
+          name: 'Bé Na',
+          companionName: 'Mẹ',
+          preferredSlots: ['evening'],
+        }}
+        selectedGoals={[
+          {
+            goalId: 'goal-comm-choice-aac',
+            version: 1,
+            problemId: 'communication',
+            selectedAt: '2026-12-01',
+            sourceSnapshotId: 'snap-1',
+            sourceSymptoms: [],
+            usualSupportCondition: 'Gợi ý 2 thẻ',
+            difficultyLabel: 'Cơ bản',
+            isPriority: true,
+          },
+          {
+            goalId: 'goal-rep-transition',
+            version: 1,
+            problemId: 'repetitive',
+            selectedAt: '2026-12-01',
+            sourceSnapshotId: 'snap-1',
+            sourceSymptoms: [],
+            usualSupportCondition: 'Báo trước 1 phút',
+            difficultyLabel: 'Cơ bản',
+            isPriority: true,
+          },
+          {
+            goalId: 'goal-sensory-rest',
+            version: 1,
+            problemId: 'sensory',
+            selectedAt: '2026-12-01',
+            sourceSnapshotId: 'snap-1',
+            sourceSymptoms: [],
+            usualSupportCondition: 'Chọn thẻ nghỉ',
+            difficultyLabel: 'Cơ bản',
+            isPriority: false,
+          },
+        ]}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onChangeSelectedGoals={onChangeSelectedGoals}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    // Quick promote asks which of the 2 current priority goals to replace!
+    fireEvent.click(screen.getByRole('button', { name: /Đổi mục tiêu ưu tiên/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Đưa lên ưu tiên/i })[0]!);
+
+    // Choose to replace Priority #1 -> keeps Priority #2 ('goal-rep-transition') as priority!
+    fireEvent.click(screen.getByRole('button', { name: /Thay cho Ưu tiên #1/i }));
+
+    expect(onChangeSelectedGoals).toHaveBeenCalledTimes(1);
+    const updatedGoals = onChangeSelectedGoals.mock.calls[0]![0];
+    expect(updatedGoals[0].isPriority).toBe(true);
+    expect(updatedGoals[1].goalId).toBe('goal-rep-transition');
+    expect(updatedGoals[1].isPriority).toBe(true);
+    expect(updatedGoals.filter((g: { isPriority: boolean }) => g.isPriority)).toHaveLength(2);
+    expect(
+      updatedGoals.some(
+        (g: { goalId: string; isPriority: boolean }) =>
+          g.goalId === 'goal-comm-choice-aac' && !g.isPriority
+      )
+    ).toBe(true);
   });
 });

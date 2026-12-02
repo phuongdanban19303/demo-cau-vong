@@ -1,14 +1,36 @@
+export {
+  AssessmentFlow,
+  type AssessmentCompletionPayload,
+  type AssessmentFlowProps,
+} from './components/AssessmentFlow';
+export {
+  AssessmentResultView,
+  type AssessmentResultViewProps,
+} from './components/AssessmentResultView';
 export { ProblemSelector, type ProblemSelectorProps } from './components/ProblemSelector';
 export {
-  DEMO_PRESETS,
-  FEEDING_SCIENCE_NOTE,
-  FEEDING_SYMPTOM_OPTIONS,
-  PROBLEM_DOMAINS,
-} from './data/problems.data';
+  ADULT_SUPPORT_OPTIONS,
+  COMMUNICATION_LEVEL_OPTIONS,
+  OBSERVATION_ANSWER_OPTIONS,
+  OBSERVATION_QUESTIONS,
+  VISUAL_SUPPORT_OPTIONS,
+  deriveAssessmentSummary,
+  isCapabilitiesStarted,
+  type ObservationQuestion,
+} from './data/assessmentQuestions.data';
+export { DEMO_PRESETS, PROBLEM_DOMAINS } from './data/problems.data';
+export {
+  GOAL_DEFINITIONS,
+  RECOMMENDATION_RULES,
+  REFERENCE_ONLY_MATERIAL_IDS,
+  getGoalDefinitionById,
+  getRecommendationsForAssessment,
+  getRecommendedActivityIds,
+  getRecommendedMaterialIds,
+  isReferenceOnlyMaterial,
+} from './data/recommendations.data';
 export type {
   DemoPreset,
-  FeedingScienceNote,
-  FeedingSymptomOption,
   PriorityLevel,
   ProblemDomain,
   ProblemId,

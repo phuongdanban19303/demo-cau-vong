@@ -1,5 +1,6 @@
 export { ActivitySession, type ActivitySessionProps } from './components/ActivitySession';
 export { ChildHomeView, type ChildHomeViewProps } from './components/ChildHomeView';
+export { SessionReviewForm, type SessionReviewFormProps } from './components/SessionReviewForm';
 export { SkillGroupsCatalog, type SkillGroupsCatalogProps } from './components/SkillGroupsCatalog';
 export {
   ACTIVITIES,
@@ -10,6 +11,7 @@ export {
   formatMatchPairSummary,
   formatMotorFineSummary,
   formatMotorGrossSummary,
+  formatNeedChoiceSummary,
   formatStepSequenceSummary,
   formatTurnTakingSummary,
   getActivityById,
@@ -22,6 +24,13 @@ export {
   SUPPORT_LEVEL_OPTIONS,
   TURN_OBSERVATION_SUGGESTIONS,
 } from './data/activities.data';
+export {
+  aggregateMeasurements,
+  calculateMeasurement,
+  isNonNegativeInteger,
+  validateSessionMeasurement,
+  type MeasurementValidationResult,
+} from './services/sessionMeasurement';
 export type {
   ActivityCardOption,
   ActivityDefinition,

@@ -75,35 +75,4 @@ describe('ProblemSelector', () => {
     fireEvent.click(screen.getByRole('button', { name: /Tiếp tục: Xem Học liệu/i }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
-
-  it('offers 1-tap feeding demo preset and displays sensory explanation when feeding-gi is selected', () => {
-    const onApplyPreset = vi.fn();
-
-    const { rerender } = render(
-      <ProblemSelector
-        selectedProblems={[]}
-        onToggleProblem={vi.fn()}
-        onChangePriority={vi.fn()}
-        onApplyPreset={onApplyPreset}
-        onNext={vi.fn()}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /Bé chỉ ăn cơm\/mì, kén rau/i }));
-    expect(onApplyPreset).toHaveBeenCalledWith(['feeding-gi']);
-
-    rerender(
-      <ProblemSelector
-        selectedProblems={[{ id: 'feeding-gi', priority: 'moderate' }]}
-        onToggleProblem={vi.fn()}
-        onChangePriority={vi.fn()}
-        onApplyPreset={onApplyPreset}
-        onNext={vi.fn()}
-      />
-    );
-
-    expect(screen.getByText(/Vì sao con lại kén ăn như vậy\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/70,4%/i)).toBeInTheDocument();
-    expect(screen.getByText(/Chỉ ăn món màu trắng\/be/i)).toBeInTheDocument();
-  });
 });

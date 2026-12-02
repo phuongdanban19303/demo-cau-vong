@@ -1,22 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  BarChart3,
-  BookOpen,
-  CalendarDays,
-  Check,
-  ClipboardCheck,
-  ClipboardList,
-  Eye,
-  Gamepad2,
-  HeartHandshake,
-  Lock,
-  MessageSquarePlus,
-  NotebookPen,
-  RotateCcw,
-  ShieldAlert,
-  Smile,
-  Sparkles,
-} from 'lucide-react';
+import { MessageSquarePlus, RotateCcw, ShieldAlert } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
   ACTIVITIES,
@@ -32,52 +15,44 @@ import {
   type PendingActivitySession,
 } from '@/features/activities';
 import {
-  ProblemSelector,
-  type PriorityLevel,
+  AssessmentFlow,
+  getGoalDefinitionById,
+  getRecommendedActivityIds,
+  type AssessmentCompletionPayload,
   type ProblemId,
-  type SelectedProblem,
 } from '@/features/assessment';
-import { ParentQuizView } from '@/features/parent-quiz';
 import { SolutionsView } from '@/features/solutions';
 import {
   adjustTasksForWeekPace,
+  applySchedulePreviewPreservingHistory,
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
-  FEEDING_METHOD_LABELS,
-  generateFeedingSample14Days,
-  generateFeedingTimetablePreset,
+  generatePersonalizedSchedule,
+  generateSevenDayPreviewSchedule,
   generateTimetable,
-  getRoadmapStartDate,
   getRoadmapWeek,
   getTodayDayIndex,
   moveTaskInList,
   RoadmapView,
-  sanitizeLegacyTimetableTasks,
+  SchedulePreview,
   TIME_SLOTS,
   type ChildResponse,
-  type DailyOutcomeRecord,
-  type FeedingMethodId,
-  type FeedingOutcomePayload,
-  type FeedingPlanPresetId,
   type RoadmapDuration,
   type TimeSlot,
   type TimetableTask,
 } from '@/features/roadmap';
-import { ActivityJournalView, ProgressView } from '@/features/progress';
+import { FeedingDemoFlow } from '@/features/feeding-demo';
+import { BehaviorObservationForm, ProgressView } from '@/features/progress';
+import type { BehaviorObservation } from '@/types/care';
 import {
   ChildRewardsSection,
-  DEFAULT_REWARD_CONFIGS,
   EntertainmentAppView,
-  normalizeRewardConfigs,
   ParentRewardsManager,
   redeemRewardAtomically,
   RewardGrantsReminder,
-  type ActiveRewardGrant,
   type DrawingStroke,
   type RewardAppConfig,
   type RewardAppId,
-  type RewardRedemptionRecord,
-  type StarTransaction,
 } from '@/features/rewards';
 import {
   getKidGameById,
@@ -88,89 +63,27 @@ import {
 } from '@/features/kid-games';
 import { SosSafeModal } from '@/features/safety-sos';
 import {
-  DEFAULT_QUICK_NEED_PRIORITY,
-  NeedRequestsSection,
-  normalizePriorityIds,
-  QUICK_NEED_CARDS,
   QuickNeedOverlay,
   QuickNeedPrintModal,
   QuickNeedSettingsCard,
   type NeedRequest,
   type QuickNeedCardId,
 } from '@/features/quick-need';
-import {
-  AbcAndVocalJournalSection,
-  countIncidentsOnDate,
-  deduplicateRecordSave,
-  reconcileNoIncidentDates,
-  toLocalDateKey,
-  type AbcIncidentRecord,
-  type ProfilePromotionDraft,
-  type VocalNoteRecord,
-} from '@/features/family-records';
-import {
-  createDefaultNowNextPlan,
-  NowNextChildCard,
-  NowNextParentManager,
-  NowNextReminder,
-  type NowNextPlan,
-} from '@/features/now-next';
-import {
-  createDefaultUnderstandingProfile,
-  getActiveSosCustomNote,
-  GrandparentProfileView,
-  removeUntouchedProfileExamples,
-  UnderstandingProfileEditor,
-  type UnderstandingProfile,
-} from '@/features/understanding-profile';
-import {
-  buildShowcaseScenarioSeed,
-  DemoShowcasePanel,
-  type DemoScenarioId,
-} from '@/features/demo-showcase';
+import { NowNextChildCard, NowNextParentManager, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
-import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
+import { Badge, Button, Card, ImeInput, Modal, PlayfulSticker } from '@/components/ui';
+import { ParentMobileShell } from './ParentMobileShell';
+import { ParentTodayView } from './ParentTodayView';
 import { RoleGate } from './RoleGate';
-import { withStorageLock } from '@/services/storageLock';
-
-type DemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-
-interface DemoFamilyDataBackup {
-  remindersMuted: boolean;
-  needRequests: NeedRequest[];
-  selectedProblems: SelectedProblem[];
-  feedingSymptoms: string[];
-  viewedMaterialIds: string[];
-  passedFeedingQuiz: boolean;
-  feedingOutcomes: DailyOutcomeRecord[];
-  duration: RoadmapDuration;
-  roadmapStartDate: string;
-  tasks: TimetableTask[];
-  stars: number;
-  activityLogs: ActivitySessionLog[];
-  pendingSessions: PendingActivitySession[];
-  pausedChildSession: InProgressSessionSnapshot | null;
-  rewardConfigs: Record<RewardAppId, RewardAppConfig>;
-  activeRewardGrants: Partial<Record<RewardAppId, ActiveRewardGrant>>;
-  freeDrawing?: { dataUrl?: string; strokes: DrawingStroke[] };
-  rewardRedemptions: RewardRedemptionRecord[];
-  starTransactions: StarTransaction[];
-  quickNeedPriorityIds: QuickNeedCardId[];
-  quickNeedSoundEnabled: boolean;
-  nowNextPlan: NowNextPlan;
-  abcIncidents: AbcIncidentRecord[];
-  vocalNotes: VocalNoteRecord[];
-  confirmedNoIncidentDates: string[];
-  understandingProfile: UnderstandingProfile;
-}
-
-interface DemoState extends DemoFamilyDataBackup {
-  activeMode: AppMode | null;
-  step: DemoStep;
-  activeShowcaseScenarioId: DemoScenarioId | null;
-  showcaseFamilyBackup?: DemoFamilyDataBackup;
-  isolatedShowcase?: boolean;
-}
+import { useFamilyState } from '../hooks/useFamilyState';
+import {
+  FAMILY_STATE_STORAGE_KEY,
+  confirmActivityLogInState,
+  createDefaultOnboardingState,
+  createInitialFamilyState,
+} from '../services/familyStateStorage';
+import type { OnboardingState } from '@/types/care';
+import type { ParentTab } from '../types/familyState.types';
 
 interface ActiveSessionState {
   activityId: string;
@@ -178,216 +91,24 @@ interface ActiveSessionState {
   source: ActivitySource;
   mode: AppMode;
   taskId?: string;
+  goalId?: string;
+  goalVersion?: number;
   initialSnapshot?: InProgressSessionSnapshot;
 }
 
-const STORAGE_KEY = 'app-cau-vong-demo-state-v3';
-
-function startExample(scenarioId: DemoScenarioId, backup: DemoFamilyDataBackup): DemoState {
-  return {
-    ...createInitialState(),
-    ...buildShowcaseScenarioSeed(scenarioId),
-    activeMode: 'parent',
-    activeShowcaseScenarioId: scenarioId,
-    showcaseFamilyBackup: backup,
-    isolatedShowcase: true,
-  };
-}
-
-function isValidFeedingOutcome(value: unknown): value is DailyOutcomeRecord {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-  const item = value as Partial<DailyOutcomeRecord>;
-  return (
-    typeof item.id === 'string' &&
-    typeof item.taskId === 'string' &&
-    typeof item.date === 'string' &&
-    typeof item.activityTitle === 'string' &&
-    typeof item.methodId === 'string' &&
-    typeof item.methodLabel === 'string' &&
-    (item.rating === 'not-eaten' || item.rating === 'eaten' || item.rating === 'liked') &&
-    typeof item.recordedAt === 'string'
-  );
-}
-
-function createInitialState(): DemoState {
-  const defaultProblems: SelectedProblem[] = [{ id: 'communication', priority: 'moderate' }];
-  return {
-    activeMode: null,
-    step: 1,
-    selectedProblems: defaultProblems,
-    feedingSymptoms: ['beige-diet', 'reject-veggies'],
-    viewedMaterialIds: [],
-    passedFeedingQuiz: false,
-    feedingOutcomes: [],
-    duration: '1m',
-    roadmapStartDate: getRoadmapStartDate(),
-    tasks: generateTimetable(['communication'], '1m'),
-    stars: 0,
-    activityLogs: [],
-    pendingSessions: [],
-    remindersMuted: false,
-    needRequests: [],
-    pausedChildSession: null,
-    rewardConfigs: DEFAULT_REWARD_CONFIGS,
-    activeRewardGrants: {},
-    rewardRedemptions: [],
-    starTransactions: [],
-    quickNeedPriorityIds: [...DEFAULT_QUICK_NEED_PRIORITY],
-    quickNeedSoundEnabled: false,
-    nowNextPlan: createDefaultNowNextPlan(),
-    abcIncidents: [],
-    vocalNotes: [],
-    confirmedNoIncidentDates: [],
-    understandingProfile: createDefaultUnderstandingProfile(),
-    activeShowcaseScenarioId: null,
-    showcaseFamilyBackup: undefined,
-  };
-}
-
-function loadSavedState(migrateWithAnchor?: string): DemoState {
-  const fallback = createInitialState();
-  let parsed: Partial<DemoState>;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return fallback;
-    }
-    parsed = JSON.parse(raw) as Partial<DemoState>;
-    if (!parsed || typeof parsed !== 'object') return fallback;
-  } catch {
-    return fallback;
-  }
-  // Earlier examples inherited the family's activity history, rewards and drawing.
-  if (parsed.activeShowcaseScenarioId && !parsed.isolatedShowcase && parsed.showcaseFamilyBackup) {
-    const oldExample = parsed;
-    parsed = {
-      ...startExample(parsed.activeShowcaseScenarioId, parsed.showcaseFamilyBackup),
-      activeMode: oldExample.activeMode,
-      step: oldExample.step,
-      quickNeedPriorityIds: oldExample.quickNeedPriorityIds,
-      nowNextPlan: oldExample.nowNextPlan,
-      abcIncidents: oldExample.abcIncidents,
-      vocalNotes: oldExample.vocalNotes,
-      confirmedNoIncidentDates: oldExample.confirmedNoIncidentDates,
-      understandingProfile: oldExample.understandingProfile,
-    };
-  }
-  const hasAnchor =
-    typeof parsed.roadmapStartDate === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(parsed.roadmapStartDate) &&
-    Number.isFinite(Date.parse(parsed.roadmapStartDate));
-  const roadmapStartDate = hasAnchor
-    ? parsed.roadmapStartDate!
-    : (migrateWithAnchor ?? fallback.roadmapStartDate);
-  if (!hasAnchor && migrateWithAnchor) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...parsed, roadmapStartDate }));
-  }
-  return {
-    activeMode:
-      parsed.activeMode === 'child' || parsed.activeMode === 'parent' ? parsed.activeMode : null,
-    step:
-      parsed.step === 1 ||
-      parsed.step === 2 ||
-      parsed.step === 3 ||
-      parsed.step === 4 ||
-      parsed.step === 5 ||
-      parsed.step === 6 ||
-      parsed.step === 7 ||
-      parsed.step === 8 ||
-      parsed.step === 9
-        ? parsed.step
-        : fallback.step,
-    selectedProblems: Array.isArray(parsed.selectedProblems)
-      ? parsed.selectedProblems
-      : fallback.selectedProblems,
-    feedingSymptoms: Array.isArray(parsed.feedingSymptoms)
-      ? parsed.feedingSymptoms.filter((item): item is string => typeof item === 'string')
-      : fallback.feedingSymptoms,
-    viewedMaterialIds: Array.isArray(parsed.viewedMaterialIds) ? parsed.viewedMaterialIds : [],
-    passedFeedingQuiz: parsed.passedFeedingQuiz === true,
-    feedingOutcomes: Array.isArray(parsed.feedingOutcomes)
-      ? parsed.feedingOutcomes.filter(isValidFeedingOutcome)
-      : [],
-    duration:
-      parsed.duration === '1w' || parsed.duration === '1m' || parsed.duration === '2m'
-        ? parsed.duration
-        : fallback.duration,
-    tasks: Array.isArray(parsed.tasks)
-      ? sanitizeLegacyTimetableTasks(parsed.tasks)
-      : fallback.tasks,
-    roadmapStartDate,
-    stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
-    activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
-    pendingSessions: Array.isArray(parsed.pendingSessions) ? parsed.pendingSessions : [],
-    remindersMuted: parsed.remindersMuted === true,
-    needRequests: Array.isArray(parsed.needRequests) ? parsed.needRequests : [],
-    pausedChildSession: parsed.pausedChildSession ?? null,
-    rewardConfigs: normalizeRewardConfigs(parsed.rewardConfigs),
-    activeRewardGrants: parsed.activeRewardGrants ?? {},
-    freeDrawing: parsed.freeDrawing,
-    rewardRedemptions: Array.isArray(parsed.rewardRedemptions) ? parsed.rewardRedemptions : [],
-    starTransactions: Array.isArray(parsed.starTransactions) ? parsed.starTransactions : [],
-    quickNeedPriorityIds: Array.isArray(parsed.quickNeedPriorityIds)
-      ? normalizePriorityIds(parsed.quickNeedPriorityIds)
-      : fallback.quickNeedPriorityIds,
-    quickNeedSoundEnabled:
-      typeof parsed.quickNeedSoundEnabled === 'boolean'
-        ? parsed.quickNeedSoundEnabled
-        : fallback.quickNeedSoundEnabled,
-    nowNextPlan:
-      parsed.nowNextPlan && typeof parsed.nowNextPlan === 'object'
-        ? { ...fallback.nowNextPlan, ...parsed.nowNextPlan }
-        : fallback.nowNextPlan,
-    abcIncidents: Array.isArray(parsed.abcIncidents) ? parsed.abcIncidents : [],
-    vocalNotes: Array.isArray(parsed.vocalNotes) ? parsed.vocalNotes : [],
-    confirmedNoIncidentDates: Array.isArray(parsed.confirmedNoIncidentDates)
-      ? parsed.confirmedNoIncidentDates
-      : [],
-    understandingProfile:
-      parsed.understandingProfile &&
-      typeof parsed.understandingProfile === 'object' &&
-      Array.isArray(parsed.understandingProfile.items)
-        ? parsed.activeShowcaseScenarioId
-          ? parsed.understandingProfile
-          : removeUntouchedProfileExamples(parsed.understandingProfile)
-        : fallback.understandingProfile,
-    activeShowcaseScenarioId: parsed.activeShowcaseScenarioId ?? null,
-    isolatedShowcase: parsed.isolatedShowcase,
-    showcaseFamilyBackup: parsed.showcaseFamilyBackup,
-  };
-}
-
-const MENU_TABS: Array<{ step: 1 | 2 | 3 | 4; label: string; icon: typeof ClipboardCheck }> = [
-  { step: 1, label: 'Đánh giá', icon: ClipboardCheck },
-  { step: 2, label: 'Học liệu', icon: BookOpen },
-  { step: 3, label: 'Lịch tập', icon: CalendarDays },
-  { step: 4, label: 'Tiến bộ', icon: BarChart3 },
-];
-
-const FALLBACK_CHILD_ACTIVITY_IDS = [
-  'comm-what-to-play',
-  'cog-match-socks',
-  'self-care-shoes',
-] as const;
+const STORAGE_KEY = FAMILY_STATE_STORAGE_KEY;
 
 export function DemoShell() {
-  const [state, displayState] = useState<DemoState>(loadSavedState);
-  const knownAnchor = useRef(state.roadmapStartDate);
-  const [storageFailed, setStorageFailed] = useState(false);
+  const { state, setState, refreshFromStorage, storageFailed, setStorageFailed } = useFamilyState();
   const [openChildExplorer, setOpenChildExplorer] = useState(false);
-  const setState = useCallback((update: DemoState | ((previous: DemoState) => DemoState)) => {
-    void withStorageLock(STORAGE_KEY, () => {
-      const latest = loadSavedState(knownAnchor.current);
-      const next = typeof update === 'function' ? update(latest) : update;
-      if (latest !== next) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        knownAnchor.current = next.roadmapStartDate;
-        displayState(next);
-      }
-    }).catch(() => setStorageFailed(true));
-  }, []);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsView, setSettingsView] = useState<'main' | 'rewards'>('main');
+  const [nowNextModalOpen, setNowNextModalOpen] = useState(false);
+  const [observationModalOpen, setObservationModalOpen] = useState(false);
+  const [feedingDemoOpen, setFeedingDemoOpen] = useState(false);
+  const [isReassessing, setIsReassessing] = useState(false);
+  const [reassessDraft, setReassessDraft] = useState<OnboardingState | null>(null);
+  const pendingPreviewTasksRef = useRef<TimetableTask[] | null>(null);
   const [activeSession, setActiveSession] = useState<ActiveSessionState | null>(null);
   const [activeRewardAppId, setActiveRewardAppId] = useState<RewardAppId | null>(null);
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
@@ -395,12 +116,6 @@ export function DemoShell() {
   const [sosOpen, setSosOpen] = useState(false);
   const [quickNeedOpen, setQuickNeedOpen] = useState(false);
   const [quickNeedPrintOpen, setQuickNeedPrintOpen] = useState(false);
-  const [showcaseOpen, setShowcaseOpen] = useState(false);
-  const [openAbcNonce, setOpenAbcNonce] = useState(0);
-  const [abcRequest, setAbcRequest] =
-    useState<
-      Pick<AbcIncidentRecord, 'id' | 'occurredAt' | 'context' | 'behavior' | 'adultResponse'>
-    >();
   const [kidGamePaused, setKidGamePaused] = useState(false);
   const [rewardPaused, setRewardPaused] = useState(false);
   const [activityQuickCommand, setActivityQuickCommand] = useState<{
@@ -425,27 +140,9 @@ export function DemoShell() {
     };
   }, [calendarDay]);
 
-  useEffect(() => {
-    const refresh = () => {
-      void withStorageLock(STORAGE_KEY, () => {
-        const latest = loadSavedState(knownAnchor.current);
-        knownAnchor.current = latest.roadmapStartDate;
-        displayState(latest);
-      }).catch(() => setStorageFailed(true));
-    };
-    const handleStorageSync = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY || event.key === null) refresh();
-    };
-    window.addEventListener('storage', handleStorageSync);
-    refresh();
-    return () => window.removeEventListener('storage', handleStorageSync);
-  }, []);
-
   const selectedProblemIds = state.selectedProblems.map((p) => p.id);
-  const hasFeedingFocus = selectedProblemIds.includes('feeding-gi');
-  const feedingQuizLocked = hasFeedingFocus && !state.passedFeedingQuiz;
   const activeTasks = state.tasks.filter(
-    (t) => selectedProblemIds.includes(t.problemId) || Boolean(t.activityId)
+    (t) => selectedProblemIds.includes(t.problemId) || Boolean(t.activityId) || Boolean(t.isCustom)
   );
   const completedTasksCount = activeTasks.filter((t) => t.completed).length;
 
@@ -465,9 +162,17 @@ export function DemoShell() {
     }
   }
 
+  const goalActivityIds = state.selectedGoals.flatMap(
+    (g) => getGoalDefinitionById(g.goalId)?.activityIds ?? []
+  );
+  const registryActivityIds = getRecommendedActivityIds(selectedProblemIds);
+  const recommendedActivityIds = Array.from(new Set([...goalActivityIds, ...registryActivityIds]));
+
   const isFallbackSuggestions = scheduledTodayActivities.length === 0;
   const childHomeActivities = isFallbackSuggestions
-    ? FALLBACK_CHILD_ACTIVITY_IDS.map((id) => getActivityById(id))
+    ? recommendedActivityIds
+        .slice(0, 3)
+        .map((id) => getActivityById(id))
         .filter((item): item is ActivityDefinition => Boolean(item))
         .map((activity) => ({ activity }))
     : scheduledTodayActivities.slice(0, 3);
@@ -520,12 +225,23 @@ export function DemoShell() {
     if (!activity) {
       return;
     }
+    const matchingTask = taskId ? state.tasks.find((t) => t.id === taskId) : undefined;
+    const goalId = matchingTask?.goalId ?? activity.goalId;
+    const goalVersion = matchingTask?.goalVersion ?? activity.goalVersion;
     const mode = modeOverride ?? state.activeMode ?? 'parent';
     const sessionId = `sess-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     latestSnapshotRef.current = null;
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
-    setActiveSession({ activityId, sessionId, source, mode, taskId });
+    setActiveSession({
+      activityId,
+      sessionId,
+      source,
+      mode,
+      taskId,
+      goalId,
+      goalVersion,
+    });
   };
 
   const handleResumePausedSession = () => {
@@ -545,7 +261,7 @@ export function DemoShell() {
       activityId: snapshot.activityId,
       sessionId: snapshot.sessionId,
       source: snapshot.source,
-      mode: 'child',
+      mode: snapshot.mode,
       taskId: snapshot.taskId,
       initialSnapshot: resumeSnapshot,
     });
@@ -589,6 +305,8 @@ export function DemoShell() {
       isMatched: Boolean(pending.selectedOptionId),
       retryCount: pending.retryCount ?? 0,
       ballOutcome: pending.ballOutcome ?? 'reached-basket',
+      arrangedStepIds: pending.arrangedStepIds,
+      screenSequenceCompleted: pending.screenSequenceCompleted,
       note: pending.note ?? '',
     };
     latestSnapshotRef.current = null;
@@ -621,13 +339,16 @@ export function DemoShell() {
     setState((prev) => ({
       ...prev,
       activeMode: 'parent',
-      step: 1,
+      parentTab: 'today',
       pausedChildSession: shouldPause ? snapshot : prev.pausedChildSession,
     }));
   };
 
   const handleSwitchToChildMode = () => {
     setOpenChildExplorer(false);
+    setSettingsOpen(false);
+    setSettingsView('main');
+    setNowNextModalOpen(false);
     setSosOpen(false);
     setQuickNeedOpen(false);
     setKidGamePaused(false);
@@ -641,49 +362,7 @@ export function DemoShell() {
 
   const handleSaveActivityLog = (log: ActivitySessionLog) => {
     latestSnapshotRef.current = null;
-    setState((prev) => {
-      const exists = prev.activityLogs.some((item) => item.id === log.id);
-      const nextLogs = exists
-        ? prev.activityLogs.map((item) => (item.id === log.id ? log : item))
-        : [...prev.activityLogs, log];
-
-      let earnedStar = !exists && log.supportLevel !== 'not-done' ? 1 : 0;
-      let nextTasks = prev.tasks;
-      if (log.taskId && log.supportLevel !== 'not-done') {
-        nextTasks = prev.tasks.map((task) => {
-          if (task.id === log.taskId && !task.completed) {
-            earnedStar = 1;
-            return { ...task, completed: true };
-          }
-          return task;
-        });
-      }
-
-      const nextTx =
-        earnedStar > 0
-          ? [
-              {
-                id: `tx-act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                kind: 'activity' as const,
-                delta: earnedStar,
-                label: `Ghi nhận tương tác cùng bố mẹ: ${log.activityTitle}`,
-                createdAt: new Date().toISOString(),
-              },
-              ...prev.starTransactions,
-            ]
-          : prev.starTransactions;
-
-      return {
-        ...prev,
-        activityLogs: nextLogs,
-        pendingSessions: prev.pendingSessions.filter((item) => item.id !== log.id),
-        pausedChildSession:
-          prev.pausedChildSession?.sessionId === log.id ? null : prev.pausedChildSession,
-        tasks: nextTasks,
-        stars: prev.stars + earnedStar,
-        starTransactions: nextTx,
-      };
-    });
+    setState((prev) => confirmActivityLogInState(prev, log));
   };
 
   const handleScheduleToday = (
@@ -706,7 +385,7 @@ export function DemoShell() {
       slot,
       title: activity.title,
       goal: activity.goal,
-      durationMinutes: 10,
+      durationMinutes: activity.recommendedMinutes ?? 10,
       completed: false,
     };
     setState((prev) => ({
@@ -752,10 +431,6 @@ export function DemoShell() {
       }
       return {
         ...task,
-        title: existing.title,
-        goal: existing.goal,
-        targetFood: existing.targetFood ?? task.targetFood,
-        methodId: existing.methodId ?? task.methodId,
         completed: existing.completed,
         dayIndex: existing.dayIndex,
         slot: existing.slot,
@@ -764,156 +439,9 @@ export function DemoShell() {
     });
 
     const customTasks = prevTasks.filter(
-      (task) =>
-        (Boolean(task.activityId) || task.id.startsWith('custom-')) && !generatedIds.has(task.id)
+      (task) => Boolean(task.activityId) && !generatedIds.has(task.id)
     );
     return [...mergedGenerated, ...customTasks];
-  };
-
-  const handleToggleFeedingSymptom = (symptomId: string) => {
-    setState((prev) => {
-      const exists = prev.feedingSymptoms.includes(symptomId);
-      return {
-        ...prev,
-        feedingSymptoms: exists
-          ? prev.feedingSymptoms.filter((id) => id !== symptomId)
-          : [...prev.feedingSymptoms, symptomId],
-      };
-    });
-  };
-
-  const handlePassFeedingQuiz = () => {
-    setState((prev) => ({ ...prev, passedFeedingQuiz: true }));
-  };
-
-  const handleQuickDemoUnlockQuiz = () => {
-    setState((prev) => ({ ...prev, passedFeedingQuiz: true }));
-  };
-
-  const handleRecordFeedingOutcome = (payload: FeedingOutcomePayload) => {
-    setState((prev) => {
-      const targetTask = prev.tasks.find((t) => t.id === payload.taskId);
-      const wasCompleted = Boolean(targetTask?.completed);
-      const earnedStar = targetTask && !wasCompleted ? 1 : 0;
-      const nextTasks = prev.tasks.map((task) =>
-        task.id === payload.taskId ? { ...task, completed: true } : task
-      );
-      const methodId: FeedingMethodId = targetTask?.methodId ?? 'sos-6-steps';
-      const newOutcome: DailyOutcomeRecord = {
-        id: `fo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        taskId: payload.taskId,
-        date: payload.date,
-        activityTitle: targetTask?.title ?? 'Hoạt động làm quen ăn uống',
-        targetFood: targetTask?.targetFood,
-        methodId,
-        methodLabel: FEEDING_METHOD_LABELS[methodId],
-        rating: payload.rating,
-        note: payload.note.trim() || undefined,
-        recordedAt: new Date().toISOString(),
-      };
-      const nextTx =
-        earnedStar > 0
-          ? [
-              {
-                id: `tx-feed-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                kind: 'activity' as const,
-                delta: earnedStar,
-                label:
-                  payload.rating === 'not-eaten'
-                    ? `Tiếp xúc tích cực (Con chưa ăn): ${newOutcome.activityTitle}`
-                    : `Hoàn thành bữa làm quen: ${newOutcome.activityTitle}`,
-                createdAt: new Date().toISOString(),
-              },
-              ...prev.starTransactions,
-            ]
-          : prev.starTransactions;
-      return {
-        ...prev,
-        tasks: nextTasks,
-        stars: prev.stars + earnedStar,
-        starTransactions: nextTx,
-        feedingOutcomes: [...prev.feedingOutcomes, newOutcome],
-      };
-    });
-  };
-
-  const handleUpdateTask = (updated: TimetableTask) => {
-    setState((prev) => ({
-      ...prev,
-      tasks: prev.tasks.map((task) => (task.id === updated.id ? updated : task)),
-    }));
-  };
-
-  const handleAddCustomTask = (taskInput: Omit<TimetableTask, 'id' | 'completed'>) => {
-    const newTask: TimetableTask = {
-      id: `custom-feeding-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      completed: false,
-      ...taskInput,
-    };
-    setState((prev) => ({
-      ...prev,
-      tasks: [...prev.tasks, newTask],
-    }));
-  };
-
-  const handleApplyFeedingPreset = (presetId: FeedingPlanPresetId) => {
-    setState((prev) => {
-      const presetFeedingTasks = generateFeedingTimetablePreset(presetId, prev.duration);
-      const nonFeedingTasks = prev.tasks.filter((task) => task.problemId !== 'feeding-gi');
-      return {
-        ...prev,
-        tasks: [...nonFeedingTasks, ...presetFeedingTasks],
-      };
-    });
-  };
-
-  const handleSeedFeedingSample14Days = () => {
-    setState((prev) => {
-      const sampleOutcomes = generateFeedingSample14Days(new Date());
-      const nonSampleOutcomes = prev.feedingOutcomes.filter(
-        (record) => !record.id.startsWith('sample-feeding-14d-')
-      );
-      const nextTasks = prev.tasks.map((task) =>
-        task.problemId === 'feeding-gi' && task.weekNumber <= 2
-          ? { ...task, completed: true }
-          : task
-      );
-      return {
-        ...prev,
-        tasks: nextTasks,
-        feedingOutcomes: [...nonSampleOutcomes, ...sampleOutcomes],
-      };
-    });
-  };
-
-  const handleToggleProblem = (id: ProblemId) => {
-    setState((prev) => {
-      const exists = prev.selectedProblems.some((p) => p.id === id);
-      const nextSelected = exists
-        ? prev.selectedProblems.filter((p) => p.id !== id)
-        : [...prev.selectedProblems, { id, priority: 'moderate' as PriorityLevel }];
-      const nextIds = nextSelected.map((p) => p.id);
-      return {
-        ...prev,
-        selectedProblems: nextSelected,
-        tasks: mergeTimetableWithExisting(prev.tasks, nextIds, prev.duration),
-      };
-    });
-  };
-
-  const handleApplyPreset = (problemIds: ProblemId[]) => {
-    setState((prev) => ({
-      ...prev,
-      selectedProblems: problemIds.map((id) => ({ id, priority: 'moderate' as PriorityLevel })),
-      tasks: mergeTimetableWithExisting(prev.tasks, problemIds, prev.duration),
-    }));
-  };
-
-  const handleChangePriority = (id: ProblemId, priority: PriorityLevel) => {
-    setState((prev) => ({
-      ...prev,
-      selectedProblems: prev.selectedProblems.map((p) => (p.id === id ? { ...p, priority } : p)),
-    }));
   };
 
   const handleMarkViewed = (materialId: string) => {
@@ -926,15 +454,20 @@ export function DemoShell() {
   };
 
   const handleChangeDuration = (duration: RoadmapDuration) => {
-    setState((prev) => ({
-      ...prev,
-      duration,
-      tasks: mergeTimetableWithExisting(
+    setState((prev) => {
+      const merged = mergeTimetableWithExisting(
         prev.tasks,
         prev.selectedProblems.map((p) => p.id),
         duration
-      ),
-    }));
+      );
+      const mergedIds = new Set(merged.map((t) => t.id));
+      const preservedCustom = prev.tasks.filter((t) => t.isCustom && !mergedIds.has(t.id));
+      return {
+        ...prev,
+        duration,
+        tasks: [...preservedCustom, ...merged],
+      };
+    });
   };
 
   const handleToggleTask = (taskId: string) => {
@@ -1044,7 +577,7 @@ export function DemoShell() {
   ) => {
     unlockSpeechAudio();
     void redeemRewardAtomically(STORAGE_KEY, appId, undefined, state, (result) => {
-      displayState(loadSavedState());
+      refreshFromStorage();
       complete(result);
     }).catch(() => setStorageFailed(true));
   };
@@ -1143,115 +676,19 @@ export function DemoShell() {
     }));
   };
 
-  const extractFamilyBackup = (src: DemoState): DemoFamilyDataBackup => ({
-    remindersMuted: src.remindersMuted,
-    needRequests: src.needRequests,
-    selectedProblems: src.selectedProblems,
-    feedingSymptoms: src.feedingSymptoms,
-    viewedMaterialIds: src.viewedMaterialIds,
-    passedFeedingQuiz: src.passedFeedingQuiz,
-    feedingOutcomes: src.feedingOutcomes,
-    duration: src.duration,
-    roadmapStartDate: src.roadmapStartDate,
-    tasks: src.tasks,
-    stars: src.stars,
-    activityLogs: src.activityLogs,
-    pendingSessions: src.pendingSessions,
-    pausedChildSession: src.pausedChildSession,
-    rewardConfigs: src.rewardConfigs,
-    activeRewardGrants: src.activeRewardGrants,
-    freeDrawing: src.freeDrawing,
-    rewardRedemptions: src.rewardRedemptions,
-    starTransactions: src.starTransactions,
-    quickNeedPriorityIds: src.quickNeedPriorityIds,
-    quickNeedSoundEnabled: src.quickNeedSoundEnabled,
-    nowNextPlan: src.nowNextPlan,
-    abcIncidents: src.abcIncidents,
-    vocalNotes: src.vocalNotes,
-    confirmedNoIncidentDates: src.confirmedNoIncidentDates,
-    understandingProfile: src.understandingProfile,
-  });
-
-  const handleStartShowcaseScenario = (scenarioId: DemoScenarioId) => {
-    setState((prev) => {
-      const backup = prev.showcaseFamilyBackup ?? extractFamilyBackup(prev);
-      return startExample(scenarioId, backup);
-    });
-  };
-
-  const handleExitShowcaseScenario = () => {
-    setShowcaseOpen(false);
-    setState((prev) => {
-      const backup = prev.showcaseFamilyBackup;
-      if (!backup) {
-        return { ...prev, activeShowcaseScenarioId: null };
-      }
-      return {
-        ...createInitialState(),
-        ...backup,
-        needRequests: backup.needRequests ?? [],
-        remindersMuted: backup.remindersMuted ?? false,
-        activeMode: 'parent',
-        activeShowcaseScenarioId: null,
-        showcaseFamilyBackup: undefined,
-      };
-    });
-  };
-
-  const handlePromoteToProfile = (draft: ProfilePromotionDraft) => {
-    setState((prev) => ({
-      ...prev,
-      understandingProfile: {
-        ...prev.understandingProfile,
-        items: [
-          ...prev.understandingProfile.items,
-          {
-            id: `prof-promo-${draft.sourceId}-${Date.now()}`,
-            section: draft.targetSection,
-            text: draft.text,
-            shareWithGrandparents: draft.shareWithGrandparents,
-            useInSos: false,
-          },
-        ],
-        updatedAt: new Date().toISOString(),
-      },
-    }));
-  };
-
-  const handleToggleNoIncidentDate = (dateKey: string) => {
-    setState((prev) => {
-      const exists = prev.confirmedNoIncidentDates.includes(dateKey);
-      return {
-        ...prev,
-        confirmedNoIncidentDates: exists
-          ? prev.confirmedNoIncidentDates.filter((d) => d !== dateKey)
-          : [...prev.confirmedNoIncidentDates, dateKey],
-      };
-    });
-  };
-
-  const handleOpenAbcFromSos = () => {
-    setSosOpen(false);
-    setAbcRequest(undefined);
-    setOpenAbcNonce((n) => n + 1);
-    setState((prev) => ({ ...prev, step: 6 }));
-  };
-
-  const handleResetDemo = () => {
+  const handleResetFamilyData = () => {
     setSosOpen(false);
     setQuickNeedOpen(false);
-    setShowcaseOpen(false);
+    setSettingsOpen(false);
+    setSettingsView('main');
+    setNowNextModalOpen(false);
     setKidGamePaused(false);
     setRewardPaused(false);
     setActiveSession(null);
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
     latestSnapshotRef.current = null;
-    setState((prev) =>
-      prev.activeShowcaseScenarioId && prev.showcaseFamilyBackup
-        ? startExample(prev.activeShowcaseScenarioId, prev.showcaseFamilyBackup)
-        : { ...createInitialState(), activeMode: 'parent' }
-    );
+    setState({ ...createInitialFamilyState(), activeMode: 'parent', parentTab: 'today' });
   };
 
   const currentActivity = activeSession ? getActivityById(activeSession.activityId) : undefined;
@@ -1279,18 +716,6 @@ export function DemoShell() {
     }));
   };
 
-  const handleNeedAbc = (request: NeedRequest) => {
-    const label = QUICK_NEED_CARDS.find((card) => card.id === request.cardId)?.label ?? '';
-    setAbcRequest({
-      id: `abc-need-${request.id}`,
-      occurredAt: request.createdAt,
-      context: request.context,
-      behavior: `Con chọn thẻ “${label}”`,
-      adultResponse: request.result ?? '',
-    });
-    setOpenAbcNonce((nonce) => nonce + 1);
-    setState((prev) => ({ ...prev, step: 6 }));
-  };
   const handleDraftNeedResult = (id: string, result: string) => {
     setState((prev) => ({
       ...prev,
@@ -1299,9 +724,7 @@ export function DemoShell() {
       ),
     }));
   };
-  const activeSosCustomNote = getActiveSosCustomNote(state.understandingProfile);
-  const todayDateKey = toLocalDateKey();
-  const todayAbcCount = countIncidentsOnDate(state.abcIncidents, todayDateKey);
+
   const isChildInTimedPractice = Boolean(
     (activeSession && activeSession.mode === 'child') || activeKidGameId || activeRewardAppId
   );
@@ -1361,6 +784,97 @@ export function DemoShell() {
     },
     [setState]
   );
+
+  const setParentTab = (tab: ParentTab) => {
+    setFeedingDemoOpen(false);
+    setIsReassessing(false);
+    setReassessDraft(null);
+    setState((prev) => ({ ...prev, parentTab: tab }));
+  };
+
+  const handleAwardFeedingStar = (label: string) => {
+    setState((prev) => ({
+      ...prev,
+      stars: prev.stars + 1,
+      starTransactions: [
+        {
+          id: `tx-feed-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          kind: 'activity',
+          delta: 1,
+          label,
+          createdAt: new Date().toISOString(),
+        },
+        ...prev.starTransactions,
+      ],
+    }));
+  };
+
+  const handleAddBehaviorObservation = (observation: BehaviorObservation) => {
+    setState((prev) => ({
+      ...prev,
+      behaviorObservations: [observation, ...prev.behaviorObservations],
+    }));
+  };
+
+  const handleStartReassessment = () => {
+    const latestSnapshot = state.assessmentHistory[state.assessmentHistory.length - 1];
+    const base = createDefaultOnboardingState();
+    setReassessDraft({
+      ...base,
+      step: 'profile',
+      completed: false,
+      profileDraft: state.childProfile,
+      draftCapabilities: latestSnapshot?.capabilities ?? base.draftCapabilities,
+      draftSelectedGoalIds: state.selectedGoals.map((g) => g.goalId),
+    });
+    setIsReassessing(true);
+  };
+
+  const handleCompleteAssessment = (payload: AssessmentCompletionPayload) => {
+    const previewTasks =
+      pendingPreviewTasksRef.current ??
+      generateSevenDayPreviewSchedule({
+        goals: payload.goalDefinitions,
+        preferredSlots: payload.childProfile.preferredSlots,
+        weekNumber: currentWeek,
+      });
+    pendingPreviewTasksRef.current = null;
+    const wasReassessing = isReassessing;
+    setIsReassessing(false);
+    setReassessDraft(null);
+
+    setState((prev) => {
+      const nextProblems = payload.selectedProblemIds.map((id) => ({
+        id,
+        priority: prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
+      }));
+      const nextTasks = wasReassessing
+        ? applySchedulePreviewPreservingHistory(
+            prev.tasks,
+            previewTasks,
+            getRoadmapWeek(prev.roadmapStartDate),
+            getTodayDayIndex()
+          )
+        : previewTasks;
+
+      return {
+        ...prev,
+        childProfile: payload.childProfile,
+        assessmentHistory: [...prev.assessmentHistory, payload.snapshot],
+        selectedGoals: payload.selectedGoals,
+        selectedProblems: nextProblems,
+        tasks: nextTasks,
+        parentTab: 'today',
+        onboardingState: {
+          ...prev.onboardingState,
+          step: 'completed',
+          completed: true,
+          profileDraft: payload.childProfile,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    });
+  };
 
   const childQuickNeedUi = (
     <>
@@ -1425,7 +939,7 @@ export function DemoShell() {
 
   const parentGateModal = (
     <Modal isOpen={parentGateOpen} title="Mở Góc bố mẹ?" onClose={() => setParentGateOpen(false)}>
-      <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
+      <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)' }}>
         Bạn muốn chuyển sang Góc bố mẹ để xem lịch tập, ghi nhận buổi chơi và tiến bộ?
       </p>
       <div
@@ -1456,7 +970,23 @@ export function DemoShell() {
   if (state.activeMode === null) {
     return (
       <main className="app-shell">
-        <RoleGate onSelectMode={(mode) => setState((prev) => ({ ...prev, activeMode: mode }))} />
+        <RoleGate
+          onSelectMode={(mode) =>
+            setState((prev) => ({
+              ...prev,
+              activeMode: mode,
+              parentTab: 'today',
+            }))
+          }
+          onOpenFeedingDemo={() => {
+            setState((prev) => ({
+              ...prev,
+              activeMode: 'parent',
+              parentTab: 'today',
+            }));
+            setFeedingDemoOpen(true);
+          }}
+        />
       </main>
     );
   }
@@ -1537,6 +1067,9 @@ export function DemoShell() {
   }
 
   if (activeSession && currentActivity) {
+    const activeGoalDef = activeSession.goalId
+      ? getGoalDefinitionById(activeSession.goalId)
+      : undefined;
     return (
       <main className="app-shell">
         {activeSession.mode === 'parent' ? (
@@ -1561,10 +1094,6 @@ export function DemoShell() {
                 <PlayfulSticker name="star" size={16} />
                 {state.stars} sao
               </Badge>
-              <Button variant="secondary" onClick={handleResetDemo}>
-                <RotateCcw size={14} aria-hidden="true" />
-                Reset
-              </Button>
             </div>
           </header>
         ) : null}
@@ -1576,6 +1105,10 @@ export function DemoShell() {
           source={activeSession.source}
           mode={activeSession.mode}
           taskId={activeSession.taskId}
+          goalId={activeSession.goalId}
+          goalVersion={activeSession.goalVersion}
+          difficultyLabel={activeGoalDef?.difficultyLabel}
+          usualSupportCondition={activeGoalDef?.usualSupportCondition}
           initialSnapshot={activeSession.initialSnapshot}
           externalQuickCommand={activeSession.mode === 'child' ? activityQuickCommand : null}
           onSnapshotChange={activeSession.mode === 'child' ? handleSnapshotChange : undefined}
@@ -1589,19 +1122,11 @@ export function DemoShell() {
           onOpenProgress={() => {
             latestSnapshotRef.current = null;
             setActiveSession(null);
-            setState((prev) => ({ ...prev, activeMode: 'parent', step: 4 }));
+            setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
           }}
         />
         {activeSession.mode === 'child' ? childQuickNeedUi : null}
-        <SosSafeModal
-          open={sosOpen}
-          customNote={activeSosCustomNote}
-          onClose={() => setSosOpen(false)}
-          onOpenAbcLog={() => {
-            setActiveSession(null);
-            handleOpenAbcFromSos();
-          }}
-        />
+        <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
         {parentGateModal}
       </main>
     );
@@ -1659,6 +1184,7 @@ export function DemoShell() {
           todaySlotSchedule={childTodaySlots}
           isFallbackSuggestions={isFallbackSuggestions}
           pausedSession={state.pausedChildSession}
+          recommendedActivityIds={recommendedActivityIds}
           stars={state.stars}
           nowNextSection={
             <NowNextChildCard
@@ -1699,366 +1225,255 @@ export function DemoShell() {
     );
   }
 
-  if (state.step === 8) {
-    return (
-      <main className="app-shell">
-        <GrandparentProfileView
-          profile={state.understandingProfile}
-          onBack={() => setParentGateOpen(true)}
-        />
-        {parentGateModal}
-      </main>
-    );
-  }
+  const showOnboardingOrReassess = !state.onboardingState.completed || isReassessing;
 
   return (
     <>
       {!quickNeedPrintOpen ? (
-        <main className="app-shell" key={state.activeShowcaseScenarioId ?? 'family'}>
-          <header className="app-header">
-            <div className="topbar__brand">
-              <img
-                src={APP_ILLUSTRATIONS.mascot}
-                alt="Linh vật App Cầu Vồng"
-                className="brand-mascot"
-              />
-              <div className="topbar__title">
-                <h1>App Cầu Vồng</h1>
-                <p>Góc bố mẹ • Cùng bé khôn lớn mỗi ngày</p>
-              </div>
-            </div>
-            <div className="topbar__actions">
-              <Button variant="danger" className="sos-header-btn" onClick={() => setSosOpen(true)}>
-                <ShieldAlert size={15} aria-hidden="true" />
-                SOS khẩn cấp
-              </Button>
-              <Button variant="secondary" onClick={handleSwitchToChildMode}>
-                <Smile size={15} aria-hidden="true" />
-                Sang Góc của con
-              </Button>
-              <Badge tone="warning">
-                <PlayfulSticker name="star" size={16} />
-                {state.stars} sao
-              </Badge>
-              <Button variant="secondary" onClick={handleResetDemo}>
-                <RotateCcw size={14} aria-hidden="true" />
-                Reset
-              </Button>
-            </div>
-          </header>
-
-          <nav className="parent-workspace-bar no-print" aria-label="Công cụ đồng hành gia đình">
-            <div className="parent-workspace-bar__group">
-              <button
-                type="button"
-                className={`parent-workspace-tab ${state.step === 7 ? 'parent-workspace-tab--active' : ''}`}
-                onClick={() => setState((prev) => ({ ...prev, step: 7 }))}
-              >
-                <HeartHandshake size={15} aria-hidden="true" />
-                Hồ sơ Hiểu Con
-              </button>
-              <button
-                type="button"
-                className="parent-workspace-tab"
-                onClick={() => setState((prev) => ({ ...prev, step: 8 }))}
-              >
-                <Eye size={15} aria-hidden="true" />
-                Cho ông bà xem
-              </button>
-              <button
-                type="button"
-                className={`parent-workspace-tab ${state.step === 6 ? 'parent-workspace-tab--active' : ''}`}
-                onClick={() => setState((prev) => ({ ...prev, step: 6 }))}
-              >
-                <NotebookPen size={15} aria-hidden="true" />
-                Nhật ký ABC
-              </button>
-              <button
-                type="button"
-                className={`parent-workspace-tab ${state.step === 5 ? 'parent-workspace-tab--active' : ''}`}
-                onClick={() => setState((prev) => ({ ...prev, step: 5 }))}
-              >
-                <Gamepad2 size={15} aria-hidden="true" />
-                Quản lý giờ giải trí
-              </button>
-            </div>
-            <button
-              type="button"
-              className={`parent-workspace-tab parent-workspace-tab--demo ${showcaseOpen ? 'parent-workspace-tab--active' : ''}`}
-              onClick={() => setShowcaseOpen((prev) => !prev)}
-            >
-              <Sparkles size={15} aria-hidden="true" />
-              Dữ liệu minh họa
-            </button>
-          </nav>
-
-          {hasFeedingFocus ? (
-            <nav
-              className="guided-feeding-bar no-print"
-              aria-label="Lộ trình 5 bước can thiệp kén ăn"
-            >
-              <div className="guided-feeding-bar__title">
-                Lộ trình 5 bước dễ hiểu (Bé chỉ ăn cơm/mì, kén rau):
-              </div>
-              <div className="guided-feeding-bar__steps">
-                <button
-                  type="button"
-                  className={`guided-step-chip ${state.step === 1 ? 'guided-step-chip--active' : 'guided-step-chip--done'}`}
-                  onClick={() => setState((prev) => ({ ...prev, step: 1 }))}
-                >
-                  1. Vấn đề
-                </button>
-                <button
-                  type="button"
-                  className={`guided-step-chip ${state.step === 2 ? 'guided-step-chip--active' : state.step === 9 || state.step === 3 || state.step === 4 ? 'guided-step-chip--done' : ''}`}
-                  onClick={() => setState((prev) => ({ ...prev, step: 2 }))}
-                >
-                  2. Học liệu
-                </button>
-                <button
-                  type="button"
-                  className={`guided-step-chip ${state.step === 9 ? 'guided-step-chip--active' : state.passedFeedingQuiz ? 'guided-step-chip--done' : ''}`}
-                  onClick={() => setState((prev) => ({ ...prev, step: 9 }))}
-                >
-                  3. Kiểm tra ({state.passedFeedingQuiz ? 'Đã đạt' : 'Bắt buộc'})
-                </button>
-                <button
-                  type="button"
-                  disabled={feedingQuizLocked}
-                  className={`guided-step-chip ${state.step === 3 ? 'guided-step-chip--active' : feedingQuizLocked ? 'guided-step-chip--locked' : state.step === 4 ? 'guided-step-chip--done' : ''}`}
-                  onClick={() => setState((prev) => ({ ...prev, step: 3 }))}
-                >
-                  {feedingQuizLocked ? <Lock size={13} aria-hidden="true" /> : null}
-                  4. Lộ trình &amp; Đánh giá
-                </button>
-                <button
-                  type="button"
-                  className={`guided-step-chip ${state.step === 4 ? 'guided-step-chip--active' : ''}`}
-                  onClick={() => setState((prev) => ({ ...prev, step: 4 }))}
-                >
-                  5. Phân tích hiệu quả
-                </button>
-              </div>
-            </nav>
+        <ParentMobileShell
+          stars={state.stars}
+          childName={state.childProfile.name}
+          activeTab={state.parentTab}
+          hideBottomNav={showOnboardingOrReassess && !feedingDemoOpen}
+          onSelectTab={setParentTab}
+          onSwitchToChild={() => {
+            setFeedingDemoOpen(false);
+            handleSwitchToChildMode();
+          }}
+          onOpenSos={() => setSosOpen(true)}
+          onOpenSettings={() => {
+            setSettingsView('main');
+            setSettingsOpen(true);
+          }}
+        >
+          {feedingDemoOpen ? (
+            <FeedingDemoFlow
+              stars={state.stars}
+              onAwardStar={handleAwardFeedingStar}
+              onBackToApp={() => setFeedingDemoOpen(false)}
+            />
           ) : null}
 
-          {state.activeShowcaseScenarioId ? (
-            <div className="showcase-banner" role="status">
-              <span>
-                <strong>Chế độ Dữ liệu minh họa:</strong> Đang trình diễn tách riêng, dữ liệu thật
-                của gia đình vẫn được bảo toàn.
-              </span>
-              <Button variant="secondary" onClick={handleExitShowcaseScenario}>
-                <RotateCcw size={14} aria-hidden="true" />
-                Thoát dữ liệu minh họa
-              </Button>
-            </div>
+          {!feedingDemoOpen && showOnboardingOrReassess ? (
+            <AssessmentFlow
+              mode={isReassessing ? 'reassess' : 'initial'}
+              onboardingState={
+                isReassessing && reassessDraft ? reassessDraft : state.onboardingState
+              }
+              onUpdateOnboarding={(nextDraft) => {
+                if (isReassessing) {
+                  setReassessDraft(nextDraft);
+                } else {
+                  setState((prev) => ({ ...prev, onboardingState: nextDraft }));
+                }
+              }}
+              onCancelReassess={
+                isReassessing
+                  ? () => {
+                      setIsReassessing(false);
+                      setReassessDraft(null);
+                    }
+                  : undefined
+              }
+              renderScheduleStep={({
+                selectedGoals,
+                preferredSlots,
+                onBack,
+                onConfirmSchedule,
+              }) => {
+                const proposed = generateSevenDayPreviewSchedule({
+                  goals: selectedGoals,
+                  preferredSlots,
+                  weekNumber: currentWeek,
+                });
+                return (
+                  <SchedulePreview
+                    initialTasks={proposed}
+                    preferredSlots={preferredSlots}
+                    onCancel={onBack}
+                    onApply={(editedTasks) => {
+                      pendingPreviewTasksRef.current = editedTasks;
+                      onConfirmSchedule();
+                    }}
+                  />
+                );
+              }}
+              onComplete={handleCompleteAssessment}
+            />
           ) : null}
 
-          {showcaseOpen ? (
-            <div style={{ marginBottom: '1rem' }} className="no-print">
-              <DemoShowcasePanel
-                activeScenarioId={state.activeShowcaseScenarioId}
-                onStartScenario={handleStartShowcaseScenario}
-              />
-            </div>
+          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'today' ? (
+            <ParentTodayView
+              childName={state.childProfile.name}
+              needRequests={state.needRequests}
+              onSupportNeed={handleSupportNeed}
+              onDraftNeedResult={handleDraftNeedResult}
+              pausedChildSession={state.pausedChildSession}
+              onResumePausedSession={handleResumePausedSession}
+              pendingSessions={state.pendingSessions}
+              onOpenPendingSession={handleOpenPendingSession}
+              todayTasks={todayTasks}
+              activityLogs={state.activityLogs}
+              onStartActivity={(activityId, taskId) =>
+                startActivitySession(activityId, 'roadmap', taskId, 'parent')
+              }
+              onSaveTaskEvaluation={handleSaveActivityLog}
+              onToggleTask={handleToggleTask}
+              onOpenSchedule={() => setParentTab('schedule')}
+              onOpenMaterials={() => setParentTab('materials')}
+              onSwitchToChild={handleSwitchToChildMode}
+              onOpenObservation={() => setObservationModalOpen(true)}
+              onOpenFeedingDemo={() => setFeedingDemoOpen(true)}
+            />
           ) : null}
 
-          {state.step === 1 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-              <NeedRequestsSection
-                requests={state.needRequests}
-                onSupport={handleSupportNeed}
-                onOpenAbc={handleNeedAbc}
-                onDraftResult={handleDraftNeedResult}
-              />
-              <div className="parent-priority-grid">
-                <section aria-label="Lịch hôm nay">
-                  <Card>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <h2
-                        style={{
-                          fontSize: '1.05rem',
-                          fontWeight: 800,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.45rem',
-                        }}
-                      >
-                        <CalendarDays size={18} color="#0284c7" aria-hidden="true" />
-                        Lịch hôm nay ({todayTasks.length})
-                      </h2>
-                      <Button
-                        variant="secondary"
-                        onClick={() => setState((prev) => ({ ...prev, step: 3 }))}
-                      >
-                        Xếp lịch
-                      </Button>
-                    </div>
-                    {todayTasks.length === 0 ? (
-                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                        Hôm nay chưa có bài nào trong lịch. Bố mẹ có thể vào Lịch tập để thêm bài
-                        cho con.
-                      </p>
-                    ) : (
-                      <div className="parent-today-list">
-                        {todayTasks.map((task) => (
-                          <div key={task.id} className="parent-today-item">
-                            <div>
-                              <strong style={{ fontSize: '0.9rem' }}>{task.title}</strong>
-                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                                {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
-                              </div>
-                            </div>
-                            <Button variant="secondary" onClick={() => handleToggleTask(task.id)}>
-                              <Check size={14} aria-hidden="true" />
-                              {task.completed ? 'Đã xong' : 'Hoàn thành'}
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </Card>
-                </section>
-
-                <section aria-label="Buổi chờ ghi nhận">
-                  <Card>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <h2
-                        style={{
-                          fontSize: '1.05rem',
-                          fontWeight: 800,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.45rem',
-                        }}
-                      >
-                        <ClipboardList size={18} color="#d97706" aria-hidden="true" />
-                        Buổi chờ ghi nhận ({state.pendingSessions.length})
-                      </h2>
-                    </div>
-                    {state.pendingSessions.length === 0 ? (
-                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                        Chưa có buổi chơi nào từ Góc của con đang chờ xác nhận.
-                      </p>
-                    ) : (
-                      <div className="parent-today-list">
-                        {state.pendingSessions.map((pending) => (
-                          <div key={pending.id} className="parent-today-item">
-                            <div>
-                              <strong style={{ fontSize: '0.9rem' }}>
-                                {pending.activityTitle}
-                              </strong>
-                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                                {pending.outcomeStatus === 'stopped-early'
-                                  ? `Con nghỉ sớm${pending.stoppedStepLabel ? ` ở bước ${pending.stoppedStepLabel}` : ''}`
-                                  : 'Con đã xong lượt chơi'}
-                              </div>
-                            </div>
-                            <Button onClick={() => handleOpenPendingSession(pending)}>
-                              Ghi nhận ngay
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </Card>
-                </section>
-              </div>
-
-              <ProblemSelector
-                selectedProblems={state.selectedProblems}
-                selectedFeedingSymptoms={state.feedingSymptoms}
-                onToggleFeedingSymptom={handleToggleFeedingSymptom}
-                onToggleProblem={handleToggleProblem}
-                onChangePriority={handleChangePriority}
-                onApplyPreset={handleApplyPreset}
-                onNext={() => setState((prev) => ({ ...prev, step: 2 }))}
-              />
-            </div>
-          ) : null}
-
-          {state.step === 2 ? (
+          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'materials' ? (
             <SolutionsView
               selectedProblemIds={selectedProblemIds}
               viewedMaterialIds={state.viewedMaterialIds}
               onMarkViewed={handleMarkViewed}
-              onGoToQuiz={
-                hasFeedingFocus ? () => setState((prev) => ({ ...prev, step: 9 })) : undefined
+              onStartActivity={(activityId) =>
+                startActivitySession(activityId, 'solutions', undefined, 'parent')
               }
-              quizPassed={state.passedFeedingQuiz}
-              onBack={() => setState((prev) => ({ ...prev, step: 1 }))}
-              onNext={() =>
-                setState((prev) => ({
-                  ...prev,
-                  step: feedingQuizLocked ? 9 : 3,
-                }))
-              }
+              onBack={() => setParentTab('today')}
+              onNext={() => setParentTab('schedule')}
             />
           ) : null}
 
-          {state.step === 9 ? (
-            <ParentQuizView
-              isPassed={state.passedFeedingQuiz}
-              onPassQuiz={handlePassFeedingQuiz}
-              onQuickDemoUnlock={handleQuickDemoUnlockQuiz}
-              onBackToSolutions={() => setState((prev) => ({ ...prev, step: 2 }))}
-              onGoToRoadmap={() => setState((prev) => ({ ...prev, step: 3 }))}
-            />
-          ) : null}
-
-          {state.step === 3 ? (
+          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'schedule' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
               <RoadmapView
                 currentWeek={currentWeek}
                 selectedProblemIds={selectedProblemIds}
                 duration={state.duration}
                 tasks={state.tasks}
+                activityLogs={state.activityLogs}
                 stars={state.stars}
-                roadmapStartDate={state.roadmapStartDate}
-                feedingOutcomes={state.feedingOutcomes}
+                childProfile={state.childProfile}
+                selectedGoals={state.selectedGoals}
                 onChangeDuration={handleChangeDuration}
                 onToggleTask={handleToggleTask}
                 onCompleteWeekSample={handleCompleteWeekSample}
-                onRecordFeedingOutcome={handleRecordFeedingOutcome}
-                onUpdateTask={handleUpdateTask}
-                onAddCustomTask={handleAddCustomTask}
-                onApplyFeedingPreset={handleApplyFeedingPreset}
-                onSeedFeedingSample14Days={handleSeedFeedingSample14Days}
                 onScheduleToday={handleScheduleToday}
                 onMoveTask={handleMoveRoadmapTask}
                 onDeleteTask={handleDeleteRoadmapTask}
                 onAdjustWeekPace={handleAdjustWeekPace}
-                onBack={() => setState((prev) => ({ ...prev, step: hasFeedingFocus ? 9 : 2 }))}
-                onNext={() => setState((prev) => ({ ...prev, step: 4 }))}
-              />
-              <NowNextParentManager
-                plan={state.nowNextPlan}
-                activities={ACTIVITIES}
-                onChangePlan={(nextPlan) =>
-                  setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))
+                onStartActivity={(activityId, taskId) =>
+                  startActivitySession(activityId, 'roadmap', taskId, 'parent')
                 }
+                onSaveTaskEvaluation={handleSaveActivityLog}
+                onAddCustomTask={(customTask) =>
+                  setState((prev) => ({ ...prev, tasks: [customTask, ...prev.tasks] }))
+                }
+                onUpdateTask={(updatedTask) =>
+                  setState((prev) => ({
+                    ...prev,
+                    tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
+                  }))
+                }
+                onUpdateChildInterests={(favoriteNote) =>
+                  setState((prev) => ({
+                    ...prev,
+                    childProfile: { ...prev.childProfile, favoriteNote },
+                  }))
+                }
+                onTogglePreferredSlot={(slot) =>
+                  setState((prev) => {
+                    const current = prev.childProfile.preferredSlots;
+                    const exists = current.includes(slot);
+                    const nextSlots = exists
+                      ? current.length > 1
+                        ? current.filter((s) => s !== slot)
+                        : current
+                      : [...current, slot];
+                    return {
+                      ...prev,
+                      childProfile: { ...prev.childProfile, preferredSlots: nextSlots },
+                    };
+                  })
+                }
+                onChangeSelectedGoals={(nextGoals) =>
+                  setState((prev) => {
+                    const existingProblemIds = new Set(prev.selectedProblems.map((p) => p.id));
+                    const addedProblems = nextGoals
+                      .map((g) => g.problemId)
+                      .filter((id) => !existingProblemIds.has(id));
+                    const uniqueAdded = Array.from(new Set(addedProblems)).map((id) => ({
+                      id,
+                      priority: 'moderate' as const,
+                    }));
+                    const nextProblems = [...prev.selectedProblems, ...uniqueAdded];
+                    const prevPriorityKey = prev.selectedGoals
+                      .filter((g) => g.isPriority)
+                      .map((g) => g.goalId)
+                      .join(',');
+                    const nextPriorityKey = nextGoals
+                      .filter((g) => g.isPriority)
+                      .map((g) => g.goalId)
+                      .join(',');
+                    if (prevPriorityKey === nextPriorityKey) {
+                      return {
+                        ...prev,
+                        selectedGoals: nextGoals,
+                        selectedProblems: nextProblems,
+                      };
+                    }
+                    const prioritySelected = nextGoals.filter((g) => g.isPriority);
+                    const sourceGoals = prioritySelected.length > 0 ? prioritySelected : nextGoals;
+                    const goalDefs = sourceGoals
+                      .map((g) => getGoalDefinitionById(g.goalId))
+                      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+                    const suggested = generatePersonalizedSchedule({
+                      goals: goalDefs,
+                      selectedProblemIds: nextProblems.map((p) => p.id),
+                      preferredSlots: prev.childProfile.preferredSlots,
+                      duration: prev.duration,
+                      favoriteNote: prev.childProfile.favoriteNote,
+                      childName: prev.childProfile.name,
+                    });
+                    const preserved = prev.tasks.filter((t) => t.completed || t.isCustom);
+                    const preservedIds = new Set(preserved.map((t) => t.id));
+                    return {
+                      ...prev,
+                      selectedGoals: nextGoals,
+                      selectedProblems: nextProblems,
+                      tasks: [...preserved, ...suggested.filter((t) => !preservedIds.has(t.id))],
+                    };
+                  })
+                }
+                onRegeneratePersonalizedSchedule={() =>
+                  setState((prev) => {
+                    const prioritySelected = prev.selectedGoals.filter((g) => g.isPriority);
+                    const sourceGoals =
+                      prioritySelected.length > 0 ? prioritySelected : prev.selectedGoals;
+                    const goalDefs = sourceGoals
+                      .map((g) => getGoalDefinitionById(g.goalId))
+                      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+                    const suggested = generatePersonalizedSchedule({
+                      goals: goalDefs,
+                      selectedProblemIds: prev.selectedProblems.map((p) => p.id),
+                      preferredSlots: prev.childProfile.preferredSlots,
+                      duration: prev.duration,
+                      favoriteNote: prev.childProfile.favoriteNote,
+                      childName: prev.childProfile.name,
+                    });
+                    const preserved = prev.tasks.filter((t) => t.completed || t.isCustom);
+                    const preservedIds = new Set(preserved.map((t) => t.id));
+                    return {
+                      ...prev,
+                      tasks: [...preserved, ...suggested.filter((t) => !preservedIds.has(t.id))],
+                    };
+                  })
+                }
+                onReassess={handleStartReassessment}
+                onOpenNowNext={() => setNowNextModalOpen(true)}
+                onBack={() => setParentTab('materials')}
+                onNext={() => setParentTab('progress')}
               />
             </div>
           ) : null}
 
-          {state.step === 4 ? (
+          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'progress' ? (
             <ProgressView
               roadmapStartDate={state.roadmapStartDate}
               selectedProblemIds={selectedProblemIds}
@@ -2066,83 +1481,81 @@ export function DemoShell() {
               completedTasksCount={completedTasksCount}
               totalTasksCount={activeTasks.length}
               tasks={activeTasks}
-              feedingOutcomes={state.feedingOutcomes}
               activityLogs={state.activityLogs}
               starTransactions={state.starTransactions}
-              abcIncidentsCount={state.abcIncidents.length}
-              todayAbcCount={todayAbcCount}
-              vocalNotesCount={state.vocalNotes.length}
-              confirmedNoIncidentToday={state.confirmedNoIncidentDates.includes(todayDateKey)}
-              onBack={() => setState((prev) => ({ ...prev, step: feedingQuizLocked ? 9 : 3 }))}
-              onResetDemo={handleResetDemo}
-              onOpenJournal={() => setState((prev) => ({ ...prev, step: 6 }))}
-              onOpenProfile={() => setState((prev) => ({ ...prev, step: 7 }))}
+              behaviorObservations={state.behaviorObservations}
+              onAddBehaviorObservation={handleAddBehaviorObservation}
+              onUpdateActivityLog={handleSaveActivityLog}
+              onBack={() => setParentTab('schedule')}
+              onReassess={handleStartReassessment}
+              onResetDemo={handleResetFamilyData}
             />
           ) : null}
 
-          {state.step === 6 ? (
-            <ActivityJournalView
-              activityLogs={state.activityLogs}
-              extraJournalSection={
-                <AbcAndVocalJournalSection
-                  abcIncidents={state.abcIncidents}
-                  vocalNotes={state.vocalNotes}
-                  confirmedNoIncidentDates={state.confirmedNoIncidentDates}
-                  todayDateKey={todayDateKey}
-                  openAbcNonce={openAbcNonce}
-                  abcRequest={abcRequest}
-                  onConsumeOpenAbcNonce={() => setOpenAbcNonce(0)}
-                  onSaveAbc={(record) =>
-                    setState((prev) => {
-                      const nextAbc = deduplicateRecordSave(prev.abcIncidents, record);
-                      return {
+          <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
+        </ParentMobileShell>
+      ) : null}
+
+      <Modal
+        isOpen={settingsOpen}
+        title={settingsView === 'rewards' ? 'Quản lý giờ giải trí' : 'Cài đặt phụ huynh & Giải trí'}
+        onClose={() => {
+          setSettingsOpen(false);
+          setSettingsView('main');
+        }}
+      >
+        <div className="mobile-stack">
+          {settingsView === 'main' ? (
+            <Card>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Thông tin ban đầu của bé</h3>
+              <div className="settings-profile-grid">
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">Tên gọi của con</span>
+                  <ImeInput
+                    type="text"
+                    className="activity-note-input"
+                    value={state.childProfile.name}
+                    onValueChange={(nextName) =>
+                      setState((prev) => ({
                         ...prev,
-                        abcIncidents: nextAbc,
-                        confirmedNoIncidentDates: reconcileNoIncidentDates(
-                          prev.confirmedNoIncidentDates,
-                          nextAbc
-                        ),
-                      };
-                    })
-                  }
-                  onDeleteAbc={(id) =>
-                    setState((prev) => ({
-                      ...prev,
-                      abcIncidents: prev.abcIncidents.filter((item) => item.id !== id),
-                    }))
-                  }
-                  onSaveVocal={(record) =>
-                    setState((prev) => ({
-                      ...prev,
-                      vocalNotes: deduplicateRecordSave(prev.vocalNotes, record),
-                    }))
-                  }
-                  onDeleteVocal={(id) =>
-                    setState((prev) => ({
-                      ...prev,
-                      vocalNotes: prev.vocalNotes.filter((item) => item.id !== id),
-                    }))
-                  }
-                  onToggleNoIncidentDate={handleToggleNoIncidentDate}
-                  onPromoteToProfile={handlePromoteToProfile}
-                />
-              }
-              onBackToProgress={() => setState((prev) => ({ ...prev, step: 4 }))}
-            />
+                        childProfile: { ...prev.childProfile, name: nextName },
+                      }))
+                    }
+                  />
+                </label>
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">Người đồng hành chính</span>
+                  <ImeInput
+                    type="text"
+                    className="activity-note-input"
+                    value={state.childProfile.companionName}
+                    onValueChange={(nextCompanion) =>
+                      setState((prev) => ({
+                        ...prev,
+                        childProfile: { ...prev.childProfile, companionName: nextCompanion },
+                      }))
+                    }
+                  />
+                </label>
+              </div>
+            </Card>
           ) : null}
 
-          {state.step === 7 ? (
-            <section
-              aria-label="Hồ sơ Hiểu Con và Hỗ trợ hằng ngày"
-              style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}
-            >
-              <UnderstandingProfileEditor
-                profile={state.understandingProfile}
-                onChange={(nextProfile) =>
-                  setState((prev) => ({ ...prev, understandingProfile: nextProfile }))
-                }
-                onOpenGrandparentView={() => setState((prev) => ({ ...prev, step: 8 }))}
-              />
+          <ParentRewardsManager
+            stars={state.stars}
+            configs={state.rewardConfigs}
+            activeGrants={state.activeRewardGrants}
+            redemptions={state.rewardRedemptions}
+            starTransactions={state.starTransactions}
+            onSaveConfig={handleSaveRewardConfig}
+            onTopUpDemoStars={handleTopUpDemoStars}
+            displayMode={settingsView === 'rewards' ? 'configurator' : 'compact'}
+            onOpenConfigurator={() => setSettingsView('rewards')}
+            onBackFromConfigurator={() => setSettingsView('main')}
+          />
+
+          {settingsView === 'main' ? (
+            <>
               <QuickNeedSettingsCard
                 priorityIds={state.quickNeedPriorityIds}
                 soundEnabled={state.quickNeedSoundEnabled}
@@ -2153,63 +1566,53 @@ export function DemoShell() {
                     quickNeedSoundEnabled: nextSettings.soundEnabled,
                   }))
                 }
-                onOpenPrint={() => setQuickNeedPrintOpen(true)}
+                onOpenPrint={() => {
+                  setSettingsOpen(false);
+                  setSettingsView('main');
+                  setQuickNeedPrintOpen(true);
+                }}
               />
-            </section>
+              <Card>
+                <div className="mobile-card-actions">
+                  <Button variant="secondary" onClick={handleResetFamilyData}>
+                    <RotateCcw size={15} aria-hidden="true" />
+                    Đặt lại dữ liệu ban đầu
+                  </Button>
+                </div>
+              </Card>
+            </>
           ) : null}
+        </div>
+      </Modal>
 
-          {state.step === 5 ? (
-            <ParentRewardsManager
-              stars={state.stars}
-              configs={state.rewardConfigs}
-              activeGrants={state.activeRewardGrants}
-              redemptions={state.rewardRedemptions}
-              starTransactions={state.starTransactions}
-              onSaveConfig={handleSaveRewardConfig}
-              onTopUpDemoStars={handleTopUpDemoStars}
-            />
-          ) : null}
+      <Modal
+        isOpen={observationModalOpen}
+        title="Ghi nhận quan sát hành vi / sinh hoạt"
+        onClose={() => setObservationModalOpen(false)}
+      >
+        <BehaviorObservationForm
+          embedded
+          onSave={(obs) => {
+            handleAddBehaviorObservation(obs);
+            setObservationModalOpen(false);
+          }}
+          onCancel={() => setObservationModalOpen(false)}
+        />
+      </Modal>
 
-          <SosSafeModal
-            open={sosOpen}
-            customNote={activeSosCustomNote}
-            onClose={() => setSosOpen(false)}
-            onOpenAbcLog={handleOpenAbcFromSos}
-          />
-
-          {state.step !== 6 ? (
-            <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
-              <div className="bottom-nav__inner">
-                {MENU_TABS.map((item) => {
-                  const disabled =
-                    (item.step === 2 && selectedProblemIds.length === 0) ||
-                    (item.step === 3 && feedingQuizLocked);
-                  const isActive = state.step === item.step;
-                  const isDone =
-                    (state.step <= 4 && state.step > item.step) ||
-                    (state.step === 9 && item.step <= 2);
-                  const Icon = item.icon;
-
-                  return (
-                    <button
-                      key={item.step}
-                      type="button"
-                      disabled={disabled}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : isDone ? 'bottom-nav__item--done' : ''}`}
-                      onClick={() => setState((prev) => ({ ...prev, step: item.step }))}
-                    >
-                      <Icon size={20} aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-          ) : null}
-        </main>
-      ) : null}
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
+
+      <Modal
+        isOpen={nowNextModalOpen}
+        title="Chuyển hoạt động: Bây giờ → Tiếp theo"
+        onClose={() => setNowNextModalOpen(false)}
+      >
+        <NowNextParentManager
+          plan={state.nowNextPlan}
+          activities={ACTIVITIES}
+          onChangePlan={(nextPlan) => setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))}
+        />
+      </Modal>
     </>
   );
 }

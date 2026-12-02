@@ -38,7 +38,7 @@ export const SKILL_GROUPS: SkillGroupDefinition[] = [
     status: 'ready',
     previewActivityTitle: 'Con muốn chơi gì?',
     primaryActivityId: 'comm-what-to-play',
-    activityIds: ['comm-what-to-play', 'comm-greet-wave', 'comm-point-need'],
+    activityIds: ['comm-what-to-play', 'comm-greet-wave', 'comm-point-need', 'feeding-meal-needs'],
     toneClass: 'domain-communication',
   },
   {
@@ -79,7 +79,13 @@ export const SKILL_GROUPS: SkillGroupDefinition[] = [
     status: 'ready',
     previewActivityTitle: 'Cất giày khi về nhà',
     primaryActivityId: 'self-care-shoes',
-    activityIds: ['self-care-shoes', 'self-care-wash-hands', 'self-care-tidy-toys'],
+    activityIds: [
+      'self-care-shoes',
+      'self-care-wash-hands',
+      'self-care-tidy-toys',
+      'sensory-rest-choice',
+      'emotion-bedtime-sequence',
+    ],
     toneClass: 'domain-feeding-gi',
   },
   {
@@ -778,6 +784,180 @@ export const ACTIVITIES: ActivityDefinition[] = [
       },
     ],
   },
+  {
+    id: 'sensory-rest-choice',
+    groupId: 'self-care',
+    kind: 'need-choice',
+    badgeLabel: 'Điều hòa giác quan',
+    measurementMode: 'counts',
+    measurementUnit: 'cơ hội',
+    recommendedMinutes: 10,
+    goalId: 'goal-sen-calm-notice',
+    goalVersion: 1,
+    title: 'Con chọn cách nghỉ',
+    childTitle: 'Chọn cách nghỉ',
+    childImage: CARD_ILLUSTRATIONS.mascotWithBall,
+    childPrepPrompt: 'Khi thấy ồn hoặc mệt, con có thể chạm thẻ để báo bố mẹ nhé!',
+    subtitle: 'Nhận biết nhu cầu nghỉ, cần giúp hoặc vào góc yên tĩnh an toàn',
+    goal: 'Giúp con chủ động chọn tín hiệu nghỉ hoặc góc yên tĩnh khi quá tải giác quan.',
+    prepMaterials: [
+      'Một góc êm có gối mềm hoặc tai nghe chống ồn nếu có',
+      'Thẻ hình Con muốn nghỉ đặt trong tầm mắt',
+    ],
+    parentInstruction:
+      'Mọi lựa chọn của con đều hợp lệ, không có thẻ đúng hay sai. Bố mẹ tôn trọng và đáp ứng ngay khi con chọn.',
+    childPrompt: 'Khi thấy mệt hoặc ồn quá, con chọn cách nào?',
+    parentActionReminder:
+      'Ghi nhận số cơ hội con bày tỏ nhu cầu nghỉ và mức hỗ trợ khi con sử dụng thẻ hoặc cử chỉ.',
+    linkedMaterialIds: ['sol-sen-1', 'sol-sen-2'],
+    options: [
+      {
+        id: 'rest-card',
+        label: 'Nghỉ một chút',
+        parentLabel: 'Thẻ Nghỉ một chút',
+        nounPhrase: 'nghỉ một chút',
+        image: CARD_ILLUSTRATIONS.mascotWithBall,
+        alt: 'Thẻ hình nghỉ một chút',
+      },
+      {
+        id: 'help-card',
+        label: 'Cần giúp',
+        parentLabel: 'Thẻ Cần giúp',
+        nounPhrase: 'cần giúp',
+        image: CARD_ILLUSTRATIONS.parentChildPlay,
+        alt: 'Thẻ hình cần bố mẹ giúp',
+      },
+      {
+        id: 'calm-corner',
+        label: 'Vào góc yên tĩnh',
+        parentLabel: 'Vào góc yên tĩnh',
+        nounPhrase: 'vào góc yên tĩnh',
+        image: CARD_ILLUSTRATIONS.tidyShelf,
+        alt: 'Thẻ hình góc yên tĩnh',
+      },
+    ],
+    needResponses: {
+      'rest-card': 'Con muốn nghỉ một chút. Bố mẹ tôn trọng và chờ con thư giãn nhé.',
+      'help-card': 'Con cần giúp. Bố mẹ ở ngay bên cạnh hỗ trợ con.',
+      'calm-corner': 'Con chọn vào góc yên tĩnh. Mình giảm sáng, giảm ồn để con dễ chịu hơn.',
+    },
+  },
+  {
+    id: 'feeding-meal-needs',
+    groupId: 'comm-language',
+    kind: 'need-choice',
+    badgeLabel: 'Bữa ăn thoải mái',
+    measurementMode: 'counts',
+    measurementUnit: 'cơ hội',
+    recommendedMinutes: 15,
+    goalId: 'goal-feeding-meal-comms',
+    goalVersion: 1,
+    title: 'Trong bữa ăn con muốn nói gì',
+    childTitle: 'Nói điều con cần khi ăn',
+    childImage: CARD_ILLUSTRATIONS.washClean,
+    childPrepPrompt: 'Trong bữa ăn, con có thể chạm thẻ nói với bố mẹ bất cứ lúc nào!',
+    subtitle: 'Bày tỏ tiếp tục, tạm nghỉ hoặc cần giúp trong bữa ăn không áp lực',
+    goal: 'Đo số cơ hội con bày tỏ nhu cầu ăn uống; không chấm ăn nhiều hay hết đau.',
+    prepMaterials: [
+      'Đĩa thức ăn quen thuộc của con (có thể kèm 1 mẩu nhỏ món mới bên cạnh)',
+      '3 thẻ nhu cầu: Tiếp tục, Nghỉ một chút, Cần giúp',
+    ],
+    parentInstruction:
+      'Không chấm ăn nhiều hay ít và không ép ăn. Tôn trọng mọi lựa chọn tiếp tục, tạm nghỉ hoặc cần giúp của con.',
+    childPrompt: 'Trong bữa ăn con muốn nói điều gì với bố mẹ?',
+    parentActionReminder:
+      'Chỉ ghi nhận việc con bày tỏ nhu cầu (tự làm hay có gợi ý), không dùng bữa ăn để chấm lượng thức ăn.',
+    linkedMaterialIds: ['sol-gi-2'],
+    options: [
+      {
+        id: 'continue-eat',
+        label: 'Tiếp tục',
+        parentLabel: 'Thẻ Tiếp tục',
+        nounPhrase: 'tiếp tục ăn',
+        image: CARD_ILLUSTRATIONS.washClean,
+        alt: 'Thẻ hình tiếp tục',
+      },
+      {
+        id: 'pause-meal',
+        label: 'Nghỉ một chút',
+        parentLabel: 'Thẻ Nghỉ một chút',
+        nounPhrase: 'tạm nghỉ trong bữa',
+        image: CARD_ILLUSTRATIONS.mascotWithBall,
+        alt: 'Thẻ hình tạm nghỉ',
+      },
+      {
+        id: 'need-help-meal',
+        label: 'Cần giúp',
+        parentLabel: 'Thẻ Cần giúp',
+        nounPhrase: 'cần giúp',
+        image: CARD_ILLUSTRATIONS.parentChildPlay,
+        alt: 'Thẻ hình cần giúp',
+      },
+    ],
+    needResponses: {
+      'continue-eat': 'Con muốn tiếp tục. Bố mẹ giữ nhịp thoải mái cùng con nhé.',
+      'pause-meal': 'Con muốn tạm nghỉ một chút. Bố mẹ tôn trọng và không ép con ăn thêm.',
+      'need-help-meal': 'Con cần giúp. Bố mẹ sẵn sàng hỗ trợ con nhẹ nhàng.',
+    },
+  },
+  {
+    id: 'emotion-bedtime-sequence',
+    groupId: 'self-care',
+    kind: 'visual-sequence',
+    badgeLabel: 'Chuỗi buổi tối',
+    measurementMode: 'steps',
+    measurementUnit: 'bước',
+    recommendedMinutes: 15,
+    goalId: 'goal-emo-bedtime-routine',
+    goalVersion: 1,
+    defaultStepSupport: 'not-done',
+    title: 'Chuẩn bị đi ngủ',
+    childTitle: 'Chuẩn bị đi ngủ',
+    childImage: CARD_ILLUSTRATIONS.appMusic,
+    childPrepPrompt: 'Con xếp thứ tự 3 bước chuẩn bị đi ngủ thật êm dịu nhé!',
+    subtitle:
+      'Tập xếp chuỗi hình ban ngày trên màn hình; buổi tối thực hành ngoài đời không màn hình',
+    goal: 'Tách kết quả xếp chuỗi trên màn hình với từng bước thực hành ngoài đời do bố mẹ quan sát.',
+    prepMaterials: [
+      'Ban ngày: dùng màn hình để con làm quen thứ tự 3 thẻ bước đi ngủ',
+      'Buổi tối: tắt màn hình 45 phút trước giờ ngủ, chỉ dùng thẻ giấy hoặc lời nhắc nhẹ',
+    ],
+    parentInstruction:
+      'Cho con tập xếp chuỗi trên màn hình vào ban ngày. Khi ghi nhận buổi tối ngoài đời, bố mẹ xác nhận riêng từng bước thực tế con đã làm.',
+    childPrompt: 'Chuỗi chuẩn bị đi ngủ gồm những bước nào?',
+    parentActionReminder:
+      'Phân biệt rõ kết quả xếp hình trên màn hình với từng bước thực tế ngoài đời buổi tối (tắt màn hình, tắm ấm, đọc sách & tắt đèn).',
+    linkedMaterialIds: ['sol-emo-2'],
+    options: [],
+    sequenceSteps: [
+      {
+        id: 'screens-off',
+        title: 'Tắt màn hình',
+        caption: 'Cất TV, điện thoại trước ngủ',
+        image: CARD_ILLUSTRATIONS.tidyShelf,
+        alt: 'Minh họa tắt màn hình',
+      },
+      {
+        id: 'warm-wash',
+        title: 'Tắm ấm / Vệ sinh',
+        caption: 'Rửa mặt, tắm ấm nhẹ nhàng',
+        image: CARD_ILLUSTRATIONS.washWet,
+        alt: 'Minh họa tắm ấm vệ sinh',
+      },
+      {
+        id: 'story-lights',
+        title: 'Đọc sách & Tắt đèn',
+        caption: 'Đọc sách ngắn rồi tắt đèn dịu',
+        image: CARD_ILLUSTRATIONS.appMusic,
+        alt: 'Minh họa đọc sách và tắt đèn dịu',
+      },
+    ],
+    subSteps: [
+      { id: 'screens-off', label: 'Tắt màn hình trước ngủ' },
+      { id: 'warm-wash', label: 'Tắm ấm / vệ sinh tối' },
+      { id: 'story-lights', label: 'Đọc sách & tắt đèn dịu' },
+    ],
+  },
 ];
 
 export function getActivityById(activityId: string): ActivityDefinition | undefined {
@@ -956,6 +1136,20 @@ export const TURN_OBSERVATION_SUGGESTIONS: string[] = [
   'Con lăn bóng lại cho mẹ sau một lần nhắc',
   'Con chờ tới lượt và tự lăn bóng sang cho bố/mẹ',
 ];
+
+export function formatNeedChoiceSummary(
+  option: ActivityCardOption | undefined,
+  supportLevel: SupportLevel,
+  activityTitle: string
+): string {
+  if (supportLevel === 'not-done') {
+    return `Chưa thực hiện bài ${activityTitle}`;
+  }
+  const choiceText = option ? `bày tỏ “${option.label}”` : 'bày tỏ nhu cầu';
+  return supportLevel === 'independent'
+    ? `Con tự ${choiceText} (${activityTitle})`
+    : `Con ${choiceText} có gợi ý (${activityTitle})`;
+}
 
 export function formatTurnTakingSummary(
   supportLevel: SupportLevel,

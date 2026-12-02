@@ -66,8 +66,9 @@ export function SosSafeModal({ open, customNote, onClose, onOpenAbcLog }: SosSaf
             <div>
               <strong>Con và gia đình đã an toàn.</strong>
               <p>
-                Bố mẹ có muốn ghi nhanh lại bối cảnh để theo dõi trong Nhật ký ABC không? (Có thể bỏ
-                qua nếu lúc này gia đình muốn nghỉ ngơi.)
+                {onOpenAbcLog
+                  ? 'Bố mẹ có muốn ghi nhanh lại bối cảnh để theo dõi trong Nhật ký ABC không? (Có thể bỏ qua nếu lúc này gia đình muốn nghỉ ngơi.)'
+                  : 'Khi con và gia đình đã ổn định, bố mẹ có thể nghỉ ngơi hoặc ghi nhanh dấu hiệu sau trong mục Hôm nay.'}
               </p>
             </div>
           </div>

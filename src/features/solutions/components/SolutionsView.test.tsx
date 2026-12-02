@@ -118,24 +118,53 @@ describe('SolutionsView', () => {
     expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play');
   });
 
-  it('shows all 3 research-backed feeding materials and triggers quiz step when feeding-gi is active', () => {
-    const onGoToQuiz = vi.fn();
+  it('explains why materials are recommended, marks reference-only guides, and lets parents browse additional catalog items', () => {
     render(
       <SolutionsView
         selectedProblemIds={['feeding-gi']}
         viewedMaterialIds={[]}
         onMarkViewed={vi.fn()}
-        onGoToQuiz={onGoToQuiz}
+        onStartActivity={vi.fn()}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
 
-    expect(screen.getAllByText(/SOS Feeding/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/Food Chaining/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/90–90–90/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Vì sao gợi ý:/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Tài liệu tham khảo/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Làm bài kiểm tra/i }));
-    expect(onGoToQuiz).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /Xem thêm học liệu khác/i }));
+    expect(screen.getByText(/Tìm chiếc tất giống nhau/i)).toBeInTheDocument();
+  });
+
+  it('caps initial list to 5 cards when all 5 groups (13 materials) are active and expands/collapses on demand without duplicate Step 1 badges', () => {
+    render(
+      <SolutionsView
+        selectedProblemIds={[
+          'communication',
+          'repetitive',
+          'sensory',
+          'feeding-gi',
+          'emotion-sleep',
+        ]}
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onStartActivity={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Đang hiển thị học liệu theo Bước 1 \(5 nhóm\)/i)).toBeInTheDocument();
+    // Filter buttons show each group once with count, no duplicate static Step 1 badges
+    expect(screen.getAllByText(/Giao tiếp & Xã hội/i)).toHaveLength(4); // 1 filter pill + 3 communication cards in first 5
+
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: /Xem thêm 8 học liệu/i }));
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(13);
+
+    fireEvent.click(screen.getByRole('button', { name: /Thu gọn bớt/i }));
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(5);
   });
 });
