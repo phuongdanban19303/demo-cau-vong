@@ -10,6 +10,8 @@
 - [[02-Specs/auth-login|Spec: Tính năng Đăng nhập Đa vai trò (Auth Login)]]
 - [[05-Plans/plan-auth-login|Plan: Tính năng Đăng nhập Đa vai trò (TDD)]]
 - [[02-Specs/sau-chuc-nang-gia-dinh-va-an-toan-sos|Spec: Gói An toàn SOS & 6 Chức năng Hỗ trợ Trẻ Tự kỷ và Gia đình]]
+- [[06-User-Stories/mo-rong-chi-so-danh-gia-va-thu-du-lieu|User Stories: Mở rộng Chỉ số Đánh giá & Nguồn Thu thập Dữ liệu]]
+- [[02-Specs/mo-rong-chi-so-danh-gia-va-thu-du-lieu|Spec: Mở rộng Chỉ số Đánh giá Toàn diện & Nguồn Thu thập Dữ liệu]]
 
 ## Templates
 
