@@ -32,6 +32,13 @@ describe('RoadmapView', () => {
 
     expect(screen.getByRole('button', { name: 'Tuần 1' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tuần 4' })).toBeInTheDocument();
+    expect(screen.getByText(/Giai đoạn 1:/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tuần 2' }));
+    expect(screen.getByText(/Giai đoạn 2:/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tuần 4' }));
+    expect(screen.getByText(/Giai đoạn 3:/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
     expect(onChangeDuration).toHaveBeenCalledWith('2m');
@@ -138,7 +145,7 @@ describe('RoadmapView', () => {
     expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play', expect.any(String));
   });
 
-  it('schedules any activity into today via onScheduleToday', () => {
+  it('schedules any activity into today via bottom-sheet modal and onScheduleToday', () => {
     const onScheduleToday = vi.fn();
     const tasks = generateTimetable(['communication'], '1w');
 
@@ -155,6 +162,12 @@ describe('RoadmapView', () => {
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
+    );
+
+    expect(screen.queryByLabelText(/Chọn bài thực hành cho tuần/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Thêm buổi tập/i }));
+    expect(screen.getByRole('dialog', { name: /Thêm buổi tập vào lịch/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
     );
 
     fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho tuần/i), {
@@ -474,20 +487,31 @@ describe('RoadmapView', () => {
       />
     );
 
-    // Personalized header shows child's name, companion, preferred slot; favorite note & goals are tucked behind Mục tiêu & sở thích toggle
+    // Personalized header shows child's name, companion, preferred slot; favorite note & goals open in bottom-sheet modal
     expect(screen.getByRole('heading', { name: /Lịch tập riêng cho Bé Na/i })).toBeInTheDocument();
-    expect(screen.getByText(/Đồng hành cùng Mẹ/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cùng Mẹ/i)).toBeInTheDocument();
     expect(screen.queryByDisplayValue('Xe buýt vàng, nho xanh')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Mục tiêu & sở thích/i }));
+    expect(screen.getByRole('dialog', { name: /Mục tiêu & sở thích/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
     expect(screen.getByDisplayValue('Xe buýt vàng, nho xanh')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
-    // Daily routines strip stays compact by default and expands on click
+    // Daily routines strip stays compact by default and opens in bottom-sheet modal
     expect(screen.queryByText(/Cất giày khi về nhà/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Xem 3 nếp/i }));
+    expect(screen.getByRole('dialog', { name: /Nếp sinh hoạt mỗi ngày/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
     expect(screen.getByText(/Cất giày khi về nhà/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
-    // Parent creates a custom personal task for Bé Na
-    fireEvent.click(screen.getByRole('button', { name: /\+ Tự tạo bài riêng cho bé/i }));
+    // Parent creates a custom personal task for Bé Na inside bottom-sheet modal
+    fireEvent.click(screen.getByRole('button', { name: /Tạo bài riêng/i }));
+    expect(screen.getByRole('dialog', { name: /Tạo bài riêng cho bé/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
     fireEvent.change(screen.getByLabelText(/Tên bài tập riêng của con/i), {
       target: { value: 'Bé Na xin mở hộp nho xanh' },
     });
@@ -508,10 +532,13 @@ describe('RoadmapView', () => {
       })
     );
 
-    // Parent customizes an existing scheduled task directly in Theo ngày
+    // Parent customizes an existing scheduled task inside bottom-sheet modal
     fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
     fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh cho bé/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Tùy chỉnh$/i }));
+    expect(screen.getByRole('dialog', { name: /Tùy chỉnh bài tập/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
     fireEvent.change(screen.getByLabelText(/Gợi ý riêng cho Bé Na/i), {
       target: { value: 'Đưa xe buýt vàng và bóng xanh để con chọn' },
     });
@@ -555,11 +582,11 @@ describe('RoadmapView', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Buổi Sáng$/i }));
     expect(onTogglePreferredSlot).toHaveBeenCalledWith('morning');
 
-    fireEvent.click(screen.getByRole('button', { name: /Gợi ý lại lịch theo hồ sơ của bé/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Gợi ý lại lịch/i }));
     expect(onRegeneratePersonalizedSchedule).toHaveBeenCalledTimes(1);
   });
 
-  it('lets parent switch priority goals directly inside Lịch tập without redoing full assessment', () => {
+  it('lets parent switch priority goals inside a bottom-sheet modal without redoing full assessment', () => {
     const onChangeSelectedGoals = vi.fn();
 
     render(
@@ -618,8 +645,12 @@ describe('RoadmapView', () => {
       />
     );
 
-    // Quick promote asks which of the 2 current priority goals to replace!
-    fireEvent.click(screen.getByRole('button', { name: /Đổi mục tiêu ưu tiên/i }));
+    // Unified Mục tiêu & sở thích bottom-sheet modal handles both interests and switching priority goals
+    expect(screen.queryByRole('button', { name: /^Đổi mục tiêu$/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Mục tiêu & sở thích/i }));
+    expect(screen.getByRole('dialog', { name: /Mục tiêu & sở thích/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
     fireEvent.click(screen.getAllByRole('button', { name: /Đưa lên ưu tiên/i })[0]!);
 
     // Choose to replace Priority #1 -> keeps Priority #2 ('goal-rep-transition') as priority!

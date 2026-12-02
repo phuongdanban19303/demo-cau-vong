@@ -41,7 +41,6 @@ import {
   type TimeSlot,
   type TimetableTask,
 } from '@/features/roadmap';
-import { FeedingDemoFlow } from '@/features/feeding-demo';
 import { BehaviorObservationForm, ProgressView } from '@/features/progress';
 import type { BehaviorObservation } from '@/types/care';
 import {
@@ -105,7 +104,6 @@ export function DemoShell() {
   const [settingsView, setSettingsView] = useState<'main' | 'rewards'>('main');
   const [nowNextModalOpen, setNowNextModalOpen] = useState(false);
   const [observationModalOpen, setObservationModalOpen] = useState(false);
-  const [feedingDemoOpen, setFeedingDemoOpen] = useState(false);
   const [isReassessing, setIsReassessing] = useState(false);
   const [reassessDraft, setReassessDraft] = useState<OnboardingState | null>(null);
   const pendingPreviewTasksRef = useRef<TimetableTask[] | null>(null);
@@ -786,27 +784,9 @@ export function DemoShell() {
   );
 
   const setParentTab = (tab: ParentTab) => {
-    setFeedingDemoOpen(false);
     setIsReassessing(false);
     setReassessDraft(null);
     setState((prev) => ({ ...prev, parentTab: tab }));
-  };
-
-  const handleAwardFeedingStar = (label: string) => {
-    setState((prev) => ({
-      ...prev,
-      stars: prev.stars + 1,
-      starTransactions: [
-        {
-          id: `tx-feed-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          kind: 'activity',
-          delta: 1,
-          label,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.starTransactions,
-      ],
-    }));
   };
 
   const handleAddBehaviorObservation = (observation: BehaviorObservation) => {
@@ -848,14 +828,31 @@ export function DemoShell() {
         id,
         priority: prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
       }));
+      const fullPersonalized = generatePersonalizedSchedule({
+        goals: payload.goalDefinitions,
+        selectedProblemIds: payload.selectedProblemIds,
+        preferredSlots: payload.childProfile.preferredSlots,
+        duration: prev.duration,
+        favoriteNote: payload.childProfile.favoriteNote,
+        childName: payload.childProfile.name,
+      });
+      const previewIds = new Set(previewTasks.map((t) => t.id));
+      const mergedIncoming = [
+        ...previewTasks,
+        ...fullPersonalized.filter(
+          (t) =>
+            !previewIds.has(t.id) &&
+            !(t.weekNumber === currentWeek && t.id.startsWith(`preview-w${currentWeek}-`))
+        ),
+      ];
       const nextTasks = wasReassessing
         ? applySchedulePreviewPreservingHistory(
             prev.tasks,
-            previewTasks,
+            mergedIncoming,
             getRoadmapWeek(prev.roadmapStartDate),
             getTodayDayIndex()
           )
-        : previewTasks;
+        : mergedIncoming;
 
       return {
         ...prev,
@@ -978,14 +975,6 @@ export function DemoShell() {
               parentTab: 'today',
             }))
           }
-          onOpenFeedingDemo={() => {
-            setState((prev) => ({
-              ...prev,
-              activeMode: 'parent',
-              parentTab: 'today',
-            }));
-            setFeedingDemoOpen(true);
-          }}
         />
       </main>
     );
@@ -1227,6 +1216,12 @@ export function DemoShell() {
 
   const showOnboardingOrReassess = !state.onboardingState.completed || isReassessing;
 
+  const latestSnapshot = state.assessmentHistory[state.assessmentHistory.length - 1];
+  const observedSymptoms =
+    latestSnapshot?.observedSymptoms && latestSnapshot.observedSymptoms.length > 0
+      ? latestSnapshot.observedSymptoms
+      : state.onboardingState.draftObservedSymptoms;
+
   return (
     <>
       {!quickNeedPrintOpen ? (
@@ -1234,27 +1229,16 @@ export function DemoShell() {
           stars={state.stars}
           childName={state.childProfile.name}
           activeTab={state.parentTab}
-          hideBottomNav={showOnboardingOrReassess && !feedingDemoOpen}
+          hideBottomNav={showOnboardingOrReassess}
           onSelectTab={setParentTab}
-          onSwitchToChild={() => {
-            setFeedingDemoOpen(false);
-            handleSwitchToChildMode();
-          }}
+          onSwitchToChild={handleSwitchToChildMode}
           onOpenSos={() => setSosOpen(true)}
           onOpenSettings={() => {
             setSettingsView('main');
             setSettingsOpen(true);
           }}
         >
-          {feedingDemoOpen ? (
-            <FeedingDemoFlow
-              stars={state.stars}
-              onAwardStar={handleAwardFeedingStar}
-              onBackToApp={() => setFeedingDemoOpen(false)}
-            />
-          ) : null}
-
-          {!feedingDemoOpen && showOnboardingOrReassess ? (
+          {showOnboardingOrReassess ? (
             <AssessmentFlow
               mode={isReassessing ? 'reassess' : 'initial'}
               onboardingState={
@@ -1302,7 +1286,7 @@ export function DemoShell() {
             />
           ) : null}
 
-          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'today' ? (
+          {!showOnboardingOrReassess && state.parentTab === 'today' ? (
             <ParentTodayView
               childName={state.childProfile.name}
               needRequests={state.needRequests}
@@ -1323,13 +1307,14 @@ export function DemoShell() {
               onOpenMaterials={() => setParentTab('materials')}
               onSwitchToChild={handleSwitchToChildMode}
               onOpenObservation={() => setObservationModalOpen(true)}
-              onOpenFeedingDemo={() => setFeedingDemoOpen(true)}
             />
           ) : null}
 
-          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'materials' ? (
+          {!showOnboardingOrReassess && state.parentTab === 'materials' ? (
             <SolutionsView
               selectedProblemIds={selectedProblemIds}
+              observedSymptoms={observedSymptoms}
+              childName={state.childProfile.name}
               viewedMaterialIds={state.viewedMaterialIds}
               onMarkViewed={handleMarkViewed}
               onStartActivity={(activityId) =>
@@ -1340,7 +1325,7 @@ export function DemoShell() {
             />
           ) : null}
 
-          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'schedule' ? (
+          {!showOnboardingOrReassess && state.parentTab === 'schedule' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
               <RoadmapView
                 currentWeek={currentWeek}
@@ -1473,7 +1458,7 @@ export function DemoShell() {
             </div>
           ) : null}
 
-          {!feedingDemoOpen && !showOnboardingOrReassess && state.parentTab === 'progress' ? (
+          {!showOnboardingOrReassess && state.parentTab === 'progress' ? (
             <ProgressView
               roadmapStartDate={state.roadmapStartDate}
               selectedProblemIds={selectedProblemIds}
@@ -1481,9 +1466,11 @@ export function DemoShell() {
               completedTasksCount={completedTasksCount}
               totalTasksCount={activeTasks.length}
               tasks={activeTasks}
-              activityLogs={state.activityLogs}
+              activityLogs={state.activityLogs.filter((l) => !l.id.startsWith('demo-stage-w'))}
               starTransactions={state.starTransactions}
-              behaviorObservations={state.behaviorObservations}
+              behaviorObservations={state.behaviorObservations.filter(
+                (o) => o.id !== 'demo-obs-w1' && o.id !== 'demo-obs-w4'
+              )}
               onAddBehaviorObservation={handleAddBehaviorObservation}
               onUpdateActivityLog={handleSaveActivityLog}
               onBack={() => setParentTab('schedule')}

@@ -17,6 +17,7 @@ export {
   generateSevenDayPreviewSchedule,
   generateTimetable,
   getRoadmapStartDate,
+  getRoadmapStageForWeek,
   getRoadmapWeek,
   getTodayDayIndex,
   MELTDOWN_SOS_STEPS,
@@ -26,6 +27,7 @@ export {
   WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
   type DailyFixedRoutine,
+  type RoadmapStageInfo,
 } from './data/roadmaps.data';
 export type {
   ChildResponse,

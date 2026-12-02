@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { GOAL_DEFINITIONS } from '@/features/assessment';
 import {
   applySchedulePreviewPreservingHistory,
+  generatePersonalizedSchedule,
   generateSevenDayPreviewSchedule,
+  getRoadmapStageForWeek,
 } from './data/roadmaps.data';
 import { SchedulePreview } from './components/SchedulePreview';
 import type { TimetableTask } from './types/roadmap.types';
@@ -108,5 +110,44 @@ describe('Task 5 — SchedulePreview & 7-day proposal', () => {
     expect(merged.some((t) => t.id === 'done-1' && t.completed)).toBe(true);
     expect(merged.some((t) => t.id === 'future-old-1')).toBe(false);
     expect(merged.some((t) => t.id === 'new-1')).toBe(true);
+  });
+
+  it('generates short daily micro-sessions (5–8m) across all 7 days covering every selected symptom domain without hardcoding feeding labels on general stages', () => {
+    const goals = GOAL_DEFINITIONS.filter((g) =>
+      ['goal-comm-choice-aac', 'goal-feeding-meal-comms'].includes(g.id)
+    );
+    const schedule = generatePersonalizedSchedule({
+      goals,
+      selectedProblemIds: ['communication', 'repetitive', 'sensory', 'feeding-gi', 'emotion-sleep'],
+      preferredSlots: ['morning', 'evening'],
+      duration: '1m',
+      childName: 'Bé Bi',
+    });
+
+    const week1 = schedule.filter((t) => t.weekNumber === 1);
+    // Covers all 7 days of the week with short 5-8 minute daily micro-sessions
+    expect(new Set(week1.map((t) => t.dayIndex)).size).toBe(7);
+    expect(week1.length).toBeGreaterThanOrEqual(14);
+    expect(week1.every((t) => t.durationMinutes >= 5 && t.durationMinutes <= 8)).toBe(true);
+
+    // Covers ALL 5 selected symptom domains in week 1, not just priority goals
+    const domainsInWeek1 = new Set(week1.map((t) => t.problemId));
+    expect(domainsInWeek1.has('communication')).toBe(true);
+    expect(domainsInWeek1.has('repetitive')).toBe(true);
+    expect(domainsInWeek1.has('sensory')).toBe(true);
+    expect(domainsInWeek1.has('feeding-gi')).toBe(true);
+    expect(domainsInWeek1.has('emotion-sleep')).toBe(true);
+
+    // General stage labels are personalized for all symptoms rather than hardcoded to Khay 80/20
+    expect(getRoadmapStageForWeek(1).label).not.toMatch(/Khay 80\/20/i);
+    expect(getRoadmapStageForWeek(2).label).not.toMatch(/Food Chaining/i);
+
+    // Feeding tasks still evolve across weeks 1 -> 2 -> 4 as proof-case progression
+    const week1Feeding = week1.find((t) => t.problemId === 'feeding-gi');
+    const week2Feeding = schedule.find((t) => t.weekNumber === 2 && t.problemId === 'feeding-gi');
+    const week4Feeding = schedule.find((t) => t.weekNumber === 4 && t.problemId === 'feeding-gi');
+    expect(week1Feeding?.title).toMatch(/Khay 80\/20/i);
+    expect(week2Feeding?.title).toMatch(/Food Chaining/i);
+    expect(week4Feeding?.title).toMatch(/90–90–90|đa dạng/i);
   });
 });

@@ -13,6 +13,7 @@ Xây dựng luồng demo khép kín, trực quan cho phụ huynh lần đầu:
 **1. Vấn đề của con** → **2. Học liệu & Video** → **3. Kiểm tra hiểu biết (Pass ≥ 4/5)** → **4. Lộ trình & Đánh giá bữa ăn 3 cấp** (`Con chưa ăn` / `Con đã ăn` / `Con thích ăn`) → **5. Phân tích hiệu quả** theo **Ngày / Tuần / Tháng / Năm**.
 
 ### Nguyên tắc chuyên môn
+
 - Dựa trên cơ sở khoa học: ~70,4% trẻ tự kỷ có hành vi ăn uống chọn lọc, ~92% thiên về nhóm tinh bột/màu be trắng (_Beige Diet_), nguy cơ táo bón cao gấp 3,9 lần.
 - Áp dụng **SOS Approach to Feeding (6 nấc)**, **Food Chaining** (đổi mỗi lần 1 đặc tính), **Khay 80/20 + bát không cảm ơn**, **Tư thế 90–90–90**, tắt màn hình khi ăn và theo dõi **Thang phân Bristol**.
 - Không ép ăn, không trừ sao phạt; chọn `Con chưa ăn` vẫn tính 1 lượt tiếp xúc tích cực (nguyên tắc 10–15 lần tiếp xúc) và cộng `+1 sao khích lệ`.

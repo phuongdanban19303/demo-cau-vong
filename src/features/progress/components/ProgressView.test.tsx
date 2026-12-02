@@ -359,6 +359,9 @@ describe('ProgressView', () => {
     expect(obsRegion).toHaveTextContent('Quan sát không xuất hiện: 1 ngày');
 
     fireEvent.click(within(obsRegion).getByRole('button', { name: /Ghi nhận quan sát mới/i }));
+    expect(within(obsRegion).getByRole('dialog', { name: /Ghi nhận quan sát/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
     fireEvent.change(screen.getByLabelText(/Thời điểm & phạm vi quan sát/i), {
       target: { value: 'Buổi chiều ở nhà' },
     });
@@ -377,5 +380,110 @@ describe('ProgressView', () => {
         measurement: expect.objectContaining({ independent: 3, supported: 1, notYet: 1 }),
       })
     );
+  });
+
+  it('tracks multi-week and stage progression with delta compared to Week 1', () => {
+    const week1Log: ActivitySessionLog = {
+      id: 'log-w1',
+      activityId: 'feeding-meal-needs',
+      activityTitle: 'Bày tỏ nhu cầu bữa ăn',
+      groupId: 'self-care',
+      groupTitle: 'Ăn uống & sinh hoạt',
+      source: 'roadmap',
+      completedAt: new Date(2026, 10, 17, 12, 0).toISOString(), // Week 1 from 2026-11-16
+      supportLevel: 'prompted',
+      summaryText: 'Tuần 1 chạm thử khay 80/20',
+      measurement: {
+        mode: 'counts',
+        unitLabel: 'cơ hội',
+        independent: 1,
+        supported: 2,
+        notYet: 1,
+        source: 'parent-confirmed',
+      },
+    };
+    const week2Log: ActivitySessionLog = {
+      id: 'log-w2',
+      activityId: 'feeding-meal-needs',
+      activityTitle: 'Nối chuỗi Food Chaining',
+      groupId: 'self-care',
+      groupTitle: 'Ăn uống & sinh hoạt',
+      source: 'roadmap',
+      completedAt: new Date(2026, 10, 24, 12, 0).toISOString(), // Week 2 from 2026-11-16
+      supportLevel: 'independent',
+      summaryText: 'Tuần 2 tự nếm món mới',
+      measurement: {
+        mode: 'counts',
+        unitLabel: 'cơ hội',
+        independent: 3,
+        supported: 1,
+        notYet: 0,
+        source: 'parent-confirmed',
+      },
+    };
+
+    render(
+      <ProgressView
+        stars={2}
+        selectedProblemIds={['feeding-gi']}
+        completedTasksCount={2}
+        totalTasksCount={4}
+        roadmapStartDate="2026-11-16"
+        tasks={[
+          { ...task, id: 't-w1', weekNumber: 1, completed: true },
+          { ...task, id: 't-w2', weekNumber: 2, completed: true },
+        ]}
+        activityLogs={[week1Log, week2Log]}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+
+    const stageRegion = screen.getByRole('region', {
+      name: /Thay đổi qua các tuần và giai đoạn/i,
+    });
+    expect(stageRegion).toHaveTextContent(/Tuần 1/i);
+    expect(stageRegion).toHaveTextContent(/Giai đoạn 1/i);
+    expect(stageRegion).toHaveTextContent(/Tuần 2/i);
+    expect(stageRegion).toHaveTextContent(/Giai đoạn 2/i);
+    expect(stageRegion).toHaveTextContent(/\+50% so với Tuần 1/i);
+  });
+
+  it('toggles 4-week sample preview cleanly with Quay lại tiến độ thật without altering real journal data', () => {
+    render(
+      <ProgressView
+        stars={0}
+        selectedProblemIds={['feeding-gi']}
+        completedTasksCount={0}
+        totalTasksCount={0}
+        roadmapStartDate="2026-11-16"
+        tasks={[]}
+        activityLogs={[]}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+
+    const stageRegion = screen.getByRole('region', {
+      name: /Thay đổi qua các tuần và giai đoạn/i,
+    });
+    expect(
+      screen.getByRole('heading', { name: 'Nhật ký thực hành tại nhà (0 buổi)' })
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(stageRegion).getByRole('button', { name: /Xem minh họa 4 tuần/i }));
+    expect(stageRegion).toHaveTextContent(/Đang xem mẫu 4 tuần/i);
+    expect(stageRegion).toHaveTextContent(/Kén ăn/i);
+    expect(stageRegion).toHaveTextContent(/Giai đoạn 3/i);
+    expect(
+      screen.getByRole('heading', { name: 'Nhật ký thực hành tại nhà (0 buổi)' })
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(stageRegion).getByRole('button', { name: /Quay lại tiến độ thật/i }));
+    expect(stageRegion).not.toHaveTextContent(/Đang xem mẫu 4 tuần/i);
+    expect(stageRegion).toHaveTextContent(/Chưa có dữ liệu các tuần/i);
+    expect(
+      within(stageRegion).getByRole('button', { name: /Xem minh họa 4 tuần/i })
+    ).toBeInTheDocument();
   });
 });
