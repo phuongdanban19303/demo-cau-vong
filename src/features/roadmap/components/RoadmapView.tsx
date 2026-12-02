@@ -18,6 +18,7 @@ import {
   Play,
   Plus,
   Repeat,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -187,6 +188,7 @@ export function RoadmapView({
   const [showProfileDetails, setShowProfileDetails] = useState(false);
   const [showDailyRoutines, setShowDailyRoutines] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showControlSheet, setShowControlSheet] = useState(false);
   const [pendingPromoteGoalId, setPendingPromoteGoalId] = useState<string | null>(null);
 
   const skillGoalCatalog = GOAL_DEFINITIONS.filter((g) => g.category === 'skill');
@@ -476,193 +478,250 @@ export function RoadmapView({
         </Badge>
       </div>
 
-      {childProfile || activeGoalDefs.length > 0 || onUpdateChildInterests ? (
-        <Card className="roadmap-section-card roadmap-section-card--profile">
-          <div className="roadmap-profile-head">
-            <div className="roadmap-profile-head__title">
-              <Heart size={15} color="#059669" aria-hidden="true" />
-              <strong>Hồ sơ · {childDisplayName}</strong>
-            </div>
-            {childProfile?.companionName?.trim() ? (
-              <Badge tone="info" className="roadmap-nowrap-badge">
-                Cùng {childProfile.companionName.trim()}
-              </Badge>
-            ) : null}
+      <Card className="roadmap-launcher-card">
+        <div className="roadmap-launcher-summary">
+          <div className="roadmap-launcher-meta">
+            <strong>
+              Tuần {safeWeek}/{totalWeeks}
+            </strong>
+            <span>
+              · {completedCount}/{allActiveTasks.length} buổi
+            </span>
           </div>
-
-          {childProfile ? (
-            <div className="roadmap-3col-grid" role="group" aria-label="Khung giờ thuận tiện">
-              {TIME_SLOTS.map((slot) => {
-                const active = childProfile.preferredSlots.includes(slot.key);
-                return onTogglePreferredSlot ? (
-                  <button
-                    key={slot.key}
-                    type="button"
-                    aria-pressed={active}
-                    className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
-                    onClick={() => onTogglePreferredSlot(slot.key)}
-                  >
-                    Buổi {slot.label}
-                  </button>
-                ) : (
-                  <span
-                    key={slot.key}
-                    className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
-                  >
-                    Buổi {slot.label}
-                  </span>
-                );
-              })}
-            </div>
-          ) : null}
-
-          <Button
-            variant="secondary"
-            className="roadmap-compact-action roadmap-profile-trigger-btn"
-            onClick={() => setShowProfileDetails(true)}
-          >
-            <Edit3 size={14} aria-hidden="true" />
-            <span>Mục tiêu &amp; sở thích ({activeGoalDefs.length})</span>
-          </Button>
-
-          {onRegeneratePersonalizedSchedule ? (
-            <Button
-              variant="secondary"
-              className="roadmap-compact-action roadmap-regen-btn"
-              onClick={onRegeneratePersonalizedSchedule}
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              Gợi ý lại lịch
-            </Button>
-          ) : null}
-        </Card>
-      ) : null}
-
-      <Card className="roadmap-section-card roadmap-section-card--plan">
-        <div className="roadmap-section-head">
-          <strong className="roadmap-section-title">Lộ trình &amp; nhịp tuần</strong>
+          <Badge tone="info" className="roadmap-launcher-stage">
+            {activeStage.shortLabel}
+          </Badge>
         </div>
 
-        <div className="roadmap-3col-grid" role="group" aria-label="Chọn thời lượng lộ trình">
-          {DURATION_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              className={`pill-btn pill-btn--sm roadmap-grid-pill ${duration === opt.value ? 'pill-btn--active' : ''}`}
-              onClick={() => {
-                setActiveWeek(1);
-                onChangeDuration(opt.value);
-              }}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <ProgressBar
-          value={completedCount}
-          max={allActiveTasks.length || 1}
-          label={`Tiến độ (${completedCount}/${allActiveTasks.length} buổi)`}
-        />
-
-        <div className="roadmap-week-pace-stack">
-          <div className="roadmap-weeks-row" role="group" aria-label="Chọn tuần hiển thị">
-            {Array.from({ length: totalWeeks }, (_, idx) => idx + 1).map((weekNum) => (
-              <button
-                key={weekNum}
-                type="button"
-                className={`pill-btn pill-btn--sm roadmap-nowrap-btn ${safeWeek === weekNum ? 'pill-btn--active' : ''}`}
-                onClick={() => setActiveWeek(weekNum)}
-              >
-                Tuần {weekNum}
-              </button>
-            ))}
-          </div>
-
-          <div className="roadmap-stage-banner">
-            <Badge tone="info">{activeStage.label}</Badge>
-            <Badge tone="success">Luyện ngắn 5–8p/ngày</Badge>
-          </div>
-
-          <div className="roadmap-3col-grid" role="group" aria-label="Phản hồi nhịp độ của con">
-            {RESPONSE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={dailyResponse === opt.value}
-                className={`pill-btn pill-btn--sm roadmap-grid-pill ${dailyResponse === opt.value ? 'pill-btn--active' : ''}`}
-                onClick={() => handleSelectResponse(opt)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {paceMessage ? (
-          <div className="pace-feedback-banner" role="status">
-            <strong>Tự điều chỉnh nhịp tuần {safeWeek}:</strong> {paceMessage}
-          </div>
-        ) : null}
+        <Button
+          className="roadmap-compact-action roadmap-launcher-btn"
+          onClick={() => setShowControlSheet(true)}
+        >
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          Tùy chỉnh &amp; thêm lịch
+        </Button>
       </Card>
 
-      <Card className="roadmap-section-card roadmap-section-card--actions">
-        <div className="roadmap-section-head">
-          <strong className="roadmap-section-title">Thêm &amp; thao tác nhanh</strong>
-        </div>
+      <Modal
+        isOpen={showControlSheet}
+        variant="sheet"
+        title="Tùy chỉnh & thêm lịch"
+        onClose={() => setShowControlSheet(false)}
+      >
+        <div className="roadmap-control-sheet-stack">
+          {childProfile || activeGoalDefs.length > 0 || onUpdateChildInterests ? (
+            <div className="roadmap-sheet-panel roadmap-section-card--profile">
+              <div className="roadmap-profile-head">
+                <div className="roadmap-profile-head__title">
+                  <Heart size={15} color="#059669" aria-hidden="true" />
+                  <strong>Hồ sơ · {childDisplayName}</strong>
+                </div>
+                {childProfile?.companionName?.trim() ? (
+                  <Badge tone="info" className="roadmap-nowrap-badge">
+                    Cùng {childProfile.companionName.trim()}
+                  </Badge>
+                ) : null}
+              </div>
 
-        {onScheduleToday || onAddCustomTask ? (
-          <div className="roadmap-2col-grid">
-            {onScheduleToday ? (
-              <Button className="roadmap-compact-action" onClick={() => setShowScheduleModal(true)}>
-                <Plus size={15} aria-hidden="true" />
-                Thêm buổi tập
-              </Button>
-            ) : null}
-            {onAddCustomTask ? (
+              {childProfile ? (
+                <div className="roadmap-3col-grid" role="group" aria-label="Khung giờ thuận tiện">
+                  {TIME_SLOTS.map((slot) => {
+                    const active = childProfile.preferredSlots.includes(slot.key);
+                    return onTogglePreferredSlot ? (
+                      <button
+                        key={slot.key}
+                        type="button"
+                        aria-pressed={active}
+                        className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
+                        onClick={() => onTogglePreferredSlot(slot.key)}
+                      >
+                        Buổi {slot.label}
+                      </button>
+                    ) : (
+                      <span
+                        key={slot.key}
+                        className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
+                      >
+                        Buổi {slot.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              ) : null}
+
               <Button
                 variant="secondary"
-                className="btn-eval roadmap-compact-action"
-                onClick={() => setShowCustomForm(true)}
+                className="roadmap-compact-action roadmap-full-row-btn"
+                onClick={() => {
+                  setShowControlSheet(false);
+                  setShowProfileDetails(true);
+                }}
               >
-                <Plus size={14} aria-hidden="true" />
-                Tạo bài riêng
+                <Edit3 size={14} aria-hidden="true" />
+                <span>Mục tiêu &amp; sở thích ({activeGoalDefs.length})</span>
               </Button>
+
+              {onRegeneratePersonalizedSchedule ? (
+                <Button
+                  variant="secondary"
+                  className="roadmap-compact-action roadmap-full-row-btn roadmap-regen-btn"
+                  onClick={onRegeneratePersonalizedSchedule}
+                >
+                  <Sparkles size={14} aria-hidden="true" />
+                  Gợi ý lại lịch
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="roadmap-sheet-panel roadmap-section-card--plan">
+            <div className="roadmap-section-head">
+              <strong className="roadmap-section-title">Lộ trình &amp; nhịp tuần</strong>
+              <Badge tone="success" className="roadmap-nowrap-badge">
+                5–8p/ngày
+              </Badge>
+            </div>
+
+            <div className="roadmap-3col-grid" role="group" aria-label="Chọn thời lượng lộ trình">
+              {DURATION_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`pill-btn pill-btn--sm roadmap-grid-pill ${duration === opt.value ? 'pill-btn--active' : ''}`}
+                  onClick={() => {
+                    setActiveWeek(1);
+                    onChangeDuration(opt.value);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <ProgressBar
+              value={completedCount}
+              max={allActiveTasks.length || 1}
+              label={`Tiến độ (${completedCount}/${allActiveTasks.length} buổi)`}
+            />
+
+            <div className="roadmap-week-pace-stack">
+              <div className="roadmap-weeks-row" role="group" aria-label="Chọn tuần hiển thị">
+                {Array.from({ length: totalWeeks }, (_, idx) => idx + 1).map((weekNum) => (
+                  <button
+                    key={weekNum}
+                    type="button"
+                    className={`pill-btn pill-btn--sm roadmap-nowrap-btn ${safeWeek === weekNum ? 'pill-btn--active' : ''}`}
+                    onClick={() => setActiveWeek(weekNum)}
+                  >
+                    Tuần {weekNum}
+                  </button>
+                ))}
+              </div>
+
+              <div className="roadmap-stage-banner">
+                <Badge tone="info">{activeStage.label}</Badge>
+              </div>
+
+              <div className="roadmap-3col-grid" role="group" aria-label="Phản hồi nhịp độ của con">
+                {RESPONSE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={dailyResponse === opt.value}
+                    className={`pill-btn pill-btn--sm roadmap-grid-pill ${dailyResponse === opt.value ? 'pill-btn--active' : ''}`}
+                    onClick={() => handleSelectResponse(opt)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {paceMessage ? (
+              <div className="pace-feedback-banner" role="status">
+                <strong>Tự điều chỉnh nhịp tuần {safeWeek}:</strong> {paceMessage}
+              </div>
             ) : null}
           </div>
-        ) : null}
 
-        <div className="roadmap-2col-grid">
-          <Button
-            variant="secondary"
-            className="roadmap-compact-action"
-            onClick={() => onCompleteWeekSample(safeWeek)}
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            Hoàn thành mẫu tuần {safeWeek}
-          </Button>
-          {onOpenNowNext ? (
-            <Button variant="secondary" className="roadmap-compact-action" onClick={onOpenNowNext}>
-              <Clock size={14} aria-hidden="true" />
-              Chuyển việc Bây giờ → Tiếp theo
-            </Button>
-          ) : null}
-        </div>
+          <div className="roadmap-sheet-panel roadmap-section-card--actions">
+            <div className="roadmap-section-head">
+              <strong className="roadmap-section-title">Thêm &amp; thao tác nhanh</strong>
+            </div>
 
-        <div className="roadmap-routines-bar">
-          <div className="roadmap-routines-head__title">
-            <Repeat size={14} color="#0284c7" aria-hidden="true" />
-            <span>Nếp sinh hoạt lặp đều mỗi ngày</span>
+            {onScheduleToday || onAddCustomTask ? (
+              <div className="roadmap-2col-grid">
+                {onScheduleToday ? (
+                  <Button
+                    className="roadmap-compact-action roadmap-nowrap-action"
+                    onClick={() => {
+                      setShowControlSheet(false);
+                      setShowScheduleModal(true);
+                    }}
+                  >
+                    <Plus size={15} aria-hidden="true" />
+                    Thêm buổi tập
+                  </Button>
+                ) : null}
+                {onAddCustomTask ? (
+                  <Button
+                    variant="secondary"
+                    className="btn-eval roadmap-compact-action roadmap-nowrap-action"
+                    onClick={() => {
+                      setShowControlSheet(false);
+                      setShowCustomForm(true);
+                    }}
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    Tạo bài riêng
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="roadmap-sheet-action-list">
+              <Button
+                variant="secondary"
+                className="roadmap-compact-action roadmap-full-row-btn"
+                onClick={() => onCompleteWeekSample(safeWeek)}
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                Hoàn thành mẫu tuần {safeWeek}
+              </Button>
+              {onOpenNowNext ? (
+                <Button
+                  variant="secondary"
+                  className="roadmap-compact-action roadmap-full-row-btn"
+                  onClick={() => {
+                    setShowControlSheet(false);
+                    onOpenNowNext();
+                  }}
+                >
+                  <Clock size={14} aria-hidden="true" />
+                  Chuyển việc Bây giờ → Tiếp theo
+                </Button>
+              ) : null}
+            </div>
+
+            <div className="roadmap-routines-bar">
+              <div className="roadmap-routines-head__title">
+                <Repeat size={14} color="#0284c7" aria-hidden="true" />
+                <span>Nếp sinh hoạt lặp đều mỗi ngày</span>
+              </div>
+              <Button
+                variant="secondary"
+                className="roadmap-mini-btn"
+                onClick={() => {
+                  setShowControlSheet(false);
+                  setShowDailyRoutines(true);
+                }}
+              >
+                Xem 3 nếp
+              </Button>
+            </div>
           </div>
-          <Button
-            variant="secondary"
-            className="roadmap-mini-btn"
-            onClick={() => setShowDailyRoutines(true)}
-          >
-            Xem 3 nếp
-          </Button>
         </div>
-      </Card>
+      </Modal>
 
       <section aria-label="Chi tiết lịch tuần" className="roadmap-schedule-section">
         <div className="roadmap-schedule-top">

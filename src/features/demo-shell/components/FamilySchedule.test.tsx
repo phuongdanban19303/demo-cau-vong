@@ -25,6 +25,7 @@ it('adds a Monday activity to week two and shows it to the child on that Monday'
   );
   const view = renderDemoShell();
   fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
+  fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
   fireEvent.click(screen.getByRole('button', { name: 'Tuần 2' }));
   fireEvent.click(screen.getByRole('button', { name: /Thêm buổi tập/i }));
   fireEvent.change(screen.getByLabelText('Chọn bài thực hành cho tuần 2'), {
