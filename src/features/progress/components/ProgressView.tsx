@@ -25,6 +25,8 @@ import { formatLogTimestamp, type LogFilterValue } from '../services/logFormatti
 import {
   buildDynamicProgressSummary,
   buildGoalProgressSummaries,
+  buildMultiWeekSampleData,
+  buildWeeklyStageProgression,
   summarizeBehaviorObservations,
 } from '../services/progressCalculator';
 import type { Timeframe } from '../types/progress.types';
@@ -49,6 +51,7 @@ export interface ProgressViewProps {
   confirmedNoIncidentToday?: boolean;
   onAddBehaviorObservation?: (observation: BehaviorObservation) => void;
   onUpdateActivityLog?: (log: ActivitySessionLog) => void;
+  onSeedMultiWeekDemo?: () => void;
   onBack: () => void;
   onResetDemo: () => void;
   onReassess?: () => void;
@@ -76,6 +79,7 @@ export function ProgressView({
   behaviorObservations = [],
   onAddBehaviorObservation,
   onUpdateActivityLog,
+  onSeedMultiWeekDemo,
   onBack,
   onResetDemo,
   onReassess,
@@ -87,6 +91,8 @@ export function ProgressView({
   const [selectedSessionKey, setSelectedSessionKey] = useState<string | null>(null);
   const [showObsForm, setShowObsForm] = useState(false);
   const [editingLog, setEditingLog] = useState<ActivitySessionLog | null>(null);
+  const [showSample4Weeks, setShowSample4Weeks] = useState(false);
+
   const {
     logs: sortedLogs,
     series,
@@ -105,31 +111,36 @@ export function ProgressView({
   });
   const goalSummaries = buildGoalProgressSummaries(sortedLogs);
   const obsSummary = summarizeBehaviorObservations(behaviorObservations);
+
+  const sampleData = showSample4Weeks ? buildMultiWeekSampleData(roadmapStartDate) : null;
+  const weeklyStages = buildWeeklyStageProgression({
+    tasks: showSample4Weeks ? undefined : tasks,
+    activityLogs: sampleData ? sampleData.sampleLogs : activityLogs,
+    behaviorObservations: sampleData ? sampleData.sampleObservations : behaviorObservations,
+    roadmapStartDate,
+  });
+
   const filteredLogs =
     logFilter === 'all' ? sortedLogs : sortedLogs.filter((log) => log.supportLevel === logFilter);
   const compactLogs = filteredLogs.slice(0, COMPACT_LOG_LIMIT);
 
   return (
-    <section
-      aria-label="Đánh giá tiến bộ và báo cáo tổng quan"
-      style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-    >
-      <div className="section-header">
-        <div>
+    <section aria-label="Đánh giá tiến bộ và báo cáo tổng quan" className="progress-view-stack">
+      <div className="progress-header">
+        <div className="progress-header__title">
           <h2>
-            <BarChart3 size={22} aria-hidden="true" />
+            <BarChart3 size={20} aria-hidden="true" />
             Tiến bộ của con
           </h2>
-          <p>Theo dõi duy trì lịch tập, buổi bố mẹ ghi nhận và trò chơi con hoàn thành.</p>
         </div>
 
-        <div className="pill-group" role="group" aria-label="Chọn chu kỳ đánh giá">
+        <div className="roadmap-3col-grid" role="group" aria-label="Chọn chu kỳ đánh giá">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf}
               type="button"
               aria-pressed={timeframe === tf}
-              className={`pill-btn ${timeframe === tf ? 'pill-btn--active' : ''}`}
+              className={`pill-btn pill-btn--sm roadmap-grid-pill ${timeframe === tf ? 'pill-btn--active' : ''}`}
               onClick={() => setTimeframe(tf)}
             >
               {TIMEFRAME_LABELS[tf]}
@@ -138,154 +149,239 @@ export function ProgressView({
         </div>
       </div>
 
-      <div className="grid-4">
-        <Card className="progress-kpi-card">
+      <div className="progress-kpi-grid">
+        <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
-            <h3>Duy trì lộ trình</h3>
-            <CheckCircle2 size={18} color="#0284c7" aria-hidden="true" />
+            <h3>Duy trì lịch</h3>
+            <CheckCircle2 size={16} color="#0284c7" aria-hidden="true" />
           </div>
-          <strong className="kpi-value" style={{ color: 'var(--accent-primary)' }}>
+          <strong className="kpi-value progress-kpi-val" style={{ color: 'var(--accent-primary)' }}>
             {completionRate === null ? '—' : `${completionRate}%`}
           </strong>
-          <Badge tone="info">
+          <span className="progress-kpi-sub">
             {scheduled === 0
               ? 'Chưa có bài trong lịch'
               : `${completed}/${scheduled} bài trong lịch`}
-          </Badge>
+          </span>
         </Card>
 
-        <Card className="progress-kpi-card">
+        <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
-            <h3>Buổi bố mẹ ghi nhận</h3>
-            <ClipboardList size={18} color="#047857" aria-hidden="true" />
+            <h3>Buổi ghi nhận</h3>
+            <ClipboardList size={16} color="#047857" aria-hidden="true" />
           </div>
-          <strong className="kpi-value" style={{ color: '#047857' }}>
+          <strong className="kpi-value progress-kpi-val" style={{ color: '#047857' }}>
             {sortedLogs.length}
           </strong>
-          <Badge tone="success">{TIMEFRAME_LABELS[timeframe]}</Badge>
+          <span className="progress-kpi-sub">{TIMEFRAME_LABELS[timeframe]}</span>
         </Card>
 
-        <Card className="progress-kpi-card">
+        <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
             <h3>Lượt chơi đúng</h3>
-            <Sparkles size={18} color="#0369a1" aria-hidden="true" />
+            <Sparkles size={16} color="#0369a1" aria-hidden="true" />
           </div>
-          <strong className="kpi-value" style={{ color: '#0369a1' }}>
+          <strong className="kpi-value progress-kpi-val" style={{ color: '#0369a1' }}>
             {winsCount}
           </strong>
-          <Badge tone="neutral">Trò chơi tự lập</Badge>
+          <span className="progress-kpi-sub">Tự lập trong trò chơi</span>
         </Card>
 
-        <Card className="progress-kpi-card">
+        <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
             <h3>Số sao hiện có</h3>
-            <Star size={18} color="#d97706" aria-hidden="true" />
+            <Star size={16} color="#d97706" aria-hidden="true" />
           </div>
-          <strong className="kpi-value" style={{ color: 'var(--accent-warning)' }}>
+          <strong className="kpi-value progress-kpi-val" style={{ color: 'var(--accent-warning)' }}>
             {stars} ⭐
           </strong>
-          <Badge tone="warning">Ví sao khích lệ</Badge>
+          <span className="progress-kpi-sub">Ví sao của con</span>
         </Card>
       </div>
 
       <div className="grid-2">
-        <Card>
+        <Card className="progress-section-card">
           <div className="progress-card-head">
             <h3>
-              <Activity size={18} color="#0284c7" aria-hidden="true" />
-              Hoạt động theo thời gian ({TIMEFRAME_LABELS[timeframe]})
+              <Activity size={17} color="#0284c7" aria-hidden="true" />
+              Xu hướng ({TIMEFRAME_LABELS[timeframe]})
             </h3>
             <Badge tone="info">
-              {sortedLogs.length} buổi · {winsCount} lượt đúng
+              {sortedLogs.length} buổi · {winsCount} lượt
             </Badge>
           </div>
           <ProgressTrendChart key={timeframe} series={series} />
         </Card>
 
-        <Card>
+        <Card className="progress-section-card">
           <div className="progress-card-head">
             <h3>
-              <Layers size={18} color="#059669" aria-hidden="true" />
-              Mức hỗ trợ theo nhóm kỹ năng
+              <Layers size={17} color="#059669" aria-hidden="true" />
+              Nhóm kỹ năng
             </h3>
-            <Badge tone="neutral">{sortedLogs.length} ghi nhận</Badge>
+            <Badge tone="neutral">{sortedLogs.length} buổi</Badge>
           </div>
           <SkillGroupProgressPanel logs={sortedLogs} />
         </Card>
       </div>
 
+      <section aria-label="Thay đổi qua các tuần và giai đoạn">
+        <Card className="progress-section-card">
+          <div className="progress-card-head">
+            <h3>Tiến độ theo tuần &amp; giai đoạn</h3>
+            {showSample4Weeks ? (
+              <Button
+                variant="primary"
+                className="roadmap-mini-btn"
+                onClick={() => setShowSample4Weeks(false)}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                Quay lại tiến độ thật
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                className="roadmap-mini-btn"
+                onClick={() => {
+                  onSeedMultiWeekDemo?.();
+                  setShowSample4Weeks(true);
+                }}
+              >
+                <Sparkles size={13} aria-hidden="true" />
+                Xem minh họa 4 tuần
+              </Button>
+            )}
+          </div>
+
+          {showSample4Weeks ? (
+            <div className="progress-sample-banner" role="status">
+              <Badge tone="warning">Đang xem mẫu 4 tuần · Kén ăn</Badge>
+              <span className="progress-sample-banner__note">
+                Minh họa luyện ngắn 5–8p/ngày (Khay 80/20 → Food Chaining → Đa dạng). Dữ liệu thật
+                vẫn giữ nguyên.
+              </span>
+            </div>
+          ) : null}
+
+          {weeklyStages.length === 0 ? (
+            <p className="progress-empty-note">
+              Chưa có dữ liệu các tuần. Thực hành theo lịch hoặc bấm &ldquo;Xem minh họa 4
+              tuần&rdquo;.
+            </p>
+          ) : (
+            <div className="progress-stage-list">
+              {weeklyStages.map((weekItem) => (
+                <div
+                  key={weekItem.weekNumber}
+                  className="progress-stage-row progress-stage-row--compact"
+                >
+                  <div className="progress-stage-row__head">
+                    <div className="progress-stage-row__title">
+                      <strong>Tuần {weekItem.weekNumber}</strong>
+                      <Badge tone="neutral">{weekItem.stageLabel}</Badge>
+                    </div>
+                    {weekItem.deltaFromWeek1 !== null ? (
+                      <Badge tone={weekItem.deltaFromWeek1 >= 0 ? 'success' : 'warning'}>
+                        {weekItem.deltaFromWeek1 >= 0 ? '+' : ''}
+                        {weekItem.deltaFromWeek1}% so với Tuần 1
+                      </Badge>
+                    ) : weekItem.weekNumber === 1 && weekItem.independentRate !== null ? (
+                      <Badge tone="info">Mốc Tuần 1</Badge>
+                    ) : null}
+                  </div>
+
+                  <div className="progress-stage-row__metrics">
+                    <span>{weekItem.sessionsCount} buổi</span>
+                    <span>
+                      {weekItem.independentRate === null
+                        ? 'Tự làm: —'
+                        : `Tự làm: ${weekItem.independentRate}%`}
+                    </span>
+                    <span>
+                      {weekItem.achievedWithSupportRate === null
+                        ? 'Gồm hỗ trợ: —'
+                        : `Gồm hỗ trợ: ${weekItem.achievedWithSupportRate}%`}
+                    </span>
+                    {weekItem.observedBehaviorCount + weekItem.absentBehaviorCount > 0 ? (
+                      <span>
+                        Dấu hiệu: {weekItem.observedBehaviorCount} có ·{' '}
+                        {weekItem.absentBehaviorCount} không
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {weekItem.independentRate !== null ? (
+                    <div className="eval-progress-track" aria-hidden="true">
+                      <div
+                        className="eval-progress-seg eval-progress-seg--ind"
+                        style={{ width: `${weekItem.independentRate}%` }}
+                      />
+                      <div
+                        className="eval-progress-seg eval-progress-seg--sup"
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            (weekItem.achievedWithSupportRate ?? weekItem.independentRate) -
+                              weekItem.independentRate
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </section>
+
       <section aria-label="Kết quả theo mục tiêu kỹ năng">
-        <Card>
+        <Card className="progress-section-card">
           <div className="progress-card-head">
             <h3>Kết quả theo mục tiêu kỹ năng</h3>
-            <Badge tone="info">{goalSummaries.length} mục tiêu có số liệu</Badge>
+            <Badge tone="info">{goalSummaries.length} mục tiêu</Badge>
           </div>
           {goalSummaries.length === 0 ? (
-            <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
-              Chưa có buổi nào gắn đo lường mục tiêu trong chu kỳ này. Hãy bật &quot;Ghi đo lường
-              kết quả mục tiêu&quot; khi xác nhận buổi học để ghi mốc ban đầu.
-            </p>
+            <p className="progress-empty-note">Chưa có buổi đo mục tiêu trong chu kỳ này.</p>
           ) : (
             <div className="mobile-stack">
               {goalSummaries.map((goal) => (
-                <div
-                  key={goal.groupKey}
-                  style={{
-                    padding: '0.85rem',
-                    borderRadius: '14px',
-                    border: '1px solid var(--border-subtle)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.55rem',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: '0.4rem',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <strong style={{ fontSize: '1rem' }}>{goal.goalTitle}</strong>
+                <div key={goal.groupKey} className="progress-goal-box">
+                  <div className="progress-stage-row__head">
+                    <strong style={{ fontSize: '0.94rem' }}>{goal.goalTitle}</strong>
                     <Badge tone="neutral">
                       v{goal.goalVersion} · {goal.difficultyLabel}
                     </Badge>
                   </div>
 
-                  <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                    Điều kiện hỗ trợ: {goal.usualSupportCondition}
-                  </p>
+                  <p className="progress-empty-note">Hỗ trợ: {goal.usualSupportCondition}</p>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                     <Badge tone="info">Mốc ban đầu tạm thời (buổi 1: {goal.baselineRate}%)</Badge>
                     {goal.deltaFromPrevious !== null ? (
                       <Badge tone={goal.deltaFromPrevious >= 0 ? 'success' : 'warning'}>
-                        So với buổi trước: {goal.deltaFromPrevious >= 0 ? '+' : ''}
-                        {goal.deltaFromPrevious}%
+                        {goal.deltaFromPrevious >= 0 ? '+' : ''}
+                        {goal.deltaFromPrevious}% vs buổi trước
                       </Badge>
                     ) : null}
                     {goal.hasVersionChangeWarning ? (
-                      <Badge tone="warning">
-                        Phiên bản hoặc độ khó mục tiêu đã thay đổi — tách riêng khỏi mốc cũ
-                      </Badge>
+                      <Badge tone="warning">Đã đổi phiên bản — tách khỏi mốc cũ</Badge>
                     ) : null}
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                    <strong>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                    <strong style={{ fontSize: '0.9rem' }}>
                       Tự làm gộp: {goal.aggregated.independentRate}% (
                       {goal.aggregated.independentCount}/{goal.aggregated.validCount}{' '}
                       {goal.unitLabel})
                     </strong>
-                    <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                    <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                       Đạt gồm hỗ trợ: {goal.aggregated.achievedWithSupportRate}% (
                       {goal.aggregated.independentCount + goal.aggregated.supportedCount}/
                       {goal.aggregated.validCount} {goal.unitLabel})
                     </span>
                     {goal.aggregated.unobservedCount > 0 ? (
-                      <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                         Chưa quan sát: {goal.aggregated.unobservedCount} {goal.unitLabel} (không đưa
                         vào mẫu số)
                       </span>
@@ -305,7 +401,7 @@ export function ProgressView({
                           key={point.logId}
                           type="button"
                           aria-pressed={active}
-                          className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                          className={`pill-btn pill-btn--sm ${active ? 'pill-btn--active' : ''}`}
                           onClick={() =>
                             setSelectedSessionKey((prev) =>
                               prev === sessionKey ? null : sessionKey
@@ -332,10 +428,10 @@ export function ProgressView({
                       >
                         <strong>{point.activityTitle}</strong>
                         <span>
-                          Tử số / mẫu số: {point.summary.independentCount}/
-                          {point.summary.validCount} {goal.unitLabel} tự làm (
-                          {point.summary.supportedCount} có hỗ trợ, {point.summary.notYetCount} chưa
-                          đạt, {point.summary.unobservedCount} chưa quan sát)
+                          {point.summary.independentCount}/{point.summary.validCount}{' '}
+                          {goal.unitLabel} tự làm ({point.summary.supportedCount} hỗ trợ,{' '}
+                          {point.summary.notYetCount} chưa đạt, {point.summary.unobservedCount} chưa
+                          quan sát)
                         </span>
                         <span>
                           Nguồn ghi nhận:{' '}
@@ -358,17 +454,21 @@ export function ProgressView({
       </section>
 
       <section aria-label="Quan sát hành vi và sinh hoạt">
-        <Card>
+        <Card className="progress-section-card">
           <div className="progress-card-head">
-            <h3>Quan sát hành vi &amp; sinh hoạt hàng ngày</h3>
+            <h3>Quan sát hành vi &amp; sinh hoạt</h3>
             {onAddBehaviorObservation ? (
-              <Button variant="secondary" onClick={() => setShowObsForm((prev) => !prev)}>
-                {showObsForm ? 'Đóng mẫu quan sát' : 'Ghi nhận quan sát mới'}
+              <Button
+                variant="secondary"
+                className="roadmap-mini-btn"
+                onClick={() => setShowObsForm(true)}
+              >
+                Ghi nhận quan sát mới
               </Button>
             ) : null}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
             <Badge tone="neutral">Đã ghi {obsSummary.totalRecordedDays} ngày</Badge>
             <Badge tone="warning">Có xuất hiện: {obsSummary.observedDays} ngày</Badge>
             <Badge tone="success">
@@ -377,40 +477,15 @@ export function ProgressView({
             <Badge tone="info">Chưa quan sát: {obsSummary.notObservedRecords} lần</Badge>
           </div>
 
-          {showObsForm && onAddBehaviorObservation ? (
-            <div style={{ marginTop: '0.75rem' }}>
-              <BehaviorObservationForm
-                onSave={(obs) => {
-                  onAddBehaviorObservation(obs);
-                  setShowObsForm(false);
-                }}
-                onCancel={() => setShowObsForm(false)}
-              />
-            </div>
-          ) : null}
-
           {obsSummary.records.length === 0 ? (
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '0.6rem' }}>
-              Chưa có ghi nhận quan sát hành vi/sinh hoạt nào. Kết quả ở đây tách riêng với điểm mục
-              tiêu kỹ năng.
-            </p>
+            <p className="progress-empty-note">Chưa có ghi nhận quan sát hành vi nào.</p>
           ) : (
-            <div className="mobile-stack" style={{ marginTop: '0.75rem' }}>
+            <div className="mobile-stack" style={{ gap: '0.5rem' }}>
               {obsSummary.records.slice(0, 5).map((obs) => {
                 const domainTitle =
                   PROBLEM_DOMAINS.find((d) => d.id === obs.problemId)?.title ?? obs.problemId;
                 return (
-                  <article
-                    key={obs.id}
-                    style={{
-                      padding: '0.75rem',
-                      borderRadius: '12px',
-                      border: '1px solid var(--border-subtle)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.25rem',
-                    }}
-                  >
+                  <article key={obs.id} className="progress-obs-item">
                     <div
                       style={{
                         display: 'flex',
@@ -419,30 +494,30 @@ export function ProgressView({
                         alignItems: 'center',
                       }}
                     >
-                      <strong>{domainTitle}</strong>
+                      <strong style={{ fontSize: '0.88rem' }}>{domainTitle}</strong>
                       <Badge tone={obs.status === 'observed' ? 'warning' : 'info'}>
                         {OBSERVATION_STATUS_LABEL[obs.status]}
                       </Badge>
-                      <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                         {formatLogTimestamp(obs.observedAt)}
                       </span>
                     </div>
-                    <p style={{ fontSize: '0.88rem' }}>
+                    <p style={{ fontSize: '0.84rem' }}>
                       <strong>Phạm vi:</strong> {obs.observationScope}
                     </p>
-                    <p style={{ fontSize: '0.88rem' }}>
+                    <p style={{ fontSize: '0.84rem' }}>
                       <strong>Bối cảnh:</strong> {obs.contextNote}
                     </p>
                     {obs.count !== undefined || obs.durationMinutes !== undefined ? (
-                      <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                         {obs.count !== undefined ? `${obs.count} lần` : ''}
                         {obs.count !== undefined && obs.durationMinutes !== undefined ? ' · ' : ''}
                         {obs.durationMinutes !== undefined ? `${obs.durationMinutes} phút` : ''}
                       </p>
                     ) : null}
                     {obs.dailyImpactNote ? (
-                      <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                        Ảnh hưởng sinh hoạt: {obs.dailyImpactNote}
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                        Ảnh hưởng: {obs.dailyImpactNote}
                       </p>
                     ) : null}
                   </article>
@@ -451,29 +526,30 @@ export function ProgressView({
             </div>
           )}
         </Card>
+
+        <Modal
+          isOpen={Boolean(showObsForm && onAddBehaviorObservation)}
+          variant="sheet"
+          title="Ghi nhận quan sát hành vi"
+          onClose={() => setShowObsForm(false)}
+        >
+          {onAddBehaviorObservation ? (
+            <BehaviorObservationForm
+              onSave={(obs) => {
+                onAddBehaviorObservation(obs);
+                setShowObsForm(false);
+              }}
+              onCancel={() => setShowObsForm(false)}
+            />
+          ) : null}
+        </Modal>
       </section>
 
       <section aria-label="Nhật ký thực hành tại nhà">
-        <Card>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
-            }}
-          >
-            <h3
-              style={{
-                fontSize: '1.05rem',
-                fontWeight: 800,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-              }}
-            >
-              <ClipboardList size={18} color="#0284c7" aria-hidden="true" />
+        <Card className="progress-section-card">
+          <div className="progress-card-head">
+            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <ClipboardList size={17} color="#0284c7" aria-hidden="true" />
               Nhật ký thực hành tại nhà ({sortedLogs.length} buổi)
             </h3>
             <ActivityLogFilterBar
@@ -489,39 +565,28 @@ export function ProgressView({
             emptyMessage={
               sortedLogs.length === 0
                 ? 'Chưa có buổi thực hành nào được lưu trong kỳ này.'
-                : 'Không có buổi nào thuộc mức hỗ trợ đang chọn.'
+                : 'Không có buổi thuộc mức hỗ trợ đang chọn.'
             }
             onEditLog={onUpdateActivityLog ? (log) => setEditingLog(log) : undefined}
           />
 
           {onOpenJournal ? (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '0.5rem',
-                marginTop: '0.5rem',
-              }}
-            >
-              <span
-                style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}
-              >
+            <div className="progress-journal-footer">
+              <span className="progress-section-meta">
                 {filteredLogs.length > COMPACT_LOG_LIMIT
-                  ? `Đang hiện ${COMPACT_LOG_LIMIT}/${filteredLogs.length} buổi gần nhất.`
-                  : `Đang hiện ${filteredLogs.length} buổi.`}{' '}
-                • Quan sát hành vi: {obsSummary.records.length} ghi nhận
+                  ? `Hiện ${COMPACT_LOG_LIMIT}/${filteredLogs.length} buổi`
+                  : `${filteredLogs.length} buổi`}{' '}
+                · {obsSummary.records.length} quan sát
               </span>
-              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                 {onOpenProfile ? (
-                  <Button variant="secondary" onClick={onOpenProfile}>
+                  <Button variant="secondary" className="roadmap-mini-btn" onClick={onOpenProfile}>
                     Hồ sơ Hiểu Con
                   </Button>
                 ) : null}
-                <Button variant="secondary" onClick={onOpenJournal}>
+                <Button variant="secondary" className="roadmap-mini-btn" onClick={onOpenJournal}>
                   Xem trang Nhật ký ({activityLogs.length} buổi)
-                  <ArrowRight size={15} aria-hidden="true" />
+                  <ArrowRight size={14} aria-hidden="true" />
                 </Button>
               </div>
             </div>

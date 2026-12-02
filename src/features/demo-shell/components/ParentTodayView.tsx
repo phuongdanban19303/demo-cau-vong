@@ -6,10 +6,10 @@ import {
   Check,
   ClipboardCheck,
   ClipboardList,
+  Heart,
   Play,
   RotateCcw,
   Smile,
-  Sparkles,
 } from 'lucide-react';
 import {
   getActivityById,
@@ -29,6 +29,7 @@ import { Badge, Button, Card, Modal } from '@/components/ui';
 
 export interface ParentTodayViewProps {
   childName?: string;
+  favoriteNote?: string;
   needRequests: NeedRequest[];
   onSupportNeed: (id: string, result: string) => void;
   onDraftNeedResult: (id: string, result: string) => void;
@@ -44,12 +45,12 @@ export interface ParentTodayViewProps {
   onOpenSchedule: () => void;
   onOpenMaterials: () => void;
   onOpenObservation?: () => void;
-  onOpenFeedingDemo?: () => void;
   onSwitchToChild: () => void;
 }
 
 export function ParentTodayView({
   childName,
+  favoriteNote,
   needRequests,
   onSupportNeed,
   onDraftNeedResult,
@@ -65,7 +66,6 @@ export function ParentTodayView({
   onOpenSchedule,
   onOpenMaterials,
   onOpenObservation,
-  onOpenFeedingDemo,
   onSwitchToChild,
 }: ParentTodayViewProps) {
   const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
@@ -79,30 +79,6 @@ export function ParentTodayView({
 
   return (
     <div className="mobile-stack" aria-label="Tổng quan hôm nay">
-      {onOpenFeedingDemo ? (
-        <Card className="feeding-showcase-cta">
-          <div className="feeding-entry-row">
-            <div className="feeding-entry-copy">
-              <div
-                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}
-              >
-                <Badge tone="success">Luồng mẫu • 5 Bước</Badge>
-                <strong style={{ fontSize: '0.96rem' }}>
-                  Can thiệp Kén ăn &amp; Đánh giá 3 Cấp
-                </strong>
-              </div>
-              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                SOS 6 nấc • Food Chaining • Theo dõi Ngày/Tuần/Tháng/Năm.
-              </p>
-            </div>
-            <Button onClick={onOpenFeedingDemo} className="feeding-entry-btn">
-              <Sparkles size={15} aria-hidden="true" />
-              Mở Luồng Demo Kén ăn (5 bước)
-            </Button>
-          </div>
-        </Card>
-      ) : null}
-
       <NeedRequestsSection
         requests={needRequests}
         onSupport={onSupportNeed}
@@ -185,6 +161,15 @@ export function ParentTodayView({
             </Button>
           </div>
 
+          {favoriteNote?.trim() ? (
+            <div className="today-favorite-cue">
+              <Heart size={14} color="#059669" aria-hidden="true" />
+              <span>
+                <strong>Đồ khích lệ hôm nay:</strong> {favoriteNote.trim()}
+              </span>
+            </div>
+          ) : null}
+
           {todayTasks.length === 0 ? (
             <div className="mobile-empty-box">
               <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
@@ -216,6 +201,9 @@ export function ParentTodayView({
                           {task.durationMinutes} phút ·{' '}
                           {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
                         </div>
+                        {task.personalNote ? (
+                          <div className="roadmap-task-note">Khích lệ: {task.personalNote}</div>
+                        ) : null}
                       </div>
                       <Badge
                         tone={task.completed ? 'success' : 'neutral'}

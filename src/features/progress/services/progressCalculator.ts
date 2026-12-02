@@ -5,7 +5,12 @@ import {
 } from '@/features/activities';
 import { getGoalDefinitionById } from '@/features/assessment';
 import type { StarTransaction } from '@/features/rewards';
-import { getRoadmapStartDate, type TimetableTask } from '@/features/roadmap';
+import {
+  getRoadmapStartDate,
+  getRoadmapStageForWeek,
+  getRoadmapWeek,
+  type TimetableTask,
+} from '@/features/roadmap';
 import type {
   BehaviorObservation,
   MeasurementSource,
@@ -269,4 +274,238 @@ export function summarizeBehaviorObservations(
     notObservedRecords,
     records: [...observations].sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt)),
   };
+}
+
+export interface WeeklyStageSummary {
+  weekNumber: number;
+  stageNumber: 1 | 2 | 3;
+  stageLabel: string;
+  scheduledCount: number;
+  completedCount: number;
+  sessionsCount: number;
+  independentRate: number | null;
+  achievedWithSupportRate: number | null;
+  deltaFromWeek1: number | null;
+  observedBehaviorCount: number;
+  absentBehaviorCount: number;
+}
+
+export function buildWeeklyStageProgression(input: {
+  tasks?: TimetableTask[];
+  activityLogs: ActivitySessionLog[];
+  behaviorObservations?: BehaviorObservation[];
+  roadmapStartDate?: string;
+}): WeeklyStageSummary[] {
+  const { tasks = [], activityLogs, behaviorObservations = [], roadmapStartDate } = input;
+  const anchor = roadmapStartDate || getRoadmapStartDate();
+
+  const weekMap = new Map<
+    number,
+    {
+      scheduledCount: number;
+      completedCount: number;
+      logs: ActivitySessionLog[];
+      observedBehaviorCount: number;
+      absentBehaviorCount: number;
+    }
+  >();
+
+  const ensureWeek = (weekNum: number) => {
+    const safe = Math.max(1, weekNum);
+    let entry = weekMap.get(safe);
+    if (!entry) {
+      entry = {
+        scheduledCount: 0,
+        completedCount: 0,
+        logs: [],
+        observedBehaviorCount: 0,
+        absentBehaviorCount: 0,
+      };
+      weekMap.set(safe, entry);
+    }
+    return entry;
+  };
+
+  for (const task of tasks) {
+    const bucket = ensureWeek(task.weekNumber || 1);
+    bucket.scheduledCount += 1;
+    if (task.completed) {
+      bucket.completedCount += 1;
+    }
+  }
+
+  for (const log of activityLogs) {
+    const parsed = Date.parse(log.completedAt);
+    if (Number.isNaN(parsed)) continue;
+    const weekNum = getRoadmapWeek(anchor, new Date(parsed));
+    const bucket = ensureWeek(weekNum);
+    bucket.logs.push(log);
+  }
+
+  for (const obs of behaviorObservations) {
+    const parsed = Date.parse(obs.observedAt);
+    if (Number.isNaN(parsed)) continue;
+    const weekNum = getRoadmapWeek(anchor, new Date(parsed));
+    const bucket = ensureWeek(weekNum);
+    if (obs.status === 'observed') {
+      bucket.observedBehaviorCount += 1;
+    } else if (obs.status === 'observed-absent') {
+      bucket.absentBehaviorCount += 1;
+    }
+  }
+
+  const sortedWeeks = Array.from(weekMap.keys()).sort((a, b) => a - b);
+  let week1Rate: number | null = null;
+
+  return sortedWeeks.map((weekNum) => {
+    const bucket = weekMap.get(weekNum)!;
+    const stage = getRoadmapStageForWeek(weekNum);
+
+    let indTotal = 0;
+    let supTotal = 0;
+    let validTotal = 0;
+
+    for (const log of bucket.logs) {
+      if (log.measurement) {
+        try {
+          const summary = calculateMeasurement(log.measurement);
+          if (summary.hasEnoughData) {
+            indTotal += summary.independentCount;
+            supTotal += summary.supportedCount;
+            validTotal += summary.validCount;
+            continue;
+          }
+        } catch {
+          // Fall back to supportLevel below
+        }
+      }
+      validTotal += 1;
+      if (log.supportLevel === 'independent') {
+        indTotal += 1;
+      } else if (log.supportLevel === 'prompted') {
+        supTotal += 1;
+      }
+    }
+
+    const independentRate = validTotal > 0 ? Math.round((indTotal / validTotal) * 100) : null;
+    const achievedWithSupportRate =
+      validTotal > 0 ? Math.round(((indTotal + supTotal) / validTotal) * 100) : null;
+
+    if (weekNum === 1) {
+      week1Rate = independentRate;
+    }
+
+    const deltaFromWeek1 =
+      weekNum > 1 && independentRate !== null && week1Rate !== null
+        ? independentRate - week1Rate
+        : null;
+
+    return {
+      weekNumber: weekNum,
+      stageNumber: stage.stageNumber,
+      stageLabel: stage.shortLabel,
+      scheduledCount: bucket.scheduledCount,
+      completedCount: bucket.completedCount,
+      sessionsCount: bucket.logs.length,
+      independentRate,
+      achievedWithSupportRate,
+      deltaFromWeek1,
+      observedBehaviorCount: bucket.observedBehaviorCount,
+      absentBehaviorCount: bucket.absentBehaviorCount,
+    };
+  });
+}
+
+export function buildMultiWeekSampleData(roadmapStartDate?: string): {
+  sampleLogs: ActivitySessionLog[];
+  sampleObservations: BehaviorObservation[];
+} {
+  const startDate = roadmapStartDate || new Date().toISOString().slice(0, 10);
+  const parsedBase = Date.parse(startDate);
+  const baseMs = Number.isFinite(parsedBase) ? parsedBase : Date.now();
+
+  const weekConfigs = [
+    {
+      week: 1,
+      title: 'Khay 80/20 & Bát không cảm ơn (5–8p/ngày)',
+      ind: 1,
+      sup: 2,
+      notYet: 1,
+      note: 'Tuần 1 (Kén ăn · Giai đoạn 1): Con chịu nhìn/chạm nhẹ, tự làm 1/4 lượt.',
+    },
+    {
+      week: 2,
+      title: 'Food Chaining món giòn quen (5–8p/ngày)',
+      ind: 2,
+      sup: 2,
+      notYet: 0,
+      note: 'Tuần 2 (Kén ăn · Giai đoạn 2): Con giảm căng thẳng, tự làm 2/4 lượt.',
+    },
+    {
+      week: 3,
+      title: 'Food Chaining cà rốt/bí đỏ que (5–8p/ngày)',
+      ind: 3,
+      sup: 1,
+      notYet: 0,
+      note: 'Tuần 3 (Kén ăn · Giai đoạn 2): Chủ động nếm thử, tự làm 3/4 lượt.',
+    },
+    {
+      week: 4,
+      title: 'Khay đa dạng & tư thế 90–90–90 (5–8p/ngày)',
+      ind: 4,
+      sup: 0,
+      notYet: 0,
+      note: 'Tuần 4 (Kén ăn · Giai đoạn 3): Duy trì ổn định, tự làm 4/4 lượt.',
+    },
+  ];
+
+  const sampleLogs: ActivitySessionLog[] = weekConfigs.map((cfg) => {
+    const atIso = new Date(baseMs + (cfg.week - 1) * 7 * 86_400_000 + 86_400_000).toISOString();
+    return {
+      id: `preview-stage-w${cfg.week}`,
+      activityId: 'feeding-meal-needs',
+      activityTitle: cfg.title,
+      groupId: 'self-care',
+      groupTitle: 'Ăn uống & sinh hoạt hằng ngày',
+      source: 'roadmap',
+      goalId: 'goal-feeding-meal-comms',
+      goalVersion: 1,
+      completedAt: atIso,
+      confirmedAt: atIso,
+      supportLevel: cfg.ind >= 3 ? 'independent' : 'prompted',
+      summaryText: cfg.note,
+      note: cfg.note,
+      measurement: {
+        mode: 'counts',
+        unitLabel: 'cơ hội',
+        independent: cfg.ind,
+        supported: cfg.sup,
+        notYet: cfg.notYet,
+        source: 'parent-confirmed',
+      },
+    };
+  });
+
+  const sampleObservations: BehaviorObservation[] = [
+    {
+      id: 'preview-obs-w1',
+      problemId: 'feeding-gi',
+      status: 'observed',
+      observedAt: new Date(baseMs + 2 * 86_400_000).toISOString(),
+      dateKey: startDate,
+      observationScope: 'Bữa tối ở nhà (Tuần 1)',
+      contextNote: 'Nhăn mặt khi thấy rau mới, đặt vào Bát không cảm ơn.',
+    },
+    {
+      id: 'preview-obs-w4',
+      problemId: 'feeding-gi',
+      status: 'observed-absent',
+      observedAt: new Date(baseMs + 23 * 86_400_000).toISOString(),
+      dateKey: startDate,
+      observationScope: 'Bữa tối ở nhà (Tuần 4)',
+      contextNote: 'Bình tĩnh nhìn khay 80/20 khi có rau củ, không còn né tránh.',
+    },
+  ];
+
+  return { sampleLogs, sampleObservations };
 }

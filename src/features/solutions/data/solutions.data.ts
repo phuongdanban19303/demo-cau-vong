@@ -295,23 +295,24 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
   {
     id: 'sol-gi-2',
     problemId: 'feeding-gi',
-    title: 'Bậc thang làm quen món mới (SOS Feeding 5 bước)',
+    title: 'Bậc thang làm quen món mới (SOS Feeding 5 bước) & Khay 80/20',
     methodTag: 'Can thiệp kén ăn',
     durationLabel: '15 phút bữa ăn',
-    summary: 'Giúp trẻ giảm sợ kết cấu lạ qua 5 bước: Nhìn → Chạm → Ngửi → Liếm → Nhai.',
+    summary:
+      'Giúp trẻ giảm sợ kết cấu lạ với Khay 80% món quen + 20% món mới và “Bát không cảm ơn”: Nhìn → Chạm → Ngửi → Liếm → Nhai.',
     video: {
       title: 'Đặt món mới cạnh đĩa quen mà không gây áp lực',
       duration: '02:05',
       keyTakeaway:
-        'Không ép nuốt ngay; chỉ cần trẻ chịu nhìn và chạm tay vào món mới là đã thành công.',
+        'Không ép nuốt ngay; chỉ cần trẻ chịu nhìn, chạm tay hoặc đặt vào Bát không cảm ơn là đã thành công.',
       chapters: [
-        { time: '00:00', label: 'Nguyên tắc 1 đĩa nhỏ bên cạnh' },
+        { time: '00:00', label: 'Nguyên tắc Khay 80/20 & Bát không cảm ơn' },
         { time: '01:05', label: 'Khích lệ chạm & ngửi thử' },
       ],
     },
     steps: [
-      'Luôn giữ 70% đĩa ăn là món an toàn con quen thuộc.',
-      'Đặt 1 mẩu nhỏ món mới ở đĩa phụ bên cạnh để làm quen thị giác.',
+      'Luôn giữ 80% khay ăn là món an toàn con quen thuộc; tách riêng ngăn không chạm món lạ.',
+      'Đặt 1 mẩu nhỏ món mới ở ngăn phụ cùng 1 “Bát không cảm ơn” để con tự đặt vào nếu chưa sẵn sàng.',
       'Khích lệ con dùng tay chạm hoặc ngửi; khen ngợi mỗi bước nhỏ.',
     ],
     doList: ['Giữ không khí bữa ăn thoải mái', 'Lặp lại tiếp xúc ít nhất 10–15 lần'],
@@ -319,6 +320,43 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
     visualCards: [
       { title: 'Nhìn & Chạm', cue: 'Không bắt buộc ăn ngay' },
       { title: 'Thử 1 miếng tí xíu', cue: 'Khen thưởng 1 sao' },
+    ],
+  },
+  {
+    id: 'sol-gi-3',
+    problemId: 'feeding-gi',
+    title: 'Nối chuỗi thực phẩm (Food Chaining) từ cơm/mì/đồ giòn sang rau củ',
+    methodTag: 'Mở rộng thực đơn',
+    durationLabel: '15 phút bữa ăn',
+    summary:
+      'Bắt đầu từ đúng kết cấu giòn hoặc màu sắc con thích, mỗi lần chỉ đổi duy nhất 1 đặc tính nhỏ kèm tư thế ngồi 90–90–90.',
+    video: {
+      title: 'Bắc cầu từ khoai tây giòn sang khoai lang, cà rốt que & xốt rau mịn',
+      duration: '02:10',
+      keyTakeaway:
+        'Giữ nguyên hình dáng hoặc độ giòn con quen thuộc, mỗi lần chỉ thay đổi 1 yếu tố kết hợp ghế kê chân 90–90–90.',
+      chapters: [
+        { time: '00:00', label: 'Tìm điểm chung của món con thích & tư thế 90–90–90' },
+        { time: '01:05', label: 'Bắc cầu từng nấc nhỏ (Food Chaining)' },
+      ],
+    },
+    steps: [
+      'Liệt kê 3–5 món quen của con (giòn, khô, hình que hoặc trắng mịn).',
+      'Kê bàn chân vững 90–90–90 trên ghế ăn và tắt màn hình trước bữa ăn 5 phút.',
+      'Đổi duy nhất 1 yếu tố: khoai tây que → khoai lang que nướng giòn → cà rốt áp chảo que.',
+      'Lặp lại món bắc cầu 5–7 bữa ổn định trước khi nối sang rau xanh tiếp theo.',
+    ],
+    doList: [
+      'Mỗi lần chỉ đổi đúng 1 đặc tính (màu sắc HOẶC vị HOẶC độ giòn)',
+      'Giữ phần ăn quen bên cạnh để con an tâm',
+    ],
+    dontList: [
+      'Không nhảy vọt từ đồ chiên giòn sang bát canh rau luộc mềm nhũn ngay lập tức',
+      'Không lén trộn rau vào cơm trắng làm con mất tin tưởng',
+    ],
+    visualCards: [
+      { title: 'Que giòn quen thuộc', cue: 'Giữ hình que con thích' },
+      { title: 'Chân chạm bệ 90°', cue: 'Ngồi vững để nhai dễ' },
     ],
   },
   {
@@ -380,3 +418,47 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
     ],
   },
 ];
+
+export interface SolutionQuizCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export const SOLUTION_QUIZ_CHECKS: Record<string, SolutionQuizCheck> = {
+  'sol-gi-1': {
+    question: 'Khi nào bố mẹ cần cho con đi khám Tiêu hóa nhi / Dinh dưỡng (Cờ đỏ)?',
+    options: [
+      'Khi con mới ngửi thử súp lơ trong 2 bữa đầu tiên.',
+      'Khi thực đơn dưới 10–15 món, sụt cân, nôn ói khi nuốt hoặc táo bón phân cứng > 2 tuần.',
+      'Không cần khám bao giờ vì trẻ sẽ tự hết.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Thực đơn quá ít (< 10–15 món), sụt cân, nôn nghẹn hoặc táo bón kéo dài > 2 tuần là cờ đỏ y khoa cần bác sĩ và chuyên gia đánh giá.',
+  },
+  'sol-gi-2': {
+    question: 'Khi con nhăn mặt đẩy miếng cà rốt ra, bố mẹ nên xử trí thế nào theo SOS Feeding?',
+    options: [
+      'Cố đút nhanh vào miệng khi con đang xem tivi.',
+      'Chỉ vào “Bát không cảm ơn” cho con tự đặt vào đó và khen con đã dám chạm tay làm quen.',
+      'Cất hết món con thích đi cho tới khi con ăn xong rau.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Đặt vào “Bát không cảm ơn” giúp con giữ cảm giác an toàn trên Khay 80/20 và tính là 1 lần tiếp xúc tích cực.',
+  },
+  'sol-gi-3': {
+    question:
+      'Con chỉ ăn khoai tây chiên giòn hình que. Bước Food Chaining đầu tiên hợp lý nhất là gì?',
+    options: [
+      'Đổi ngay sang bát canh rau nấu mềm nhũn.',
+      'Giữ hình que và độ giòn, đổi sang khoai lang que hoặc cà rốt thái que nướng giòn.',
+      'Trộn chung 4 loại rau vào cơm trắng.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Nguyên tắc Food Chaining là giữ nguyên đặc tính con thích (hình que + độ giòn) và chỉ đổi 1 yếu tố nhỏ mỗi lần.',
+  },
+};

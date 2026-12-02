@@ -141,6 +141,7 @@ export const REFERENCE_ONLY_MATERIAL_IDS: readonly string[] = [
   'sol-sen-2',
   'sol-gi-1',
   'sol-gi-2',
+  'sol-gi-3',
   'sol-emo-1',
   'sol-emo-2',
 ];
@@ -195,11 +196,11 @@ export const RECOMMENDATION_RULES: RecommendationRule[] = [
     problemId: 'feeding-gi',
     symptomTags: ['Kén ăn theo màu/vị'],
     goalIds: ['goal-feeding-meal-comms'],
-    materialIds: ['sol-gi-2'],
+    materialIds: ['sol-gi-2', 'sol-gi-3'],
     activityIds: ['feeding-meal-needs'],
-    referenceOnlyMaterialIds: ['sol-gi-2'],
+    referenceOnlyMaterialIds: ['sol-gi-2', 'sol-gi-3'],
     rationale:
-      'Tạo môi trường bữa ăn không áp lực và cho con thẻ bày tỏ tiếp tục, nghỉ hoặc cần giúp khi làm quen món ăn.',
+      'Tạo môi trường bữa ăn không áp lực với Khay 80/20, Food Chaining từng bước và cho con thẻ bày tỏ tiếp tục, nghỉ hoặc cần giúp.',
   },
   {
     id: 'rule-feeding-gi-monitoring',

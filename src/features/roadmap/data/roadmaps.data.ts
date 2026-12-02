@@ -42,6 +42,34 @@ export const DAILY_FIXED_ROUTINES: DailyFixedRoutine[] = [
   { id: 'routine-sleep', slot: 'evening', title: 'Tắt màn hình 45p trước ngủ' },
 ];
 
+export interface RoadmapStageInfo {
+  stageNumber: 1 | 2 | 3;
+  shortLabel: string;
+  label: string;
+}
+
+export function getRoadmapStageForWeek(weekNumber: number): RoadmapStageInfo {
+  if (weekNumber <= 1) {
+    return {
+      stageNumber: 1,
+      shortLabel: 'Giai đoạn 1: Làm quen & Tạo nếp',
+      label: 'Giai đoạn 1: Làm quen & Tạo nếp ngắn mỗi ngày (5–8p)',
+    };
+  }
+  if (weekNumber <= 3) {
+    return {
+      stageNumber: 2,
+      shortLabel: 'Giai đoạn 2: Luyện đều & Mở rộng',
+      label: 'Giai đoạn 2: Luyện ngắn mỗi ngày & Mở rộng kỹ năng',
+    };
+  }
+  return {
+    stageNumber: 3,
+    shortLabel: 'Giai đoạn 3: Duy trì & Tự lập',
+    label: 'Giai đoạn 3: Duy trì tự lập & Ứng dụng tự nhiên',
+  };
+}
+
 export const DURATION_WEEKS_COUNT: Record<RoadmapDuration, number> = {
   '1w': 1,
   '1m': 4,
@@ -430,6 +458,29 @@ export function applySchedulePreviewPreservingHistory(
   return [...preserved, ...filteredIncoming];
 }
 
+function clampMicroDuration(minutes: number): number {
+  return Math.min(8, Math.max(5, Math.round(minutes / 2) || 5));
+}
+
+function getFeedingStageTaskMeta(week: number): { title: string; materialId: string } {
+  if (week <= 1) {
+    return {
+      title: 'Khay 80/20 & Bát không cảm ơn (làm quen nhìn/chạm)',
+      materialId: 'sol-gi-2',
+    };
+  }
+  if (week <= 3) {
+    return {
+      title: 'Food Chaining: Nối chuỗi món giòn/trắng sang rau củ',
+      materialId: 'sol-gi-3',
+    };
+  }
+  return {
+    title: 'Tư thế 90–90–90, mở rộng 2 màu rau củ & ghi Bristol',
+    materialId: 'sol-gi-1',
+  };
+}
+
 export function generatePersonalizedSchedule(input: {
   goals: GoalDefinition[];
   selectedProblemIds: ProblemId[];
@@ -446,45 +497,107 @@ export function generatePersonalizedSchedule(input: {
   const trimmedFav = favoriteNote?.trim();
   const displayName = childName?.trim() || 'bé';
   const personalCue = trimmedFav ? `Kết hợp sở thích của ${displayName}: ${trimmedFav}` : undefined;
+  const activeProblems: ProblemId[] =
+    selectedProblemIds.length > 0
+      ? selectedProblemIds
+      : skillGoals.length > 0
+        ? Array.from(new Set(skillGoals.map((g) => g.problemId)))
+        : (['communication'] as ProblemId[]);
+
+  const getSecondarySlot = (primarySlot: TimeSlot, dayIndex: number): TimeSlot => {
+    const otherPreferred = allowedSlots.filter((s) => s !== primarySlot);
+    if (otherPreferred.length > 0) {
+      return otherPreferred[dayIndex % otherPreferred.length]!;
+    }
+    return primarySlot === 'morning' ? 'evening' : 'morning';
+  };
 
   if (skillGoals.length > 0) {
     const allWeeks: TimetableTask[] = [];
     for (let week = 1; week <= weekCount; week += 1) {
+      const stage = getRoadmapStageForWeek(week);
       const weekPreview = generateSevenDayPreviewSchedule({
         goals: skillGoals,
         preferredSlots: allowedSlots,
         weekNumber: week,
-      }).map((task) => ({
-        ...task,
-        personalNote: personalCue,
-      }));
+      }).map((task) => {
+        const shortDuration = clampMicroDuration(task.durationMinutes);
+        if (task.problemId === 'feeding-gi') {
+          const stageTaskMeta = getFeedingStageTaskMeta(week);
+          return {
+            ...task,
+            title: stageTaskMeta.title,
+            materialId: stageTaskMeta.materialId,
+            goal: `${stage.shortLabel}: ${task.goal}`,
+            durationMinutes: shortDuration,
+            personalNote: personalCue,
+          };
+        }
+        return {
+          ...task,
+          durationMinutes: shortDuration,
+          personalNote: personalCue,
+        };
+      });
+
       allWeeks.push(...weekPreview);
+
+      // Add a second short daily micro-session (5–8m) rotating across all selected symptom domains
+      const primaryByDay = new Map<number, TimetableTask>();
+      for (const t of weekPreview) {
+        primaryByDay.set(t.dayIndex, t);
+      }
+      const rotatingDomains = activeProblems;
+      for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+        const primaryTask = primaryByDay.get(dayIndex);
+        let domain = rotatingDomains[(dayIndex + (week - 1)) % rotatingDomains.length]!;
+        if (primaryTask && domain === primaryTask.problemId && rotatingDomains.length > 1) {
+          domain = rotatingDomains[(dayIndex + (week - 1) + 1) % rotatingDomains.length]!;
+        }
+        const domainBlueprints = BLUEPRINTS_BY_PROBLEM[domain];
+        const bp = domainBlueprints[(dayIndex + week - 1) % domainBlueprints.length]!;
+        const slot = getSecondarySlot(primaryTask?.slot ?? allowedSlots[0]!, dayIndex);
+        const feedingMeta = domain === 'feeding-gi' ? getFeedingStageTaskMeta(week) : null;
+
+        allWeeks.push({
+          id: `daily-w${week}-d${dayIndex}-${domain}`,
+          problemId: domain,
+          materialId: feedingMeta ? feedingMeta.materialId : bp.materialId,
+          weekNumber: week,
+          dayIndex,
+          slot,
+          title: feedingMeta ? feedingMeta.title : bp.title,
+          goal: feedingMeta ? `${stage.shortLabel}: ${bp.goal}` : bp.goal,
+          personalNote: personalCue,
+          durationMinutes: clampMicroDuration(bp.durationMinutes),
+          completed: false,
+        });
+      }
     }
     return allWeeks;
   }
 
-  // Fallback when no explicit skill goals were picked: still strictly respect preferredSlots & 1 focused task/day
-  const activeProblems =
-    selectedProblemIds.length > 0 ? selectedProblemIds : (['communication'] as ProblemId[]);
-  const pool = activeProblems.flatMap((problemId) =>
-    BLUEPRINTS_BY_PROBLEM[problemId].map((bp, idx) => ({ problemId, bp, idx }))
-  );
+  // Fallback when no explicit skill goals were picked: 1-2 short daily micro-sessions covering all selected domains
   const result: TimetableTask[] = [];
   for (let week = 1; week <= weekCount; week += 1) {
+    const stage = getRoadmapStageForWeek(week);
     for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
-      const entry = pool[(dayIndex + (week - 1) * 2) % pool.length]!;
+      const domain = activeProblems[(dayIndex + (week - 1)) % activeProblems.length]!;
+      const domainBlueprints = BLUEPRINTS_BY_PROBLEM[domain];
+      const bp = domainBlueprints[(dayIndex + week - 1) % domainBlueprints.length]!;
       const slot = allowedSlots[dayIndex % allowedSlots.length]!;
+      const feedingMeta = domain === 'feeding-gi' ? getFeedingStageTaskMeta(week) : null;
       result.push({
-        id: `pers-w${week}-d${dayIndex}-${entry.problemId}-${entry.idx}`,
-        problemId: entry.problemId,
-        materialId: entry.bp.materialId,
+        id: `pers-w${week}-d${dayIndex}-${domain}`,
+        problemId: domain,
+        materialId: feedingMeta ? feedingMeta.materialId : bp.materialId,
         weekNumber: week,
         dayIndex,
         slot,
-        title: entry.bp.title,
-        goal: entry.bp.goal,
+        title: feedingMeta ? feedingMeta.title : bp.title,
+        goal: feedingMeta ? `${stage.shortLabel}: ${bp.goal}` : bp.goal,
         personalNote: personalCue,
-        durationMinutes: entry.bp.durationMinutes,
+        durationMinutes: clampMicroDuration(bp.durationMinutes),
         completed: false,
       });
     }

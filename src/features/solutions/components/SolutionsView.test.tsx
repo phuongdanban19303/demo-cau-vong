@@ -131,7 +131,7 @@ describe('SolutionsView', () => {
     );
 
     expect(screen.getAllByText(/Vì sao gợi ý:/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Tài liệu tham khảo/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Tài liệu tham khảo/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Xem thêm học liệu khác/i }));
@@ -161,10 +161,42 @@ describe('SolutionsView', () => {
     expect(screen.getAllByText(/Giao tiếp & Xã hội/i)).toHaveLength(4); // 1 filter pill + 3 communication cards in first 5
 
     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(5);
-    fireEvent.click(screen.getByRole('button', { name: /Xem thêm 8 học liệu/i }));
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(13);
+    fireEvent.click(screen.getByRole('button', { name: /Xem thêm 9 học liệu/i }));
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(14);
 
     fireEvent.click(screen.getByRole('button', { name: /Thu gọn bớt/i }));
     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(5);
+  });
+
+  it('prioritizes lessons matching observed child symptoms, renders Khớp dấu hiệu badge, and includes quick knowledge check inside lesson modal', () => {
+    render(
+      <SolutionsView
+        selectedProblemIds={['communication', 'feeding-gi']}
+        observedSymptoms={['Kén ăn theo màu/vị']}
+        childName="Bé Bi"
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onStartActivity={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getAllByText((_, el) =>
+        Boolean(
+          el?.classList.contains('solution-card__symptom-match') &&
+          /Khớp dấu hiệu của Bé Bi:\s*Kén ăn theo màu\/vị/i.test(el.textContent ?? '')
+        )
+      ).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Nối chuỗi thực phẩm \(Food Chaining\)/i)).toBeInTheDocument();
+
+    // Matched feeding lesson is prioritized first in list
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    expect(headings[0]!.textContent).toMatch(/SOS Feeding|Food Chaining/i);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
+    expect(screen.getByText(/Kiểm tra nhanh hiểu đúng/i)).toBeInTheDocument();
   });
 });
