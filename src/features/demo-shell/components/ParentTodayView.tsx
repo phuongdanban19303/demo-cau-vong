@@ -6,6 +6,7 @@ import {
   Check,
   ClipboardCheck,
   ClipboardList,
+  Heart,
   Play,
   RotateCcw,
   Smile,
@@ -28,6 +29,7 @@ import { Badge, Button, Card, Modal } from '@/components/ui';
 
 export interface ParentTodayViewProps {
   childName?: string;
+  favoriteNote?: string;
   needRequests: NeedRequest[];
   onSupportNeed: (id: string, result: string) => void;
   onDraftNeedResult: (id: string, result: string) => void;
@@ -48,6 +50,7 @@ export interface ParentTodayViewProps {
 
 export function ParentTodayView({
   childName,
+  favoriteNote,
   needRequests,
   onSupportNeed,
   onDraftNeedResult,
@@ -158,6 +161,15 @@ export function ParentTodayView({
             </Button>
           </div>
 
+          {favoriteNote?.trim() ? (
+            <div className="today-favorite-cue">
+              <Heart size={14} color="#059669" aria-hidden="true" />
+              <span>
+                <strong>Đồ khích lệ hôm nay:</strong> {favoriteNote.trim()}
+              </span>
+            </div>
+          ) : null}
+
           {todayTasks.length === 0 ? (
             <div className="mobile-empty-box">
               <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
@@ -189,6 +201,9 @@ export function ParentTodayView({
                           {task.durationMinutes} phút ·{' '}
                           {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
                         </div>
+                        {task.personalNote ? (
+                          <div className="roadmap-task-note">Khích lệ: {task.personalNote}</div>
+                        ) : null}
                       </div>
                       <Badge
                         tone={task.completed ? 'success' : 'neutral'}

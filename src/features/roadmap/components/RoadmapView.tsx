@@ -6,10 +6,12 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
+  ArrowLeft,
   ArrowUp,
   BookOpen,
   CalendarDays,
   Check,
+  ChevronRight,
   ClipboardCheck,
   Clock,
   Edit3,
@@ -95,6 +97,7 @@ export interface RoadmapViewProps {
   onDeleteTask?: (taskId: string) => void;
   onAdjustWeekPace?: (weekNumber: number, response: ChildResponse) => void;
   onOpenNowNext?: () => void;
+  isNowNextOpen?: boolean;
   onBack: () => void;
   onNext: () => void;
 }
@@ -109,17 +112,17 @@ const RESPONSE_OPTIONS: Array<{ value: ChildResponse; label: string; hint: strin
   {
     value: 'challenging',
     label: 'Còn khó khăn',
-    hint: 'Đã giảm thời lượng còn 5–10p/buổi và thêm 1 buổi thư giãn Góc yên tĩnh để con không quá tải.',
+    hint: 'Giảm còn 5p/buổi và thêm 1 buổi thư giãn Góc yên tĩnh để con không quá tải.',
   },
   {
     value: 'neutral',
     label: 'Bình thường',
-    hint: 'Giữ nhịp độ ổn định 3–4 buổi/tuần xen kẽ nghỉ ngơi.',
+    hint: 'Giữ đều nhịp ngắn 5–8p/buổi mỗi ngày để con quen dần.',
   },
   {
     value: 'positive',
     label: 'Hợp tác tốt',
-    hint: 'Con hợp tác tốt! Duy trì nhịp chuẩn 10–15p/buổi và sẵn sàng thử các bài tương tác mới.',
+    hint: 'Con hợp tác tốt! Giữ đều 5–8p/buổi mỗi ngày và sẵn sàng mở rộng kỹ năng mới.',
   },
 ];
 
@@ -149,6 +152,7 @@ export function RoadmapView({
   onDeleteTask,
   onAdjustWeekPace,
   onOpenNowNext,
+  isNowNextOpen = false,
   onBack,
   onNext,
 }: RoadmapViewProps) {
@@ -157,8 +161,8 @@ export function RoadmapView({
     Math.max(1, Math.min(currentWeek, DURATION_WEEKS_COUNT[duration]))
   );
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-  const [dailyResponse, setDailyResponse] = useState<ChildResponse>('neutral');
-  const [paceMessage, setPaceMessage] = useState<string | null>(null);
+  const [weekResponses, setWeekResponses] = useState<Record<number, ChildResponse>>({});
+  const [weekPaceMessages, setWeekPaceMessages] = useState<Record<number, string>>({});
   const [scheduleActivityId, setScheduleActivityId] = useState<string>(ACTIVITIES[0]?.id ?? '');
   const [scheduleDayIdx, setScheduleDayIdx] = useState<number>(todayDayIndex);
   const [scheduleSlot, setScheduleSlot] = useState<TimeSlot>('morning');
@@ -171,7 +175,6 @@ export function RoadmapView({
   const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [editTaskDraft, setEditTaskDraft] = useState<TimetableTask | null>(null);
-  const [showCustomForm, setShowCustomForm] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
   const [customGoal, setCustomGoal] = useState('');
   const [customNote, setCustomNote] = useState('');
@@ -185,11 +188,37 @@ export function RoadmapView({
   const [customMinutes, setCustomMinutes] = useState(10);
   const [customError, setCustomError] = useState('');
   const [favoriteDraft, setFavoriteDraft] = useState(childProfile?.favoriteNote ?? '');
-  const [showProfileDetails, setShowProfileDetails] = useState(false);
-  const [showDailyRoutines, setShowDailyRoutines] = useState(false);
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showControlSheet, setShowControlSheet] = useState(false);
+  const [controlSheetView, setControlSheetView] = useState<
+    'menu' | 'profile' | 'schedule' | 'custom' | 'routines'
+  >('menu');
   const [pendingPromoteGoalId, setPendingPromoteGoalId] = useState<string | null>(null);
+  const returnFromNowNextRef = useRef(false);
+  const prevNowNextOpenRef = useRef(isNowNextOpen);
+
+  useEffect(() => {
+    if (prevNowNextOpenRef.current && !isNowNextOpen && returnFromNowNextRef.current) {
+      returnFromNowNextRef.current = false;
+      setControlSheetView('menu');
+      setShowControlSheet(true);
+    }
+    prevNowNextOpenRef.current = isNowNextOpen;
+  }, [isNowNextOpen]);
+
+  const closeEntireControlSheet = () => {
+    setCustomError('');
+    setControlSheetView('menu');
+    setShowControlSheet(false);
+  };
+
+  const handleControlSheetClose = () => {
+    if (controlSheetView !== 'menu') {
+      setCustomError('');
+      setControlSheetView('menu');
+      return;
+    }
+    setShowControlSheet(false);
+  };
 
   const skillGoalCatalog = GOAL_DEFINITIONS.filter((g) => g.category === 'skill');
   const buildNormalizedGoalSelections = (orderedGoalIds: string[]): GoalSelection[] => {
@@ -261,6 +290,7 @@ export function RoadmapView({
   };
 
   const childDisplayName = childProfile?.name?.trim() || 'bé';
+  const liveFavoriteNote = favoriteDraft.trim() || childProfile?.favoriteNote?.trim() || '';
   const priorityGoalDefs = selectedGoals
     .filter((g) => g.isPriority !== false)
     .map((g) => getGoalDefinitionById(g.goalId))
@@ -406,9 +436,12 @@ export function RoadmapView({
     ? (LEARNING_MATERIALS.find((m) => m.id === selectedTask.materialId) ?? null)
     : null;
 
+  const dailyResponse: ChildResponse = weekResponses[safeWeek] ?? 'neutral';
+  const paceMessage: string | null = weekPaceMessages[safeWeek] ?? null;
+
   const handleSelectResponse = (opt: (typeof RESPONSE_OPTIONS)[number]) => {
-    setDailyResponse(opt.value);
-    setPaceMessage(opt.hint);
+    setWeekResponses((prev) => ({ ...prev, [safeWeek]: opt.value }));
+    setWeekPaceMessages((prev) => ({ ...prev, [safeWeek]: opt.hint }));
     onAdjustWeekPace?.(safeWeek, opt.value);
   };
 
@@ -451,10 +484,16 @@ export function RoadmapView({
     }
   };
 
-  const handleCloseCustomModal = () => {
-    setCustomError('');
-    setShowCustomForm(false);
-  };
+  const controlSheetTitle =
+    controlSheetView === 'profile'
+      ? `Mục tiêu & sở thích (${activeGoalDefs.length})`
+      : controlSheetView === 'schedule'
+        ? `Thêm buổi tập vào lịch tuần ${safeWeek}`
+        : controlSheetView === 'custom'
+          ? `Tạo bài riêng cho bé (${childDisplayName})`
+          : controlSheetView === 'routines'
+            ? 'Nếp sinh hoạt mỗi ngày (TEACCH)'
+            : 'Tùy chỉnh & thêm lịch';
 
   const handleCloseEditModal = () => {
     setEditingTaskId(null);
@@ -478,254 +517,613 @@ export function RoadmapView({
         </Badge>
       </div>
 
-      <Card className="roadmap-launcher-card">
-        <div className="roadmap-launcher-summary">
-          <div className="roadmap-launcher-meta">
-            <strong>
-              Tuần {safeWeek}/{totalWeeks}
-            </strong>
-            <span>
-              · {completedCount}/{allActiveTasks.length} buổi
-            </span>
-          </div>
-          <Badge tone="info" className="roadmap-launcher-stage">
-            {activeStage.shortLabel}
-          </Badge>
-        </div>
-
+      <div className="roadmap-launcher-strip">
         <Button
           className="roadmap-compact-action roadmap-launcher-btn"
-          onClick={() => setShowControlSheet(true)}
+          onClick={() => {
+            setControlSheetView('menu');
+            setShowControlSheet(true);
+          }}
         >
           <SlidersHorizontal size={15} aria-hidden="true" />
           Tùy chỉnh &amp; thêm lịch
         </Button>
-      </Card>
+      </div>
 
       <Modal
         isOpen={showControlSheet}
         variant="sheet"
-        title="Tùy chỉnh & thêm lịch"
-        onClose={() => setShowControlSheet(false)}
+        title={controlSheetTitle}
+        onClose={handleControlSheetClose}
       >
-        <div className="roadmap-control-sheet-stack">
-          {childProfile || activeGoalDefs.length > 0 || onUpdateChildInterests ? (
-            <div className="roadmap-sheet-panel roadmap-section-card--profile">
-              <div className="roadmap-profile-head">
-                <div className="roadmap-profile-head__title">
-                  <Heart size={15} color="#059669" aria-hidden="true" />
-                  <strong>Hồ sơ · {childDisplayName}</strong>
+        {controlSheetView !== 'menu' ? (
+          <button
+            type="button"
+            className="roadmap-sheet-back-btn"
+            onClick={() => {
+              setCustomError('');
+              setControlSheetView('menu');
+            }}
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            Quay lại Tùy chỉnh
+          </button>
+        ) : null}
+
+        {controlSheetView === 'menu' ? (
+          <div key="menu" className="roadmap-control-sheet-stack roadmap-sheet-view">
+            {onScheduleToday || onAddCustomTask ? (
+              <div className="roadmap-sheet-panel roadmap-section-card--actions">
+                <div className="roadmap-section-head">
+                  <strong className="roadmap-section-title">Thêm vào lịch tuần {safeWeek}</strong>
                 </div>
-                {childProfile?.companionName?.trim() ? (
-                  <Badge tone="info" className="roadmap-nowrap-badge">
-                    Cùng {childProfile.companionName.trim()}
-                  </Badge>
-                ) : null}
-              </div>
-
-              {childProfile ? (
-                <div className="roadmap-3col-grid" role="group" aria-label="Khung giờ thuận tiện">
-                  {TIME_SLOTS.map((slot) => {
-                    const active = childProfile.preferredSlots.includes(slot.key);
-                    return onTogglePreferredSlot ? (
-                      <button
-                        key={slot.key}
-                        type="button"
-                        aria-pressed={active}
-                        className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
-                        onClick={() => onTogglePreferredSlot(slot.key)}
-                      >
-                        Buổi {slot.label}
-                      </button>
-                    ) : (
-                      <span
-                        key={slot.key}
-                        className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
-                      >
-                        Buổi {slot.label}
-                      </span>
-                    );
-                  })}
+                <div className="roadmap-2col-grid">
+                  {onScheduleToday ? (
+                    <Button
+                      className="roadmap-compact-action roadmap-nowrap-action"
+                      onClick={() => setControlSheetView('schedule')}
+                    >
+                      <Plus size={15} aria-hidden="true" />
+                      Thêm buổi tập
+                    </Button>
+                  ) : null}
+                  {onAddCustomTask ? (
+                    <Button
+                      variant="secondary"
+                      className="btn-eval roadmap-compact-action roadmap-nowrap-action"
+                      onClick={() => setControlSheetView('custom')}
+                    >
+                      <Plus size={14} aria-hidden="true" />
+                      Tạo bài riêng
+                    </Button>
+                  ) : null}
                 </div>
-              ) : null}
-
-              <Button
-                variant="secondary"
-                className="roadmap-compact-action roadmap-full-row-btn"
-                onClick={() => {
-                  setShowControlSheet(false);
-                  setShowProfileDetails(true);
-                }}
-              >
-                <Edit3 size={14} aria-hidden="true" />
-                <span>Mục tiêu &amp; sở thích ({activeGoalDefs.length})</span>
-              </Button>
-
-              {onRegeneratePersonalizedSchedule ? (
-                <Button
-                  variant="secondary"
-                  className="roadmap-compact-action roadmap-full-row-btn roadmap-regen-btn"
-                  onClick={onRegeneratePersonalizedSchedule}
-                >
-                  <Sparkles size={14} aria-hidden="true" />
-                  Gợi ý lại lịch
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="roadmap-sheet-panel roadmap-section-card--plan">
-            <div className="roadmap-section-head">
-              <strong className="roadmap-section-title">Lộ trình &amp; nhịp tuần</strong>
-              <Badge tone="success" className="roadmap-nowrap-badge">
-                5–8p/ngày
-              </Badge>
-            </div>
-
-            <div className="roadmap-3col-grid" role="group" aria-label="Chọn thời lượng lộ trình">
-              {DURATION_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`pill-btn pill-btn--sm roadmap-grid-pill ${duration === opt.value ? 'pill-btn--active' : ''}`}
-                  onClick={() => {
-                    setActiveWeek(1);
-                    onChangeDuration(opt.value);
-                  }}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <ProgressBar
-              value={completedCount}
-              max={allActiveTasks.length || 1}
-              label={`Tiến độ (${completedCount}/${allActiveTasks.length} buổi)`}
-            />
-
-            <div className="roadmap-week-pace-stack">
-              <div className="roadmap-weeks-row" role="group" aria-label="Chọn tuần hiển thị">
-                {Array.from({ length: totalWeeks }, (_, idx) => idx + 1).map((weekNum) => (
-                  <button
-                    key={weekNum}
-                    type="button"
-                    className={`pill-btn pill-btn--sm roadmap-nowrap-btn ${safeWeek === weekNum ? 'pill-btn--active' : ''}`}
-                    onClick={() => setActiveWeek(weekNum)}
-                  >
-                    Tuần {weekNum}
-                  </button>
-                ))}
-              </div>
-
-              <div className="roadmap-stage-banner">
-                <Badge tone="info">{activeStage.label}</Badge>
-              </div>
-
-              <div className="roadmap-3col-grid" role="group" aria-label="Phản hồi nhịp độ của con">
-                {RESPONSE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={dailyResponse === opt.value}
-                    className={`pill-btn pill-btn--sm roadmap-grid-pill ${dailyResponse === opt.value ? 'pill-btn--active' : ''}`}
-                    onClick={() => handleSelectResponse(opt)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {paceMessage ? (
-              <div className="pace-feedback-banner" role="status">
-                <strong>Tự điều chỉnh nhịp tuần {safeWeek}:</strong> {paceMessage}
               </div>
             ) : null}
-          </div>
 
-          <div className="roadmap-sheet-panel roadmap-section-card--actions">
-            <div className="roadmap-section-head">
-              <strong className="roadmap-section-title">Thêm &amp; thao tác nhanh</strong>
-            </div>
+            {childProfile || activeGoalDefs.length > 0 || onUpdateChildInterests ? (
+              <div className="roadmap-sheet-panel roadmap-section-card--profile">
+                <div className="roadmap-profile-head">
+                  <div className="roadmap-profile-head__title">
+                    <Heart size={15} color="#059669" aria-hidden="true" />
+                    <strong>Hồ sơ · {childDisplayName}</strong>
+                  </div>
+                  {childProfile?.companionName?.trim() ? (
+                    <Badge tone="info" className="roadmap-nowrap-badge">
+                      Cùng {childProfile.companionName.trim()}
+                    </Badge>
+                  ) : null}
+                </div>
 
-            {onScheduleToday || onAddCustomTask ? (
-              <div className="roadmap-2col-grid">
-                {onScheduleToday ? (
-                  <Button
-                    className="roadmap-compact-action roadmap-nowrap-action"
-                    onClick={() => {
-                      setShowControlSheet(false);
-                      setShowScheduleModal(true);
-                    }}
-                  >
-                    <Plus size={15} aria-hidden="true" />
-                    Thêm buổi tập
-                  </Button>
+                {childProfile ? (
+                  <div className="roadmap-slots-section">
+                    <span className="roadmap-field-caption">Giờ bố mẹ rảnh để tập:</span>
+                    <div
+                      className="roadmap-3col-grid"
+                      role="group"
+                      aria-label="Khung giờ thuận tiện"
+                    >
+                      {TIME_SLOTS.map((slot) => {
+                        const active = childProfile.preferredSlots.includes(slot.key);
+                        return onTogglePreferredSlot ? (
+                          <button
+                            key={slot.key}
+                            type="button"
+                            aria-pressed={active}
+                            className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
+                            onClick={() => onTogglePreferredSlot(slot.key)}
+                          >
+                            Buổi {slot.label}
+                          </button>
+                        ) : (
+                          <span
+                            key={slot.key}
+                            className={`pill-btn pill-btn--sm roadmap-grid-pill ${active ? 'pill-btn--active' : ''}`}
+                          >
+                            Buổi {slot.label}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ) : null}
-                {onAddCustomTask ? (
+
+                <button
+                  type="button"
+                  className="roadmap-menu-row"
+                  onClick={() => setControlSheetView('profile')}
+                >
+                  <span className="roadmap-menu-row__icon roadmap-menu-row__icon--mint">
+                    <Edit3 size={15} aria-hidden="true" />
+                  </span>
+                  <span className="roadmap-menu-row__body">
+                    <strong>Mục tiêu &amp; sở thích ({activeGoalDefs.length})</strong>
+                    <small>
+                      {liveFavoriteNote
+                        ? `Đồ khích lệ: ${liveFavoriteNote}`
+                        : 'Chọn ưu tiên tuần & đồ khích lệ'}
+                    </small>
+                  </span>
+                  <ChevronRight size={16} className="roadmap-menu-row__arrow" aria-hidden="true" />
+                </button>
+
+                {onRegeneratePersonalizedSchedule ? (
                   <Button
                     variant="secondary"
-                    className="btn-eval roadmap-compact-action roadmap-nowrap-action"
-                    onClick={() => {
-                      setShowControlSheet(false);
-                      setShowCustomForm(true);
-                    }}
+                    className="roadmap-compact-action roadmap-full-row-btn roadmap-regen-btn"
+                    onClick={onRegeneratePersonalizedSchedule}
                   >
-                    <Plus size={14} aria-hidden="true" />
-                    Tạo bài riêng
+                    <Sparkles size={14} aria-hidden="true" />
+                    Gợi ý lại lịch
                   </Button>
                 ) : null}
               </div>
             ) : null}
 
-            <div className="roadmap-sheet-action-list">
-              <Button
-                variant="secondary"
-                className="roadmap-compact-action roadmap-full-row-btn"
-                onClick={() => onCompleteWeekSample(safeWeek)}
-              >
-                <Sparkles size={14} aria-hidden="true" />
-                Hoàn thành mẫu tuần {safeWeek}
-              </Button>
+            <div className="roadmap-sheet-panel roadmap-section-card--plan">
+              <div className="roadmap-section-head">
+                <strong className="roadmap-section-title">Hỗ trợ hằng ngày</strong>
+              </div>
+
               {onOpenNowNext ? (
-                <Button
-                  variant="secondary"
-                  className="roadmap-compact-action roadmap-full-row-btn"
+                <button
+                  type="button"
+                  className="roadmap-menu-row"
                   onClick={() => {
+                    returnFromNowNextRef.current = true;
                     setShowControlSheet(false);
                     onOpenNowNext();
                   }}
                 >
-                  <Clock size={14} aria-hidden="true" />
-                  Chuyển việc Bây giờ → Tiếp theo
-                </Button>
+                  <span className="roadmap-menu-row__icon roadmap-menu-row__icon--blue">
+                    <Clock size={15} aria-hidden="true" />
+                  </span>
+                  <span className="roadmap-menu-row__body">
+                    <strong>Chuyển việc Bây giờ → Tiếp theo</strong>
+                    <small>Thẻ báo trước giúp con chuyển việc êm</small>
+                  </span>
+                  <ChevronRight size={16} className="roadmap-menu-row__arrow" aria-hidden="true" />
+                </button>
               ) : null}
-            </div>
 
-            <div className="roadmap-routines-bar">
-              <div className="roadmap-routines-head__title">
-                <Repeat size={14} color="#0284c7" aria-hidden="true" />
-                <span>Nếp sinh hoạt lặp đều mỗi ngày</span>
+              <div className="roadmap-routines-bar roadmap-routines-bar--neutral">
+                <div className="roadmap-routines-head__title">
+                  <Repeat size={14} color="#0284c7" aria-hidden="true" />
+                  <span>Nếp sinh hoạt lặp đều mỗi ngày</span>
+                </div>
+                <Button
+                  variant="secondary"
+                  className="roadmap-mini-btn"
+                  onClick={() => setControlSheetView('routines')}
+                >
+                  Xem 3 nếp
+                </Button>
               </div>
+
+              <div className="roadmap-demo-helper-row roadmap-demo-helper-row--subtle">
+                <Button
+                  variant="secondary"
+                  className="roadmap-mini-btn roadmap-full-row-btn"
+                  onClick={() => onCompleteWeekSample(safeWeek)}
+                >
+                  <Sparkles size={13} aria-hidden="true" />
+                  Demo: Hoàn thành mẫu tuần {safeWeek}
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {controlSheetView === 'schedule' && onScheduleToday ? (
+          <div key="schedule" className="obs-form-stack roadmap-sheet-view">
+            <label className="activity-log-field" htmlFor="schedule-today-activity">
+              <span className="activity-log-field__label">
+                Chọn bài thực hành cho tuần {safeWeek}
+              </span>
+              <select
+                id="schedule-today-activity"
+                className="schedule-today-select"
+                value={scheduleActivityId}
+                onChange={(e) => setScheduleActivityId(e.target.value)}
+              >
+                {ACTIVITIES.map((act) => (
+                  <option key={act.id} value={act.id}>
+                    {act.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="roadmap-2col-grid">
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">Ngày thực hành</span>
+                <select
+                  aria-label="Chọn ngày trong tuần"
+                  className="schedule-today-select"
+                  value={scheduleDayIdx}
+                  onChange={(e) => setScheduleDayIdx(Number(e.target.value))}
+                >
+                  {WEEKDAYS.map((day, idx) => (
+                    <option key={day} value={idx}>
+                      {safeWeek === currentWeek && idx === todayDayIndex ? `Hôm nay (${day})` : day}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">Buổi trong ngày</span>
+                <select
+                  aria-label="Chọn buổi trong ngày"
+                  className="schedule-today-select"
+                  value={scheduleSlot}
+                  onChange={(e) => setScheduleSlot(e.target.value as TimeSlot)}
+                >
+                  {TIME_SLOTS.map((slot) => (
+                    <option key={slot.key} value={slot.key}>
+                      Buổi {slot.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
+              <Button variant="secondary" onClick={() => setControlSheetView('menu')}>
+                Hủy
+              </Button>
               <Button
-                variant="secondary"
-                className="roadmap-mini-btn"
                 onClick={() => {
-                  setShowControlSheet(false);
-                  setShowDailyRoutines(true);
+                  onScheduleToday(scheduleActivityId, scheduleSlot, scheduleDayIdx, safeWeek);
+                  closeEntireControlSheet();
                 }}
               >
-                Xem 3 nếp
+                <Plus size={15} aria-hidden="true" />
+                {safeWeek === currentWeek && scheduleDayIdx === todayDayIndex
+                  ? 'Thêm vào hôm nay'
+                  : 'Thêm vào lịch'}
               </Button>
             </div>
           </div>
-        </div>
+        ) : null}
+
+        {controlSheetView === 'custom' && onAddCustomTask ? (
+          <div key="custom" className="obs-form-stack roadmap-sheet-view">
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">Tên bài tập riêng của con</span>
+              <ImeInput
+                type="text"
+                className="activity-note-input obs-form-input"
+                placeholder={`Ví dụ: ${childDisplayName} tự xin mở hộp nho xanh`}
+                value={customTitle}
+                onValueChange={(nextValue) => {
+                  setCustomTitle(nextValue);
+                  setCustomError('');
+                }}
+              />
+            </label>
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">Mục tiêu cụ thể của buổi này</span>
+              <ImeInput
+                type="text"
+                className="activity-note-input obs-form-input"
+                placeholder="Ví dụ: Chạm thẻ hoặc nói 2 từ khi cần"
+                value={customGoal}
+                onValueChange={setCustomGoal}
+              />
+            </label>
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">Gợi ý / đồ vật quen dùng (tùy chọn)</span>
+              <ImeInput
+                type="text"
+                className="activity-note-input obs-form-input"
+                placeholder="Ví dụ: Hộp nho xanh, xe buýt con thích"
+                value={customNote}
+                onValueChange={setCustomNote}
+              />
+            </label>
+            <div className="roadmap-2col-grid">
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">Nhóm kỹ năng</span>
+                <select
+                  className="activity-note-input"
+                  value={customProblemId}
+                  onChange={(e) => setCustomProblemId(e.target.value as ProblemId)}
+                >
+                  {PROBLEM_DOMAINS.map((domain) => (
+                    <option key={domain.id} value={domain.id}>
+                      {domain.shortTitle}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">Ngày thực hành</span>
+                <select
+                  className="activity-note-input"
+                  value={customDayIdx}
+                  onChange={(e) => setCustomDayIdx(Number(e.target.value))}
+                >
+                  {WEEKDAYS.map((day, idx) => (
+                    <option key={day} value={idx}>
+                      {day}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">Buổi tập</span>
+                <select
+                  className="activity-note-input"
+                  value={customSlot}
+                  onChange={(e) => setCustomSlot(e.target.value as TimeSlot)}
+                >
+                  {TIME_SLOTS.map((slot) => (
+                    <option key={slot.key} value={slot.key}>
+                      Buổi {slot.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">Thời lượng (phút)</span>
+                <input
+                  type="number"
+                  min={5}
+                  max={30}
+                  className="activity-note-input"
+                  value={customMinutes}
+                  onChange={(e) => setCustomMinutes(Math.max(5, Number(e.target.value) || 10))}
+                />
+              </label>
+            </div>
+            {customError ? (
+              <p className="error-text" role="alert">
+                {customError}
+              </p>
+            ) : null}
+            <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setCustomError('');
+                  setControlSheetView('menu');
+                }}
+              >
+                Hủy
+              </Button>
+              <Button
+                onClick={() => {
+                  if (!customTitle.trim()) {
+                    setCustomError('Vui lòng nhập tên bài tập riêng cho con.');
+                    return;
+                  }
+                  onAddCustomTask({
+                    id: `custom-task-${Date.now()}`,
+                    problemId: customProblemId,
+                    materialId: `custom-mat-${customProblemId}`,
+                    goalId: selectedGoals[0]?.goalId,
+                    goalVersion: selectedGoals[0]?.version,
+                    isPriorityGoal: true,
+                    isCustom: true,
+                    weekNumber: safeWeek,
+                    dayIndex: customDayIdx,
+                    slot: customSlot,
+                    title: customTitle.trim(),
+                    goal: customGoal.trim() || `Thực hành riêng cùng ${childDisplayName}`,
+                    personalNote: customNote.trim() || undefined,
+                    durationMinutes: customMinutes,
+                    completed: false,
+                  });
+                  setCustomTitle('');
+                  setCustomGoal('');
+                  setCustomNote('');
+                  closeEntireControlSheet();
+                }}
+              >
+                Thêm bài riêng vào lịch
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {controlSheetView === 'profile' ? (
+          <div key="profile" className="obs-form-stack roadmap-sheet-view">
+            {onUpdateChildInterests ? (
+              <label className="activity-log-field">
+                <span className="activity-log-field__label">
+                  Sở thích / đồ quen của {childDisplayName}
+                </span>
+                <ImeInput
+                  type="text"
+                  className="activity-note-input obs-form-input"
+                  placeholder="Ví dụ: Xe buýt vàng, nho xanh, bong bóng..."
+                  value={favoriteDraft}
+                  onValueChange={(nextValue) => {
+                    setFavoriteDraft(nextValue);
+                    onUpdateChildInterests(nextValue);
+                  }}
+                />
+                <span className="roadmap-goals-hint">
+                  Tự động hiện làm mồi khích lệ con ngay trên Hôm nay &amp; Lịch tập.
+                </span>
+              </label>
+            ) : null}
+
+            {onChangeSelectedGoals ? (
+              <div className="roadmap-goals-block">
+                <div className="roadmap-goals-header">
+                  <span className="roadmap-field-caption">Chọn mục tiêu tuần này</span>
+                  <span className="roadmap-goals-hint">Tối đa 2 ưu tiên · còn lại theo dõi</span>
+                </div>
+                <div className="roadmap-goals-list">
+                  {[...skillGoalCatalog]
+                    .sort((a, b) => {
+                      const idxA = selectedGoals.findIndex((g) => g.goalId === a.id);
+                      const idxB = selectedGoals.findIndex((g) => g.goalId === b.id);
+                      const rankA = idxA === -1 ? 999 : idxA;
+                      const rankB = idxB === -1 ? 999 : idxB;
+                      return rankA - rankB;
+                    })
+                    .map((goal) => {
+                      const idx = selectedGoals.findIndex((g) => g.goalId === goal.id);
+                      const isPriority = idx >= 0 && idx < 2;
+                      const isSecondary = idx >= 2;
+                      return (
+                        <div
+                          key={goal.id}
+                          className={`roadmap-goal-card ${isPriority ? 'roadmap-goal-card--priority' : ''}`}
+                        >
+                          <div className="roadmap-goal-card__top">
+                            <strong className="roadmap-goal-card__title">{goal.title}</strong>
+                            {isPriority ? (
+                              <Badge tone="success" className="roadmap-nowrap-badge">
+                                Ưu tiên #{idx + 1}
+                              </Badge>
+                            ) : isSecondary ? (
+                              <Badge tone="info" className="roadmap-nowrap-badge">
+                                Theo dõi
+                              </Badge>
+                            ) : null}
+                          </div>
+                          <div className="roadmap-goal-card__actions">
+                            {!isPriority ? (
+                              <Button
+                                variant="secondary"
+                                className="roadmap-mini-btn roadmap-goal-action-btn"
+                                onClick={() => handlePromoteGoalQuick(goal.id)}
+                              >
+                                <ArrowUp size={12} aria-hidden="true" />
+                                Đưa lên ưu tiên
+                              </Button>
+                            ) : null}
+                            <Button
+                              variant="secondary"
+                              className="roadmap-mini-btn roadmap-goal-action-btn"
+                              onClick={() => handleToggleGoalQuick(goal.id)}
+                            >
+                              {idx >= 0 ? 'Bỏ chọn' : 'Thêm theo dõi'}
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            ) : (
+              <>
+                {priorityGoalDefs.length > 0 ? (
+                  <div className="roadmap-goals-block">
+                    <span className="roadmap-field-caption">Ưu tiên tuần này:</span>
+                    <div className="roadmap-goals-list">
+                      {priorityGoalDefs.map((goal, idx) => (
+                        <div
+                          key={goal.id}
+                          className="roadmap-goal-card roadmap-goal-card--priority"
+                        >
+                          <div className="roadmap-goal-card__top">
+                            <strong className="roadmap-goal-card__title">{goal.title}</strong>
+                            <Badge tone="success" className="roadmap-nowrap-badge">
+                              Ưu tiên #{idx + 1}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {secondaryGoalDefs.length > 0 ? (
+                  <div className="roadmap-goals-block">
+                    <span className="roadmap-field-caption">Theo dõi thêm:</span>
+                    <div className="roadmap-goals-list">
+                      {secondaryGoalDefs.map((goal) => (
+                        <div key={goal.id} className="roadmap-goal-card">
+                          <div className="roadmap-goal-card__top">
+                            <strong className="roadmap-goal-card__title">{goal.title}</strong>
+                            <Badge tone="info" className="roadmap-nowrap-badge">
+                              Theo dõi
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+
+            <div className="roadmap-goal-modal-footer">
+              {onReassess ? (
+                <Button
+                  variant="secondary"
+                  className="roadmap-mini-btn"
+                  onClick={() => {
+                    closeEntireControlSheet();
+                    onReassess();
+                  }}
+                >
+                  Đánh giá lại
+                </Button>
+              ) : (
+                <span />
+              )}
+              <div className="roadmap-goal-modal-footer__right">
+                <Button
+                  variant="secondary"
+                  className="roadmap-mini-btn"
+                  onClick={() => setControlSheetView('menu')}
+                >
+                  Xong
+                </Button>
+                {onRegeneratePersonalizedSchedule ? (
+                  <Button
+                    className="roadmap-mini-btn"
+                    onClick={() => {
+                      onRegeneratePersonalizedSchedule();
+                      closeEntireControlSheet();
+                    }}
+                  >
+                    <Sparkles size={13} aria-hidden="true" />
+                    Áp dụng lịch
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {controlSheetView === 'routines' ? (
+          <div key="routines" className="obs-form-stack roadmap-sheet-view">
+            <p className="obs-form-hint">
+              Duy trì đều đặn mỗi ngày giúp {childDisplayName} yên tâm chuyển tiếp nhịp sinh hoạt.
+            </p>
+            <div className="daily-routines-chips">
+              {DAILY_FIXED_ROUTINES.map((routine) => {
+                const slotLabel =
+                  TIME_SLOTS.find((s) => s.key === routine.slot)?.label ?? routine.slot;
+                return (
+                  <div key={routine.id} className="daily-routine-chip">
+                    <PlayfulSticker name={routine.slot} size={20} />
+                    <span>
+                      <strong>Buổi {slotLabel}:</strong> {routine.title}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
+              <Button onClick={() => setControlSheetView('menu')}>Xong</Button>
+            </div>
+          </div>
+        ) : null}
       </Modal>
 
       <section aria-label="Chi tiết lịch tuần" className="roadmap-schedule-section">
         <div className="roadmap-schedule-top">
-          <strong className="roadmap-section-title">Lịch tuần {safeWeek}</strong>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <strong className="roadmap-section-title">Lịch tuần {safeWeek}</strong>
+            <Badge tone="success" className="roadmap-nowrap-badge">
+              5–8p/ngày
+            </Badge>
+          </div>
           <div className="schedule-segmented-toggle" role="group" aria-label="Chế độ xem lịch">
             <button
               type="button"
@@ -750,13 +1148,97 @@ export function RoadmapView({
           </div>
         </div>
 
+        <div className="roadmap-inline-plan">
+          <div className="roadmap-inline-plan__bar">
+            <span className="roadmap-field-caption roadmap-nowrap-badge">Gói:</span>
+            <div className="roadmap-3col-grid" role="group" aria-label="Chọn thời lượng lộ trình">
+              {DURATION_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`pill-btn pill-btn--sm roadmap-grid-pill ${duration === opt.value ? 'pill-btn--active' : ''}`}
+                  onClick={() => {
+                    setActiveWeek(1);
+                    onChangeDuration(opt.value);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <ProgressBar
+            value={completedCount}
+            max={allActiveTasks.length || 1}
+            label={`Tiến độ (${completedCount}/${allActiveTasks.length} buổi)`}
+          />
+
+          <div className="roadmap-inline-plan__row">
+            <div className="roadmap-weeks-header">
+              <span className="roadmap-field-caption">Chọn tuần:</span>
+              <span className="roadmap-stage-inline">{activeStage.shortLabel}</span>
+            </div>
+            <div
+              className={totalWeeks <= 4 ? 'roadmap-weeks-grid-4' : 'roadmap-weeks-row'}
+              role="group"
+              aria-label="Chọn tuần hiển thị"
+            >
+              {Array.from({ length: totalWeeks }, (_, idx) => idx + 1).map((weekNum) => {
+                const weekMood = weekResponses[weekNum];
+                return (
+                  <button
+                    key={weekNum}
+                    type="button"
+                    className={`pill-btn pill-btn--sm roadmap-week-pill ${safeWeek === weekNum ? 'pill-btn--active' : ''}`}
+                    onClick={() => setActiveWeek(weekNum)}
+                  >
+                    <span>Tuần {weekNum}</span>
+                    {weekMood === 'challenging' ? (
+                      <span
+                        className="roadmap-week-dot roadmap-week-dot--warn"
+                        aria-hidden="true"
+                      />
+                    ) : weekMood === 'positive' ? (
+                      <span className="roadmap-week-dot roadmap-week-dot--ok" aria-hidden="true" />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="roadmap-inline-plan__row">
+            <span className="roadmap-field-caption">Mức hợp tác Tuần {safeWeek}:</span>
+            <div className="roadmap-3col-grid" role="group" aria-label="Phản hồi nhịp độ của con">
+              {RESPONSE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={dailyResponse === opt.value}
+                  className={`pill-btn pill-btn--sm roadmap-grid-pill ${dailyResponse === opt.value ? 'pill-btn--active' : ''}`}
+                  onClick={() => handleSelectResponse(opt)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {paceMessage ? (
+            <div className="pace-feedback-banner roadmap-pace-compact" role="status">
+              <strong>Tự điều chỉnh nhịp tuần {safeWeek}:</strong> {paceMessage}
+            </div>
+          ) : null}
+        </div>
+
         {moveFeedback ? (
           <div className="schedule-move-feedback" role="status">
             {moveFeedback}
           </div>
         ) : null}
 
-        {selectedProblemIds.length > 0 ? (
+        {layoutMode === 'week' && selectedProblemIds.length > 0 ? (
           <div
             className="timetable-mobile-legend roadmap-legend-scroll"
             aria-label="Chú thích màu nhóm kỹ năng"
@@ -885,9 +1367,9 @@ export function RoadmapView({
                                     {task.goal ? (
                                       <div className="roadmap-task-subline">{task.goal}</div>
                                     ) : null}
-                                    {task.personalNote ? (
+                                    {task.personalNote || liveFavoriteNote ? (
                                       <div className="roadmap-task-note">
-                                        Gợi ý: {task.personalNote}
+                                        Khích lệ: {task.personalNote || liveFavoriteNote}
                                       </div>
                                     ) : null}
                                   </div>
@@ -1147,225 +1629,6 @@ export function RoadmapView({
       </div>
 
       <Modal
-        isOpen={Boolean(showScheduleModal && onScheduleToday)}
-        variant="sheet"
-        title={`Thêm buổi tập vào lịch tuần ${safeWeek}`}
-        onClose={() => setShowScheduleModal(false)}
-      >
-        {onScheduleToday ? (
-          <div className="obs-form-stack">
-            <label className="activity-log-field" htmlFor="schedule-today-activity">
-              <span className="activity-log-field__label">
-                Chọn bài thực hành cho tuần {safeWeek}
-              </span>
-              <select
-                id="schedule-today-activity"
-                className="schedule-today-select"
-                value={scheduleActivityId}
-                onChange={(e) => setScheduleActivityId(e.target.value)}
-              >
-                {ACTIVITIES.map((act) => (
-                  <option key={act.id} value={act.id}>
-                    {act.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="roadmap-2col-grid">
-              <label className="activity-log-field">
-                <span className="activity-log-field__label">Ngày thực hành</span>
-                <select
-                  aria-label="Chọn ngày trong tuần"
-                  className="schedule-today-select"
-                  value={scheduleDayIdx}
-                  onChange={(e) => setScheduleDayIdx(Number(e.target.value))}
-                >
-                  {WEEKDAYS.map((day, idx) => (
-                    <option key={day} value={idx}>
-                      {safeWeek === currentWeek && idx === todayDayIndex ? `Hôm nay (${day})` : day}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="activity-log-field">
-                <span className="activity-log-field__label">Buổi trong ngày</span>
-                <select
-                  aria-label="Chọn buổi trong ngày"
-                  className="schedule-today-select"
-                  value={scheduleSlot}
-                  onChange={(e) => setScheduleSlot(e.target.value as TimeSlot)}
-                >
-                  {TIME_SLOTS.map((slot) => (
-                    <option key={slot.key} value={slot.key}>
-                      Buổi {slot.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
-              <Button variant="secondary" onClick={() => setShowScheduleModal(false)}>
-                Hủy
-              </Button>
-              <Button
-                onClick={() => {
-                  onScheduleToday(scheduleActivityId, scheduleSlot, scheduleDayIdx, safeWeek);
-                  setShowScheduleModal(false);
-                }}
-              >
-                <Plus size={15} aria-hidden="true" />
-                {safeWeek === currentWeek && scheduleDayIdx === todayDayIndex
-                  ? 'Thêm vào hôm nay'
-                  : 'Thêm vào lịch'}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(showCustomForm && onAddCustomTask)}
-        variant="sheet"
-        title={`Tạo bài riêng cho bé (${childDisplayName})`}
-        onClose={handleCloseCustomModal}
-      >
-        {onAddCustomTask ? (
-          <div className="obs-form-stack">
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">Tên bài tập riêng của con</span>
-              <ImeInput
-                type="text"
-                className="activity-note-input obs-form-input"
-                placeholder={`Ví dụ: ${childDisplayName} tự xin mở hộp nho xanh`}
-                value={customTitle}
-                onValueChange={(nextValue) => {
-                  setCustomTitle(nextValue);
-                  setCustomError('');
-                }}
-              />
-            </label>
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">Mục tiêu cụ thể của buổi này</span>
-              <ImeInput
-                type="text"
-                className="activity-note-input obs-form-input"
-                placeholder="Ví dụ: Chạm thẻ hoặc nói 2 từ khi cần"
-                value={customGoal}
-                onValueChange={setCustomGoal}
-              />
-            </label>
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">Gợi ý / đồ vật quen dùng (tùy chọn)</span>
-              <ImeInput
-                type="text"
-                className="activity-note-input obs-form-input"
-                placeholder="Ví dụ: Hộp nho xanh, xe buýt con thích"
-                value={customNote}
-                onValueChange={setCustomNote}
-              />
-            </label>
-            <div className="roadmap-2col-grid">
-              <label className="activity-log-field">
-                <span className="activity-log-field__label">Nhóm kỹ năng</span>
-                <select
-                  className="activity-note-input"
-                  value={customProblemId}
-                  onChange={(e) => setCustomProblemId(e.target.value as ProblemId)}
-                >
-                  {PROBLEM_DOMAINS.map((domain) => (
-                    <option key={domain.id} value={domain.id}>
-                      {domain.shortTitle}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="activity-log-field">
-                <span className="activity-log-field__label">Ngày thực hành</span>
-                <select
-                  className="activity-note-input"
-                  value={customDayIdx}
-                  onChange={(e) => setCustomDayIdx(Number(e.target.value))}
-                >
-                  {WEEKDAYS.map((day, idx) => (
-                    <option key={day} value={idx}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="activity-log-field">
-                <span className="activity-log-field__label">Buổi tập</span>
-                <select
-                  className="activity-note-input"
-                  value={customSlot}
-                  onChange={(e) => setCustomSlot(e.target.value as TimeSlot)}
-                >
-                  {TIME_SLOTS.map((slot) => (
-                    <option key={slot.key} value={slot.key}>
-                      Buổi {slot.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="activity-log-field">
-                <span className="activity-log-field__label">Thời lượng (phút)</span>
-                <input
-                  type="number"
-                  min={5}
-                  max={30}
-                  className="activity-note-input"
-                  value={customMinutes}
-                  onChange={(e) => setCustomMinutes(Math.max(5, Number(e.target.value) || 10))}
-                />
-              </label>
-            </div>
-            {customError ? (
-              <p className="error-text" role="alert">
-                {customError}
-              </p>
-            ) : null}
-            <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
-              <Button variant="secondary" onClick={handleCloseCustomModal}>
-                Hủy
-              </Button>
-              <Button
-                onClick={() => {
-                  if (!customTitle.trim()) {
-                    setCustomError('Vui lòng nhập tên bài tập riêng cho con.');
-                    return;
-                  }
-                  onAddCustomTask({
-                    id: `custom-task-${Date.now()}`,
-                    problemId: customProblemId,
-                    materialId: `custom-mat-${customProblemId}`,
-                    goalId: selectedGoals[0]?.goalId,
-                    goalVersion: selectedGoals[0]?.version,
-                    isPriorityGoal: true,
-                    isCustom: true,
-                    weekNumber: safeWeek,
-                    dayIndex: customDayIdx,
-                    slot: customSlot,
-                    title: customTitle.trim(),
-                    goal: customGoal.trim() || `Thực hành riêng cùng ${childDisplayName}`,
-                    personalNote: customNote.trim() || undefined,
-                    durationMinutes: customMinutes,
-                    completed: false,
-                  });
-                  setCustomTitle('');
-                  setCustomGoal('');
-                  setCustomNote('');
-                  setCustomError('');
-                  setShowCustomForm(false);
-                }}
-              >
-                Thêm bài riêng vào lịch
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
-
-      <Modal
         isOpen={Boolean(editingTaskId && editTaskDraft && onUpdateTask)}
         variant="sheet"
         title={`Tùy chỉnh bài tập cho ${childDisplayName}`}
@@ -1432,201 +1695,6 @@ export function RoadmapView({
       </Modal>
 
       <Modal
-        isOpen={showProfileDetails}
-        variant="sheet"
-        title={`Mục tiêu & sở thích (${activeGoalDefs.length})`}
-        onClose={() => setShowProfileDetails(false)}
-      >
-        <div className="obs-form-stack">
-          {onUpdateChildInterests ? (
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                Sở thích / đồ quen của {childDisplayName}
-              </span>
-              <ImeInput
-                type="text"
-                className="activity-note-input obs-form-input"
-                placeholder="Ví dụ: Xe buýt vàng, nho xanh, bong bóng..."
-                value={favoriteDraft}
-                onValueChange={(nextValue) => {
-                  setFavoriteDraft(nextValue);
-                  onUpdateChildInterests(nextValue);
-                }}
-              />
-            </label>
-          ) : null}
-
-          {onChangeSelectedGoals ? (
-            <div className="roadmap-goals-block">
-              <div className="roadmap-goals-header">
-                <span className="roadmap-field-caption">Chọn mục tiêu tuần này</span>
-                <span className="roadmap-goals-hint">Tối đa 2 ưu tiên · còn lại theo dõi</span>
-              </div>
-              <div className="roadmap-goals-list">
-                {[...skillGoalCatalog]
-                  .sort((a, b) => {
-                    const idxA = selectedGoals.findIndex((g) => g.goalId === a.id);
-                    const idxB = selectedGoals.findIndex((g) => g.goalId === b.id);
-                    const rankA = idxA === -1 ? 999 : idxA;
-                    const rankB = idxB === -1 ? 999 : idxB;
-                    return rankA - rankB;
-                  })
-                  .map((goal) => {
-                    const idx = selectedGoals.findIndex((g) => g.goalId === goal.id);
-                    const isPriority = idx >= 0 && idx < 2;
-                    const isSecondary = idx >= 2;
-                    return (
-                      <div
-                        key={goal.id}
-                        className={`roadmap-goal-card ${isPriority ? 'roadmap-goal-card--priority' : ''}`}
-                      >
-                        <div className="roadmap-goal-card__top">
-                          <strong className="roadmap-goal-card__title">{goal.title}</strong>
-                          {isPriority ? (
-                            <Badge tone="success" className="roadmap-nowrap-badge">
-                              Ưu tiên #{idx + 1}
-                            </Badge>
-                          ) : isSecondary ? (
-                            <Badge tone="info" className="roadmap-nowrap-badge">
-                              Theo dõi
-                            </Badge>
-                          ) : null}
-                        </div>
-                        <div className="roadmap-goal-card__actions">
-                          {!isPriority ? (
-                            <Button
-                              variant="secondary"
-                              className="roadmap-mini-btn roadmap-goal-action-btn"
-                              onClick={() => handlePromoteGoalQuick(goal.id)}
-                            >
-                              <ArrowUp size={12} aria-hidden="true" />
-                              Đưa lên ưu tiên
-                            </Button>
-                          ) : null}
-                          <Button
-                            variant="secondary"
-                            className="roadmap-mini-btn roadmap-goal-action-btn"
-                            onClick={() => handleToggleGoalQuick(goal.id)}
-                          >
-                            {idx >= 0 ? 'Bỏ chọn' : 'Thêm theo dõi'}
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
-          ) : (
-            <>
-              {priorityGoalDefs.length > 0 ? (
-                <div className="roadmap-goals-block">
-                  <span className="roadmap-field-caption">Ưu tiên tuần này:</span>
-                  <div className="roadmap-goals-list">
-                    {priorityGoalDefs.map((goal, idx) => (
-                      <div key={goal.id} className="roadmap-goal-card roadmap-goal-card--priority">
-                        <div className="roadmap-goal-card__top">
-                          <strong className="roadmap-goal-card__title">{goal.title}</strong>
-                          <Badge tone="success" className="roadmap-nowrap-badge">
-                            Ưu tiên #{idx + 1}
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {secondaryGoalDefs.length > 0 ? (
-                <div className="roadmap-goals-block">
-                  <span className="roadmap-field-caption">Theo dõi thêm:</span>
-                  <div className="roadmap-goals-list">
-                    {secondaryGoalDefs.map((goal) => (
-                      <div key={goal.id} className="roadmap-goal-card">
-                        <div className="roadmap-goal-card__top">
-                          <strong className="roadmap-goal-card__title">{goal.title}</strong>
-                          <Badge tone="info" className="roadmap-nowrap-badge">
-                            Theo dõi
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-            </>
-          )}
-
-          <div className="roadmap-goal-modal-footer">
-            {onReassess ? (
-              <Button
-                variant="secondary"
-                className="roadmap-mini-btn"
-                onClick={() => {
-                  setShowProfileDetails(false);
-                  onReassess();
-                }}
-              >
-                Đánh giá lại
-              </Button>
-            ) : (
-              <span />
-            )}
-            <div className="roadmap-goal-modal-footer__right">
-              <Button
-                variant="secondary"
-                className="roadmap-mini-btn"
-                onClick={() => setShowProfileDetails(false)}
-              >
-                Xong
-              </Button>
-              {onRegeneratePersonalizedSchedule ? (
-                <Button
-                  className="roadmap-mini-btn"
-                  onClick={() => {
-                    onRegeneratePersonalizedSchedule();
-                    setShowProfileDetails(false);
-                  }}
-                >
-                  <Sparkles size={13} aria-hidden="true" />
-                  Áp dụng lịch
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </Modal>
-
-      <Modal
-        isOpen={showDailyRoutines}
-        variant="sheet"
-        title="Nếp sinh hoạt mỗi ngày (TEACCH)"
-        onClose={() => setShowDailyRoutines(false)}
-      >
-        <div className="obs-form-stack">
-          <p className="obs-form-hint">
-            Duy trì đều đặn mỗi ngày giúp {childDisplayName} yên tâm chuyển tiếp nhịp sinh hoạt.
-          </p>
-          <div className="daily-routines-chips">
-            {DAILY_FIXED_ROUTINES.map((routine) => {
-              const slotLabel =
-                TIME_SLOTS.find((s) => s.key === routine.slot)?.label ?? routine.slot;
-              return (
-                <div key={routine.id} className="daily-routine-chip">
-                  <PlayfulSticker name={routine.slot} size={20} />
-                  <span>
-                    <strong>Buổi {slotLabel}:</strong> {routine.title}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mobile-card-actions" style={{ justifyContent: 'flex-end' }}>
-            <Button onClick={() => setShowDailyRoutines(false)}>Xong</Button>
-          </div>
-        </div>
-      </Modal>
-
-      <Modal
         isOpen={Boolean(evaluatingTask && onSaveTaskEvaluation)}
         variant="sheet"
         title={evaluatingTask ? `Đánh giá buổi tập: ${evaluatingTask.title}` : 'Đánh giá buổi tập'}
@@ -1682,6 +1750,12 @@ export function RoadmapView({
                 <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                   <strong>Mục tiêu buổi tập:</strong> {selectedTask.goal}
                 </p>
+                {selectedTask.personalNote || liveFavoriteNote ? (
+                  <p className="roadmap-task-note">
+                    <strong>Mồi khích lệ cho {childDisplayName}:</strong>{' '}
+                    {selectedTask.personalNote || liveFavoriteNote}
+                  </p>
+                ) : null}
               </div>
 
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
