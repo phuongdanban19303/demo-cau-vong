@@ -183,7 +183,12 @@ describe('SolutionsView', () => {
     );
 
     expect(
-      screen.getAllByText(/Khớp dấu hiệu: Kén ăn theo màu\/vị/i).length
+      screen.getAllByText((_, el) =>
+        Boolean(
+          el?.classList.contains('solution-card__symptom-match') &&
+          /Khớp dấu hiệu của Bé Bi:\s*Kén ăn theo màu\/vị/i.test(el.textContent ?? '')
+        )
+      ).length
     ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Nối chuỗi thực phẩm \(Food Chaining\)/i)).toBeInTheDocument();
 
