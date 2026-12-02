@@ -71,7 +71,7 @@ import {
 } from '@/features/quick-need';
 import { NowNextChildCard, NowNextParentManager, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
-import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
+import { Badge, Button, Card, ImeInput, Modal, PlayfulSticker } from '@/components/ui';
 import { ParentMobileShell } from './ParentMobileShell';
 import { ParentTodayView } from './ParentTodayView';
 import { RoleGate } from './RoleGate';
@@ -102,6 +102,8 @@ export function DemoShell() {
   const { state, setState, refreshFromStorage, storageFailed, setStorageFailed } = useFamilyState();
   const [openChildExplorer, setOpenChildExplorer] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsView, setSettingsView] = useState<'main' | 'rewards'>('main');
+  const [nowNextModalOpen, setNowNextModalOpen] = useState(false);
   const [observationModalOpen, setObservationModalOpen] = useState(false);
   const [feedingDemoOpen, setFeedingDemoOpen] = useState(false);
   const [isReassessing, setIsReassessing] = useState(false);
@@ -345,6 +347,8 @@ export function DemoShell() {
   const handleSwitchToChildMode = () => {
     setOpenChildExplorer(false);
     setSettingsOpen(false);
+    setSettingsView('main');
+    setNowNextModalOpen(false);
     setSosOpen(false);
     setQuickNeedOpen(false);
     setKidGamePaused(false);
@@ -676,6 +680,8 @@ export function DemoShell() {
     setSosOpen(false);
     setQuickNeedOpen(false);
     setSettingsOpen(false);
+    setSettingsView('main');
+    setNowNextModalOpen(false);
     setKidGamePaused(false);
     setRewardPaused(false);
     setActiveSession(null);
@@ -1235,7 +1241,10 @@ export function DemoShell() {
             handleSwitchToChildMode();
           }}
           onOpenSos={() => setSosOpen(true)}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenSettings={() => {
+            setSettingsView('main');
+            setSettingsOpen(true);
+          }}
         >
           {feedingDemoOpen ? (
             <FeedingDemoFlow
@@ -1457,15 +1466,9 @@ export function DemoShell() {
                   })
                 }
                 onReassess={handleStartReassessment}
+                onOpenNowNext={() => setNowNextModalOpen(true)}
                 onBack={() => setParentTab('materials')}
                 onNext={() => setParentTab('progress')}
-              />
-              <NowNextParentManager
-                plan={state.nowNextPlan}
-                activities={ACTIVITIES}
-                onChangePlan={(nextPlan) =>
-                  setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))
-                }
               />
             </div>
           ) : null}
@@ -1495,41 +1498,49 @@ export function DemoShell() {
 
       <Modal
         isOpen={settingsOpen}
-        title="Cài đặt phụ huynh & Giải trí"
-        onClose={() => setSettingsOpen(false)}
+        title={settingsView === 'rewards' ? 'Quản lý giờ giải trí' : 'Cài đặt phụ huynh & Giải trí'}
+        onClose={() => {
+          setSettingsOpen(false);
+          setSettingsView('main');
+        }}
       >
         <div className="mobile-stack">
-          <Card>
-            <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Thông tin ban đầu của bé</h3>
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">Tên gọi của con</span>
-              <input
-                type="text"
-                className="activity-note-input"
-                value={state.childProfile.name}
-                onChange={(e) =>
-                  setState((prev) => ({
-                    ...prev,
-                    childProfile: { ...prev.childProfile, name: e.target.value },
-                  }))
-                }
-              />
-            </label>
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">Người đồng hành chính</span>
-              <input
-                type="text"
-                className="activity-note-input"
-                value={state.childProfile.companionName}
-                onChange={(e) =>
-                  setState((prev) => ({
-                    ...prev,
-                    childProfile: { ...prev.childProfile, companionName: e.target.value },
-                  }))
-                }
-              />
-            </label>
-          </Card>
+          {settingsView === 'main' ? (
+            <Card>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Thông tin ban đầu của bé</h3>
+              <div className="settings-profile-grid">
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">Tên gọi của con</span>
+                  <ImeInput
+                    type="text"
+                    className="activity-note-input"
+                    value={state.childProfile.name}
+                    onValueChange={(nextName) =>
+                      setState((prev) => ({
+                        ...prev,
+                        childProfile: { ...prev.childProfile, name: nextName },
+                      }))
+                    }
+                  />
+                </label>
+                <label className="activity-log-field">
+                  <span className="activity-log-field__label">Người đồng hành chính</span>
+                  <ImeInput
+                    type="text"
+                    className="activity-note-input"
+                    value={state.childProfile.companionName}
+                    onValueChange={(nextCompanion) =>
+                      setState((prev) => ({
+                        ...prev,
+                        childProfile: { ...prev.childProfile, companionName: nextCompanion },
+                      }))
+                    }
+                  />
+                </label>
+              </div>
+            </Card>
+          ) : null}
+
           <ParentRewardsManager
             stars={state.stars}
             configs={state.rewardConfigs}
@@ -1538,30 +1549,39 @@ export function DemoShell() {
             starTransactions={state.starTransactions}
             onSaveConfig={handleSaveRewardConfig}
             onTopUpDemoStars={handleTopUpDemoStars}
+            displayMode={settingsView === 'rewards' ? 'configurator' : 'compact'}
+            onOpenConfigurator={() => setSettingsView('rewards')}
+            onBackFromConfigurator={() => setSettingsView('main')}
           />
-          <QuickNeedSettingsCard
-            priorityIds={state.quickNeedPriorityIds}
-            soundEnabled={state.quickNeedSoundEnabled}
-            onChangeSettings={(nextSettings) =>
-              setState((prev) => ({
-                ...prev,
-                quickNeedPriorityIds: nextSettings.priorityIds,
-                quickNeedSoundEnabled: nextSettings.soundEnabled,
-              }))
-            }
-            onOpenPrint={() => {
-              setSettingsOpen(false);
-              setQuickNeedPrintOpen(true);
-            }}
-          />
-          <Card>
-            <div className="mobile-card-actions">
-              <Button variant="secondary" onClick={handleResetFamilyData}>
-                <RotateCcw size={15} aria-hidden="true" />
-                Đặt lại dữ liệu ban đầu
-              </Button>
-            </div>
-          </Card>
+
+          {settingsView === 'main' ? (
+            <>
+              <QuickNeedSettingsCard
+                priorityIds={state.quickNeedPriorityIds}
+                soundEnabled={state.quickNeedSoundEnabled}
+                onChangeSettings={(nextSettings) =>
+                  setState((prev) => ({
+                    ...prev,
+                    quickNeedPriorityIds: nextSettings.priorityIds,
+                    quickNeedSoundEnabled: nextSettings.soundEnabled,
+                  }))
+                }
+                onOpenPrint={() => {
+                  setSettingsOpen(false);
+                  setSettingsView('main');
+                  setQuickNeedPrintOpen(true);
+                }}
+              />
+              <Card>
+                <div className="mobile-card-actions">
+                  <Button variant="secondary" onClick={handleResetFamilyData}>
+                    <RotateCcw size={15} aria-hidden="true" />
+                    Đặt lại dữ liệu ban đầu
+                  </Button>
+                </div>
+              </Card>
+            </>
+          ) : null}
         </div>
       </Modal>
 
@@ -1571,6 +1591,7 @@ export function DemoShell() {
         onClose={() => setObservationModalOpen(false)}
       >
         <BehaviorObservationForm
+          embedded
           onSave={(obs) => {
             handleAddBehaviorObservation(obs);
             setObservationModalOpen(false);
@@ -1580,6 +1601,18 @@ export function DemoShell() {
       </Modal>
 
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
+
+      <Modal
+        isOpen={nowNextModalOpen}
+        title="Chuyển hoạt động: Bây giờ → Tiếp theo"
+        onClose={() => setNowNextModalOpen(false)}
+      >
+        <NowNextParentManager
+          plan={state.nowNextPlan}
+          activities={ACTIVITIES}
+          onChangePlan={(nextPlan) => setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))}
+        />
+      </Modal>
     </>
   );
 }

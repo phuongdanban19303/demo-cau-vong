@@ -328,8 +328,10 @@ describe('RoadmapView', () => {
     expect(screen.getByText(/Con tự chỉ đúng quả bóng 3\/4 lượt/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sửa đánh giá/i })).toBeInTheDocument();
 
-    // Unevaluated reference task has inline Đánh giá buổi tập button
+    // Unevaluated reference task opens evaluation in a bottom-sheet dialog
     fireEvent.click(screen.getByRole('button', { name: /Đánh giá buổi tập/i }));
+    const evalDialog = screen.getByRole('dialog', { name: /Đánh giá buổi tập/i });
+    expect(evalDialog).toHaveClass('ui-modal-backdrop--sheet');
     fireEvent.change(screen.getByLabelText(/Con đã làm được gì trong buổi này/i), {
       target: { value: 'Con tự dán 2 thẻ đầu, thẻ cuối mẹ chỉ tay' },
     });
@@ -472,10 +474,17 @@ describe('RoadmapView', () => {
       />
     );
 
-    // Personalized header shows child's name, companion, preferred slot, favorite note, and priority goal
+    // Personalized header shows child's name, companion, preferred slot; favorite note & goals are tucked behind Mục tiêu & sở thích toggle
     expect(screen.getByRole('heading', { name: /Lịch tập riêng cho Bé Na/i })).toBeInTheDocument();
     expect(screen.getByText(/Đồng hành cùng Mẹ/i)).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Xe buýt vàng, nho xanh')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Mục tiêu & sở thích/i }));
     expect(screen.getByDisplayValue('Xe buýt vàng, nho xanh')).toBeInTheDocument();
+
+    // Daily routines strip stays compact by default and expands on click
+    expect(screen.queryByText(/Cất giày khi về nhà/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xem 3 nếp/i }));
+    expect(screen.getByText(/Cất giày khi về nhà/i)).toBeInTheDocument();
 
     // Parent creates a custom personal task for Bé Na
     fireEvent.click(screen.getByRole('button', { name: /\+ Tự tạo bài riêng cho bé/i }));

@@ -11,7 +11,7 @@ import {
 } from '@/features/activities';
 import type { ProblemId } from '@/features/assessment';
 import type { SessionMeasurement } from '@/types/care';
-import { Badge, Button } from '@/components/ui';
+import { Badge, Button, ImeInput } from '@/components/ui';
 import type { TimetableTask } from '../types/roadmap.types';
 
 const PROBLEM_TO_SKILL_GROUP: Record<ProblemId, { id: SkillGroupId; title: string }> = {
@@ -91,6 +91,7 @@ export function TaskEvaluationSummary({ log }: TaskEvaluationSummaryProps) {
 export interface TaskEvaluationPanelProps {
   task: TimetableTask;
   existingLog?: ActivitySessionLog;
+  embedded?: boolean;
   onSave: (log: ActivitySessionLog) => void;
   onCancel?: () => void;
 }
@@ -98,6 +99,7 @@ export interface TaskEvaluationPanelProps {
 export function TaskEvaluationPanel({
   task,
   existingLog,
+  embedded = false,
   onSave,
   onCancel,
 }: TaskEvaluationPanelProps) {
@@ -181,20 +183,22 @@ export function TaskEvaluationPanel({
   };
 
   return (
-    <div className="task-eval-panel">
-      <div className="task-eval-panel__head">
-        <strong>Đánh giá buổi tập: {task.title}</strong>
-      </div>
+    <div className={`task-eval-panel ${embedded ? 'task-eval-panel--embedded' : ''}`}>
+      {!embedded ? (
+        <div className="task-eval-panel__head">
+          <strong>Đánh giá buổi tập: {task.title}</strong>
+        </div>
+      ) : null}
 
       <label className="activity-log-field">
         <span className="activity-log-field__label">Con đã làm được gì trong buổi này?</span>
-        <input
+        <ImeInput
           type="text"
-          className="activity-note-input"
+          className="activity-note-input obs-form-input"
           placeholder="Ví dụ: Con tự chọn thẻ 2 lần, 1 lần cần mẹ chỉ tay gợi ý"
           value={note}
-          onChange={(e) => {
-            setNote(e.target.value);
+          onValueChange={(nextNote) => {
+            setNote(nextNote);
             setError('');
           }}
         />
@@ -226,13 +230,13 @@ export function TaskEvaluationPanel({
         </p>
       ) : null}
 
-      <div className="mobile-card-actions">
+      <div className="obs-form-actions">
         {onCancel ? (
           <Button variant="secondary" onClick={onCancel}>
             Đóng
           </Button>
         ) : null}
-        <Button onClick={handleSave}>
+        <Button onClick={handleSave} className="obs-form-submit-btn">
           <Check size={16} aria-hidden="true" />
           Lưu đánh giá
         </Button>

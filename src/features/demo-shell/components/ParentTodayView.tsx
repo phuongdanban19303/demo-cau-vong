@@ -25,7 +25,7 @@ import {
   TaskEvaluationSummary,
   type TimetableTask,
 } from '@/features/roadmap';
-import { Badge, Button, Card } from '@/components/ui';
+import { Badge, Button, Card, Modal } from '@/components/ui';
 
 export interface ParentTodayViewProps {
   childName?: string;
@@ -69,6 +69,10 @@ export function ParentTodayView({
   onSwitchToChild,
 }: ParentTodayViewProps) {
   const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
+  const evaluatingTask = todayTasks.find((task) => task.id === evaluatingTaskId) ?? null;
+  const evaluatingTaskLog = evaluatingTask
+    ? findLatestTaskLog(activityLogs, evaluatingTask.id)
+    : undefined;
   const pausedActivity = pausedChildSession
     ? getActivityById(pausedChildSession.activityId)
     : undefined;
@@ -172,7 +176,11 @@ export function ParentTodayView({
                 Bài hôm nay ({todayTasks.length})
               </h2>
             </div>
-            <Button variant="secondary" onClick={onOpenSchedule}>
+            <Button
+              variant="secondary"
+              className="today-schedule-link-btn"
+              onClick={onOpenSchedule}
+            >
               Xem lịch tập
             </Button>
           </div>
@@ -199,7 +207,6 @@ export function ParentTodayView({
               {todayTasks.map((task) => {
                 const linkedActivity = getActivityForTask(task);
                 const taskLog = findLatestTaskLog(activityLogs, task.id);
-                const isEvaluating = evaluatingTaskId === task.id;
                 return (
                   <div key={task.id} className="parent-today-item mobile-task-card">
                     <div className="mobile-task-header">
@@ -210,7 +217,10 @@ export function ParentTodayView({
                           {task.completed ? 'Đã hoàn thành' : 'Chưa thực hiện'}
                         </div>
                       </div>
-                      <Badge tone={task.completed ? 'success' : 'neutral'}>
+                      <Badge
+                        tone={task.completed ? 'success' : 'neutral'}
+                        className="today-task-badge"
+                      >
                         {task.completed ? 'Đã xong' : `${task.durationMinutes} phút`}
                       </Badge>
                     </div>
@@ -236,9 +246,7 @@ export function ParentTodayView({
                         <Button
                           variant="secondary"
                           className="btn-eval"
-                          onClick={() =>
-                            setEvaluatingTaskId((prev) => (prev === task.id ? null : task.id))
-                          }
+                          onClick={() => setEvaluatingTaskId(task.id)}
                         >
                           <ClipboardCheck size={15} aria-hidden="true" />
                           {taskLog ? 'Sửa đánh giá' : 'Đánh giá buổi tập'}
@@ -253,18 +261,6 @@ export function ParentTodayView({
                         {task.completed ? 'Đã xong' : 'Hoàn thành'}
                       </Button>
                     </div>
-
-                    {isEvaluating && onSaveTaskEvaluation ? (
-                      <TaskEvaluationPanel
-                        task={task}
-                        existingLog={taskLog}
-                        onSave={(log) => {
-                          onSaveTaskEvaluation(log);
-                          setEvaluatingTaskId(null);
-                        }}
-                        onCancel={() => setEvaluatingTaskId(null)}
-                      />
-                    ) : null}
                   </div>
                 );
               })}
@@ -272,6 +268,27 @@ export function ParentTodayView({
           )}
         </Card>
       </section>
+
+      <Modal
+        isOpen={Boolean(evaluatingTask && onSaveTaskEvaluation)}
+        variant="sheet"
+        title={evaluatingTask ? `Đánh giá buổi tập: ${evaluatingTask.title}` : 'Đánh giá buổi tập'}
+        onClose={() => setEvaluatingTaskId(null)}
+      >
+        {evaluatingTask && onSaveTaskEvaluation ? (
+          <TaskEvaluationPanel
+            key={evaluatingTask.id}
+            embedded
+            task={evaluatingTask}
+            existingLog={evaluatingTaskLog}
+            onSave={(log) => {
+              onSaveTaskEvaluation(log);
+              setEvaluatingTaskId(null);
+            }}
+            onCancel={() => setEvaluatingTaskId(null)}
+          />
+        ) : null}
+      </Modal>
 
       <section aria-label="Thao tác nhanh cho gia đình">
         <Card>

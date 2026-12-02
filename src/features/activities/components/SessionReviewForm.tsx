@@ -179,10 +179,9 @@ export function SessionReviewForm({
   const content = (
     <div className="eval-form-body">
       <div className="eval-form-head">
-        <h3 style={{ fontSize: '0.98rem', fontWeight: 800 }}>Kết quả thực hành ({unitLabel})</h3>
+        <h3 style={{ fontSize: '0.94rem', fontWeight: 800 }}>Kết quả thực hành ({unitLabel})</h3>
         <p className="eval-form-hint">
-          Đếm số {unitLabel} con làm trong buổi. Tỉ lệ % chỉ tính trên các {unitLabel} đã quan sát
-          (không tính ô &quot;Chưa quan sát&quot;).
+          Chạm + / − để đếm số {unitLabel}. Ô &quot;Chưa quan sát&quot; không tính vào %.
         </p>
       </div>
 

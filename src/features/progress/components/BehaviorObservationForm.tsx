@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, ImeInput } from '@/components/ui';
 import type { BehaviorObservation, BehaviorObservationStatus } from '@/types/care';
 
 export interface BehaviorObservationFormProps {
+  embedded?: boolean;
   onSave: (observation: BehaviorObservation) => void;
   onCancel?: () => void;
 }
@@ -15,7 +16,11 @@ const STATUS_OPTIONS: Array<{ value: BehaviorObservationStatus; label: string }>
   { value: 'not-observed', label: 'Chưa quan sát' },
 ];
 
-export function BehaviorObservationForm({ onSave, onCancel }: BehaviorObservationFormProps) {
+export function BehaviorObservationForm({
+  embedded = false,
+  onSave,
+  onCancel,
+}: BehaviorObservationFormProps) {
   const [problemId, setProblemId] = useState<ProblemId>('communication');
   const [status, setStatus] = useState<BehaviorObservationStatus>('observed');
   const [observationScope, setObservationScope] = useState('');
@@ -37,7 +42,7 @@ export function BehaviorObservationForm({ onSave, onCancel }: BehaviorObservatio
       (parsedCount !== undefined && (!Number.isInteger(parsedCount) || parsedCount < 0)) ||
       (parsedDuration !== undefined && (!Number.isInteger(parsedDuration) || parsedDuration < 0))
     ) {
-      setError('Số lần và thời lượng phải là số nguyên không âm.');
+      setError('Số lần và số phút phải là số nguyên không âm.');
       return;
     }
 
@@ -58,137 +63,140 @@ export function BehaviorObservationForm({ onSave, onCancel }: BehaviorObservatio
     });
   };
 
-  return (
-    <Card>
-      <div className="mobile-stack" aria-label="Ghi nhận dấu hiệu ngắn">
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 800 }}>Ghi nhận dấu hiệu &amp; bối cảnh</h3>
-        <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-          Chỉ mô tả điều quan sát được và bối cảnh thực tế; không gán nhãn hay suy đoán nguyên nhân.
-        </p>
+  const formContent = (
+    <div className="obs-form-stack" aria-label="Ghi nhận dấu hiệu ngắn">
+      {!embedded ? (
+        <h3 style={{ fontSize: '1.02rem', fontWeight: 800 }}>Ghi nhận dấu hiệu &amp; bối cảnh</h3>
+      ) : null}
+      <p className="obs-form-hint">
+        Chỉ mô tả điều quan sát được và bối cảnh thực tế; không gán nhãn hay suy đoán nguyên nhân.
+      </p>
 
-        <label className="activity-log-field">
-          <span className="activity-log-field__label">Nhóm dấu hiệu</span>
-          <select
-            className="activity-note-input"
-            value={problemId}
-            onChange={(e) => setProblemId(e.target.value as ProblemId)}
-          >
-            {PROBLEM_DOMAINS.map((domain) => (
-              <option key={domain.id} value={domain.id}>
-                {domain.shortTitle}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="activity-log-field">
-          <span className="activity-log-field__label">Trạng thái quan sát</span>
-          <div className="pill-group" role="group" aria-label="Trạng thái quan sát">
-            {STATUS_OPTIONS.map((opt) => {
-              const active = status === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={active}
-                  className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                  onClick={() => setStatus(opt.value)}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <label className="activity-log-field">
-          <span className="activity-log-field__label">Thời điểm &amp; phạm vi quan sát</span>
-          <input
-            type="text"
-            className="activity-note-input"
-            placeholder="Ví dụ: Buổi sáng khi ăn, ở nhà"
-            value={observationScope}
-            onChange={(e) => {
-              setObservationScope(e.target.value);
-              setError('');
-            }}
-          />
-        </label>
-
-        <label className="activity-log-field">
-          <span className="activity-log-field__label">Điều quan sát được</span>
-          <input
-            type="text"
-            className="activity-note-input"
-            placeholder="Ví dụ: Bịt tai khi nghe tiếng máy xay"
-            value={contextNote}
-            onChange={(e) => {
-              setContextNote(e.target.value);
-              setError('');
-            }}
-          />
-        </label>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-            gap: '0.6rem',
-          }}
+      <label className="activity-log-field">
+        <span className="activity-log-field__label">Nhóm dấu hiệu</span>
+        <select
+          className="activity-note-input obs-form-input"
+          value={problemId}
+          onChange={(e) => setProblemId(e.target.value as ProblemId)}
         >
-          <label className="activity-log-field">
-            <span className="activity-log-field__label">Số lần (tùy chọn)</span>
-            <input
-              type="number"
-              min={0}
-              step={1}
-              className="activity-note-input"
-              value={countStr}
-              onChange={(e) => setCountStr(e.target.value)}
-            />
-          </label>
-          <label className="activity-log-field">
-            <span className="activity-log-field__label">Thời lượng phút (tùy chọn)</span>
-            <input
-              type="number"
-              min={0}
-              step={1}
-              className="activity-note-input"
-              value={durationStr}
-              onChange={(e) => setDurationStr(e.target.value)}
-            />
-          </label>
-        </div>
+          {PROBLEM_DOMAINS.map((domain) => (
+            <option key={domain.id} value={domain.id}>
+              {domain.shortTitle}
+            </option>
+          ))}
+        </select>
+      </label>
 
-        <label className="activity-log-field">
-          <span className="activity-log-field__label">Ảnh hưởng sinh hoạt (tùy chọn)</span>
-          <input
-            type="text"
-            className="activity-note-input"
-            placeholder="Ví dụ: Ngừng chơi khoảng 2 phút rồi bình tĩnh lại"
-            value={dailyImpactNote}
-            onChange={(e) => setDailyImpactNote(e.target.value)}
-          />
-        </label>
-
-        {error ? (
-          <p className="error-text" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="mobile-card-actions">
-          {onCancel ? (
-            <Button variant="secondary" onClick={onCancel}>
-              Đóng
-            </Button>
-          ) : null}
-          <Button onClick={handleSave}>
-            <Check size={16} aria-hidden="true" />
-            Lưu quan sát
-          </Button>
+      <div className="activity-log-field">
+        <span className="activity-log-field__label">Trạng thái quan sát</span>
+        <div className="obs-status-group" role="group" aria-label="Trạng thái quan sát">
+          {STATUS_OPTIONS.map((opt) => {
+            const active = status === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={active}
+                className={`obs-status-option ${active ? 'obs-status-option--active' : ''}`}
+                onClick={() => setStatus(opt.value)}
+              >
+                <span>{opt.label}</span>
+                {active ? <Check size={14} aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
         </div>
       </div>
-    </Card>
+
+      <label className="activity-log-field">
+        <span className="activity-log-field__label">Thời điểm &amp; phạm vi quan sát</span>
+        <ImeInput
+          type="text"
+          className="activity-note-input obs-form-input"
+          placeholder="Ví dụ: Buổi sáng khi ăn, ở nhà"
+          value={observationScope}
+          onValueChange={(nextValue) => {
+            setObservationScope(nextValue);
+            setError('');
+          }}
+        />
+      </label>
+
+      <label className="activity-log-field">
+        <span className="activity-log-field__label">Điều quan sát được</span>
+        <ImeInput
+          type="text"
+          className="activity-note-input obs-form-input"
+          placeholder="Ví dụ: Bịt tai khi nghe tiếng máy xay"
+          value={contextNote}
+          onValueChange={(nextValue) => {
+            setContextNote(nextValue);
+            setError('');
+          }}
+        />
+      </label>
+
+      <div className="obs-counts-grid">
+        <label className="activity-log-field">
+          <span className="activity-log-field__label">Số lần (tùy chọn)</span>
+          <input
+            type="number"
+            min={0}
+            step={1}
+            className="activity-note-input obs-form-input"
+            placeholder="Ví dụ: 2"
+            value={countStr}
+            onChange={(e) => setCountStr(e.target.value)}
+          />
+        </label>
+        <label className="activity-log-field">
+          <span className="activity-log-field__label">Số phút (tùy chọn)</span>
+          <input
+            type="number"
+            min={0}
+            step={1}
+            className="activity-note-input obs-form-input"
+            placeholder="Ví dụ: 5"
+            value={durationStr}
+            onChange={(e) => setDurationStr(e.target.value)}
+          />
+        </label>
+      </div>
+
+      <label className="activity-log-field">
+        <span className="activity-log-field__label">Ảnh hưởng sinh hoạt (tùy chọn)</span>
+        <ImeInput
+          type="text"
+          className="activity-note-input obs-form-input"
+          placeholder="Ví dụ: Ngừng chơi khoảng 2 phút rồi bình tĩnh lại"
+          value={dailyImpactNote}
+          onValueChange={(nextValue) => setDailyImpactNote(nextValue)}
+        />
+      </label>
+
+      {error ? (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="obs-form-actions">
+        {onCancel ? (
+          <Button variant="secondary" onClick={onCancel}>
+            Đóng
+          </Button>
+        ) : null}
+        <Button onClick={handleSave} className="obs-form-submit-btn">
+          <Check size={16} aria-hidden="true" />
+          Lưu quan sát
+        </Button>
+      </div>
+    </div>
   );
+
+  if (embedded) {
+    return formContent;
+  }
+
+  return <Card>{formContent}</Card>;
 }

@@ -14,6 +14,7 @@ export function useFamilyState() {
   );
   const [storageFailed, setStorageFailed] = useState(!initialResult.ok);
   const knownAnchor = useRef(state.roadmapStartDate);
+  const mutationSeqRef = useRef(0);
 
   const refreshFromStorage = useCallback(() => {
     const result = loadAndMigrateFamilyState(knownAnchor.current);
@@ -21,6 +22,7 @@ export function useFamilyState() {
       setStorageFailed(true);
       return;
     }
+    mutationSeqRef.current += 1;
     knownAnchor.current = result.state.roadmapStartDate;
     setDisplayState(result.state);
   }, []);
@@ -36,6 +38,10 @@ export function useFamilyState() {
   }, [refreshFromStorage]);
 
   const setState = useCallback((update: FamilyState | ((previous: FamilyState) => FamilyState)) => {
+    const seq = ++mutationSeqRef.current;
+    // Update React state synchronously so controlled inputs never revert mid-IME composition.
+    setDisplayState((prev) => (typeof update === 'function' ? update(prev) : update));
+
     void updateFamilyStateAtomically(
       (latest) => (typeof update === 'function' ? update(latest) : update),
       knownAnchor.current,
@@ -45,7 +51,9 @@ export function useFamilyState() {
           return;
         }
         knownAnchor.current = result.state.roadmapStartDate;
-        setDisplayState(result.state);
+        if (seq === mutationSeqRef.current) {
+          setDisplayState(result.state);
+        }
       }
     ).catch(() => setStorageFailed(true));
   }, []);
