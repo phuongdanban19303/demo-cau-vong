@@ -165,6 +165,7 @@ describe('App Demo Flow', () => {
 
     // Schedule Cất giày khi về nhà into today via sheet modal
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Thêm buổi tập/i }));
     fireEvent.change(screen.getByLabelText(/Chọn bài thực hành cho tuần/i), {
       target: { value: 'self-care-shoes' },
@@ -273,6 +274,7 @@ describe('App Demo Flow', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /^Quay lại$/i })[0]!);
 
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
 
     unmount();
@@ -584,7 +586,6 @@ describe('App Demo Flow', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
-    expect(screen.getByText(/Nếp sinh hoạt lặp đều mỗi ngày/i)).toBeInTheDocument();
     expect(screen.getAllByText(/^Hôm nay$/i).length).toBeGreaterThanOrEqual(1);
 
     // Drag & drop first card to CN (index 6) evening
@@ -611,9 +612,12 @@ describe('App Demo Flow', () => {
 
     expect(sundayEveningCell.querySelector(`[data-task-id="${taskId}"]`)).toBeTruthy();
 
-    // Trigger Còn khó khăn -> adapts schedule & announces banner
+    // Open control sheet -> check daily routines & trigger Còn khó khăn -> adapts schedule & announces banner
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
+    expect(screen.getByText(/Nếp sinh hoạt lặp đều mỗi ngày/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Còn khó khăn/i }));
     expect(screen.getByRole('status')).toHaveTextContent(/Tự điều chỉnh nhịp tuần 1/i);
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
     // Switch to Child Mode -> see Sáng → Chiều → Tối visual schedule
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
@@ -630,11 +634,13 @@ describe('App Demo Flow', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Hoàn thành mẫu tuần 1/i }));
 
     // Switch duration to 2 tháng -> completed tasks in week 1 remain preserved
     fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
-    expect(screen.getByText(/4\/32 buổi/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/4\/32 buổi/i).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
     // Verify Theo Tuần stays 100% (4/4 week-1 sessions), while Theo Tháng shows 25% and Theo Năm shows 13% (4 of 32 scheduled tasks)
     fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
@@ -648,8 +654,9 @@ describe('App Demo Flow', () => {
 
     // Switch back to 1 tuần -> week 1 progress (4/4 buổi) still intact
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: '1 tuần' }));
-    expect(screen.getByText(/4\/4 buổi/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/4\/4 buổi/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('guides a brand-new parent through onboarding -> assessment -> results -> 7-day schedule preview -> Hôm nay and supports non-destructive re-assessment', () => {
@@ -736,6 +743,7 @@ describe('App Demo Flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Thêm buổi tập/i }));
     fireEvent.click(screen.getByRole('button', { name: /Thêm vào hôm nay/i }));
 
@@ -793,8 +801,10 @@ describe('App Demo Flow', () => {
     // Lịch tập shows stage labels across weeks
     fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
     expect(screen.getByText(/Giai đoạn 1:/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Tuần 2' }));
-    expect(screen.getByText(/Giai đoạn 2:/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Giai đoạn 2:/i).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
     // Tiến bộ tracks multi-week & stage changes and supports demo multi-week seeding
     fireEvent.click(screen.getByRole('button', { name: /^Tiến bộ$/i }));
@@ -871,6 +881,7 @@ describe('App Demo Flow', () => {
       screen.queryByRole('button', { name: /Mẫu: Xem tivi → Đi tắm/i })
     ).not.toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Chuyển việc Bây giờ → Tiếp theo/i }));
     const dialog = screen.getByRole('dialog', { name: /Chuyển hoạt động: Bây giờ → Tiếp theo/i });
     expect(

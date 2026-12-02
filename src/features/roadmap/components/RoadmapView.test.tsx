@@ -30,15 +30,22 @@ describe('RoadmapView', () => {
     expect(screen.getByText('Chiều')).toBeInTheDocument();
     expect(screen.getByText('Tối')).toBeInTheDocument();
 
+    // 3 control sections stay collapsed behind 1 button by default
+    expect(screen.queryByRole('button', { name: 'Tuần 4' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
+    expect(screen.getByRole('dialog', { name: /Tùy chỉnh & thêm lịch/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
+
     expect(screen.getByRole('button', { name: 'Tuần 1' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tuần 4' })).toBeInTheDocument();
-    expect(screen.getByText(/Giai đoạn 1:/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Giai đoạn 1:/i).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Tuần 2' }));
-    expect(screen.getByText(/Giai đoạn 2:/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Giai đoạn 2:/i).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Tuần 4' }));
-    expect(screen.getByText(/Giai đoạn 3:/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Giai đoạn 3:/i).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
     expect(onChangeDuration).toHaveBeenCalledWith('2m');
@@ -165,6 +172,7 @@ describe('RoadmapView', () => {
     );
 
     expect(screen.queryByLabelText(/Chọn bài thực hành cho tuần/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Thêm buổi tập/i }));
     expect(screen.getByRole('dialog', { name: /Thêm buổi tập vào lịch/i })).toHaveClass(
       'ui-modal-backdrop--sheet'
@@ -207,7 +215,6 @@ describe('RoadmapView', () => {
     );
 
     expect(screen.getByText(/Hôm nay/i)).toBeInTheDocument();
-    expect(screen.getByText(/Nếp sinh hoạt lặp đều mỗi ngày/i)).toBeInTheDocument();
 
     // Drag first task card onto Thứ 5 (dayIndex = 3), Buổi Tối ('evening')
     const draggableCard = container.querySelector(`[data-task-id="${firstTask.id}"]`)!;
@@ -220,9 +227,12 @@ describe('RoadmapView', () => {
 
     expect(onMoveTask).toHaveBeenCalledWith(firstTask.id, 3, 'evening');
 
-    // Adjust pace on 'Còn khó khăn'
+    // Open control sheet -> check daily routines & adjust pace on 'Còn khó khăn'
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
+    expect(screen.getByText(/Nếp sinh hoạt lặp đều mỗi ngày/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Còn khó khăn/i }));
     expect(onAdjustWeekPace).toHaveBeenCalledWith(1, 'challenging');
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
     // Open task modal & delete task
     fireEvent.click(screen.getAllByRole('button', { name: /Xem cách làm/i })[0]!);
@@ -487,8 +497,9 @@ describe('RoadmapView', () => {
       />
     );
 
-    // Personalized header shows child's name, companion, preferred slot; favorite note & goals open in bottom-sheet modal
+    // Personalized header shows child's name; 3 control panels open via Tùy chỉnh & thêm lịch modal
     expect(screen.getByRole('heading', { name: /Lịch tập riêng cho Bé Na/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     expect(screen.getByText(/Cùng Mẹ/i)).toBeInTheDocument();
     expect(screen.queryByDisplayValue('Xe buýt vàng, nho xanh')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Mục tiêu & sở thích/i }));
@@ -498,8 +509,9 @@ describe('RoadmapView', () => {
     expect(screen.getByDisplayValue('Xe buýt vàng, nho xanh')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
-    // Daily routines strip stays compact by default and opens in bottom-sheet modal
+    // Daily routines strip stays compact by default and opens in bottom-sheet modal without overlapping
     expect(screen.queryByText(/Cất giày khi về nhà/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Xem 3 nếp/i }));
     expect(screen.getByRole('dialog', { name: /Nếp sinh hoạt mỗi ngày/i })).toHaveClass(
       'ui-modal-backdrop--sheet'
@@ -508,6 +520,7 @@ describe('RoadmapView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
     // Parent creates a custom personal task for Bé Na inside bottom-sheet modal
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Tạo bài riêng/i }));
     expect(screen.getByRole('dialog', { name: /Tạo bài riêng cho bé/i })).toHaveClass(
       'ui-modal-backdrop--sheet'
@@ -579,6 +592,7 @@ describe('RoadmapView', () => {
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Buổi Sáng$/i }));
     expect(onTogglePreferredSlot).toHaveBeenCalledWith('morning');
 
@@ -646,6 +660,7 @@ describe('RoadmapView', () => {
     );
 
     // Unified Mục tiêu & sở thích bottom-sheet modal handles both interests and switching priority goals
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     expect(screen.queryByRole('button', { name: /^Đổi mục tiêu$/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Mục tiêu & sở thích/i }));
     expect(screen.getByRole('dialog', { name: /Mục tiêu & sở thích/i })).toHaveClass(

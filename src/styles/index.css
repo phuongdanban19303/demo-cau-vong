@@ -7634,3 +7634,79 @@ body {
   gap: 0.4rem;
   flex-wrap: nowrap;
 }
+
+/* 1-button Roadmap Control Sheet Launcher & Panels */
+.roadmap-launcher-card {
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+  border-color: #bae6fd;
+}
+
+.roadmap-launcher-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.roadmap-launcher-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.roadmap-launcher-meta strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.roadmap-launcher-stage {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roadmap-launcher-btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.roadmap-control-sheet-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.roadmap-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--border-default);
+  border-left-width: 4px;
+}
+
+.roadmap-sheet-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.roadmap-full-row-btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.roadmap-nowrap-action {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+}
