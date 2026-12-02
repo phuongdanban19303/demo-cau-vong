@@ -30,25 +30,42 @@ describe('RoadmapView', () => {
     expect(screen.getByText('Chiều')).toBeInTheDocument();
     expect(screen.getByText('Tối')).toBeInTheDocument();
 
-    // 3 control sections stay collapsed behind 1 button by default
-    expect(screen.queryByRole('button', { name: 'Tuần 4' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
-    expect(screen.getByRole('dialog', { name: /Tùy chỉnh & thêm lịch/i })).toHaveClass(
-      'ui-modal-backdrop--sheet'
-    );
-
+    // Schedule-level roadmap controls (weeks, duration, per-week pace) are directly accessible on the timetable
     expect(screen.getByRole('button', { name: 'Tuần 1' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tuần 4' })).toBeInTheDocument();
     expect(screen.getAllByText(/Giai đoạn 1:/i).length).toBeGreaterThanOrEqual(1);
 
+    // Setting Week 1 pace to 'Còn khó khăn' must NOT leak into Week 2 or Week 3
+    fireEvent.click(screen.getByRole('button', { name: /Còn khó khăn/i }));
+    expect(screen.getByRole('button', { name: /Còn khó khăn/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(/Tự điều chỉnh nhịp tuần 1/i);
+
     fireEvent.click(screen.getByRole('button', { name: 'Tuần 2' }));
     expect(screen.getAllByText(/Giai đoạn 2:/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: /Còn khó khăn/i })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    expect(screen.getByRole('button', { name: /Bình thường/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Tuần 4' }));
     expect(screen.getAllByText(/Giai đoạn 3:/i).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('button', { name: '2 tháng' }));
     expect(onChangeDuration).toHaveBeenCalledWith('2m');
+
+    // Profile & quick-add tools stay tucked inside Tùy chỉnh & thêm lịch modal
+    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
+    expect(screen.getByRole('dialog', { name: /Tùy chỉnh & thêm lịch/i })).toHaveClass(
+      'ui-modal-backdrop--sheet'
+    );
   });
 
   it('opens task detail modal from PC card and completes task inside modal', () => {
@@ -509,9 +526,9 @@ describe('RoadmapView', () => {
     expect(screen.getByDisplayValue('Xe buýt vàng, nho xanh')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
-    // Daily routines strip stays compact by default and opens in bottom-sheet modal without overlapping
+    // Closing sub-modal automatically returns to Tùy chỉnh & thêm lịch without needing another tap
+    expect(screen.getByRole('dialog', { name: /Tùy chỉnh & thêm lịch/i })).toBeInTheDocument();
     expect(screen.queryByText(/Cất giày khi về nhà/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
     fireEvent.click(screen.getByRole('button', { name: /Xem 3 nếp/i }));
     expect(screen.getByRole('dialog', { name: /Nếp sinh hoạt mỗi ngày/i })).toHaveClass(
       'ui-modal-backdrop--sheet'
@@ -519,8 +536,8 @@ describe('RoadmapView', () => {
     expect(screen.getByText(/Cất giày khi về nhà/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
 
-    // Parent creates a custom personal task for Bé Na inside bottom-sheet modal
-    fireEvent.click(screen.getByRole('button', { name: /Tùy chỉnh & thêm lịch/i }));
+    // Automatically back inside Tùy chỉnh & thêm lịch -> open Tạo bài riêng directly
+    expect(screen.getByRole('dialog', { name: /Tùy chỉnh & thêm lịch/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Tạo bài riêng/i }));
     expect(screen.getByRole('dialog', { name: /Tạo bài riêng cho bé/i })).toHaveClass(
       'ui-modal-backdrop--sheet'
@@ -548,6 +565,13 @@ describe('RoadmapView', () => {
     // Parent customizes an existing scheduled task inside bottom-sheet modal
     fireEvent.click(screen.getByRole('button', { name: /^Theo ngày$/i }));
     fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
+    // Favorite note from profile immediately shows as live reinforcer cue on task card & detail modal
+    expect(screen.getByText(/Khích lệ: Xe buýt vàng, nho xanh/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xem cách làm/i }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      /Mồi khích lệ cho Bé Na:\s*Xe buýt vàng, nho xanh/i
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Tùy chỉnh$/i }));
     expect(screen.getByRole('dialog', { name: /Tùy chỉnh bài tập/i })).toHaveClass(
       'ui-modal-backdrop--sheet'

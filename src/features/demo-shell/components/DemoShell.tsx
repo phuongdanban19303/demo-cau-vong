@@ -1289,6 +1289,7 @@ export function DemoShell() {
           {!showOnboardingOrReassess && state.parentTab === 'today' ? (
             <ParentTodayView
               childName={state.childProfile.name}
+              favoriteNote={state.childProfile.favoriteNote}
               needRequests={state.needRequests}
               onSupportNeed={handleSupportNeed}
               onDraftNeedResult={handleDraftNeedResult}
@@ -1452,6 +1453,7 @@ export function DemoShell() {
                 }
                 onReassess={handleStartReassessment}
                 onOpenNowNext={() => setNowNextModalOpen(true)}
+                isNowNextOpen={nowNextModalOpen}
                 onBack={() => setParentTab('materials')}
                 onNext={() => setParentTab('progress')}
               />
