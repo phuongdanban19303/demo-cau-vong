@@ -117,4 +117,25 @@ describe('SolutionsView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
     expect(onStartActivity).toHaveBeenCalledWith('comm-what-to-play');
   });
+
+  it('shows all 3 research-backed feeding materials and triggers quiz step when feeding-gi is active', () => {
+    const onGoToQuiz = vi.fn();
+    render(
+      <SolutionsView
+        selectedProblemIds={['feeding-gi']}
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onGoToQuiz={onGoToQuiz}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.getAllByText(/SOS Feeding/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Food Chaining/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/90–90–90/i).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Làm bài kiểm tra/i }));
+    expect(onGoToQuiz).toHaveBeenCalledTimes(1);
+  });
 });

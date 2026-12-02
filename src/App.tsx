@@ -1,12 +1,7 @@
-import { AuthProvider } from '@/features/auth';
 import { DemoShell } from '@/features/demo-shell';
 
 export function App() {
-  return (
-    <AuthProvider>
-      <DemoShell />
-    </AuthProvider>
-  );
+  return <DemoShell />;
 }
 
 export default App;

@@ -1,34 +1,23 @@
-<<<<<<< HEAD
-import { useEffect, useState } from 'react';
-=======
 import { useCallback, useEffect, useRef, useState } from 'react';
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 import {
   BarChart3,
   BookOpen,
   CalendarDays,
-<<<<<<< HEAD
-  ClipboardCheck,
-  LogIn,
-  LogOut,
-  RotateCcw,
-=======
   Check,
   ClipboardCheck,
   ClipboardList,
   Eye,
   Gamepad2,
   HeartHandshake,
+  Lock,
   MessageSquarePlus,
   NotebookPen,
   RotateCcw,
   ShieldAlert,
   Smile,
   Sparkles,
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
-import { LoginModal, RoleIcon, USER_ROLE_META, useAuth } from '@/features/auth';
 import {
   ACTIVITIES,
   ActivitySession,
@@ -48,11 +37,15 @@ import {
   type ProblemId,
   type SelectedProblem,
 } from '@/features/assessment';
+import { ParentQuizView } from '@/features/parent-quiz';
 import { SolutionsView } from '@/features/solutions';
 import {
   adjustTasksForWeekPace,
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
+  FEEDING_METHOD_LABELS,
+  generateFeedingSample14Days,
+  generateFeedingTimetablePreset,
   generateTimetable,
   getRoadmapStartDate,
   getRoadmapWeek,
@@ -62,6 +55,10 @@ import {
   sanitizeLegacyTimetableTasks,
   TIME_SLOTS,
   type ChildResponse,
+  type DailyOutcomeRecord,
+  type FeedingMethodId,
+  type FeedingOutcomePayload,
+  type FeedingPlanPresetId,
   type RoadmapDuration,
   type TimeSlot,
   type TimetableTask,
@@ -136,13 +133,16 @@ import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
 import { RoleGate } from './RoleGate';
 import { withStorageLock } from '@/services/storageLock';
 
-type DemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+type DemoStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 interface DemoFamilyDataBackup {
   remindersMuted: boolean;
   needRequests: NeedRequest[];
   selectedProblems: SelectedProblem[];
+  feedingSymptoms: string[];
   viewedMaterialIds: string[];
+  passedFeedingQuiz: boolean;
+  feedingOutcomes: DailyOutcomeRecord[];
   duration: RoadmapDuration;
   roadmapStartDate: string;
   tasks: TimetableTask[];
@@ -194,13 +194,33 @@ function startExample(scenarioId: DemoScenarioId, backup: DemoFamilyDataBackup):
   };
 }
 
+function isValidFeedingOutcome(value: unknown): value is DailyOutcomeRecord {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+  const item = value as Partial<DailyOutcomeRecord>;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.taskId === 'string' &&
+    typeof item.date === 'string' &&
+    typeof item.activityTitle === 'string' &&
+    typeof item.methodId === 'string' &&
+    typeof item.methodLabel === 'string' &&
+    (item.rating === 'not-eaten' || item.rating === 'eaten' || item.rating === 'liked') &&
+    typeof item.recordedAt === 'string'
+  );
+}
+
 function createInitialState(): DemoState {
   const defaultProblems: SelectedProblem[] = [{ id: 'communication', priority: 'moderate' }];
   return {
     activeMode: null,
     step: 1,
     selectedProblems: defaultProblems,
+    feedingSymptoms: ['beige-diet', 'reject-veggies'],
     viewedMaterialIds: [],
+    passedFeedingQuiz: false,
+    feedingOutcomes: [],
     duration: '1m',
     roadmapStartDate: getRoadmapStartDate(),
     tasks: generateTimetable(['communication'], '1m'),
@@ -275,13 +295,21 @@ function loadSavedState(migrateWithAnchor?: string): DemoState {
       parsed.step === 5 ||
       parsed.step === 6 ||
       parsed.step === 7 ||
-      parsed.step === 8
+      parsed.step === 8 ||
+      parsed.step === 9
         ? parsed.step
         : fallback.step,
     selectedProblems: Array.isArray(parsed.selectedProblems)
       ? parsed.selectedProblems
       : fallback.selectedProblems,
+    feedingSymptoms: Array.isArray(parsed.feedingSymptoms)
+      ? parsed.feedingSymptoms.filter((item): item is string => typeof item === 'string')
+      : fallback.feedingSymptoms,
     viewedMaterialIds: Array.isArray(parsed.viewedMaterialIds) ? parsed.viewedMaterialIds : [],
+    passedFeedingQuiz: parsed.passedFeedingQuiz === true,
+    feedingOutcomes: Array.isArray(parsed.feedingOutcomes)
+      ? parsed.feedingOutcomes.filter(isValidFeedingOutcome)
+      : [],
     duration:
       parsed.duration === '1w' || parsed.duration === '1m' || parsed.duration === '2m'
         ? parsed.duration
@@ -345,11 +373,6 @@ const FALLBACK_CHILD_ACTIVITY_IDS = [
 ] as const;
 
 export function DemoShell() {
-<<<<<<< HEAD
-  const [state, setState] = useState<DemoState>(loadSavedState);
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const { session, logout } = useAuth();
-=======
   const [state, displayState] = useState<DemoState>(loadSavedState);
   const knownAnchor = useRef(state.roadmapStartDate);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -387,7 +410,6 @@ export function DemoShell() {
   const quickCommandSeqRef = useRef(0);
   const latestSnapshotRef = useRef<InProgressSessionSnapshot | null>(null);
   const [calendarDay, setCalendarDay] = useState(() => new Date().toDateString());
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 
   useEffect(() => {
     const refreshDay = () => setCalendarDay(new Date().toDateString());
@@ -420,6 +442,8 @@ export function DemoShell() {
   }, []);
 
   const selectedProblemIds = state.selectedProblems.map((p) => p.id);
+  const hasFeedingFocus = selectedProblemIds.includes('feeding-gi');
+  const feedingQuizLocked = hasFeedingFocus && !state.passedFeedingQuiz;
   const activeTasks = state.tasks.filter(
     (t) => selectedProblemIds.includes(t.problemId) || Boolean(t.activityId)
   );
@@ -728,6 +752,10 @@ export function DemoShell() {
       }
       return {
         ...task,
+        title: existing.title,
+        goal: existing.goal,
+        targetFood: existing.targetFood ?? task.targetFood,
+        methodId: existing.methodId ?? task.methodId,
         completed: existing.completed,
         dayIndex: existing.dayIndex,
         slot: existing.slot,
@@ -736,9 +764,126 @@ export function DemoShell() {
     });
 
     const customTasks = prevTasks.filter(
-      (task) => Boolean(task.activityId) && !generatedIds.has(task.id)
+      (task) =>
+        (Boolean(task.activityId) || task.id.startsWith('custom-')) && !generatedIds.has(task.id)
     );
     return [...mergedGenerated, ...customTasks];
+  };
+
+  const handleToggleFeedingSymptom = (symptomId: string) => {
+    setState((prev) => {
+      const exists = prev.feedingSymptoms.includes(symptomId);
+      return {
+        ...prev,
+        feedingSymptoms: exists
+          ? prev.feedingSymptoms.filter((id) => id !== symptomId)
+          : [...prev.feedingSymptoms, symptomId],
+      };
+    });
+  };
+
+  const handlePassFeedingQuiz = () => {
+    setState((prev) => ({ ...prev, passedFeedingQuiz: true }));
+  };
+
+  const handleQuickDemoUnlockQuiz = () => {
+    setState((prev) => ({ ...prev, passedFeedingQuiz: true }));
+  };
+
+  const handleRecordFeedingOutcome = (payload: FeedingOutcomePayload) => {
+    setState((prev) => {
+      const targetTask = prev.tasks.find((t) => t.id === payload.taskId);
+      const wasCompleted = Boolean(targetTask?.completed);
+      const earnedStar = targetTask && !wasCompleted ? 1 : 0;
+      const nextTasks = prev.tasks.map((task) =>
+        task.id === payload.taskId ? { ...task, completed: true } : task
+      );
+      const methodId: FeedingMethodId = targetTask?.methodId ?? 'sos-6-steps';
+      const newOutcome: DailyOutcomeRecord = {
+        id: `fo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        taskId: payload.taskId,
+        date: payload.date,
+        activityTitle: targetTask?.title ?? 'Hoạt động làm quen ăn uống',
+        targetFood: targetTask?.targetFood,
+        methodId,
+        methodLabel: FEEDING_METHOD_LABELS[methodId],
+        rating: payload.rating,
+        note: payload.note.trim() || undefined,
+        recordedAt: new Date().toISOString(),
+      };
+      const nextTx =
+        earnedStar > 0
+          ? [
+              {
+                id: `tx-feed-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                kind: 'activity' as const,
+                delta: earnedStar,
+                label:
+                  payload.rating === 'not-eaten'
+                    ? `Tiếp xúc tích cực (Con chưa ăn): ${newOutcome.activityTitle}`
+                    : `Hoàn thành bữa làm quen: ${newOutcome.activityTitle}`,
+                createdAt: new Date().toISOString(),
+              },
+              ...prev.starTransactions,
+            ]
+          : prev.starTransactions;
+      return {
+        ...prev,
+        tasks: nextTasks,
+        stars: prev.stars + earnedStar,
+        starTransactions: nextTx,
+        feedingOutcomes: [...prev.feedingOutcomes, newOutcome],
+      };
+    });
+  };
+
+  const handleUpdateTask = (updated: TimetableTask) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((task) => (task.id === updated.id ? updated : task)),
+    }));
+  };
+
+  const handleAddCustomTask = (taskInput: Omit<TimetableTask, 'id' | 'completed'>) => {
+    const newTask: TimetableTask = {
+      id: `custom-feeding-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      completed: false,
+      ...taskInput,
+    };
+    setState((prev) => ({
+      ...prev,
+      tasks: [...prev.tasks, newTask],
+    }));
+  };
+
+  const handleApplyFeedingPreset = (presetId: FeedingPlanPresetId) => {
+    setState((prev) => {
+      const presetFeedingTasks = generateFeedingTimetablePreset(presetId, prev.duration);
+      const nonFeedingTasks = prev.tasks.filter((task) => task.problemId !== 'feeding-gi');
+      return {
+        ...prev,
+        tasks: [...nonFeedingTasks, ...presetFeedingTasks],
+      };
+    });
+  };
+
+  const handleSeedFeedingSample14Days = () => {
+    setState((prev) => {
+      const sampleOutcomes = generateFeedingSample14Days(new Date());
+      const nonSampleOutcomes = prev.feedingOutcomes.filter(
+        (record) => !record.id.startsWith('sample-feeding-14d-')
+      );
+      const nextTasks = prev.tasks.map((task) =>
+        task.problemId === 'feeding-gi' && task.weekNumber <= 2
+          ? { ...task, completed: true }
+          : task
+      );
+      return {
+        ...prev,
+        tasks: nextTasks,
+        feedingOutcomes: [...nonSampleOutcomes, ...sampleOutcomes],
+      };
+    });
   };
 
   const handleToggleProblem = (id: ProblemId) => {
@@ -876,50 +1021,6 @@ export function DemoShell() {
     }));
   };
 
-<<<<<<< HEAD
-  return (
-    <main className="app-shell">
-      <header className="app-header">
-        <div className="topbar__brand">
-          <img
-            src={APP_ILLUSTRATIONS.mascot}
-            alt="Linh vật App Cầu Vồng"
-            className="brand-mascot"
-          />
-          <div className="topbar__title">
-            <h1>App Cầu Vồng</h1>
-            <p>Cùng bé khôn lớn mỗi ngày</p>
-          </div>
-        </div>
-        <div className="topbar__actions">
-          <Badge tone="warning">
-            <PlayfulSticker name="star" size={16} />
-            {state.stars} sao
-          </Badge>
-          {session ? (
-            <>
-              <div className="user-pill" aria-label="Tài khoản đang đăng nhập">
-                <span className={`user-pill__role user-pill__role--${session.user.role}`}>
-                  <RoleIcon role={session.user.role} size={13} />
-                  {USER_ROLE_META[session.user.role].label}
-                </span>
-                <span className="user-pill__name">{session.user.fullName}</span>
-              </div>
-              <Button variant="secondary" onClick={logout}>
-                <LogOut size={14} aria-hidden="true" />
-                Đăng xuất
-              </Button>
-            </>
-          ) : (
-            <Button variant="primary" onClick={() => setIsLoginOpen(true)}>
-              <LogIn size={14} aria-hidden="true" />
-              Đăng nhập
-            </Button>
-          )}
-          <Button variant="secondary" onClick={handleResetDemo}>
-            <RotateCcw size={14} aria-hidden="true" />
-            Reset
-=======
   const handleTopUpDemoStars = () => {
     setState((prev) => ({
       ...prev,
@@ -1046,7 +1147,10 @@ export function DemoShell() {
     remindersMuted: src.remindersMuted,
     needRequests: src.needRequests,
     selectedProblems: src.selectedProblems,
+    feedingSymptoms: src.feedingSymptoms,
     viewedMaterialIds: src.viewedMaterialIds,
+    passedFeedingQuiz: src.passedFeedingQuiz,
+    feedingOutcomes: src.feedingOutcomes,
     duration: src.duration,
     roadmapStartDate: src.roadmapStartDate,
     tasks: src.tasks,
@@ -1288,7 +1392,6 @@ export function DemoShell() {
             onClick={() => setState((prev) => ({ ...prev, remindersMuted: false }))}
           >
             Bật lại âm báo
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
           </Button>
         ) : null}
         <button type="button" className="quick-need-fab" onClick={() => setQuickNeedOpen(true)}>
@@ -1320,27 +1423,6 @@ export function DemoShell() {
     </>
   );
 
-<<<<<<< HEAD
-      {session ? (
-        <div className={`role-context-bar role-context-bar--${session.user.role}`} role="status">
-          <span className="role-context-bar__label">
-            <RoleIcon role={session.user.role} size={15} />
-            {USER_ROLE_META[session.user.role].workspaceContext}
-          </span>
-          <span className="role-context-bar__badge">{session.user.contextLabel}</span>
-        </div>
-      ) : null}
-
-      {state.step === 1 ? (
-        <ProblemSelector
-          selectedProblems={state.selectedProblems}
-          onToggleProblem={handleToggleProblem}
-          onChangePriority={handleChangePriority}
-          onApplyPreset={handleApplyPreset}
-          onNext={() => setState((prev) => ({ ...prev, step: 2 }))}
-        />
-      ) : null}
-=======
   const parentGateModal = (
     <Modal isOpen={parentGateOpen} title="Mở Góc bố mẹ?" onClose={() => setParentGateOpen(false)}>
       <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
@@ -1356,7 +1438,6 @@ export function DemoShell() {
       </div>
     </Modal>
   );
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
 
   if (storageFailed) {
     return (
@@ -1449,12 +1530,6 @@ export function DemoShell() {
             onRequestParentMode={() => setParentGateOpen(true)}
           />
         </div>
-<<<<<<< HEAD
-      </nav>
-
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
-    </main>
-=======
         {childQuickNeedUi}
         {parentGateModal}
       </main>
@@ -1717,6 +1792,56 @@ export function DemoShell() {
             </button>
           </nav>
 
+          {hasFeedingFocus ? (
+            <nav
+              className="guided-feeding-bar no-print"
+              aria-label="Lộ trình 5 bước can thiệp kén ăn"
+            >
+              <div className="guided-feeding-bar__title">
+                Lộ trình 5 bước dễ hiểu (Bé chỉ ăn cơm/mì, kén rau):
+              </div>
+              <div className="guided-feeding-bar__steps">
+                <button
+                  type="button"
+                  className={`guided-step-chip ${state.step === 1 ? 'guided-step-chip--active' : 'guided-step-chip--done'}`}
+                  onClick={() => setState((prev) => ({ ...prev, step: 1 }))}
+                >
+                  1. Vấn đề
+                </button>
+                <button
+                  type="button"
+                  className={`guided-step-chip ${state.step === 2 ? 'guided-step-chip--active' : state.step === 9 || state.step === 3 || state.step === 4 ? 'guided-step-chip--done' : ''}`}
+                  onClick={() => setState((prev) => ({ ...prev, step: 2 }))}
+                >
+                  2. Học liệu
+                </button>
+                <button
+                  type="button"
+                  className={`guided-step-chip ${state.step === 9 ? 'guided-step-chip--active' : state.passedFeedingQuiz ? 'guided-step-chip--done' : ''}`}
+                  onClick={() => setState((prev) => ({ ...prev, step: 9 }))}
+                >
+                  3. Kiểm tra ({state.passedFeedingQuiz ? 'Đã đạt' : 'Bắt buộc'})
+                </button>
+                <button
+                  type="button"
+                  disabled={feedingQuizLocked}
+                  className={`guided-step-chip ${state.step === 3 ? 'guided-step-chip--active' : feedingQuizLocked ? 'guided-step-chip--locked' : state.step === 4 ? 'guided-step-chip--done' : ''}`}
+                  onClick={() => setState((prev) => ({ ...prev, step: 3 }))}
+                >
+                  {feedingQuizLocked ? <Lock size={13} aria-hidden="true" /> : null}
+                  4. Lộ trình &amp; Đánh giá
+                </button>
+                <button
+                  type="button"
+                  className={`guided-step-chip ${state.step === 4 ? 'guided-step-chip--active' : ''}`}
+                  onClick={() => setState((prev) => ({ ...prev, step: 4 }))}
+                >
+                  5. Phân tích hiệu quả
+                </button>
+              </div>
+            </nav>
+          ) : null}
+
           {state.activeShowcaseScenarioId ? (
             <div className="showcase-banner" role="status">
               <span>
@@ -1859,6 +1984,8 @@ export function DemoShell() {
 
               <ProblemSelector
                 selectedProblems={state.selectedProblems}
+                selectedFeedingSymptoms={state.feedingSymptoms}
+                onToggleFeedingSymptom={handleToggleFeedingSymptom}
                 onToggleProblem={handleToggleProblem}
                 onChangePriority={handleChangePriority}
                 onApplyPreset={handleApplyPreset}
@@ -1872,8 +1999,27 @@ export function DemoShell() {
               selectedProblemIds={selectedProblemIds}
               viewedMaterialIds={state.viewedMaterialIds}
               onMarkViewed={handleMarkViewed}
+              onGoToQuiz={
+                hasFeedingFocus ? () => setState((prev) => ({ ...prev, step: 9 })) : undefined
+              }
+              quizPassed={state.passedFeedingQuiz}
               onBack={() => setState((prev) => ({ ...prev, step: 1 }))}
-              onNext={() => setState((prev) => ({ ...prev, step: 3 }))}
+              onNext={() =>
+                setState((prev) => ({
+                  ...prev,
+                  step: feedingQuizLocked ? 9 : 3,
+                }))
+              }
+            />
+          ) : null}
+
+          {state.step === 9 ? (
+            <ParentQuizView
+              isPassed={state.passedFeedingQuiz}
+              onPassQuiz={handlePassFeedingQuiz}
+              onQuickDemoUnlock={handleQuickDemoUnlockQuiz}
+              onBackToSolutions={() => setState((prev) => ({ ...prev, step: 2 }))}
+              onGoToRoadmap={() => setState((prev) => ({ ...prev, step: 3 }))}
             />
           ) : null}
 
@@ -1885,14 +2031,21 @@ export function DemoShell() {
                 duration={state.duration}
                 tasks={state.tasks}
                 stars={state.stars}
+                roadmapStartDate={state.roadmapStartDate}
+                feedingOutcomes={state.feedingOutcomes}
                 onChangeDuration={handleChangeDuration}
                 onToggleTask={handleToggleTask}
                 onCompleteWeekSample={handleCompleteWeekSample}
+                onRecordFeedingOutcome={handleRecordFeedingOutcome}
+                onUpdateTask={handleUpdateTask}
+                onAddCustomTask={handleAddCustomTask}
+                onApplyFeedingPreset={handleApplyFeedingPreset}
+                onSeedFeedingSample14Days={handleSeedFeedingSample14Days}
                 onScheduleToday={handleScheduleToday}
                 onMoveTask={handleMoveRoadmapTask}
                 onDeleteTask={handleDeleteRoadmapTask}
                 onAdjustWeekPace={handleAdjustWeekPace}
-                onBack={() => setState((prev) => ({ ...prev, step: 2 }))}
+                onBack={() => setState((prev) => ({ ...prev, step: hasFeedingFocus ? 9 : 2 }))}
                 onNext={() => setState((prev) => ({ ...prev, step: 4 }))}
               />
               <NowNextParentManager
@@ -1913,13 +2066,14 @@ export function DemoShell() {
               completedTasksCount={completedTasksCount}
               totalTasksCount={activeTasks.length}
               tasks={activeTasks}
+              feedingOutcomes={state.feedingOutcomes}
               activityLogs={state.activityLogs}
               starTransactions={state.starTransactions}
               abcIncidentsCount={state.abcIncidents.length}
               todayAbcCount={todayAbcCount}
               vocalNotesCount={state.vocalNotes.length}
               confirmedNoIncidentToday={state.confirmedNoIncidentDates.includes(todayDateKey)}
-              onBack={() => setState((prev) => ({ ...prev, step: 3 }))}
+              onBack={() => setState((prev) => ({ ...prev, step: feedingQuizLocked ? 9 : 3 }))}
               onResetDemo={handleResetDemo}
               onOpenJournal={() => setState((prev) => ({ ...prev, step: 6 }))}
               onOpenProfile={() => setState((prev) => ({ ...prev, step: 7 }))}
@@ -2027,9 +2181,13 @@ export function DemoShell() {
             <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
               <div className="bottom-nav__inner">
                 {MENU_TABS.map((item) => {
-                  const disabled = item.step === 2 && selectedProblemIds.length === 0;
+                  const disabled =
+                    (item.step === 2 && selectedProblemIds.length === 0) ||
+                    (item.step === 3 && feedingQuizLocked);
                   const isActive = state.step === item.step;
-                  const isDone = state.step <= 4 && state.step > item.step;
+                  const isDone =
+                    (state.step <= 4 && state.step > item.step) ||
+                    (state.step === 9 && item.step <= 2);
                   const Icon = item.icon;
 
                   return (
@@ -2053,6 +2211,5 @@ export function DemoShell() {
       ) : null}
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
     </>
->>>>>>> 27caea8d1bb502c375cf1213e893141b4f0afa8d
   );
 }

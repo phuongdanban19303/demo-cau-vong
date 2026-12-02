@@ -17,6 +17,10 @@ interface ProgressInput {
 function periodBounds(timeframe: Timeframe, now: Date) {
   const year = now.getFullYear();
   const month = now.getMonth();
+  const date = now.getDate();
+  if (timeframe === 'day') {
+    return [new Date(year, month, date), new Date(year, month, date + 1)] as const;
+  }
   if (timeframe === 'year') {
     return [new Date(year, 0, 1), new Date(year + 1, 0, 1)] as const;
   }
@@ -31,7 +35,9 @@ function periodBounds(timeframe: Timeframe, now: Date) {
 
 function buildSeries(timeframe: Timeframe, start: Date, end: Date): TrendPoint[] {
   let labels: string[];
-  if (timeframe === 'week') {
+  if (timeframe === 'day') {
+    labels = ['Sáng', 'Chiều', 'Tối'];
+  } else if (timeframe === 'week') {
     labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   } else if (timeframe === 'year') {
     labels = ['Q1', 'Q2', 'Q3', 'Q4'];
@@ -46,6 +52,10 @@ function buildSeries(timeframe: Timeframe, start: Date, end: Date): TrendPoint[]
 }
 
 function bucket(date: Date, timeframe: Timeframe): number {
+  if (timeframe === 'day') {
+    const hour = date.getHours();
+    return hour < 12 ? 0 : hour < 18 ? 1 : 2;
+  }
   if (timeframe === 'week') return (date.getDay() + 6) % 7;
   if (timeframe === 'month') return Math.floor((date.getDate() - 1) / 7);
   return Math.floor(date.getMonth() / 3);

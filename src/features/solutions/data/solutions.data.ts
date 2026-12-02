@@ -267,58 +267,109 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
   {
     id: 'sol-gi-1',
     problemId: 'feeding-gi',
-    title: 'Nhật ký Tiêu hóa (Thang Bristol) & Cờ đỏ Đau thực thể',
-    methodTag: 'Trục Não–Ruột',
-    durationLabel: '3 phút/ngày',
-    summary: 'Nhận diện sớm táo bón, trào ngược ẩn sau các cơn cáu gắt hay tỳ bụng.',
+    title: 'Tư thế 90–90–90, Bữa ăn không màn hình & Cắt táo bón (Thang Bristol)',
+    methodTag: '90–90–90 & Bristol',
+    durationLabel: '3–5 phút/ngày',
+    summary:
+      'Ổn định tư thế nhai nuốt, tắt TV/điện thoại khi ăn, bổ sung chất xơ ẩn và theo dõi phân theo Thang Bristol.',
     video: {
-      title: 'Phân biệt cơn cáu gắt hành vi vs. đau bụng âm ỉ',
+      title: 'Sắp xếp bàn ăn êm dịu & nhận diện cờ đỏ táo bón',
       duration: '02:15',
-      keyTakeaway: 'Trẻ chưa nói được thường biểu hiện đau ruột qua việc tỳ bụng hoặc mất ngủ.',
+      keyTakeaway:
+        'Ghế có kê chân vuông góc 90–90–90 giúp cơ hàm ổn định khi nhai; tắt màn hình và bổ sung chất xơ ẩn giúp cắt vòng lặp táo bón.',
       chapters: [
-        { time: '00:00', label: 'Theo dõi phân theo thang Bristol' },
-        { time: '01:10', label: 'Dấu hiệu cần đi khám Tiêu hóa nhi' },
+        { time: '00:00', label: 'Tư thế ngồi 90–90–90 & giảm mùi/ồn bàn ăn' },
+        { time: '01:10', label: 'Chất xơ ẩn & theo dõi Thang Bristol + Cờ đỏ y khoa' },
       ],
     },
     steps: [
-      'Ghi nhanh số lần đi tiêu, độ cứng/mềm mỗi ngày.',
-      'Chú ý dấu hiệu tỳ bụng vào cạnh bàn, ưỡn người hoặc tỉnh giấc đêm.',
-      'Nếu táo bón >3 ngày hoặc nôn trớ, đặt lịch khám Nhi/Tiêu hóa ngay.',
+      'Cho con ngồi ghế có điểm kê chân vững (hông, gối, cổ chân vuông góc 90–90–90) và tắt hoàn toàn TV, điện thoại khi ăn.',
+      'Chơi luyện cơ miệng ngoài bữa ăn (thổi bong bóng, thổi còi, hút sinh tố/sữa chua đặc).',
+      'Nhắc uống đủ nước bằng cốc yêu thích; thêm chất xơ ẩn đúng kết cấu con quen (yến mạch xay, hạt chia ngâm nở, bí đỏ/bơ nghiền).',
+      'Ghi nhật ký Thang Bristol và tập ngồi bồn cầu 5–10p sau bữa chính 15–20p; nếu táo bón > 2 tuần hoặc ăn dưới 10–15 món, đưa con khám chuyên khoa.',
     ],
-    doList: ['Cho trẻ uống đủ nước ấm', 'Massage bụng theo chiều kim đồng hồ'],
-    dontList: ['Không tự ý áp dụng kiêng khem cực đoan khi chưa có chỉ định bác sĩ'],
+    doList: [
+      'Giữ bàn ăn yên tĩnh, ít mùi nấu nồng',
+      'Kê chân vững khi con ngồi ăn và khi đi vệ sinh',
+    ],
+    dontList: [
+      'Không vừa đút ăn vừa mở điện thoại/TV',
+      'Không tự ý kiêng khem cực đoan hoặc bỏ qua táo bón kéo dài > 2 tuần',
+    ],
     visualCards: [
-      { title: 'Con đau bụng', cue: 'Chỉ vị trí đau' },
-      { title: 'Uống nước ấm', cue: 'Hỗ trợ tiêu hóa' },
+      { title: 'Ngồi ngay ngắn', cue: 'Kê chân vững vàng' },
+      { title: 'Uống nước ấm', cue: 'Giúp bụng êm dịu' },
     ],
   },
   {
     id: 'sol-gi-2',
     problemId: 'feeding-gi',
-    title: 'Bậc thang làm quen món mới (SOS Feeding 5 bước)',
-    methodTag: 'Can thiệp kén ăn',
+    title: 'Làm quen 6 nấc không ép ăn (SOS Feeding) & Khay 80/20',
+    methodTag: 'SOS 6 nấc & Khay 80/20',
     durationLabel: '15 phút bữa ăn',
-    summary: 'Giúp trẻ giảm sợ kết cấu lạ qua 5 bước: Nhìn → Chạm → Ngửi → Liếm → Nhai.',
+    summary:
+      'Đi từng bước từ Nhìn → Thìa/dĩa → Ngửi → Chạm → Nếm vào “bát học hỏi” → Nhai nuốt trên khay chia ngăn 80/20.',
     video: {
-      title: 'Đặt món mới cạnh đĩa quen mà không gây áp lực',
+      title: 'Cách dùng khay 80% món quen + 20% rau mới & “bát không cảm ơn”',
       duration: '02:05',
       keyTakeaway:
-        'Không ép nuốt ngay; chỉ cần trẻ chịu nhìn và chạm tay vào món mới là đã thành công.',
+        'Không ép nuốt hay giấu rau vào cơm; chỉ cần con nhìn, chạm hoặc nếm thử rồi nhả vào “bát học hỏi” đã là tiến bộ.',
       chapters: [
-        { time: '00:00', label: 'Nguyên tắc 1 đĩa nhỏ bên cạnh' },
-        { time: '01:05', label: 'Khích lệ chạm & ngửi thử' },
+        { time: '00:00', label: 'Chuẩn bị khay chia ngăn 80/20 & bát không cảm ơn' },
+        { time: '01:05', label: 'Thực hành 6 nấc SOS từ nhìn, ngửi, chạm đến nếm thử' },
       ],
     },
     steps: [
-      'Luôn giữ 70% đĩa ăn là món an toàn con quen thuộc.',
-      'Đặt 1 mẩu nhỏ món mới ở đĩa phụ bên cạnh để làm quen thị giác.',
-      'Khích lệ con dùng tay chạm hoặc ngửi; khen ngợi mỗi bước nhỏ.',
+      'Dùng khay chia ngăn không chạm nhau: 80% món an toàn con quen (cơm trắng, mì trơn) + 20% lượng nhỏ rau mới ở ngăn riêng.',
+      'Đặt cạnh khay một “bát không cảm ơn” để con chủ động gạt món chưa sẵn sàng thay vì gào khóc.',
+      'Cho con đi lần lượt 6 nấc SOS: (1) Nhìn trên bàn → (2) Chạm bằng thìa/dĩa → (3) Ngửi → (4) Chạm tay/môi → (5) Liếm/nếm rồi nhả vào “bát học hỏi” → (6) Nhai nuốt lượng rất nhỏ.',
+      'Kết hợp chơi với rau củ ngoài bữa ăn (rửa rau, nhặt rau, phân loại màu) và lặp lại tiếp xúc 10–15 lần.',
     ],
-    doList: ['Giữ không khí bữa ăn thoải mái', 'Lặp lại tiếp xúc ít nhất 10–15 lần'],
-    dontList: ['Không vừa đút ăn vừa mở điện thoại', 'Không ép nhét vào miệng'],
+    doList: [
+      'Tách riêng món mới để không làm “bẩn” cơm/mì quen của con',
+      'Khen ngợi ngay khi con chịu nhìn, ngửi hoặc chạm thử',
+    ],
+    dontList: [
+      'Không giấu rau vào cơm hoặc ép nhét vào miệng khi con đang sợ',
+      'Không trừ sao hay phạt nếu con chưa chịu ăn',
+    ],
     visualCards: [
-      { title: 'Nhìn & Chạm', cue: 'Không bắt buộc ăn ngay' },
-      { title: 'Thử 1 miếng tí xíu', cue: 'Khen thưởng 1 sao' },
+      { title: 'Nhìn & Chạm', cue: 'Không bắt buộc nuốt' },
+      { title: 'Bát học hỏi', cue: 'Nếm thử rồi nhả nếu chưa quen' },
+    ],
+  },
+  {
+    id: 'sol-gi-3',
+    problemId: 'feeding-gi',
+    title: 'Nối chuỗi thực phẩm (Food Chaining) từ cơm/mì/đồ giòn sang rau củ',
+    methodTag: 'Food Chaining',
+    durationLabel: '10–15 phút bữa ăn',
+    summary:
+      'Xuất phát từ món con đã ăn (cơm trắng, mì, khoai chiên), mỗi lần chỉ đổi đúng 1 đặc tính nhỏ để chuyển dần sang rau củ.',
+    video: {
+      title: 'Chuỗi giòn & Chuỗi đạm–cơm: Đổi từng bước siêu nhỏ giúp con dễ chấp nhận',
+      duration: '02:10',
+      keyTakeaway:
+        'Giữ nguyên độ giòn hoặc mịn con quen thuộc, mỗi lần chỉ đổi 1 yếu tố (hình dáng, màu hoặc thành phần) thay vì đổi tất cả cùng lúc.',
+      chapters: [
+        { time: '00:00', label: 'Nguyên tắc đổi mỗi lần đúng 1 đặc tính' },
+        { time: '01:05', label: 'Ví dụ chuỗi khoai tây → cà rốt nướng & gà viên → rau xay mịn' },
+      ],
+    },
+    steps: [
+      'Chọn 1 món con đang ăn tốt làm điểm xuất phát (ví dụ: khoai tây chiên giòn, gà viên, hoặc cơm trắng).',
+      'Áp dụng Chuỗi giòn: Khoai tây chiên đóng gói → khoai tây tươi nướng giòn cùng cỡ → khoai lang nướng que → cà rốt/bí đỏ nướng que giòn.',
+      'Áp dụng Chuỗi đạm/cơm: Gà viên mua sẵn → chả gà tự xay trộn xíu cà rốt xay mịn tạo hình giống hệt; cơm/mì quen → thêm 1 nhúm rau thái siêu nhỏ ở ngăn cạnh.',
+      'Chỉ chuyển sang nấc tiếp theo khi con đã thoải mái ăn nấc hiện tại ít nhất vài bữa.',
+    ],
+    doList: [
+      'Giữ nguyên hình dáng, độ giòn hoặc độ mịn quen thuộc ở bước đầu',
+      'Thay đổi cực chậm từng đặc tính một',
+    ],
+    dontList: ['Không đổi cùng lúc cả màu sắc, mùi vị lẫn độ mềm ướt'],
+    visualCards: [
+      { title: 'Đổi 1 bước nhỏ', cue: 'Giữ kết cấu con quen' },
+      { title: 'Que rau giòn', cue: 'Từ khoai sang cà rốt' },
     ],
   },
   {

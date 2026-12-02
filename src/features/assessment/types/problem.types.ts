@@ -23,3 +23,14 @@ export interface DemoPreset {
   description: string;
   problemIds: ProblemId[];
 }
+
+export interface FeedingSymptomOption {
+  id: string;
+  label: string;
+}
+
+export interface FeedingScienceNote {
+  causeTitle: string;
+  explanation: string;
+  medicalRedFlags: string[];
+}

@@ -626,27 +626,42 @@ describe('App Demo Flow', () => {
     expect(screen.getByText(/4\/4 buổi/i)).toBeInTheDocument();
   });
 
-  it('opens login modal from header, persists multi-role session, and logs out cleanly', () => {
-    const { unmount } = render(<App />);
-
-    const headerLoginBtn = screen.getByRole('button', { name: /^Đăng nhập$/i });
-    fireEvent.click(headerLoginBtn);
-
-    expect(screen.getByRole('dialog', { name: /Đăng nhập App Cầu Vồng/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Vào nhanh Giáo viên/i }));
-
-    expect(
-      screen.queryByRole('dialog', { name: /Đăng nhập App Cầu Vồng/i })
-    ).not.toBeInTheDocument();
-    expect(screen.getByText(/Cô Thu Hà/i)).toBeInTheDocument();
-    expect(screen.getByText(/Chế độ Giáo viên/i)).toBeInTheDocument();
-
-    unmount();
+  it('walks through the 5-step guided feeding demo flow: select preset -> read materials -> pass quiz gate -> record 3-level meal outcome -> view Day/Week/Month/Year impact', () => {
     render(<App />);
-    expect(screen.getByText(/Cô Thu Hà/i)).toBeInTheDocument();
+    enterParentModeFromGate();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Đăng xuất$/i }));
-    expect(screen.queryByText(/Cô Thu Hà/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Đăng nhập$/i })).toBeInTheDocument();
+    // Step 1: Select feeding preset "Bé chỉ ăn cơm/mì, kén rau"
+    fireEvent.click(screen.getByRole('button', { name: /Bé chỉ ăn cơm\/mì, kén rau/i }));
+    expect(screen.getByText(/Vì sao con lại kén ăn như vậy\?/i)).toBeInTheDocument();
+
+    // Locked step 4 before passing quiz
+    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeDisabled();
+
+    // Step 1 -> Step 2 (Feeding materials)
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục: Xem Học liệu/i }));
+    expect(screen.getAllByText(/SOS Feeding/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Food Chaining/i).length).toBeGreaterThanOrEqual(1);
+
+    // Step 2 -> Step 3 (Parent Quiz)
+    fireEvent.click(screen.getByRole('button', { name: /Làm bài kiểm tra/i }));
+    expect(screen.getByRole('heading', { name: /Kiểm tra kiến thức/i })).toBeInTheDocument();
+
+    // Pass quiz via Demo quick unlock or answering correctly -> unlocks Step 4
+    fireEvent.click(screen.getByRole('button', { name: /Mở khóa nhanh.*Demo/i }));
+    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Lên lộ trình can thiệp cùng con/i }));
+    expect(screen.getByRole('table', { name: /Thời khóa biểu đồng hành/i })).toBeInTheDocument();
+
+    // Complete a feeding activity -> opens 3-level modal -> select Con chưa ăn -> still earns +1 star
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hoàn thành' })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Con chưa ăn/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lưu đánh giá/i }));
+    expect(screen.getByText(/1 sao khích lệ/i)).toBeInTheDocument();
+
+    // Step 4 -> Step 5 (Progress & Impact analysis across Day/Week/Month/Year)
+    fireEvent.click(screen.getByRole('button', { name: /Xem Biểu đồ & Đánh giá/i }));
+    expect(screen.getByRole('button', { name: 'Theo Ngày' })).toBeInTheDocument();
+    expect(screen.getByText(/Phân tích hiệu quả kén ăn/i)).toBeInTheDocument();
   });
 });

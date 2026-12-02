@@ -13,13 +13,15 @@ import {
 import type { ActivitySessionLog } from '@/features/activities';
 import type { ProblemId } from '@/features/assessment';
 import type { StarTransaction } from '@/features/rewards';
-import type { TimetableTask } from '@/features/roadmap';
+import type { DailyOutcomeRecord, TimetableTask } from '@/features/roadmap';
 import { Badge, Button, Card } from '@/components/ui';
 import { TIMEFRAME_LABELS } from '../data/progress.data';
+import { analyzeFeedingOutcomes } from '../services/feedingOutcomeAnalyzer';
 import type { LogFilterValue } from '../services/logFormatting';
 import { buildDynamicProgressSummary } from '../services/progressCalculator';
 import type { Timeframe } from '../types/progress.types';
 import { ActivityLogFilterBar, ActivityLogList } from './ActivityLogList';
+import { FeedingImpactSection } from './FeedingImpactSection';
 import { ProgressTrendChart } from './ProgressTrendChart';
 import { SkillGroupProgressPanel } from './SkillGroupProgressPanel';
 
@@ -30,6 +32,7 @@ export interface ProgressViewProps {
   totalTasksCount: number;
   tasks?: TimetableTask[];
   roadmapStartDate?: string;
+  feedingOutcomes?: DailyOutcomeRecord[];
   activityLogs?: ActivitySessionLog[];
   starTransactions?: StarTransaction[];
   abcIncidentsCount?: number;
@@ -42,15 +45,17 @@ export interface ProgressViewProps {
   onOpenProfile?: () => void;
 }
 
-const TIMEFRAMES: Timeframe[] = ['week', 'month', 'year'];
+const TIMEFRAMES: Timeframe[] = ['day', 'week', 'month', 'year'];
 const COMPACT_LOG_LIMIT = 3;
 
 export function ProgressView({
+  selectedProblemIds = [],
   stars,
   completedTasksCount,
   totalTasksCount,
   tasks,
   roadmapStartDate,
+  feedingOutcomes = [],
   activityLogs = [],
   starTransactions = [],
   abcIncidentsCount = 0,
@@ -64,6 +69,14 @@ export function ProgressView({
 }: ProgressViewProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('week');
   const [logFilter, setLogFilter] = useState<LogFilterValue>('all');
+
+  const feedingSummary = analyzeFeedingOutcomes({
+    timeframe,
+    records: feedingOutcomes,
+    tasks,
+    roadmapStartDate,
+  });
+  const showFeedingImpact = feedingOutcomes.length > 0 || selectedProblemIds.includes('feeding-gi');
   const {
     logs: sortedLogs,
     series,
@@ -112,6 +125,10 @@ export function ProgressView({
           ))}
         </div>
       </div>
+
+      {showFeedingImpact ? (
+        <FeedingImpactSection timeframe={timeframe} summary={feedingSummary} />
+      ) : null}
 
       <div className="grid-4">
         <Card className="progress-kpi-card">

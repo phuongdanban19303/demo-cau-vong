@@ -13,6 +13,8 @@ export interface SolutionsViewProps {
   viewedMaterialIds: string[];
   onMarkViewed: (materialId: string) => void;
   onStartActivity?: (activityId: string) => void;
+  onGoToQuiz?: () => void;
+  quizPassed?: boolean;
   onBack: () => void;
   onNext: () => void;
 }
@@ -22,6 +24,8 @@ export function SolutionsView({
   viewedMaterialIds,
   onMarkViewed,
   onStartActivity,
+  onGoToQuiz,
+  quizPassed = false,
   onBack,
   onNext,
 }: SolutionsViewProps) {
@@ -224,7 +228,13 @@ export function SolutionsView({
         <Button variant="secondary" onClick={onBack}>
           Quay lại Bước 1
         </Button>
-        <Button onClick={onNext}>Lên Thời khóa biểu</Button>
+        {selectedProblemIds.includes('feeding-gi') && onGoToQuiz ? (
+          <Button onClick={onGoToQuiz}>
+            {quizPassed ? 'Xem lại bài kiểm tra (Đã đạt)' : 'Tiếp tục: Làm bài kiểm tra (5 câu)'}
+          </Button>
+        ) : (
+          <Button onClick={onNext}>Lên Thời khóa biểu</Button>
+        )}
       </div>
 
       <Modal

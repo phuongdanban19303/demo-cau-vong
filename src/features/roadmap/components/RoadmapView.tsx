@@ -4,12 +4,15 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Database,
   GripVertical,
+  Pencil,
   Play,
   Plus,
   Repeat,
   Sparkles,
   Trash2,
+  Utensils,
 } from 'lucide-react';
 import { ACTIVITIES, getActivityForTask } from '@/features/activities';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
@@ -26,17 +29,26 @@ import {
 import {
   DAILY_FIXED_ROUTINES,
   DURATION_WEEKS_COUNT,
+  FEEDING_METHOD_LABELS,
+  FEEDING_PLAN_PRESETS,
+  getRoadmapStartDate,
   getTodayDayIndex,
+  resolveTaskCalendarDate,
   TIME_SLOTS,
   WEEKDAY_SHORT_LABELS,
   WEEKDAYS,
 } from '../data/roadmaps.data';
 import type {
   ChildResponse,
+  DailyOutcomeRating,
+  DailyOutcomeRecord,
+  FeedingPlanPresetId,
   RoadmapDuration,
   TimeSlot,
   TimetableTask,
 } from '../types/roadmap.types';
+import { FeedingOutcomeModal, type FeedingOutcomePayload } from './FeedingOutcomeModal';
+import { TaskEditorModal } from './TaskEditorModal';
 
 export interface RoadmapViewProps {
   selectedProblemIds: ProblemId[];
@@ -44,9 +56,16 @@ export interface RoadmapViewProps {
   currentWeek?: number;
   tasks: TimetableTask[];
   stars: number;
+  roadmapStartDate?: string;
+  feedingOutcomes?: DailyOutcomeRecord[];
   onChangeDuration: (duration: RoadmapDuration) => void;
   onToggleTask: (taskId: string) => void;
   onCompleteWeekSample: (weekNumber: number) => void;
+  onRecordFeedingOutcome?: (payload: FeedingOutcomePayload) => void;
+  onUpdateTask?: (task: TimetableTask) => void;
+  onAddCustomTask?: (task: Omit<TimetableTask, 'id' | 'completed'>) => void;
+  onApplyFeedingPreset?: (presetId: FeedingPlanPresetId) => void;
+  onSeedFeedingSample14Days?: () => void;
   onStartActivity?: (activityId: string, taskId: string) => void;
   onScheduleToday?: (
     activityId: string,
@@ -86,15 +105,28 @@ const RESPONSE_OPTIONS: Array<{ value: ChildResponse; label: string; hint: strin
   },
 ];
 
+const OUTCOME_BADGE_MAP: Record<DailyOutcomeRating, { label: string; className: string }> = {
+  'not-eaten': { label: 'Chưa ăn', className: 'outcome-rating-pill--not-eaten' },
+  eaten: { label: 'Đã ăn', className: 'outcome-rating-pill--eaten' },
+  liked: { label: 'Thích ăn', className: 'outcome-rating-pill--liked' },
+};
+
 export function RoadmapView({
   selectedProblemIds,
   duration,
   currentWeek = 1,
   tasks,
   stars,
+  roadmapStartDate,
+  feedingOutcomes = [],
   onChangeDuration,
   onToggleTask,
   onCompleteWeekSample,
+  onRecordFeedingOutcome,
+  onUpdateTask,
+  onAddCustomTask,
+  onApplyFeedingPreset,
+  onSeedFeedingSample14Days,
   onStartActivity,
   onScheduleToday,
   onMoveTask,
@@ -109,6 +141,12 @@ export function RoadmapView({
     Math.max(1, Math.min(currentWeek, DURATION_WEEKS_COUNT[duration]))
   );
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [outcomeTargetTaskId, setOutcomeTargetTaskId] = useState<string | null>(null);
+  const [editorState, setEditorState] = useState<{
+    mode: 'create' | 'edit';
+    task: TimetableTask | null;
+  } | null>(null);
+  const [activePresetId, setActivePresetId] = useState<FeedingPlanPresetId | null>(null);
   const [dailyResponse, setDailyResponse] = useState<ChildResponse>('neutral');
   const [paceMessage, setPaceMessage] = useState<string | null>(null);
   const [scheduleActivityId, setScheduleActivityId] = useState<string>(ACTIVITIES[0]?.id ?? '');
@@ -116,6 +154,31 @@ export function RoadmapView({
   const [scheduleSlot, setScheduleSlot] = useState<TimeSlot>('morning');
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{ dayIndex: number; slot: TimeSlot } | null>(null);
+
+  const hasFeedingFocus = selectedProblemIds.includes('feeding-gi');
+  const effectiveStartDate = roadmapStartDate ?? getRoadmapStartDate();
+  const outcomeTargetTask = tasks.find((t) => t.id === outcomeTargetTaskId) ?? null;
+  const defaultOutcomeDate = outcomeTargetTask
+    ? resolveTaskCalendarDate(
+        effectiveStartDate,
+        outcomeTargetTask.weekNumber,
+        outcomeTargetTask.dayIndex
+      )
+    : effectiveStartDate;
+
+  const latestOutcomeByTaskId = new Map<string, DailyOutcomeRecord>();
+  for (const record of feedingOutcomes) {
+    latestOutcomeByTaskId.set(record.taskId, record);
+  }
+
+  const handleRequestComplete = (task: TimetableTask) => {
+    if (!task.completed && task.problemId === 'feeding-gi' && onRecordFeedingOutcome) {
+      setSelectedTaskId(null);
+      setOutcomeTargetTaskId(task.id);
+      return;
+    }
+    onToggleTask(task.id);
+  };
 
   const totalWeeks = DURATION_WEEKS_COUNT[duration];
   const safeWeek = activeWeek > totalWeeks ? 1 : activeWeek;
@@ -380,6 +443,54 @@ export function RoadmapView({
             </div>
           </div>
         ) : null}
+
+        {hasFeedingFocus &&
+        (onApplyFeedingPreset || onAddCustomTask || onSeedFeedingSample14Days) ? (
+          <div className="feeding-plan-bar" aria-label="Tùy chọn kế hoạch ăn uống cho con">
+            <div className="feeding-plan-bar__head">
+              <Utensils size={16} color="#0284c7" aria-hidden="true" />
+              <strong>Kế hoạch can thiệp ăn uống cho con:</strong>
+              <span>
+                Chọn 1 lộ trình mẫu gợi ý, tự thêm món con thích hoặc chỉnh sửa từng buổi theo giờ
+                ăn gia đình.
+              </span>
+            </div>
+            <div className="feeding-plan-bar__actions">
+              {onApplyFeedingPreset
+                ? FEEDING_PLAN_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`pill-btn ${activePresetId === preset.id ? 'pill-btn--active' : ''}`}
+                      onClick={() => {
+                        setActivePresetId(preset.id);
+                        setActiveWeek(1);
+                        onApplyFeedingPreset(preset.id);
+                      }}
+                      title={preset.description}
+                    >
+                      Mẫu: {preset.label}
+                    </button>
+                  ))
+                : null}
+              {onAddCustomTask ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => setEditorState({ mode: 'create', task: null })}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Tự lên kế hoạch cá nhân
+                </Button>
+              ) : null}
+              {onSeedFeedingSample14Days ? (
+                <Button variant="secondary" onClick={onSeedFeedingSample14Days}>
+                  <Database size={15} aria-hidden="true" />
+                  Tạo dữ liệu mẫu 14 ngày
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </Card>
 
       <div className="timetable-mobile-legend">
@@ -466,6 +577,10 @@ export function RoadmapView({
                         {cellTasks.map((task) => {
                           const problem = PROBLEM_DOMAINS.find((p) => p.id === task.problemId);
                           const isDragging = draggingTaskId === task.id;
+                          const latestOutcome = latestOutcomeByTaskId.get(task.id);
+                          const outcomeMeta = latestOutcome
+                            ? OUTCOME_BADGE_MAP[latestOutcome.rating]
+                            : null;
                           return (
                             <div key={task.id}>
                               <button
@@ -536,20 +651,45 @@ export function RoadmapView({
                                   >
                                     {task.title}
                                   </div>
+                                  {task.methodId ? (
+                                    <span className="timetable-card__method-tag">
+                                      {FEEDING_METHOD_LABELS[task.methodId]}
+                                    </span>
+                                  ) : null}
+                                  {outcomeMeta ? (
+                                    <span
+                                      className={`outcome-rating-pill ${outcomeMeta.className}`}
+                                    >
+                                      Đánh giá: {outcomeMeta.label}
+                                    </span>
+                                  ) : null}
                                   <span className="timetable-card__guide-hint">
                                     <BookOpen size={11} aria-hidden="true" />
                                     Xem cách làm
                                   </span>
                                 </button>
 
-                                <button
-                                  type="button"
-                                  className="timetable-card__btn"
-                                  onClick={() => onToggleTask(task.id)}
-                                >
-                                  <Check size={12} aria-hidden="true" />
-                                  {task.completed ? 'Đã xong (+1⭐)' : 'Hoàn thành'}
-                                </button>
+                                <div className="timetable-card__actions-row">
+                                  <button
+                                    type="button"
+                                    className="timetable-card__btn"
+                                    onClick={() => handleRequestComplete(task)}
+                                  >
+                                    <Check size={12} aria-hidden="true" />
+                                    {task.completed ? 'Đã xong (+1⭐)' : 'Hoàn thành'}
+                                  </button>
+                                  {onUpdateTask ? (
+                                    <button
+                                      type="button"
+                                      className="timetable-card__btn timetable-card__btn--edit"
+                                      onClick={() => setEditorState({ mode: 'edit', task })}
+                                      aria-label={`Sửa hoạt động: ${task.title}`}
+                                    >
+                                      <Pencil size={11} aria-hidden="true" />
+                                      Sửa
+                                    </button>
+                                  ) : null}
+                                </div>
                                 {onStartActivity && getActivityForTask(task) ? (
                                   <button
                                     type="button"
@@ -635,7 +775,7 @@ export function RoadmapView({
                 ) : null}
                 <Button
                   variant={selectedTask.completed ? 'secondary' : 'primary'}
-                  onClick={() => onToggleTask(selectedTask.id)}
+                  onClick={() => handleRequestComplete(selectedTask)}
                 >
                   <Check size={16} aria-hidden="true" />
                   {selectedTask.completed
@@ -645,7 +785,7 @@ export function RoadmapView({
               </div>
             </div>
 
-            {onMoveTask || onDeleteTask ? (
+            {onMoveTask || onDeleteTask || onUpdateTask ? (
               <div className="task-modal-manage-row">
                 {onMoveTask ? (
                   <div
@@ -691,6 +831,19 @@ export function RoadmapView({
                     </select>
                   </div>
                 ) : null}
+                {onUpdateTask ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const taskToEdit = selectedTask;
+                      setSelectedTaskId(null);
+                      setEditorState({ mode: 'edit', task: taskToEdit });
+                    }}
+                  >
+                    <Pencil size={15} aria-hidden="true" />
+                    Sửa nội dung / lịch
+                  </Button>
+                ) : null}
                 {onDeleteTask ? (
                   <Button
                     variant="secondary"
@@ -713,6 +866,44 @@ export function RoadmapView({
           </>
         ) : null}
       </Modal>
+
+      <FeedingOutcomeModal
+        key={
+          outcomeTargetTask
+            ? `${outcomeTargetTask.id}-${defaultOutcomeDate}`
+            : 'feeding-outcome-closed'
+        }
+        isOpen={Boolean(outcomeTargetTask && onRecordFeedingOutcome)}
+        task={outcomeTargetTask}
+        defaultDate={defaultOutcomeDate}
+        onClose={() => setOutcomeTargetTaskId(null)}
+        onSave={(payload) => {
+          onRecordFeedingOutcome?.(payload);
+          setOutcomeTargetTaskId(null);
+        }}
+      />
+
+      <TaskEditorModal
+        key={
+          editorState
+            ? `${editorState.mode}-${editorState.task?.id ?? `week-${safeWeek}`}`
+            : 'task-editor-closed'
+        }
+        isOpen={Boolean(editorState)}
+        mode={editorState?.mode ?? 'create'}
+        weekNumber={safeWeek}
+        initialTask={editorState?.task ?? null}
+        defaultDayIndex={todayDayIndex}
+        onClose={() => setEditorState(null)}
+        onSaveCreate={(newTask) => {
+          onAddCustomTask?.(newTask);
+          setEditorState(null);
+        }}
+        onSaveEdit={(updated) => {
+          onUpdateTask?.(updated);
+          setEditorState(null);
+        }}
+      />
     </section>
   );
 }

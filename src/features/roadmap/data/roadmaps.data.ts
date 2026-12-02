@@ -2,10 +2,45 @@ import type { ProblemId } from '@/features/assessment';
 import { SOS_SAFE_STEPS } from '@/features/safety-sos';
 import type {
   ChildResponse,
+  DailyOutcomeRating,
+  DailyOutcomeRecord,
+  FeedingMethodId,
+  FeedingPlanPresetId,
   RoadmapDuration,
   TimeSlot,
   TimetableTask,
 } from '../types/roadmap.types';
+
+export const FEEDING_METHOD_LABELS: Record<FeedingMethodId, string> = {
+  'sos-6-steps': 'SOS 6 nấc & Khay 80/20',
+  'food-chaining': 'Nối chuỗi thực phẩm (Food Chaining)',
+  'meal-structure': 'Tư thế 90–90–90 & Không màn hình',
+  'gi-fiber': 'Chất xơ ẩn & Thang Bristol',
+};
+
+export interface FeedingPlanPreset {
+  id: FeedingPlanPresetId;
+  label: string;
+  description: string;
+}
+
+export const FEEDING_PLAN_PRESETS: FeedingPlanPreset[] = [
+  {
+    id: 'veggie-color-intro',
+    label: 'Mẫu 1: Làm quen rau màu cam/xanh cùng cơm & mì',
+    description: 'Kết hợp Khay 80/20 + SOS 6 nấc + Bông cải/Cà rốt hấp',
+  },
+  {
+    id: 'crunchy-food-chaining',
+    label: 'Mẫu 2: Nối chuỗi đồ giòn (Khoai tây → Cà rốt/Bí đỏ nướng)',
+    description: 'Giữ nguyên độ giòn quen thuộc, đổi dần sang rau củ',
+  },
+  {
+    id: 'balanced-80-20',
+    label: 'Mẫu 3: Khay 80/20 + Cắt táo bón (Thang Bristol)',
+    description: 'Ưu tiên tư thế 90–90–90, nước ấm & chất xơ ẩn dễ ăn',
+  },
+];
 
 export const WEEKDAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'] as const;
 
@@ -53,6 +88,9 @@ interface TaskBlueprint {
   goal: string;
   materialId: string;
   durationMinutes: number;
+  methodId?: FeedingMethodId;
+  methodTag?: string;
+  targetFood?: string;
 }
 
 const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
@@ -154,25 +192,34 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
     {
       dayIndex: 0,
       slot: 'morning',
-      title: 'Uống nước ấm & ghi Bristol',
-      goal: 'Theo dõi phân và dấu hiệu đau bụng ẩn sau cáu gắt.',
-      materialId: 'sol-gi-1',
-      durationMinutes: 5,
+      title: 'Khay 80/20 + Làm quen 1 miếng rau nhỏ',
+      goal: 'Đặt 80% cơm/mì quen + 20% rau ở ngăn riêng và bát không cảm ơn.',
+      materialId: 'sol-gi-2',
+      methodId: 'sos-6-steps',
+      methodTag: 'SOS 6 nấc & Khay 80/20',
+      targetFood: 'Bông cải xanh hấp nhỏ',
+      durationMinutes: 15,
     },
     {
       dayIndex: 2,
       slot: 'afternoon',
-      title: 'Làm quen 1 mẩu món mới',
-      goal: 'Cho trẻ nhìn/chạm món mới cạnh đĩa quen mà không ép ăn.',
-      materialId: 'sol-gi-2',
+      title: 'Nối chuỗi giòn: Cà rốt / Khoai lang nướng que',
+      goal: 'Giữ hình que giòn giống khoai chiên để con tự cầm chạm và nếm thử.',
+      materialId: 'sol-gi-3',
+      methodId: 'food-chaining',
+      methodTag: 'Nối chuỗi thực phẩm (Food Chaining)',
+      targetFood: 'Cà rốt nướng que giòn',
       durationMinutes: 15,
     },
     {
       dayIndex: 4,
       slot: 'evening',
-      title: 'Massage bụng chiều kim đồng hồ',
-      goal: 'Hỗ trợ nhu động ruột và giảm đầy hơi buổi tối.',
+      title: 'Ngồi 90–90–90, chất xơ ẩn & ghi Bristol',
+      goal: 'Tắt màn hình khi ăn, kê chân vững và bổ sung sinh tố/nước ấm.',
       materialId: 'sol-gi-1',
+      methodId: 'gi-fiber',
+      methodTag: 'Chất xơ ẩn & Thang Bristol',
+      targetFood: 'Bí đỏ nghiền mịn / Yến mạch xay',
       durationMinutes: 10,
     },
   ],
@@ -230,6 +277,9 @@ export function generateTimetable(
           id: `w${week}-${problemId}-${bIdx}`,
           problemId,
           materialId: bp.materialId,
+          methodId: bp.methodId,
+          methodTag: bp.methodTag,
+          targetFood: bp.targetFood,
           weekNumber: week,
           dayIndex,
           slot: bp.slot,
@@ -360,3 +410,194 @@ export function sanitizeLegacyTimetableTasks(tasks: TimetableTask[]): TimetableT
 export const MELTDOWN_SOS_STEPS: string[] = SOS_SAFE_STEPS.map(
   (step) => `${step.title}: ${step.action}`
 );
+
+function formatLocalDateYmd(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Resolves the local calendar YYYY-MM-DD date for a timetable task.
+ */
+export function resolveTaskCalendarDate(
+  roadmapStartDate: string,
+  weekNumber: number,
+  dayIndex: number
+): string {
+  const anchor = new Date(`${roadmapStartDate}T12:00:00`);
+  if (Number.isNaN(anchor.getTime())) {
+    return formatLocalDateYmd(new Date());
+  }
+  anchor.setDate(anchor.getDate() + (weekNumber - 1) * 7 + dayIndex);
+  return formatLocalDateYmd(anchor);
+}
+
+/**
+ * Builds a feeding-focused preset schedule for the selected preset and duration.
+ */
+export function generateFeedingTimetablePreset(
+  presetId: FeedingPlanPresetId,
+  duration: RoadmapDuration
+): TimetableTask[] {
+  const baseTasks = generateTimetable(['feeding-gi'], duration);
+  if (presetId === 'crunchy-food-chaining') {
+    return baseTasks.map((task, idx) =>
+      idx % 2 === 0
+        ? {
+            ...task,
+            title: 'Khoai tây nướng → Cà rốt que giòn',
+            methodId: 'food-chaining',
+            methodTag: FEEDING_METHOD_LABELS['food-chaining'],
+            targetFood: 'Cà rốt nướng que giòn',
+            materialId: 'sol-gi-3',
+          }
+        : task
+    );
+  }
+  if (presetId === 'balanced-80-20') {
+    return baseTasks.map((task, idx) =>
+      idx % 2 === 1
+        ? {
+            ...task,
+            title: 'Khay 80/20 + Tư thế 90–90–90 & Nước ấm',
+            methodId: 'meal-structure',
+            methodTag: FEEDING_METHOD_LABELS['meal-structure'],
+            targetFood: 'Cơm trắng + Bầu/Bí hấp mềm',
+            materialId: 'sol-gi-1',
+          }
+        : task
+    );
+  }
+  return baseTasks;
+}
+
+/**
+ * Generates 14 days of realistic feeding outcome records showing gradual sensory progress.
+ */
+export function generateFeedingSample14Days(now: Date = new Date()): DailyOutcomeRecord[] {
+  const samplePattern: Array<{
+    rating: DailyOutcomeRating;
+    methodId: FeedingMethodId;
+    title: string;
+    food: string;
+    note: string;
+  }> = [
+    {
+      rating: 'not-eaten',
+      methodId: 'sos-6-steps',
+      title: 'Khay 80/20 + Bát không cảm ơn',
+      food: 'Bông cải xanh hấp nhỏ',
+      note: 'Con chịu để rau ở ngăn riêng không khóc',
+    },
+    {
+      rating: 'not-eaten',
+      methodId: 'sos-6-steps',
+      title: 'Làm quen mùi & chạm thìa vào rau',
+      food: 'Bông cải xanh hấp nhỏ',
+      note: 'Chạm ngón tay vào miếng rau rồi rửa tay',
+    },
+    {
+      rating: 'not-eaten',
+      methodId: 'meal-structure',
+      title: 'Ngồi 90–90–90 không màn hình',
+      food: 'Cơm trắng + Bí đỏ nghiền',
+      note: 'Ngồi yên trọn bữa 12 phút không xem TV',
+    },
+    {
+      rating: 'eaten',
+      methodId: 'food-chaining',
+      title: 'Nối chuỗi giòn: Khoai lang nướng que',
+      food: 'Khoai lang nướng que',
+      note: 'Cắn thử 2 miếng nhỏ vì giống khoai chiên',
+    },
+    {
+      rating: 'not-eaten',
+      methodId: 'sos-6-steps',
+      title: 'Chạm môi & bát học hỏi',
+      food: 'Cà rốt hấp cắt que',
+      note: 'Liếm nhẹ rồi bỏ vào bát học hỏi',
+    },
+    {
+      rating: 'eaten',
+      methodId: 'food-chaining',
+      title: 'Nối chuỗi giòn: Cà rốt nướng que',
+      food: 'Cà rốt nướng que',
+      note: 'Nhai nuốt được 2 que cà rốt nhỏ',
+    },
+    {
+      rating: 'eaten',
+      methodId: 'gi-fiber',
+      title: 'Sinh tố bí đỏ ẩn chất xơ + Bristol',
+      food: 'Sinh tố bí đỏ yến mạch',
+      note: 'Uống hết nửa cốc qua ống hút',
+    },
+    {
+      rating: 'eaten',
+      methodId: 'sos-6-steps',
+      title: 'Khay 80/20 + Bông cải xanh',
+      food: 'Bông cải xanh hấp nhỏ',
+      note: 'Chịu nhai thử 1 nhánh nhỏ',
+    },
+    {
+      rating: 'liked',
+      methodId: 'food-chaining',
+      title: 'Cà rốt nướng que giòn',
+      food: 'Cà rốt nướng que',
+      note: 'Con tự cầm ăn hết 4 que cà rốt',
+    },
+    {
+      rating: 'eaten',
+      methodId: 'meal-structure',
+      title: 'Bữa tối 90–90–90 cùng gia đình',
+      food: 'Chả gà trộn cà rốt xay mịn',
+      note: 'Ăn hết 2 viên chả gà trộn cà rốt',
+    },
+    {
+      rating: 'liked',
+      methodId: 'food-chaining',
+      title: 'Bí đỏ nướng que giòn',
+      food: 'Bí đỏ nướng que',
+      note: 'Con cười và xin thêm miếng thứ 3',
+    },
+    {
+      rating: 'eaten',
+      methodId: 'sos-6-steps',
+      title: 'Rửa rau cùng mẹ + ăn thử',
+      food: 'Dưa chuột bỏ vỏ cắt thanh',
+      note: 'Tự chọn thanh dưa chuột ở ngăn phụ',
+    },
+    {
+      rating: 'liked',
+      methodId: 'gi-fiber',
+      title: 'Sinh tố bơ yến mạch & đi tiêu đều',
+      food: 'Sinh tố bơ yến mạch',
+      note: 'Phân Bristol mức 4 đẹp, con uống vui vẻ',
+    },
+    {
+      rating: 'liked',
+      methodId: 'food-chaining',
+      title: 'Cà rốt & Bí đỏ nướng que cùng cơm',
+      food: 'Cà rốt & Bí đỏ nướng',
+      note: 'Chủ động ăn hết phần rau trong khay',
+    },
+  ];
+
+  return samplePattern.map((entry, idx) => {
+    const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (13 - idx), 18, 0);
+    const ymd = formatLocalDateYmd(dayDate);
+    return {
+      id: `sample-feeding-14d-${idx + 1}`,
+      taskId: `sample-task-${idx + 1}`,
+      date: ymd,
+      activityTitle: entry.title,
+      targetFood: entry.food,
+      methodId: entry.methodId,
+      methodLabel: FEEDING_METHOD_LABELS[entry.methodId],
+      rating: entry.rating,
+      note: entry.note,
+      recordedAt: dayDate.toISOString(),
+    };
+  });
+}

@@ -216,4 +216,52 @@ describe('RoadmapView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Xóa khỏi lịch/i }));
     expect(onDeleteTask).toHaveBeenCalledWith(firstTask.id);
   });
+
+  it('opens 3-level feeding outcome modal when completing a feeding task and supports custom feeding task creation', () => {
+    const onRecordFeedingOutcome = vi.fn();
+    const onAddCustomTask = vi.fn();
+    const feedingTasks = generateTimetable(['feeding-gi'], '1w');
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['feeding-gi']}
+        duration="1w"
+        tasks={feedingTasks}
+        stars={0}
+        onChangeDuration={vi.fn()}
+        onToggleTask={vi.fn()}
+        onCompleteWeekSample={vi.fn()}
+        onRecordFeedingOutcome={onRecordFeedingOutcome}
+        onAddCustomTask={onAddCustomTask}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    // Completing a feeding-gi task opens the 3-level outcome modal
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hoàn thành' })[0]!);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Con thích ăn/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lưu đánh giá/i }));
+
+    expect(onRecordFeedingOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({
+        taskId: feedingTasks[0]!.id,
+        rating: 'liked',
+      })
+    );
+
+    // Add custom feeding task
+    fireEvent.click(screen.getByRole('button', { name: /Tự lên kế hoạch cá nhân/i }));
+    fireEvent.change(screen.getByLabelText(/Tên hoạt động hoặc món làm quen/i), {
+      target: { value: 'Thử 2 miếng bí đỏ hấp' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu hoạt động vào lịch/i }));
+    expect(onAddCustomTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Thử 2 miếng bí đỏ hấp',
+        problemId: 'feeding-gi',
+      })
+    );
+  });
 });

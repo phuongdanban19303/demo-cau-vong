@@ -291,4 +291,56 @@ describe('ProgressView', () => {
       screen.getByRole('button', { name: /T6.*1 buổi ghi nhận.*0 lượt chơi đúng/ })
     ).toBeInTheDocument();
   });
+
+  it('supports Theo Ngày timeframe and renders feeding impact analysis when feedingOutcomes exist', () => {
+    render(
+      <ProgressView
+        stars={5}
+        selectedProblemIds={['feeding-gi']}
+        completedTasksCount={2}
+        totalTasksCount={3}
+        tasks={[]}
+        feedingOutcomes={[
+          {
+            id: 'fo-1',
+            taskId: 'w1-feeding-gi-0',
+            date: '2026-11-26',
+            activityTitle: 'Cà rốt nướng que',
+            methodId: 'food-chaining',
+            methodLabel: 'Nối chuỗi thực phẩm (Food Chaining)',
+            rating: 'not-eaten',
+            recordedAt: '2026-11-26T18:00:00',
+          },
+          {
+            id: 'fo-2',
+            taskId: 'w1-feeding-gi-1',
+            date: '2026-11-27',
+            activityTitle: 'Bông cải hấp nhỏ',
+            methodId: 'food-chaining',
+            methodLabel: 'Nối chuỗi thực phẩm (Food Chaining)',
+            rating: 'eaten',
+            recordedAt: '2026-11-27T12:00:00',
+          },
+          {
+            id: 'fo-3',
+            taskId: 'w1-feeding-gi-2',
+            date: '2026-11-27',
+            activityTitle: 'Bí đỏ nướng que',
+            methodId: 'food-chaining',
+            methodLabel: 'Nối chuỗi thực phẩm (Food Chaining)',
+            rating: 'liked',
+            recordedAt: '2026-11-27T18:30:00',
+          },
+        ]}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Theo Ngày' })).toBeInTheDocument();
+    expect(screen.getByText(/Cải thiện rõ rệt/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Theo Ngày' }));
+    expect(screen.getAllByText(/100%/i).length).toBeGreaterThanOrEqual(1);
+  });
 });

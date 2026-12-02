@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { ArrowRight, Check, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Info, ShieldAlert, Sparkles } from 'lucide-react';
 import { APP_ILLUSTRATIONS, DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Button, CategoryIcon } from '@/components/ui';
-import { DEMO_PRESETS, PROBLEM_DOMAINS } from '../data/problems.data';
+import {
+  DEMO_PRESETS,
+  FEEDING_SCIENCE_NOTE,
+  FEEDING_SYMPTOM_OPTIONS,
+  PROBLEM_DOMAINS,
+} from '../data/problems.data';
 import type { PriorityLevel, ProblemId, SelectedProblem } from '../types/problem.types';
 
 export interface ProblemSelectorProps {
   selectedProblems: SelectedProblem[];
+  selectedFeedingSymptoms?: string[];
+  onToggleFeedingSymptom?: (symptomId: string) => void;
   onToggleProblem: (id: ProblemId) => void;
   onChangePriority: (id: ProblemId, priority: PriorityLevel) => void;
   onApplyPreset: (problemIds: ProblemId[]) => void;
@@ -21,12 +28,27 @@ const PRIORITY_LABELS: Record<PriorityLevel, string> = {
 
 export function ProblemSelector({
   selectedProblems,
+  selectedFeedingSymptoms,
+  onToggleFeedingSymptom,
   onToggleProblem,
   onChangePriority,
   onApplyPreset,
   onNext,
 }: ProblemSelectorProps) {
   const [validationError, setValidationError] = useState('');
+  const [localSymptoms, setLocalSymptoms] = useState<string[]>(['beige-diet', 'reject-veggies']);
+  const activeSymptoms = selectedFeedingSymptoms ?? localSymptoms;
+  const hasFeedingSelected = selectedProblems.some((item) => item.id === 'feeding-gi');
+
+  const handleSymptomToggle = (symptomId: string) => {
+    if (onToggleFeedingSymptom) {
+      onToggleFeedingSymptom(symptomId);
+      return;
+    }
+    setLocalSymptoms((prev) =>
+      prev.includes(symptomId) ? prev.filter((id) => id !== symptomId) : [...prev, symptomId]
+    );
+  };
 
   const handleContinue = () => {
     if (selectedProblems.length === 0) {
@@ -159,6 +181,54 @@ export function ProblemSelector({
           </div>
         </div>
       </div>
+
+      {hasFeedingSelected ? (
+        <section className="feeding-detail-card" aria-label="Chi tiết biểu hiện ăn uống của bé">
+          <div className="feeding-detail-card__grid">
+            <div>
+              <h3 className="feeding-detail-card__title">
+                Chọn biểu hiện ăn uống bố mẹ đang thấy ở con:
+              </h3>
+              <div className="feeding-symptom-list">
+                {FEEDING_SYMPTOM_OPTIONS.map((symptom) => {
+                  const checked = activeSymptoms.includes(symptom.id);
+                  return (
+                    <label
+                      key={symptom.id}
+                      className={`feeding-symptom-item ${
+                        checked ? 'feeding-symptom-item--checked' : ''
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => handleSymptomToggle(symptom.id)}
+                      />
+                      <span>{symptom.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="feeding-science-box">
+              <div className="feeding-science-box__head">
+                <Info size={18} color="#0284c7" aria-hidden="true" />
+                <strong>{FEEDING_SCIENCE_NOTE.causeTitle}</strong>
+              </div>
+              <p className="feeding-science-box__text">{FEEDING_SCIENCE_NOTE.explanation}</p>
+              <div className="feeding-redflag-box">
+                <strong>Cờ đỏ cần khám chuyên khoa:</strong>
+                <ul>
+                  {FEEDING_SCIENCE_NOTE.medicalRedFlags.map((flag) => (
+                    <li key={flag}>{flag}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {validationError ? <p className="error-text">{validationError}</p> : null}
 
