@@ -249,17 +249,15 @@ export function SolutionsView({
                   </div>
                   <h3 className="solution-card__title">{material.title}</h3>
                   <div className="solution-card__meta">
-                    <span>
+                    <span className="solution-card__meta-item">
                       <Film size={12} aria-hidden="true" />
                       Video {material.video.duration}
                     </span>
-                    <span>·</span>
-                    <span>
+                    <span className="solution-card__meta-item">
                       <Clock size={12} aria-hidden="true" />
                       {material.durationLabel}
                     </span>
-                    <span>·</span>
-                    <span>
+                    <span className="solution-card__meta-item">
                       <Layers size={12} aria-hidden="true" />
                       {material.visualCards.length} thẻ hình
                     </span>
@@ -269,10 +267,11 @@ export function SolutionsView({
 
               {matchedSymptoms.length > 0 ? (
                 <div className="solution-card__symptom-match">
-                  <Badge tone="warning">
-                    <Sparkles size={12} aria-hidden="true" />
-                    Khớp dấu hiệu: {matchedSymptoms.join(', ')}
-                  </Badge>
+                  <Sparkles size={13} color="#b45309" aria-hidden="true" />
+                  <span>
+                    <strong>Khớp dấu hiệu của {childDisplayName}:</strong>{' '}
+                    {matchedSymptoms.join(', ')}
+                  </span>
                 </div>
               ) : null}
 
@@ -282,12 +281,19 @@ export function SolutionsView({
               ) : null}
 
               <div className="solution-card__actions">
-                <Button variant="secondary" onClick={() => handleOpenMaterial(material)}>
+                <Button
+                  variant="secondary"
+                  className="solution-card__action-btn"
+                  onClick={() => handleOpenMaterial(material)}
+                >
                   <Play size={15} aria-hidden="true" />
                   Mở học liệu
                 </Button>
                 {onStartActivity && linkedActivity ? (
-                  <Button onClick={() => onStartActivity(linkedActivity.id)}>
+                  <Button
+                    className="solution-card__action-btn"
+                    onClick={() => onStartActivity(linkedActivity.id)}
+                  >
                     <Sparkles size={15} aria-hidden="true" />
                     Bắt đầu cùng con
                   </Button>
