@@ -6872,8 +6872,9 @@ body {
 
 .solutions-cards-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
+  min-width: 0;
 }
 
 .solution-card {
@@ -6882,6 +6883,9 @@ body {
   gap: 0.45rem;
   padding: 0.78rem 0.85rem;
   border-radius: 1.15rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .solution-card__head {
@@ -8094,27 +8098,29 @@ body {
 .solution-card__symptom-match {
   display: flex;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.35rem;
-  padding: 0.32rem 0.55rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.36rem 0.58rem;
   border-radius: 0.65rem;
   background: #fffbeb;
   border: 1px solid #fde68a;
   font-size: 0.74rem;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #92400e;
 }
 
 .solution-card__symptom-match span {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .solution-card__symptom-match svg {
   flex-shrink: 0;
+  margin-top: 0.14rem;
 }
 
 /* ============================================================================
