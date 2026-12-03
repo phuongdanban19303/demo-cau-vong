@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { WelcomeStory } from '@/features/auth/components/WelcomeStory';
+import { getMotionPreference } from '@/features/auth/services/motionPreference';
 import type { DemoSession, RegisteredAccountRecord } from '../types/auth.types';
 import { LoginView } from './LoginView';
 import { OnboardingCarousel } from './OnboardingCarousel';
@@ -12,19 +14,24 @@ export interface AuthenticatedPayload {
 }
 
 export interface MobileWelcomeFlowProps {
-  initialStep?: 'carousel' | 'register' | 'login';
+  initialStep?: 'welcome' | 'carousel' | 'register' | 'login';
   onAuthenticated: (payload: AuthenticatedPayload) => void;
 }
 
 export function MobileWelcomeFlow({
-  initialStep = 'carousel',
+  initialStep = 'welcome',
   onAuthenticated,
 }: MobileWelcomeFlowProps) {
-  const [step, setStep] = useState<'carousel' | 'register' | 'login'>(initialStep);
+  const [step, setStep] = useState(() =>
+    initialStep === 'welcome' && getMotionPreference()?.matches ? 'carousel' : initialStep
+  );
+  const openSlides = useCallback(() => setStep('carousel'), []);
 
   return (
     <main className="mobile-welcome-viewport">
       <div className="mobile-welcome-shell">
+        {step === 'welcome' ? <WelcomeStory onContinue={openSlides} /> : null}
+
         {step === 'carousel' ? (
           <OnboardingCarousel
             onStartRegister={() => setStep('register')}
@@ -34,7 +41,7 @@ export function MobileWelcomeFlow({
 
         {step === 'register' ? (
           <RegisterFlow
-            onBackToWelcome={() => setStep('carousel')}
+            onBackToWelcome={openSlides}
             onSwitchToLogin={() => setStep('login')}
             onRegistered={({ session, account }) =>
               onAuthenticated({
@@ -49,7 +56,7 @@ export function MobileWelcomeFlow({
 
         {step === 'login' ? (
           <LoginView
-            onBackToWelcome={() => setStep('carousel')}
+            onBackToWelcome={openSlides}
             onSwitchToRegister={() => setStep('register')}
             onSignedIn={({ session, account, isDemo }) =>
               onAuthenticated({

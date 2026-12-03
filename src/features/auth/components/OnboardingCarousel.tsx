@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ONBOARDING_SLIDES } from '@/assets/illustrations';
+import { getMotionPreference } from '@/features/auth/services/motionPreference';
 
 export interface OnboardingCarouselProps {
   onStartRegister: () => void;
@@ -9,22 +10,18 @@ export interface OnboardingCarouselProps {
 const AUTO_ADVANCE_MS = 4000;
 const SWIPE_THRESHOLD_PX = 40;
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 export function OnboardingCarousel({ onStartRegister, onStartLogin }: OnboardingCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const carouselRef = useRef<HTMLElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
 
   const totalSlides = ONBOARDING_SLIDES.length;
 
+  useEffect(() => carouselRef.current?.focus({ preventScroll: true }), []);
+
   useEffect(() => {
-    if (isPaused || prefersReducedMotion()) {
+    if (isPaused || getMotionPreference()?.matches) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -65,7 +62,12 @@ export function OnboardingCarousel({ onStartRegister, onStartLogin }: Onboarding
   const currentSlide = ONBOARDING_SLIDES[activeIndex] ?? ONBOARDING_SLIDES[0]!;
 
   return (
-    <section className="mobile-onboarding-screen" aria-label="Giới thiệu ứng dụng Cầu Vồng">
+    <section
+      ref={carouselRef}
+      className="mobile-onboarding-screen"
+      aria-label="Các slide giới thiệu Cùng Con"
+      tabIndex={-1}
+    >
       <div
         className="mobile-onboarding-stage"
         onTouchStart={(e) => {
@@ -116,11 +118,11 @@ export function OnboardingCarousel({ onStartRegister, onStartLogin }: Onboarding
         </div>
 
         <button type="button" className="mobile-onboarding-primary-cta" onClick={onStartRegister}>
-          Bắt đầu ngay
+          Tạo tài khoản
         </button>
 
         <button type="button" className="mobile-onboarding-secondary-cta" onClick={onStartLogin}>
-          Đã có tài khoản
+          Đăng nhập
         </button>
       </footer>
     </section>

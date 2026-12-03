@@ -29,11 +29,99 @@ describe('MobileWelcomeFlow', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it('renders 4 onboarding slides, auto-rotates through all 4 slides, and supports dot navigation', () => {
+  it('keeps a held banner on screen and resumes the remaining time on release or cancel', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    vi.stubGlobal(
+      'PointerEvent',
+      class extends MouseEvent {
+        readonly pointerId = 1;
+      }
+    );
+    render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
+
+    const firstImage = screen.getByRole('img', { name: /xếp khối và dùng thẻ hình/i });
+    act(() => vi.advanceTimersByTime(1500));
+    fireEvent.pointerDown(firstImage, { button: 0 });
+    act(() => vi.advanceTimersByTime(15000));
+    expect(firstImage).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Phổ tự kỷ là gì?' })).toBeInTheDocument();
+
+    fireEvent.pointerUp(firstImage, { button: 0 });
+    act(() => vi.advanceTimersByTime(2499));
+    expect(screen.getByRole('heading', { name: 'Phổ tự kỷ là gì?' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole('heading', { name: 'Cho bố mẹ có con tự kỷ' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(4000));
+
+    const lastCaption = screen.getByRole('heading', { name: 'Bắt đầu thế nào?' });
+    fireEvent.pointerDown(lastCaption, { button: 0 });
+    act(() => vi.advanceTimersByTime(8000));
+    expect(lastCaption).toBeInTheDocument();
+    fireEvent.pointerCancel(lastCaption);
+    act(() => vi.advanceTimersByTime(4000));
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+  });
+
+  it('explains autism, the app audience, and how to start before opening the slides', () => {
     vi.useFakeTimers();
     render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
+
+    expect(screen.getByRole('heading', { name: 'Phổ tự kỷ là gì?' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Khác biệt phát triển, với nhu cầu hỗ trợ đa dạng.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /xếp khối và dùng thẻ hình/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bỏ qua' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Tạo tài khoản' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đăng nhập' })).not.toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getByRole('heading', { name: 'Cho bố mẹ có con tự kỷ' })).toBeInTheDocument();
+    expect(screen.getByText('Hiểu con và tìm bài tập phù hợp.')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getByRole('img', { name: /hồ sơ, bài tập và lịch/i })).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(3999);
+    });
+    expect(screen.getByRole('heading', { name: 'Bắt đầu thế nào?' })).toBeInTheDocument();
+    expect(screen.getByText('Tạo hồ sơ, chọn bài tập và theo dõi lịch.')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByRole('button', { name: 'Bỏ qua' })).not.toBeInTheDocument();
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tạo tài khoản' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeEnabled();
+  });
+
+  it('skips directly to the slides and returns there from either account form', () => {
+    vi.useFakeTimers();
+    render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+    expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(16000));
+    expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    expect(screen.getByLabelText(/Số điện thoại/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+  });
+
+  it('offers the four information slides separately with auto-advance and dot navigation', () => {
+    vi.useFakeTimers();
+    render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
 
     expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
     const dots = screen.getAllByRole('tab');
@@ -69,11 +157,11 @@ describe('MobileWelcomeFlow', () => {
     fireEvent.click(screen.getAllByRole('tab')[2]!);
     expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
 
-    expect(screen.getByRole('button', { name: /Bắt đầu ngay/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Đã có tài khoản/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tạo tài khoản' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeInTheDocument();
   });
 
-  it('disables auto-rotation when prefers-reduced-motion is enabled', () => {
+  it('opens the slides without autoplay when reduced motion is enabled', () => {
     vi.useFakeTimers();
     mockReducedMotion(true);
     render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
@@ -81,14 +169,19 @@ describe('MobileWelcomeFlow', () => {
     act(() => {
       vi.advanceTimersByTime(12000);
     });
-    expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('button', { name: 'Bỏ qua' })).not.toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(tabs[2]!);
+    expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
   });
 
   it('walks through 3-step registration (phone/pass -> parent info -> child info with age classification) and calls onAuthenticated', async () => {
     const onAuthenticated = vi.fn();
     render(<MobileWelcomeFlow onAuthenticated={onAuthenticated} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ngay/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
 
     // Step 1: Phone & Password
     expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
@@ -147,7 +240,8 @@ describe('MobileWelcomeFlow', () => {
     const onAuthenticated = vi.fn();
     render(<MobileWelcomeFlow onAuthenticated={onAuthenticated} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Đã có tài khoản/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
     // Displays 2 demo accounts' phone & password below the login inputs
     const demo1 = DEMO_ACCOUNTS[0]!;
