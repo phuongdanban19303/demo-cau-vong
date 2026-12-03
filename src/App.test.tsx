@@ -74,7 +74,8 @@ describe('App Demo Flow', () => {
     expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
-    expect(screen.getByText(/Hồ sơ của Bé Kem/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đồng hành cùng Bé Kem/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Từ 4 đến dưới 6 tuổi/i).length).toBeGreaterThanOrEqual(1);
 
     // Child profile is not complete yet -> Góc của con stays hidden
     expect(screen.queryByRole('button', { name: /Vào Góc của con/i })).not.toBeInTheDocument();
