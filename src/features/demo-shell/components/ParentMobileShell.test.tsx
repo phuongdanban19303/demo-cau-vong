@@ -1,108 +1,77 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '@/App';
-import {
-  DEMO_SESSION_STORAGE_KEY,
-  GUEST_WORKSPACE,
-  getFamilyWorkspaceKey,
-} from '@/services/familyWorkspace';
+import { DEMO_SESSION_STORAGE_KEY, getFamilyWorkspaceKey } from '@/services/familyWorkspace';
 import { createInitialFamilyState } from '../services/familyStateStorage';
 
-describe('ParentMobileShell — Discovery vs Active Navigation', () => {
+describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('shows 4-slide welcome carousel on cold start, and 4 discovery tabs after signing in with demo phone & password', async () => {
+  it('shows 4-slide welcome carousel on cold start, opens 5-question profile setup after sign-in, and locks Góc Học Tập until profile is saved', async () => {
     render(<App />);
 
     expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(4);
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 
-    // Sign in via "Đã có tài khoản" using displayed Demo 2 credentials
+    // Sign in via Demo 2 (incomplete profile)
     fireEvent.click(screen.getByRole('button', { name: /Đã có tài khoản/i }));
     fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0987654321' } });
     fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
 
+    // 4 fixed menu tabs: Trang chủ, Góc Học Tập, Lịch tập, Cài đặt + 5-question profile editor open
     const bottomNav = await screen.findByRole('navigation', { name: /Menu điều hướng chính/i });
     expect(bottomNav).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Hiểu con$/i })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-    expect(screen.getByRole('button', { name: /^Tài khoản$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })).toBeInTheDocument();
 
-    // No active-only tabs and no forced popup on start
-    expect(screen.queryByRole('button', { name: /^Hôm nay$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Lịch tập$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Tiến bộ$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.queryByText(/0 sao/i)).not.toBeInTheDocument();
+    // Tapping Góc Học Tập before saving profile shows lock gate with button to edit profile
+    fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/i }));
+    expect(screen.getByRole('region', { name: /Khóa Góc Học Tập/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ ngay/i })).toBeInTheDocument();
+
+    // Settings tab contains Chỉnh sửa hồ sơ button
+    fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
+    expect(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ/i })).toBeInTheDocument();
   });
 
-  it('keeps discovery 4 tabs when logged into a demo account without an activated plan', () => {
+  it('keeps 4 fixed tabs (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) for active families and exposes Hôm nay / Lịch tuần / Tiến bộ inside Lịch tập', () => {
     localStorage.setItem(
       DEMO_SESSION_STORAGE_KEY,
       JSON.stringify({ accountId: 'demo-parent-a', signedInAt: '2026-12-03T09:00:00Z' })
     );
-    const accAState = createInitialFamilyState();
-    accAState.onboardingState.completed = true;
-    accAState.parentJourney.stage = 'assessed';
+    const activeState = createInitialFamilyState();
+    activeState.activeMode = 'parent';
+    activeState.parentTab = 'home';
+    activeState.profileSavedAt = '2026-12-03T09:00:00Z';
+    activeState.parentJourney.activatedAt = '2026-12-03T09:00:00Z';
+    activeState.stars = 5;
     localStorage.setItem(
       getFamilyWorkspaceKey({ kind: 'demo-account', accountId: 'demo-parent-a' }),
-      JSON.stringify(accAState)
+      JSON.stringify(activeState)
     );
 
     render(<App />);
-    expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Hiểu con$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Tài khoản$/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Hôm nay$/i })).not.toBeInTheDocument();
-  });
 
-  it('switches to 4 active tabs (Hôm nay / Học liệu / Lịch tập / Tiến bộ) for activated or legacy-active families and blocks removed legacy controls', () => {
-    const activeState = createInitialFamilyState();
-    activeState.activeMode = 'parent';
-    activeState.parentTab = 'today';
-    activeState.parentJourney.activatedAt = '2026-12-03T09:00:00Z';
-    activeState.stars = 5;
-    localStorage.setItem(getFamilyWorkspaceKey(GUEST_WORKSPACE), JSON.stringify(activeState));
-
-    render(<App />);
-
-    const bottomNav = screen.getByRole('navigation', { name: /Menu điều hướng chính/i });
-    expect(bottomNav).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Hôm nay$/i })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toHaveAttribute(
       'aria-current',
       'page'
     );
-    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Tiến bộ$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
     expect(screen.getByText(/5 sao/i)).toBeInTheDocument();
 
-    // Header access to Home, Hiểu con, Account in active mode
-    expect(screen.getByRole('button', { name: /Trang chủ/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Hiểu con/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Tài khoản/i })).toBeInTheDocument();
-
-    // Still free of removed legacy specialist/teacher/ABC/grandparent/showcase UI
-    expect(
-      screen.queryByRole('button', {
-        name: /Cho ông bà xem|Nhật ký ABC|Dữ liệu minh họa/i,
-      })
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/BS\. Minh/i)).not.toBeInTheDocument();
-
-    // Clicking Trang chủ previews discovery Home while offering Về Hôm nay
-    fireEvent.click(screen.getByRole('button', { name: /Trang chủ/i }));
-    expect(screen.getByRole('heading', { name: /Đồng hành cùng con/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Về Hôm nay/i })).toBeInTheDocument();
+    // Lịch tập contains Hôm nay / Lịch tuần / Tiến bộ
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    expect(screen.getByRole('tab', { name: /^Hôm nay$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Lịch tuần$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Tiến bộ$/i })).toBeInTheDocument();
   });
 
   it('ignores legacy specialist/teacher auth session in localStorage and preserves active legacy plan access', () => {
@@ -128,10 +97,11 @@ describe('ParentMobileShell — Discovery vs Active Navigation', () => {
             id: 'legacy-1',
             problemId: 'communication',
             materialId: 'sol-comm-1',
+            activityId: 'comm-what-to-play',
             weekNumber: 1,
             dayIndex: 0,
             slot: 'morning',
-            title: 'Ú òa',
+            title: 'Chơi 3 lượt',
             goal: 'Giao tiếp',
             durationMinutes: 5,
             completed: false,
@@ -141,11 +111,8 @@ describe('ParentMobileShell — Discovery vs Active Navigation', () => {
     );
 
     render(<App />);
+    expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
+    expect(screen.getByText(/5 sao/i)).toBeInTheDocument();
     expect(screen.queryByText(/BS\. Minh/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Hôm nay$/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
-    expect(screen.getByRole('button', { name: 'Con cần…' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Vẽ tranh' })).toBeInTheDocument();
   });
 });

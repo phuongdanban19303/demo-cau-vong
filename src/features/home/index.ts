@@ -14,4 +14,20 @@ export {
   type HomeJourneyTarget,
   type HomeRoadmapStep,
 } from './data/homeRoadmap.data';
+export {
+  AUTISM_ORIENTATION_CARDS,
+  HOME_TOPIC_DETAILS,
+  WHY_CHOOSE_RAINBOW,
+  type HomeTopicDetail,
+  type HomeTopicResearchLink,
+} from './data/homeTopics.data';
+export {
+  ALL_HOME_TOPIC_IDS,
+  HOME_COMPANION_POPUP_MAX,
+  HOME_TOPICS_POPUP_MAX,
+  getMissingHomeTopicIds,
+  markHomeTopicViewed,
+  shouldShowCompanionScrollPopup,
+  shouldShowMissingTopicsPopup,
+} from './services/homePromptPolicy';
 export { WelcomeCard } from './components/WelcomeCard';

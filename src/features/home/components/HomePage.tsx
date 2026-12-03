@@ -1,449 +1,417 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Compass,
-  Ear,
-  FileText,
-  Film,
-  History,
-  MessageCircle,
-  Moon,
-  Play,
-  Repeat,
-  ShieldAlert,
-  Smile,
+  ExternalLink,
+  HeartPulse,
+  MessageCircleHeart,
+  ShieldCheck,
   Sparkles,
-  Utensils,
-  Volume2,
 } from 'lucide-react';
-import { APP_ILLUSTRATIONS, CARD_ILLUSTRATIONS } from '@/assets/illustrations';
-import { PROBLEM_DOMAINS } from '@/features/assessment';
-import {
-  PROFILE_SECTIONS_META,
-  PROFILE_SECTION_ORDER,
-  getJourneyReadiness,
-  getProfileSectionStatus,
-} from '@/features/parent-onboarding';
-import {
-  LEARNING_MATERIALS,
-  LearningMaterialDetail,
-  getMaterialCardCopy,
-} from '@/features/solutions';
 import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
 import type { ProblemId } from '@/types/care';
-import type { JourneyReadinessInput, MaterialFeedbackValue } from '@/types/parentJourney';
+import type { HomeGuidanceTrackingState, HomeTopicId } from '@/types/parentJourney';
 import {
-  DISCOVERY_KNOWLEDGE_ARTICLES,
-  type DiscoveryKnowledgeArticle,
-} from '../data/discoveryContent.data';
-import { HOME_FEATURED_VIDEOS, type HomeJourneyTarget } from '../data/homeRoadmap.data';
-import { KnowledgeArticleDetail } from './KnowledgeArticleDetail';
-import { HomeGuidanceBanners } from '@/features/home/components/HomeGuidanceBanners';
+  AUTISM_ORIENTATION_CARDS,
+  HOME_TOPIC_DETAILS,
+  WHY_CHOOSE_RAINBOW,
+  type HomeTopicDetail,
+} from '../data/homeTopics.data';
+import {
+  getMissingHomeTopicIds,
+  shouldShowCompanionScrollPopup,
+  shouldShowMissingTopicsPopup,
+} from '../services/homePromptPolicy';
+import { HomeGuidanceBanners } from './HomeGuidanceBanners';
 
-const TOPIC_ICON_MAP: Record<ProblemId, typeof MessageCircle> = {
-  communication: MessageCircle,
-  repetitive: Repeat,
-  sensory: Ear,
-  'feeding-gi': Utensils,
-  'emotion-sleep': Moon,
-  'loud-force': Volume2,
-  'self-injury': ShieldAlert,
+const TOPIC_ICON_MAP: Record<HomeTopicId, typeof Compass> = {
+  behavior: Compass,
+  communication: MessageCircleHeart,
+  health: HeartPulse,
 };
 
 export interface HomePageProps {
   childName?: string;
-  hasStartedRoadmap: boolean;
-  showTopbar?: boolean;
-  journeyInput?: JourneyReadinessInput;
-  viewedMaterialIds?: string[];
-  completedVideoIds?: string[];
-  passedMaterialQuizIds?: string[];
-  savedMaterialIds?: string[];
-  materialFeedback?: Record<string, MaterialFeedbackValue>;
-  materialLastOpenedAt?: Record<string, string>;
-  onStartRoadmap?: () => void;
-  onExploreMaterials?: () => void;
+  hasCompletedProfile?: boolean;
+  homeGuidance?: HomeGuidanceTrackingState;
+  onMarkTopicViewed?: (topicId: HomeTopicId) => void;
+  onCompanionPopupShown?: () => void;
+  onTopicsPopupShown?: () => void;
+  onDismissTopicsPopup?: () => void;
+  onExploreMaterials: () => void;
+  onOpenProfileEditor: () => void;
   onSelectTopic?: (problemId: ProblemId) => void;
-  onOpenUnderstand?: () => void;
-  onPreviewPlan?: () => void;
-  onOpenMaterial?: (materialId: string) => void;
-  onMarkVideoCompleted?: (materialId: string) => void;
-  onToggleSaved?: (materialId: string) => void;
-  onMaterialFeedback?: (materialId: string, feedback: MaterialFeedbackValue) => void;
-  onMaterialClose?: (info: { materialId: string; completed: boolean }) => void;
-  onEnterChildMode?: () => void;
-  onNavigateJourneyStep?: (target: HomeJourneyTarget) => void;
 }
+
+const DEFAULT_HOME_GUIDANCE: HomeGuidanceTrackingState = {
+  viewedTopicIds: [],
+  companionPopupShownCount: 0,
+  topicsPopupShownCount: 0,
+  topicsPopupDismissed: false,
+};
 
 export function HomePage({
   childName,
-  hasStartedRoadmap,
-  showTopbar = true,
-  journeyInput,
-  viewedMaterialIds = [],
-  completedVideoIds = [],
-  passedMaterialQuizIds = [],
-  savedMaterialIds = [],
-  materialFeedback = {},
-  materialLastOpenedAt = {},
-  onStartRoadmap,
+  hasCompletedProfile = false,
+  homeGuidance = DEFAULT_HOME_GUIDANCE,
+  onMarkTopicViewed,
+  onCompanionPopupShown,
+  onTopicsPopupShown,
+  onDismissTopicsPopup,
   onExploreMaterials,
-  onSelectTopic,
-  onOpenUnderstand,
-  onPreviewPlan,
-  onOpenMaterial,
-  onMarkVideoCompleted,
-  onToggleSaved,
-  onMaterialFeedback,
-  onMaterialClose,
-  onEnterChildMode,
+  onOpenProfileEditor,
 }: HomePageProps) {
-  const [activeMaterialId, setActiveMaterialId] = useState<string | null>(null);
-  const [activeArticle, setActiveArticle] = useState<DiscoveryKnowledgeArticle | null>(null);
-  const [readArticleIds, setReadArticleIds] = useState<string[]>([]);
+  const [activeTopic, setActiveTopic] = useState<HomeTopicDetail | null>(null);
+  const [companionPopupOpen, setCompanionPopupOpen] = useState(false);
+  const [topicsPopupOpen, setTopicsPopupOpen] = useState(false);
+  const shownCompanionThisVisitRef = useRef(false);
+  const shownTopicsThisVisitRef = useRef(false);
+  const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
 
-  const activeMaterial = activeMaterialId
-    ? (LEARNING_MATERIALS.find((item) => item.id === activeMaterialId) ?? null)
-    : null;
+  const hasAnyModalOpen = Boolean(activeTopic) || companionPopupOpen || topicsPopupOpen;
 
-  const trimmedName = childName?.trim();
-  const handleUnderstandAction = onOpenUnderstand ?? onStartRoadmap ?? (() => {});
-  const handleMaterialsAction = onExploreMaterials ?? onStartRoadmap ?? (() => {});
+  const openTopicModal = useCallback(
+    (topicId: HomeTopicId) => {
+      const detail = HOME_TOPIC_DETAILS.find((item) => item.id === topicId) ?? null;
+      if (!detail) {
+        return;
+      }
+      setCompanionPopupOpen(false);
+      setTopicsPopupOpen(false);
+      setActiveTopic(detail);
+      onMarkTopicViewed?.(topicId);
+    },
+    [onMarkTopicViewed]
+  );
 
-  const openMaterial = (materialId: string) => {
-    setActiveArticle(null);
-    setActiveMaterialId(materialId);
-    onOpenMaterial?.(materialId);
-  };
-
-  const closeMaterial = () => {
-    if (activeMaterialId) {
-      onMaterialClose?.({
-        materialId: activeMaterialId,
-        completed: completedVideoIds.includes(activeMaterialId),
-      });
+  const maybeTriggerBottomPrompts = useCallback(() => {
+    if (hasAnyModalOpen) {
+      return;
     }
-    setActiveMaterialId(null);
+    if (
+      shouldShowCompanionScrollPopup(homeGuidance, {
+        hasOpenModal: false,
+        shownThisVisit: shownCompanionThisVisitRef.current,
+      })
+    ) {
+      shownCompanionThisVisitRef.current = true;
+      setCompanionPopupOpen(true);
+      onCompanionPopupShown?.();
+      return;
+    }
+
+    if (
+      !shownTopicsThisVisitRef.current &&
+      shouldShowMissingTopicsPopup(homeGuidance, { hasOpenModal: false })
+    ) {
+      shownTopicsThisVisitRef.current = true;
+      setTopicsPopupOpen(true);
+      onTopicsPopupShown?.();
+    }
+  }, [hasAnyModalOpen, homeGuidance, onCompanionPopupShown, onTopicsPopupShown]);
+
+  useEffect(() => {
+    const target = bottomSentinelRef.current;
+    if (!target) {
+      return;
+    }
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof window !== 'undefined' && typeof window.IntersectionObserver === 'function') {
+      observer = new window.IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            maybeTriggerBottomPrompts();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(target);
+    }
+
+    const handleScroll = () => {
+      const doc = document.documentElement;
+      const scrollBottom = (window.scrollY || doc.scrollTop) + window.innerHeight;
+      const docHeight = doc.scrollHeight;
+      if (docHeight > 0 && scrollBottom >= docHeight - 48) {
+        maybeTriggerBottomPrompts();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [maybeTriggerBottomPrompts]);
+
+  const handleCloseCompanionPopup = () => {
+    setCompanionPopupOpen(false);
+    if (
+      !shownTopicsThisVisitRef.current &&
+      shouldShowMissingTopicsPopup(homeGuidance, { hasOpenModal: false })
+    ) {
+      shownTopicsThisVisitRef.current = true;
+      setTopicsPopupOpen(true);
+      onTopicsPopupShown?.();
+    }
   };
 
-  // Dynamic progress / readiness copy (zero fake percentage)
-  const readiness = journeyInput ? getJourneyReadiness(journeyInput) : null;
-  const confirmedCount = journeyInput
-    ? PROFILE_SECTION_ORDER.filter(
-        (sec) => getProfileSectionStatus(sec, journeyInput) === 'completed'
-      ).length
-    : 0;
-  const startedCount = journeyInput
-    ? PROFILE_SECTION_ORDER.filter(
-        (sec) => getProfileSectionStatus(sec, journeyInput) !== 'not-started'
-      ).length
-    : 0;
-  const nextMissingId = readiness?.missingSections[0];
-  const nextMissingTitle = nextMissingId
-    ? (PROFILE_SECTIONS_META.find((m) => m.id === nextMissingId)?.title ?? nextMissingId)
-    : null;
-
-  let progressTitle = 'Chưa có thông tin cá nhân hóa';
-  let progressCtaLabel = 'Bắt đầu Hiểu con';
-  let progressCtaAction = handleUnderstandAction;
-
-  if (hasStartedRoadmap) {
-    progressTitle = 'Lộ trình 4 tuần đang đồng hành';
-    progressCtaLabel = 'Xem hoặc điều chỉnh Hiểu con';
-  } else if (readiness?.canPreviewPlan) {
-    progressTitle = 'Đã đủ 4 phần — sẵn sàng xem lịch 4 tuần';
-    progressCtaLabel = 'Xem bản nháp lộ trình 4 tuần';
-    progressCtaAction = onPreviewPlan ?? handleUnderstandAction;
-  } else if (journeyInput && (confirmedCount > 0 || startedCount > 0)) {
-    progressTitle = `Đã xác nhận ${confirmedCount}/4 phần${
-      nextMissingTitle ? ` · Tiếp theo: ${nextMissingTitle}` : ''
-    }`;
-    progressCtaLabel = 'Tiếp tục Hiểu con';
-  }
-
-  // Recent learning materials sorted descending by lastOpenedAt
-  const resumeMaterials = Array.from(new Set(viewedMaterialIds))
-    .map((id) => LEARNING_MATERIALS.find((m) => m.id === id))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item))
-    .sort((a, b) => {
-      const aTime = Date.parse(materialLastOpenedAt[a.id] ?? '');
-      const bTime = Date.parse(materialLastOpenedAt[b.id] ?? '');
-      const aScore = Number.isFinite(aTime) ? aTime : 0;
-      const bScore = Number.isFinite(bTime) ? bTime : 0;
-      return bScore - aScore;
-    })
-    .slice(0, 4);
+  const missingTopicIds = getMissingHomeTopicIds(homeGuidance.viewedTopicIds);
+  const missingTopics = HOME_TOPIC_DETAILS.filter((t) => missingTopicIds.includes(t.id));
+  const trimmedName = childName?.trim();
 
   return (
-    <section aria-label="Trang chủ App Cầu Vồng" className="home-2d">
-      {showTopbar ? (
-        <header className="home-2d__topbar">
-          <div className="topbar__brand">
-            <img
-              src={APP_ILLUSTRATIONS.mascot}
-              alt="Linh vật App Cầu Vồng"
-              className="brand-mascot cartoon-bob"
-            />
-            <div className="topbar__title">
-              <span className="home-2d__brand-name">App Cầu Vồng</span>
-              <p>{trimmedName ? `Đồng hành cùng ${trimmedName}` : 'Dịu nhẹ mỗi ngày'}</p>
-            </div>
-          </div>
-          {onEnterChildMode ? (
-            <Button variant="secondary" className="home-2d__child-pill" onClick={onEnterChildMode}>
-              <Smile size={16} aria-hidden="true" />
-              Vào Góc của con
-            </Button>
-          ) : null}
-        </header>
-      ) : null}
-
+    <section aria-label="Trang chủ App Cầu Vồng" className="home-2d home-v3">
+      {/* 1. Banner trượt ngang luân phiên chiếm tối đa ~1/3 màn hình */}
       <HomeGuidanceBanners
-        onUnderstand={handleUnderstandAction}
-        onCommunication={() =>
-          onSelectTopic ? onSelectTopic('communication') : handleMaterialsAction()
-        }
-        onHealth={handleMaterialsAction}
+        onUnderstand={() => openTopicModal('behavior')}
+        onCommunication={() => openTopicModal('communication')}
+        onHealth={() => openTopicModal('health')}
       />
 
-      {/* Block 1: Hero 2D */}
-      <Card className="home-hero-2d">
-        <div className="home-hero-2d__copy">
-          <Badge tone="info" className="home-hero-2d__badge">
-            <PlayfulSticker name="rainbow" size={14} />
-            Nhẹ nhàng 5–8 phút/ngày
-          </Badge>
-          <h1 className="home-hero-2d__title">Đồng hành cùng con</h1>
-          <p className="home-hero-2d__subtitle">Tìm hiểu, học thử, chia sẻ dần</p>
-        </div>
-
-        <div className="home-hero-2d__actions">
-          <Button onClick={handleMaterialsAction} className="home-hero-2d__cta">
-            <BookOpen size={15} aria-hidden="true" />
-            Khám phá học liệu
-            <ArrowRight size={15} aria-hidden="true" />
-          </Button>
-          <Button
-            variant="secondary"
-            className="home-hero-2d__cta-secondary"
-            onClick={handleUnderstandAction}
-          >
-            <Sparkles size={15} aria-hidden="true" />
-            Chia sẻ về con
-          </Button>
-        </div>
-      </Card>
-
-      {/* Block 2: Thẻ tiến độ động */}
-      <Card className="home-progress-card">
-        <div className="home-progress-card__copy">
-          <Badge tone={hasStartedRoadmap || readiness?.canPreviewPlan ? 'success' : 'neutral'}>
-            <Compass size={13} aria-hidden="true" />
-            Tiến độ
-          </Badge>
-          <strong className="home-progress-card__title">{progressTitle}</strong>
-        </div>
-        <Button variant="secondary" onClick={progressCtaAction}>
-          {progressCtaLabel}
-        </Button>
-      </Card>
-
-      {/* Block 3: Học liệu khởi đầu (4 bài cơ bản + Xem tất cả) */}
-      <section aria-label="Học liệu khởi đầu" className="home-section">
+      {/* 2. 3 Nút chủ đề cốt lõi bên dưới banner */}
+      <section aria-label="3 chủ đề cốt lõi cho bố mẹ" className="home-section">
         <div className="home-section__head">
-          <h2>Học liệu khởi đầu</h2>
-          <Button variant="secondary" onClick={handleMaterialsAction}>
-            Xem tất cả
-          </Button>
+          <h2>Kiến thức cốt lõi</h2>
+          <Badge tone="info">{homeGuidance.viewedTopicIds.length}/3 chủ đề đã xem</Badge>
         </div>
 
-        <div className="home-video-grid">
-          {HOME_FEATURED_VIDEOS.map((item) => {
-            const material = LEARNING_MATERIALS.find((m) => m.id === item.materialId);
-            if (!material) {
-              return null;
-            }
-            const cardCopy = getMaterialCardCopy(material);
-            return (
-              <Card
-                key={item.materialId}
-                className={`home-video-card cartoon-card ${item.toneClass}`}
-              >
-                <div className="home-video-card__top">
-                  <div className="home-video-card__thumb-wrap">
-                    <img
-                      src={CARD_ILLUSTRATIONS[item.cardKey]}
-                      alt={cardCopy.displayTitle}
-                      className="home-video-card__thumb"
-                    />
-                  </div>
-                  <div className="home-video-card__badges">
-                    <span className="home-video-card__duration">
-                      <Film size={12} aria-hidden="true" />
-                      {material.video.duration}
-                    </span>
-                  </div>
-                </div>
-
-                <h3 className="home-video-card__title">{cardCopy.displayTitle}</h3>
-                <p className="home-video-card__cue">{cardCopy.shortDescription}</p>
-
-                <Button
-                  variant="secondary"
-                  className="home-video-card__btn"
-                  onClick={() => openMaterial(material.id)}
-                >
-                  <Play size={14} aria-hidden="true" />
-                  Xem bài
-                </Button>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Block 4: Chủ đề bố mẹ hay gặp (7 chip cuộn ngang gọn trên mobile, bọc lưới trên tablet/desktop) */}
-      <section aria-label="Chủ đề bố mẹ hay gặp" className="home-section">
-        <div className="home-section__head">
-          <h2>Chủ đề bố mẹ hay gặp</h2>
-          <Badge tone="info">7 nhóm chính</Badge>
-        </div>
-
-        <div className="home-topic-chips">
-          {PROBLEM_DOMAINS.map((domain) => {
-            const TopicIcon = TOPIC_ICON_MAP[domain.id];
+        <div className="home-core-topics-grid">
+          {HOME_TOPIC_DETAILS.map((topic) => {
+            const Icon = TOPIC_ICON_MAP[topic.id];
+            const viewed = homeGuidance.viewedTopicIds.includes(topic.id);
             return (
               <button
-                key={domain.id}
+                key={topic.id}
                 type="button"
-                className={`pill-btn home-topic-chip home-topic-chip--${domain.id}`}
-                onClick={() => (onSelectTopic ? onSelectTopic(domain.id) : handleMaterialsAction())}
+                className={`home-core-topic-btn home-core-topic-btn--${topic.id}`}
+                onClick={() => openTopicModal(topic.id)}
               >
-                <TopicIcon size={14} aria-hidden="true" />
-                <span>{domain.shortTitle}</span>
+                <div className="home-core-topic-btn__top">
+                  <span className="home-core-topic-btn__icon">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  {viewed ? (
+                    <Badge tone="success">
+                      <CheckCircle2 size={12} aria-hidden="true" />
+                      Đã xem
+                    </Badge>
+                  ) : (
+                    <Badge tone={topic.tone}>{topic.badgeText}</Badge>
+                  )}
+                </div>
+                <strong className="home-core-topic-btn__title">{topic.shortTitle}</strong>
+                <span className="home-core-topic-btn__sub">{topic.shortSubtitle}</span>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* Block 5: Hiểu về đồng hành (lưới thẻ 2 cột trên mobile, 4 cột trên desktop) */}
-      <section aria-label="Hiểu về đồng hành" className="home-section">
+      {/* 3. Orientation & Định hình lại kiến thức về phổ tự kỷ */}
+      <section aria-label="Định hình kiến thức phổ tự kỷ" className="home-section">
         <div className="home-section__head">
-          <h2>Hiểu về đồng hành</h2>
-          <Badge tone="neutral">Tài liệu tham khảo</Badge>
+          <h2>Hiểu đúng về phổ tự kỷ</h2>
+          <Badge tone="neutral">Orientation</Badge>
         </div>
 
-        <div className="home-articles-grid">
-          {DISCOVERY_KNOWLEDGE_ARTICLES.map((article) => {
-            const isRead = readArticleIds.includes(article.id);
-            const isWho = article.id.startsWith('who-');
-            return (
-              <Card
-                key={article.id}
-                className={`home-article-card cartoon-card ${
-                  isWho ? 'home-article-card--who' : 'home-article-card--guide'
-                }`}
-              >
-                <div className="home-article-card__head">
-                  <Badge tone={isWho ? 'neutral' : 'info'}>{article.shortTag}</Badge>
-                  {isRead ? (
-                    <Badge tone="success">Đã đọc</Badge>
-                  ) : (
-                    <span className="home-article-card__time">{article.readTime}</span>
-                  )}
-                </div>
-                <h3 className="home-article-card__title">{article.title}</h3>
-                <p className="home-article-card__summary">{article.shortSummary}</p>
-                <Button
-                  variant="secondary"
-                  className="home-article-card__btn"
-                  onClick={() => {
-                    setActiveMaterialId(null);
-                    setActiveArticle(article);
-                  }}
-                >
-                  <FileText size={14} aria-hidden="true" />
-                  Đọc bài
-                </Button>
-              </Card>
-            );
-          })}
+        <div className="home-orientation-grid">
+          {AUTISM_ORIENTATION_CARDS.map((item) => (
+            <Card
+              key={item.id}
+              className={`home-orientation-card home-orientation-card--${item.tone}`}
+            >
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+            </Card>
+          ))}
         </div>
       </section>
 
-      {/* Block 6: Tiếp tục học (ẩn hoàn toàn khi rỗng) */}
-      {resumeMaterials.length > 0 ? (
-        <section aria-label="Tiếp tục học" className="home-section">
-          <div className="home-section__head">
-            <h2>Tiếp tục học</h2>
+      {/* 4. Lý do chọn App Cầu Vồng */}
+      <section aria-label="Tại sao chọn App Cầu Vồng" className="home-section">
+        <Card className="home-why-card">
+          <div className="home-why-card__head">
             <Badge tone="info">
-              <History size={12} aria-hidden="true" />
-              Gần đây
+              <PlayfulSticker name="rainbow" size={14} />
+              Vì sao chọn App Cầu Vồng?
             </Badge>
+            <h2>
+              {trimmedName
+                ? `Đồng hành nhẹ nhàng cùng ${trimmedName}`
+                : 'Đồng hành cùng con mỗi ngày'}
+            </h2>
           </div>
 
-          <div className="home-resume-grid">
-            {resumeMaterials.map((material) => {
-              const cardCopy = getMaterialCardCopy(material);
-              const passed = passedMaterialQuizIds.includes(material.id);
-              const completed = completedVideoIds.includes(material.id);
-              const statusText = passed ? 'Đã qua câu hỏi' : completed ? 'Đã học' : 'Đang học';
-              return (
-                <Card key={material.id} className="home-resume-card">
-                  <div className="home-resume-card__info">
-                    <Badge tone={passed ? 'success' : 'warning'}>{statusText}</Badge>
-                    <strong>{cardCopy.displayTitle}</strong>
-                  </div>
-                  <Button variant="secondary" onClick={() => openMaterial(material.id)}>
-                    Mở lại
-                  </Button>
-                </Card>
-              );
-            })}
+          <div className="home-why-grid">
+            {WHY_CHOOSE_RAINBOW.map((pillar) => (
+              <div key={pillar.id} className="home-why-item">
+                <ShieldCheck size={17} color="#0284c7" aria-hidden="true" />
+                <div>
+                  <strong>{pillar.title}</strong>
+                  <p>{pillar.summary}</p>
+                </div>
+              </div>
+            ))}
           </div>
-        </section>
-      ) : null}
 
+          <div className="home-why-card__actions">
+            {hasCompletedProfile ? (
+              <Button onClick={onExploreMaterials}>
+                <BookOpen size={15} aria-hidden="true" />
+                Mở Góc Học Tập
+                <ArrowRight size={15} aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button onClick={onOpenProfileEditor}>
+                <Sparkles size={15} aria-hidden="true" />
+                Hoàn tất hồ sơ 5 câu hỏi
+                <ArrowRight size={15} aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+        </Card>
+      </section>
+
+      <div
+        ref={bottomSentinelRef}
+        data-testid="home-bottom-sentinel"
+        className="home-bottom-sentinel"
+        aria-hidden="true"
+      />
+
+      {/* Modal chi tiết cho 3 chủ đề */}
       <Modal
-        isOpen={Boolean(activeMaterial)}
+        isOpen={Boolean(activeTopic)}
         variant="sheet"
-        title={activeMaterial ? getMaterialCardCopy(activeMaterial).displayTitle : 'Học liệu'}
-        onClose={closeMaterial}
+        title={activeTopic?.modalTitle ?? 'Chi tiết chủ đề'}
+        onClose={() => setActiveTopic(null)}
       >
-        {activeMaterial ? (
-          <LearningMaterialDetail
-            key={activeMaterial.id}
-            material={activeMaterial}
-            isSaved={savedMaterialIds.includes(activeMaterial.id)}
-            feedback={materialFeedback[activeMaterial.id]}
-            onVideoComplete={() => onMarkVideoCompleted?.(activeMaterial.id)}
-            onToggleSaved={() => onToggleSaved?.(activeMaterial.id)}
-            onMaterialFeedback={(value) => onMaterialFeedback?.(activeMaterial.id, value)}
-            onRequestPersonalization={() => {
-              closeMaterial();
-              handleUnderstandAction();
-            }}
-          />
+        {activeTopic ? (
+          <div className="mobile-stack home-topic-modal-body">
+            <p className="home-topic-modal-lead">{activeTopic.leadSummary}</p>
+
+            <div className="home-topic-steps">
+              {activeTopic.steps.map((step) => (
+                <Card key={step.title} className="home-topic-step-card">
+                  <h4>{step.title}</h4>
+                  <p>{step.description}</p>
+                </Card>
+              ))}
+            </div>
+
+            {activeTopic.researchLinks.length > 0 ? (
+              <div
+                className="home-topic-links"
+                role="region"
+                aria-label="Nguồn tham khảo & nghiên cứu"
+              >
+                <strong>Tài liệu & nghiên cứu tham khảo</strong>
+                <div className="home-topic-links__list">
+                  {activeTopic.researchLinks.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="home-research-link"
+                    >
+                      <span>{link.label}</span>
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <p className="home-topic-disclaimer">{activeTopic.disclaimer}</p>
+
+            <div className="home-topic-modal-actions">
+              <Button
+                onClick={() => {
+                  setActiveTopic(null);
+                  onExploreMaterials();
+                }}
+              >
+                <BookOpen size={15} aria-hidden="true" />
+                Sang Góc Học Tập
+              </Button>
+            </div>
+          </div>
         ) : null}
       </Modal>
 
+      {/* Popup 1: Đồng Hành Cùng Con khi cuộn hết Trang chủ (tối đa 3 lần) */}
       <Modal
-        isOpen={Boolean(activeArticle)}
+        isOpen={companionPopupOpen}
         variant="sheet"
-        title={activeArticle?.title ?? 'Bài đọc tham khảo'}
-        onClose={() => setActiveArticle(null)}
+        title="Đồng Hành Cùng Con"
+        onClose={handleCloseCompanionPopup}
       >
-        {activeArticle ? (
-          <KnowledgeArticleDetail
-            article={activeArticle}
-            isRead={readArticleIds.includes(activeArticle.id)}
-            onMarkRead={(articleId) =>
-              setReadArticleIds((prev) => (prev.includes(articleId) ? prev : [...prev, articleId]))
-            }
-          />
-        ) : null}
+        <div className="mobile-stack home-animated-popup">
+          <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)' }}>
+            Bố mẹ đã xem hết phần định hướng trang chủ! Sẵn sàng mở <strong>Góc Học Tập</strong> để
+            chọn bài tập ngắn 5–8 phút cho bé hôm nay nhé.
+          </p>
+          <div className="home-popup-actions">
+            <Button
+              onClick={() => {
+                setCompanionPopupOpen(false);
+                onExploreMaterials();
+              }}
+            >
+              <Sparkles size={15} aria-hidden="true" />
+              Đến Góc Học Tập
+            </Button>
+            <Button variant="secondary" onClick={handleCloseCompanionPopup}>
+              Để sau
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Popup 2: Gợi ý xem nốt 3 chủ đề nếu chưa xem hết (tối đa 2 lần, từ chối là dừng) */}
+      <Modal
+        isOpen={topicsPopupOpen}
+        variant="sheet"
+        title="Còn chủ đề hữu ích bố mẹ chưa xem"
+        onClose={() => {
+          setTopicsPopupOpen(false);
+          onDismissTopicsPopup?.();
+        }}
+      >
+        <div className="mobile-stack home-animated-popup">
+          <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
+            Bố mẹ có thể chạm xem nhanh để hiểu rõ hành vi, giao tiếp y khoa và sức khỏe của con:
+          </p>
+          <div className="home-popup-topic-list">
+            {missingTopics.map((topic) => (
+              <Button
+                key={topic.id}
+                variant="secondary"
+                className="home-popup-topic-btn"
+                onClick={() => openTopicModal(topic.id)}
+              >
+                <span>{topic.shortTitle}</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Button>
+            ))}
+          </div>
+          <div className="home-popup-actions">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setTopicsPopupOpen(false);
+                onDismissTopicsPopup?.();
+              }}
+            >
+              Không, để lúc khác
+            </Button>
+          </div>
+        </div>
       </Modal>
     </section>
   );

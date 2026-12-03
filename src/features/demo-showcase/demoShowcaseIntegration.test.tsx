@@ -93,7 +93,8 @@ describe('Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next)'
       within(screen.getByRole('region', { name: /Con vừa cần hỗ trợ/i })).getByText(/Ồn quá/i)
     ).toBeInTheDocument();
 
-    // Opening and closing SOS does NOT mutate stars or logs
+    // Opening and closing SOS from Cài đặt does NOT mutate stars or logs
+    fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
     fireEvent.click(screen.getByRole('button', { name: /SOS khẩn cấp/i }));
     const sosDialog = screen.getByRole('dialog', { name: /Hỗ trợ an toàn SOS/i });
     expect(within(sosDialog).getByText(/115/i)).toBeInTheDocument();

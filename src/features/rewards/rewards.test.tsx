@@ -504,7 +504,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     expect(screen.getByRole('heading', { name: 'Con muốn chơi nhóm nào?' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Dành cho bố mẹ' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mở' }));
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
     fireEvent.click(screen.getByRole('button', { name: /Cấu hình giờ giải trí/i }));
     fireEvent.click(screen.getByRole('button', { name: /Xem lịch sử đổi giờ & ví sao/i }));
     expect(screen.getByText('Đã kết thúc sớm')).toBeInTheDocument();
@@ -512,8 +512,7 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
     fireEvent.click(screen.getByLabelText('Khóa bằng sao Vẽ tranh'));
     fireEvent.click(screen.getByLabelText('Lưu cấu hình Vẽ tranh'));
     fireEvent.click(screen.getByRole('button', { name: /Quay lại cài đặt/i }));
-    expect(screen.getByText('Thông tin ban đầu của bé')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^Đóng$/i }));
+    expect(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
     expect(screen.getByLabelText('Bảng vẽ của con')).toBeInTheDocument();

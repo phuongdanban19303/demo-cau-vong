@@ -17,6 +17,15 @@ export type FamilyWorkspace =
 
 export type MaterialFeedbackValue = 'relevant' | 'not-relevant' | 'unsure';
 
+export type HomeTopicId = 'behavior' | 'communication' | 'health';
+
+export interface HomeGuidanceTrackingState {
+  viewedTopicIds: HomeTopicId[];
+  companionPopupShownCount: number;
+  topicsPopupShownCount: number;
+  topicsPopupDismissed: boolean;
+}
+
 export interface ExternalAssessmentInfo {
   date?: string;
   provider?: string;

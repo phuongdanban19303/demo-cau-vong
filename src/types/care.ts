@@ -18,6 +18,8 @@ export type AgeBand = 'toddler' | 'preschool' | 'school-age';
 
 export type ChildAgeGroup = '2-4' | '4-6' | '6-8';
 
+export type AutismSupportLevel = 'level-1' | 'level-2' | 'level-3';
+
 export type CommunicationLevel =
   'pre-verbal' | 'gestures-cards' | 'short-phrases' | 'sentences' | 'unknown';
 
@@ -40,6 +42,7 @@ export interface ChildProfile {
   birthMonth?: number;
   birthYear?: number;
   ageGroup?: ChildAgeGroup;
+  autismSupportLevel?: AutismSupportLevel;
   companionName: string;
   preferredSlots: TimeSlot[];
   slotTimeWindows?: Partial<Record<TimeSlot, SlotTimeWindow>>;

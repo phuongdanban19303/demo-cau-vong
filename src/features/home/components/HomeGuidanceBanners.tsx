@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import behaviorImage from '@/assets/illustrations/home-guidance-v2/01-hieu-hanh-vi.png';
 import communicationImage from '@/assets/illustrations/home-guidance-v2/02-ho-tro-giao-tiep.png';
 import healthImage from '@/assets/illustrations/home-guidance-v2/03-cham-soc-suc-khoe.png';
@@ -8,6 +8,16 @@ interface HomeGuidanceBannersProps {
   onUnderstand: () => void;
   onCommunication: () => void;
   onHealth: () => void;
+  autoRotate?: boolean;
+}
+
+const AUTO_ROTATE_MS = 4500;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 const BANNERS = [
@@ -32,16 +42,35 @@ export function HomeGuidanceBanners({
   onUnderstand,
   onCommunication,
   onHealth,
+  autoRotate = true,
 }: HomeGuidanceBannersProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const descriptionId = useId();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const suppressPointerClickUntil = useRef(0);
   const banner = BANNERS[activeIndex]!;
   const actions = [onUnderstand, onCommunication, onHealth];
 
+  useEffect(() => {
+    if (!autoRotate || isPaused || prefersReducedMotion()) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % BANNERS.length);
+    }, AUTO_ROTATE_MS);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [autoRotate, isPaused, activeIndex]);
+
   return (
-    <section className={styles.root} aria-label="Chủ đề đồng hành">
+    <section
+      className={styles.root}
+      aria-label="Chủ đề đồng hành"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       <button
         type="button"
         className={styles.banner}
@@ -54,6 +83,7 @@ export function HomeGuidanceBanners({
           actions[activeIndex]!();
         }}
         onTouchStart={(event) => {
+          setIsPaused(true);
           const touch = event.touches[0];
           if (event.touches.length === 1) {
             suppressPointerClickUntil.current = 0;
@@ -62,6 +92,7 @@ export function HomeGuidanceBanners({
             event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
         }}
         onTouchEnd={(event) => {
+          setIsPaused(false);
           const start = touchStart.current;
           touchStart.current = null;
           const end = event.changedTouches[0];
@@ -79,6 +110,7 @@ export function HomeGuidanceBanners({
           );
         }}
         onTouchCancel={() => {
+          setIsPaused(false);
           touchStart.current = null;
         }}
       >

@@ -291,8 +291,9 @@ export async function initializeAccountWorkspace(
         ? {
             ...base,
             activeMode: 'parent',
-            parentTab: 'today',
+            parentTab: 'home',
             parentProfile: account.parent,
+            profileSavedAt: now.toISOString(),
             childProfile: prefilledChild,
             stars: 3,
             selectedProblems: [{ id: 'communication', priority: 'moderate' }],
@@ -321,8 +322,9 @@ export async function initializeAccountWorkspace(
         : {
             ...base,
             activeMode: 'parent',
-            parentTab: 'understand',
+            parentTab: 'home',
             parentProfile: account.parent,
+            profileSavedAt: null,
             childProfile: prefilledChild,
             onboardingState: {
               ...base.onboardingState,

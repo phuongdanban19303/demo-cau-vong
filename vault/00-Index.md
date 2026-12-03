@@ -39,6 +39,10 @@
 - [[02-Specs/mobile-onboarding-va-dang-ky-tai-khoan|Spec: Mobile Onboarding 4 Slide, Đăng ký 3 Bước & Đăng nhập SĐT/Mật khẩu]]
 - [[05-Plans/plan-mobile-onboarding-va-dang-ky-tai-khoan|Plan: Triển khai Mobile Onboarding 4 Slide, Đăng ký & Đăng nhập]]
 - [[04-Checkpoints/2026-12-03-mobile-onboarding-va-dang-ky-tai-khoan|Checkpoint: Mobile Onboarding 4 Slide, Đăng ký & Đăng nhập]]
+- [[06-User-Stories/trang-chu-4-menu-va-ho-so-5-cau-hoi|User Stories: 4 Menu Chính, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
+- [[02-Specs/trang-chu-4-menu-va-ho-so-5-cau-hoi|Spec: 4 Menu Chính, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
+- [[05-Plans/plan-trang-chu-4-menu-va-ho-so-5-cau-hoi|Plan: Triển khai 4 Menu, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
+- [[04-Checkpoints/2026-12-03-trang-chu-4-menu-va-ho-so-5-cau-hoi|Checkpoint: 4 Menu Chính, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
 
 ## Templates
 

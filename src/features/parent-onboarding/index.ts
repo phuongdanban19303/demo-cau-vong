@@ -1,3 +1,4 @@
+export { ChildProfileEditor, type ChildProfileEditorProps } from './components/ChildProfileEditor';
 export {
   PARENT_STAGE_OPTIONS,
   PROFILE_SECTIONS_META,

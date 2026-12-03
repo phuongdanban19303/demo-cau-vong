@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageSquarePlus, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Lock, MessageSquarePlus, ShieldAlert } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
   ActivitySession,
@@ -31,6 +31,7 @@ import {
   type WorkspaceTransferSummary,
 } from '@/features/auth';
 import {
+  ChildProfileEditor,
   PersonalizationPrompt,
   UnderstandChildView,
   areCapabilitiesComplete,
@@ -49,7 +50,7 @@ import {
   FAMILY_TRANSFER_JOURNAL_KEY,
   GUEST_WORKSPACE,
 } from '@/services/familyWorkspace';
-import type { MaterialFeedbackValue } from '@/types/parentJourney';
+import type { JourneyReadinessInput, MaterialFeedbackValue } from '@/types/parentJourney';
 import {
   buildTrainingPlanFromSurvey,
   DAILY_FIXED_ROUTINES,
@@ -70,7 +71,6 @@ import type { BehaviorObservation } from '@/types/care';
 import {
   ChildRewardsSection,
   EntertainmentAppView,
-  ParentRewardsManager,
   RewardGrantsReminder,
   applyRewardRedemptionToState,
   type DrawingStroke,
@@ -88,15 +88,20 @@ import { SosSafeModal } from '@/features/safety-sos';
 import {
   QuickNeedOverlay,
   QuickNeedPrintModal,
-  QuickNeedSettingsCard,
   type NeedRequest,
   type QuickNeedCardId,
 } from '@/features/quick-need';
 import { NowNextChildCard, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
-import { Badge, Button, Card, ImeInput, Modal, PlayfulSticker } from '@/components/ui';
-import { HomePage, type HomeJourneyTarget } from '@/features/home';
+import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
+import {
+  HOME_COMPANION_POPUP_MAX,
+  HOME_TOPICS_POPUP_MAX,
+  HomePage,
+  markHomeTopicViewed,
+} from '@/features/home';
 import { ParentMobileShell } from './ParentMobileShell';
+import { ParentSettingsView } from './ParentSettingsView';
 import { ParentTodayView } from './ParentTodayView';
 import { useFamilyState } from '../hooks/useFamilyState';
 import {
@@ -159,8 +164,22 @@ export function DemoShell() {
   const sandboxFamily = useFamilyState(workspace, { mode: 'sandbox' });
   const [childSandboxActive, setChildSandboxActive] = useState(false);
   const [activeOverlay, setActiveOverlay] = useState<
-    'understand' | 'account' | 'plan-preview' | null
-  >(null);
+    'understand' | 'account' | 'plan-preview' | 'profile-editor' | null
+  >(() => {
+    const initialHasProfile =
+      Boolean(state.profileSavedAt) ||
+      (state.parentJourney.legacyActivated && state.onboardingState.completed);
+    return session !== null && !initialHasProfile ? 'profile-editor' : null;
+  });
+  const [scheduleSubTab, setScheduleSubTab] = useState<'today' | 'week' | 'progress'>(() => {
+    if (state.parentTab === 'progress') {
+      return 'progress';
+    }
+    if (state.parentTab === 'schedule') {
+      return 'week';
+    }
+    return 'today';
+  });
   const [isPreviewingHome, setIsPreviewingHome] = useState(false);
   const [materialFilterRequest, setMaterialFilterRequest] = useState<'all' | ProblemId>('all');
   const [promptOpen, setPromptOpen] = useState(false);
@@ -175,8 +194,6 @@ export function DemoShell() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [, setAccountSummaryNonce] = useState(0);
   const [openChildExplorer, setOpenChildExplorer] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsView, setSettingsView] = useState<'main' | 'rewards'>('main');
   const [observationModalOpen, setObservationModalOpen] = useState(false);
   const [isConfiguringTraining, setIsConfiguringTraining] = useState(false);
   const [trainingHintProblems, setTrainingHintProblems] = useState<ProblemId[]>([]);
@@ -207,7 +224,13 @@ export function DemoShell() {
     state.childProfile.name || state.onboardingState.profileDraft.name
   ).trim();
   const hasCompleteChildProfile =
-    childProfileDisplayName.length > 0 && journeyReadiness.canPreviewPlan;
+    childProfileDisplayName.length > 0 &&
+    (Boolean(state.profileSavedAt) ||
+      (state.parentJourney.legacyActivated && state.onboardingState.completed) ||
+      journeyReadiness.canPreviewPlan);
+  const hasSavedProfile =
+    Boolean(state.profileSavedAt) ||
+    (state.parentJourney.legacyActivated && state.onboardingState.completed);
   const canAccessChildMode =
     navigationMode === 'active' || (workspace.kind !== 'guest' && hasCompleteChildProfile);
   const isSandboxMode = canAccessChildMode && navigationMode === 'discovery' && childSandboxActive;
@@ -223,8 +246,6 @@ export function DemoShell() {
       setPromptOpen(false);
       setIsPreviewingHome(false);
       setOpenChildExplorer(false);
-      setSettingsOpen(false);
-      setSettingsView('main');
       setObservationModalOpen(false);
       setIsConfiguringTraining(false);
       setActiveSession(null);
@@ -502,10 +523,11 @@ export function DemoShell() {
       return;
     }
 
+    setScheduleSubTab('today');
     setState((prev) => ({
       ...prev,
       activeMode: 'parent',
-      parentTab: navigationMode === 'active' ? 'today' : effectiveParentTab,
+      parentTab: 'today',
       pausedChildSession: shouldPause ? snapshot : prev.pausedChildSession,
     }));
   };
@@ -515,8 +537,6 @@ export function DemoShell() {
       return;
     }
     setOpenChildExplorer(false);
-    setSettingsOpen(false);
-    setSettingsView('main');
     setSosOpen(false);
     setQuickNeedOpen(false);
     setKidGamePaused(false);
@@ -573,15 +593,13 @@ export function DemoShell() {
         isFormOrLoginOpen:
           activeOverlay === 'account' ||
           activeOverlay === 'understand' ||
+          activeOverlay === 'profile-editor' ||
           activeOverlay === 'plan-preview' ||
-          (!forceExitSandbox &&
-            (effectiveParentTab === 'understand' || effectiveParentTab === 'account')) ||
-          settingsOpen ||
+          (!forceExitSandbox && effectiveParentTab === 'settings') ||
           observationModalOpen ||
           isConfiguringTraining,
         isChildMode: !forceExitSandbox && (state.activeMode === 'child' || childSandboxActive),
-        isOtherModalOpen:
-          settingsOpen || observationModalOpen || parentGateOpen || quickNeedPrintOpen,
+        isOtherModalOpen: observationModalOpen || parentGateOpen || quickNeedPrintOpen,
         isSosOpen: sosOpen,
       },
       sessionAlreadyShown: readPromptShownInSession(),
@@ -990,6 +1008,13 @@ export function DemoShell() {
   const setParentTab = (tab: ParentTab) => {
     setActiveOverlay(null);
     setIsPreviewingHome(false);
+    if (tab === 'schedule') {
+      setScheduleSubTab('week');
+    } else if (tab === 'today') {
+      setScheduleSubTab('today');
+    } else if (tab === 'progress') {
+      setScheduleSubTab('progress');
+    }
     setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: tab }));
   };
 
@@ -1020,7 +1045,53 @@ export function DemoShell() {
     closeTransientOverlays();
     setSession(nextSession);
     setAccountSummaryNonce((n) => n + 1);
+    const loadedWorkspace = peekFamilyStateReadOnly(getWorkspaceFromSession(nextSession));
+    const needsProfileSetup =
+      isNewRegistration ||
+      (loadedWorkspace.ok &&
+        !loadedWorkspace.state.profileSavedAt &&
+        !(
+          loadedWorkspace.state.parentJourney.legacyActivated &&
+          loadedWorkspace.state.onboardingState.completed
+        ));
+    if (needsProfileSetup) {
+      setActiveOverlay('profile-editor');
+    }
     refreshFromStorage();
+  };
+
+  const handleSaveChildProfile = (completedInput: JourneyReadinessInput) => {
+    const nowIso = new Date().toISOString();
+    setState((prev) => {
+      const baseNext = {
+        ...prev,
+        profileSavedAt: nowIso,
+        parentTab: 'materials' as const,
+        parentJourney: completedInput.journey,
+        onboardingState: completedInput.onboarding,
+        childProfile: {
+          ...prev.childProfile,
+          ...completedInput.onboarding.profileDraft,
+        },
+        selectedProblems: completedInput.journey.concernIds.map((id) => ({
+          id,
+          priority:
+            prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
+        })),
+      };
+      const draftRes = createParentPlanDraft(baseNext);
+      if (draftRes.ok) {
+        const applied = applyParentPlanDraft(baseNext, draftRes.draft, draftRes.draft.tasks);
+        if (applied.ok) {
+          return {
+            ...applied.state,
+            parentTab: 'materials' as const,
+          };
+        }
+      }
+      return baseNext;
+    });
+    setActiveOverlay(null);
   };
 
   const handleSelectDemoAccount = async (
@@ -1267,32 +1338,6 @@ export function DemoShell() {
     return <MobileWelcomeFlow onAuthenticated={(payload) => void handleAuthenticated(payload)} />;
   }
 
-  const handleHomeJourneyNavigation = (target: HomeJourneyTarget) => {
-    if (navigationMode === 'discovery') {
-      if (target === 'assessment') {
-        setParentTab('understand');
-        return;
-      }
-      if (target === 'materials') {
-        setParentTab('materials');
-        return;
-      }
-      setParentTab('understand');
-      return;
-    }
-
-    setIsPreviewingHome(false);
-    setActiveOverlay(null);
-    setState((prev) => ({
-      ...prev,
-      activeMode: 'parent',
-      parentTab: target === 'assessment' ? 'today' : target,
-    }));
-    if (target === 'assessment') {
-      setActiveOverlay('understand');
-    }
-  };
-
   const isActiveChildView =
     canAccessChildMode &&
     (isSandboxMode || (navigationMode === 'active' && state.activeMode === 'child'));
@@ -1437,6 +1482,7 @@ export function DemoShell() {
           onOpenProgress={() => {
             latestSnapshotRef.current = null;
             setActiveSession(null);
+            setScheduleSubTab('progress');
             setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
           }}
         />
@@ -1649,12 +1695,8 @@ export function DemoShell() {
     planDraft && computePlanSourceFingerprint(state) !== planDraft.sourceFingerprint
   );
 
-  const showHomeInShell =
-    (navigationMode === 'discovery' && effectiveParentTab === 'home' && activeOverlay === null) ||
-    (navigationMode === 'active' && isPreviewingHome);
-
   const materialProblems =
-    navigationMode === 'discovery' ? state.parentJourney.concernIds : selectedProblemIds;
+    state.selectedProblems.length > 0 ? selectedProblemIds : state.parentJourney.concernIds;
 
   return (
     <>
@@ -1662,108 +1704,37 @@ export function DemoShell() {
         <ParentMobileShell
           stars={state.stars}
           childName={childProfileDisplayName}
+          childAgeGroup={state.childProfile.ageGroup ?? state.onboardingState.profileDraft.ageGroup}
+          hasCompletedProfile={hasSavedProfile}
           activeTab={effectiveParentTab}
           navigationMode={navigationMode}
           accountLabel={accountLabel}
-          isPreviewingHome={navigationMode === 'active' && isPreviewingHome}
+          isPreviewingHome={isPreviewingHome}
           onSelectTab={setParentTab}
-          onOpenHome={
-            navigationMode === 'active'
-              ? () => {
-                  setActiveOverlay(null);
-                  setIsPreviewingHome(true);
-                }
-              : undefined
-          }
-          onOpenUnderstand={
-            navigationMode === 'active'
-              ? () => {
-                  setIsPreviewingHome(false);
-                  setActiveOverlay('understand');
-                }
-              : undefined
-          }
-          onOpenAccount={
-            navigationMode === 'active'
-              ? () => {
-                  setIsPreviewingHome(false);
-                  setActiveOverlay('account');
-                }
-              : () => setParentTab('account')
-          }
-          onReturnToday={() => {
-            setIsPreviewingHome(false);
-            setActiveOverlay(null);
-            setParentTab('today');
-          }}
+          onOpenProfileEditor={() => setActiveOverlay('profile-editor')}
           onSwitchToChild={canAccessChildMode ? handleSwitchToChildMode : undefined}
           onOpenSos={() => setSosOpen(true)}
-          onOpenSettings={() => {
-            setSettingsView('main');
-            setSettingsOpen(true);
-          }}
+          onOpenSettings={() => setParentTab('settings')}
         >
-          {showHomeInShell ? (
-            <HomePage
-              childName={state.childProfile.name || state.onboardingState.profileDraft.name}
-              hasStartedRoadmap={navigationMode === 'active'}
-              showTopbar={false}
-              journeyInput={{
+          {activeOverlay === 'profile-editor' ? (
+            <ChildProfileEditor
+              initialInput={{
                 journey: state.parentJourney,
                 onboarding: state.onboardingState,
               }}
-              viewedMaterialIds={state.viewedMaterialIds}
-              completedVideoIds={state.completedVideoIds}
-              passedMaterialQuizIds={state.passedMaterialQuizIds}
-              savedMaterialIds={state.savedMaterialIds}
-              materialFeedback={state.materialFeedback}
-              materialLastOpenedAt={state.materialLastOpenedAt}
-              onExploreMaterials={() => {
-                setMaterialFilterRequest('all');
-                setIsPreviewingHome(false);
-                setParentTab('materials');
-              }}
-              onSelectTopic={(problemId) => {
-                setMaterialFilterRequest(problemId);
-                setIsPreviewingHome(false);
-                setParentTab('materials');
-              }}
-              onOpenUnderstand={() => {
-                setIsPreviewingHome(false);
-                if (navigationMode === 'discovery') {
-                  setParentTab('understand');
-                } else {
-                  setActiveOverlay('understand');
-                }
-              }}
-              onPreviewPlan={() => openPlanPreviewFromState(state)}
-              onOpenMaterial={handleMarkViewed}
-              onMarkVideoCompleted={handleMarkVideoCompleted}
-              onToggleSaved={handleToggleSavedMaterial}
-              onMaterialFeedback={handleMaterialFeedback}
-              onMaterialClose={handleMaterialClose}
-              onStartRoadmap={() => {
-                if (navigationMode === 'discovery') {
-                  setParentTab('understand');
-                } else {
-                  setIsPreviewingHome(false);
-                  setParentTab('today');
-                }
-              }}
-              onEnterChildMode={canAccessChildMode ? handleSwitchToChildMode : undefined}
-              onNavigateJourneyStep={handleHomeJourneyNavigation}
+              isEditing={hasSavedProfile}
+              onSave={handleSaveChildProfile}
+              onBack={() => setActiveOverlay(null)}
             />
           ) : null}
 
-          {!showHomeInShell && activeOverlay === 'account'
-            ? renderAccountView(() => setActiveOverlay(null))
-            : null}
+          {activeOverlay === 'account' ? renderAccountView(() => setActiveOverlay(null)) : null}
 
-          {!showHomeInShell && activeOverlay === 'understand'
+          {activeOverlay === 'understand'
             ? renderUnderstandView(() => setActiveOverlay(null))
             : null}
 
-          {!showHomeInShell && activeOverlay === 'plan-preview' && planDraft ? (
+          {activeOverlay === 'plan-preview' && planDraft ? (
             <SchedulePreview
               key={`${planDraft.sourceFingerprint}-${planDraftVersion}`}
               initialTasks={planEditedTasks ?? planDraft.tasks}
@@ -1793,185 +1764,290 @@ export function DemoShell() {
               onApply={(editedTasks) => void handleConfirmActivatePlan(editedTasks)}
               onCancel={() => {
                 setPendingPlanReturn(false);
-                setActiveOverlay(navigationMode === 'active' ? 'understand' : null);
-                if (navigationMode === 'discovery') {
-                  setParentTab('understand');
-                }
+                setActiveOverlay('profile-editor');
               }}
             />
           ) : null}
 
-          {!showHomeInShell &&
-          activeOverlay === null &&
-          navigationMode === 'discovery' &&
-          effectiveParentTab === 'understand'
-            ? renderUnderstandView()
-            : null}
-
-          {!showHomeInShell &&
-          activeOverlay === null &&
-          navigationMode === 'discovery' &&
-          effectiveParentTab === 'account'
-            ? renderAccountView()
-            : null}
-
-          {!showHomeInShell &&
-          activeOverlay === null &&
-          navigationMode === 'active' &&
-          effectiveParentTab === 'today' ? (
-            <ParentTodayView
-              childName={state.childProfile.name}
-              favoriteNote={state.childProfile.favoriteNote}
-              needRequests={state.needRequests}
-              onSupportNeed={handleSupportNeed}
-              onDraftNeedResult={handleDraftNeedResult}
-              pausedChildSession={state.pausedChildSession}
-              onResumePausedSession={handleResumePausedSession}
-              pendingSessions={state.pendingSessions}
-              onOpenPendingSession={handleOpenPendingSession}
-              todayTasks={todayTasks}
-              activityLogs={state.activityLogs}
-              onStartActivity={(activityId, taskId) =>
-                startActivitySession(activityId, 'roadmap', taskId, 'parent')
+          {activeOverlay === null && effectiveParentTab === 'home' ? (
+            <HomePage
+              childName={childProfileDisplayName}
+              hasCompletedProfile={hasSavedProfile}
+              homeGuidance={state.homeGuidance}
+              onMarkTopicViewed={(topicId) =>
+                setState((prev) => ({
+                  ...prev,
+                  homeGuidance: {
+                    ...prev.homeGuidance,
+                    viewedTopicIds: markHomeTopicViewed(prev.homeGuidance.viewedTopicIds, topicId),
+                  },
+                }))
               }
-              onSaveTaskEvaluation={handleSaveActivityLog}
-              onToggleTask={handleToggleTask}
-              onOpenSchedule={() => setParentTab('schedule')}
-              onOpenMaterials={() => setParentTab('materials')}
-              onSwitchToChild={canAccessChildMode ? handleSwitchToChildMode : undefined}
-              onOpenObservation={() => setObservationModalOpen(true)}
-            />
-          ) : null}
-
-          {!showHomeInShell && activeOverlay === null && effectiveParentTab === 'materials' ? (
-            <SolutionsView
-              context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
-              selectedProblemIds={materialProblems}
-              observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
-              hasConfirmedCapabilities={
-                state.parentJourney.confirmedSections.includes('capabilities') &&
-                areCapabilitiesComplete(state.onboardingState.draftCapabilities)
+              onCompanionPopupShown={() =>
+                setState((prev) => ({
+                  ...prev,
+                  homeGuidance: {
+                    ...prev.homeGuidance,
+                    companionPopupShownCount: Math.min(
+                      HOME_COMPANION_POPUP_MAX,
+                      prev.homeGuidance.companionPopupShownCount + 1
+                    ),
+                  },
+                }))
               }
-              childName={state.childProfile.name || state.onboardingState.profileDraft.name}
-              viewedMaterialIds={state.viewedMaterialIds}
-              completedVideoIds={state.completedVideoIds}
-              passedMaterialQuizIds={state.passedMaterialQuizIds}
-              savedMaterialIds={state.savedMaterialIds}
-              materialFeedback={state.materialFeedback}
-              initialFilterProblem={materialFilterRequest}
-              onMarkViewed={handleMarkViewed}
-              onMarkVideoCompleted={handleMarkVideoCompleted}
-              onPassVideoQuiz={handlePassVideoQuiz}
-              onToggleSaved={handleToggleSavedMaterial}
-              onMaterialFeedback={handleMaterialFeedback}
-              onMaterialClose={handleMaterialClose}
-              onRequestPersonalization={() => {
-                if (navigationMode === 'discovery') {
-                  setParentTab('understand');
-                } else {
-                  setActiveOverlay('understand');
-                }
+              onTopicsPopupShown={() =>
+                setState((prev) => ({
+                  ...prev,
+                  homeGuidance: {
+                    ...prev.homeGuidance,
+                    topicsPopupShownCount: Math.min(
+                      HOME_TOPICS_POPUP_MAX,
+                      prev.homeGuidance.topicsPopupShownCount + 1
+                    ),
+                  },
+                }))
+              }
+              onDismissTopicsPopup={() =>
+                setState((prev) => ({
+                  ...prev,
+                  homeGuidance: {
+                    ...prev.homeGuidance,
+                    topicsPopupDismissed: true,
+                  },
+                }))
+              }
+              onExploreMaterials={() => {
+                setMaterialFilterRequest('all');
+                setParentTab('materials');
               }}
-              onBuildRoadmap={
-                navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
-              }
-              onStartActivity={
-                navigationMode === 'active'
-                  ? (activityId) =>
-                      startActivitySession(activityId, 'solutions', undefined, 'parent')
-                  : undefined
-              }
-              onBack={() => setParentTab(navigationMode === 'discovery' ? 'home' : 'today')}
-              onNext={() =>
-                setParentTab(navigationMode === 'discovery' ? 'understand' : 'schedule')
-              }
+              onOpenProfileEditor={() => setActiveOverlay('profile-editor')}
+              onSelectTopic={(problemId) => {
+                setMaterialFilterRequest(problemId);
+                setParentTab('materials');
+              }}
             />
           ) : null}
 
-          {!showHomeInShell &&
-          activeOverlay === null &&
-          navigationMode === 'active' &&
-          effectiveParentTab === 'schedule' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-              {isConfiguringTraining ||
-              (state.tasks.length === 0 && observedSymptoms.length === 0) ? (
-                <TrainingSetupWizard
-                  childName={state.childProfile.name}
-                  initialSymptoms={observedSymptoms}
-                  initialPreferredSlots={state.childProfile.preferredSlots}
-                  initialSlotTimeWindows={state.childProfile.slotTimeWindows}
-                  initialProblemHints={trainingHintProblems}
-                  initialPresetId={state.selectedPresetId}
-                  onCancel={
-                    state.tasks.length > 0 ? () => setIsConfiguringTraining(false) : undefined
-                  }
-                  onComplete={handleCompleteTrainingSetup}
-                />
-              ) : (
-                <RoadmapView
-                  currentWeek={currentWeek}
-                  selectedProblemIds={selectedProblemIds}
-                  observedSymptoms={observedSymptoms}
-                  presetTitle={
-                    PRESET_ROADMAPS.find(
-                      (p) => p.id === (state.selectedPresetId ?? state.tasks[0]?.presetId)
-                    )?.title
-                  }
-                  duration={state.duration}
-                  tasks={state.tasks}
+          {activeOverlay === null && effectiveParentTab === 'materials' ? (
+            hasSavedProfile ? (
+              <SolutionsView
+                context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
+                selectedProblemIds={materialProblems}
+                observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+                hasConfirmedCapabilities={
+                  state.parentJourney.confirmedSections.includes('capabilities') &&
+                  areCapabilitiesComplete(state.onboardingState.draftCapabilities)
+                }
+                childName={childProfileDisplayName}
+                viewedMaterialIds={state.viewedMaterialIds}
+                completedVideoIds={state.completedVideoIds}
+                passedMaterialQuizIds={state.passedMaterialQuizIds}
+                savedMaterialIds={state.savedMaterialIds}
+                materialFeedback={state.materialFeedback}
+                initialFilterProblem={materialFilterRequest}
+                onMarkViewed={handleMarkViewed}
+                onMarkVideoCompleted={handleMarkVideoCompleted}
+                onPassVideoQuiz={handlePassVideoQuiz}
+                onToggleSaved={handleToggleSavedMaterial}
+                onMaterialFeedback={handleMaterialFeedback}
+                onMaterialClose={handleMaterialClose}
+                onRequestPersonalization={() => setActiveOverlay('profile-editor')}
+                onBuildRoadmap={
+                  navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
+                }
+                onStartActivity={
+                  navigationMode === 'active'
+                    ? (activityId) =>
+                        startActivitySession(activityId, 'solutions', undefined, 'parent')
+                    : undefined
+                }
+                onBack={() => setParentTab('home')}
+                onNext={() => setParentTab('schedule')}
+              />
+            ) : (
+              <Card className="materials-lock-card" role="region" aria-label="Khóa Góc Học Tập">
+                <div className="materials-lock-card__icon">
+                  <Lock size={28} color="#d97706" aria-hidden="true" />
+                </div>
+                <Badge tone="warning">Cần hoàn tất hồ sơ</Badge>
+                <h2>Hoàn tất hồ sơ để mở Góc Học Tập</h2>
+                <p>
+                  Bố mẹ cần trả lời 5 câu hỏi ngắn và bấm lưu trong phần Chỉnh sửa hồ sơ để mở khóa
+                  học liệu phù hợp nhất cho bé.
+                </p>
+                <Button onClick={() => setActiveOverlay('profile-editor')}>
+                  Chỉnh sửa hồ sơ ngay
+                </Button>
+              </Card>
+            )
+          ) : null}
+
+          {activeOverlay === null && effectiveParentTab === 'schedule' ? (
+            <div className="mobile-stack">
+              <div className="schedule-subtabs" role="tablist" aria-label="Chế độ xem Lịch tập">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scheduleSubTab === 'today'}
+                  className={`schedule-subtab-btn ${scheduleSubTab === 'today' ? 'is-active' : ''}`}
+                  onClick={() => setScheduleSubTab('today')}
+                >
+                  Hôm nay
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scheduleSubTab === 'week'}
+                  className={`schedule-subtab-btn ${scheduleSubTab === 'week' ? 'is-active' : ''}`}
+                  onClick={() => setScheduleSubTab('week')}
+                >
+                  Lịch tuần
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scheduleSubTab === 'progress'}
+                  className={`schedule-subtab-btn ${
+                    scheduleSubTab === 'progress' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setScheduleSubTab('progress')}
+                >
+                  Tiến bộ
+                </button>
+              </div>
+
+              {scheduleSubTab === 'today' ? (
+                <ParentTodayView
+                  childName={childProfileDisplayName}
+                  favoriteNote={state.childProfile.favoriteNote}
+                  needRequests={state.needRequests}
+                  onSupportNeed={handleSupportNeed}
+                  onDraftNeedResult={handleDraftNeedResult}
+                  pausedChildSession={state.pausedChildSession}
+                  onResumePausedSession={handleResumePausedSession}
+                  pendingSessions={state.pendingSessions}
+                  onOpenPendingSession={handleOpenPendingSession}
+                  todayTasks={todayTasks}
                   activityLogs={state.activityLogs}
-                  stars={state.stars}
-                  childProfile={state.childProfile}
-                  selectedGoals={state.selectedGoals}
-                  onToggleTask={handleToggleTask}
-                  onDeleteTask={handleDeleteRoadmapTask}
                   onStartActivity={(activityId, taskId) =>
                     startActivitySession(activityId, 'roadmap', taskId, 'parent')
                   }
                   onSaveTaskEvaluation={handleSaveActivityLog}
-                  onUpdateTask={(updatedTask) =>
-                    setState((prev) => ({
-                      ...prev,
-                      tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
-                    }))
-                  }
-                  onOpenSurveySetup={() => setIsConfiguringTraining(true)}
-                  onBack={() => setParentTab('materials')}
-                  onNext={() => setParentTab('progress')}
+                  onToggleTask={handleToggleTask}
+                  onOpenSchedule={() => setScheduleSubTab('week')}
+                  onOpenMaterials={() => setParentTab('materials')}
+                  onSwitchToChild={canAccessChildMode ? handleSwitchToChildMode : undefined}
+                  onOpenObservation={() => setObservationModalOpen(true)}
                 />
-              )}
+              ) : null}
+
+              {scheduleSubTab === 'week' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+                  {isConfiguringTraining ||
+                  (state.tasks.length === 0 && observedSymptoms.length === 0) ? (
+                    <TrainingSetupWizard
+                      childName={childProfileDisplayName}
+                      initialSymptoms={observedSymptoms}
+                      initialPreferredSlots={state.childProfile.preferredSlots}
+                      initialSlotTimeWindows={state.childProfile.slotTimeWindows}
+                      initialProblemHints={trainingHintProblems}
+                      initialPresetId={state.selectedPresetId}
+                      onCancel={
+                        state.tasks.length > 0 ? () => setIsConfiguringTraining(false) : undefined
+                      }
+                      onComplete={handleCompleteTrainingSetup}
+                    />
+                  ) : (
+                    <RoadmapView
+                      currentWeek={currentWeek}
+                      selectedProblemIds={selectedProblemIds}
+                      observedSymptoms={observedSymptoms}
+                      presetTitle={
+                        PRESET_ROADMAPS.find(
+                          (p) => p.id === (state.selectedPresetId ?? state.tasks[0]?.presetId)
+                        )?.title
+                      }
+                      duration={state.duration}
+                      tasks={state.tasks}
+                      activityLogs={state.activityLogs}
+                      stars={state.stars}
+                      childProfile={state.childProfile}
+                      selectedGoals={state.selectedGoals}
+                      onToggleTask={handleToggleTask}
+                      onDeleteTask={handleDeleteRoadmapTask}
+                      onStartActivity={(activityId, taskId) =>
+                        startActivitySession(activityId, 'roadmap', taskId, 'parent')
+                      }
+                      onSaveTaskEvaluation={handleSaveActivityLog}
+                      onUpdateTask={(updatedTask) =>
+                        setState((prev) => ({
+                          ...prev,
+                          tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
+                        }))
+                      }
+                      onOpenSurveySetup={() => setIsConfiguringTraining(true)}
+                      onBack={() => setParentTab('materials')}
+                      onNext={() => setScheduleSubTab('progress')}
+                    />
+                  )}
+                </div>
+              ) : null}
+
+              {scheduleSubTab === 'progress' ? (
+                <ProgressView
+                  roadmapStartDate={state.roadmapStartDate}
+                  selectedProblemIds={selectedProblemIds}
+                  observedSymptoms={observedSymptoms}
+                  stars={state.stars}
+                  completedTasksCount={completedTasksCount}
+                  totalTasksCount={activeTasks.length}
+                  tasks={activeTasks}
+                  activityLogs={state.activityLogs.filter((l) => !l.id.startsWith('demo-stage-w'))}
+                  starTransactions={state.starTransactions}
+                  behaviorObservations={state.behaviorObservations.filter(
+                    (o) => o.id !== 'demo-obs-w1' && o.id !== 'demo-obs-w4'
+                  )}
+                  onAddBehaviorObservation={handleAddBehaviorObservation}
+                  onUpdateActivityLog={handleSaveActivityLog}
+                  onOpenSurveySetup={() => {
+                    setIsConfiguringTraining(true);
+                    setScheduleSubTab('week');
+                  }}
+                  onBack={() => setScheduleSubTab('week')}
+                  onReassess={() => setActiveOverlay('profile-editor')}
+                  onResetDemo={handleResetFamilyData}
+                />
+              ) : null}
             </div>
           ) : null}
 
-          {!showHomeInShell &&
-          activeOverlay === null &&
-          navigationMode === 'active' &&
-          effectiveParentTab === 'progress' ? (
-            <ProgressView
-              roadmapStartDate={state.roadmapStartDate}
-              selectedProblemIds={selectedProblemIds}
-              observedSymptoms={observedSymptoms}
+          {activeOverlay === null && effectiveParentTab === 'settings' ? (
+            <ParentSettingsView
+              parentProfile={state.parentProfile ?? accountRecord?.parent}
+              childProfile={state.childProfile}
+              hasCompletedProfile={hasSavedProfile}
               stars={state.stars}
-              completedTasksCount={completedTasksCount}
-              totalTasksCount={activeTasks.length}
-              tasks={activeTasks}
-              activityLogs={state.activityLogs.filter((l) => !l.id.startsWith('demo-stage-w'))}
+              rewardConfigs={state.rewardConfigs}
+              activeRewardGrants={state.activeRewardGrants}
+              rewardRedemptions={state.rewardRedemptions}
               starTransactions={state.starTransactions}
-              behaviorObservations={state.behaviorObservations.filter(
-                (o) => o.id !== 'demo-obs-w1' && o.id !== 'demo-obs-w4'
-              )}
-              onAddBehaviorObservation={handleAddBehaviorObservation}
-              onUpdateActivityLog={handleSaveActivityLog}
-              onOpenSurveySetup={() => {
-                setIsConfiguringTraining(true);
-                setParentTab('schedule');
-              }}
-              onBack={() => setParentTab('schedule')}
-              onReassess={() => {
-                setIsPreviewingHome(false);
-                setActiveOverlay('understand');
-              }}
-              onResetDemo={handleResetFamilyData}
+              quickNeedPriorityIds={state.quickNeedPriorityIds}
+              quickNeedSoundEnabled={state.quickNeedSoundEnabled}
+              canSignOut={Boolean(session)}
+              onEditProfile={() => setActiveOverlay('profile-editor')}
+              onSignOut={() => void handleSignOut()}
+              onSaveRewardConfig={handleSaveRewardConfig}
+              onTopUpDemoStars={handleTopUpDemoStars}
+              onChangeQuickNeedSettings={(nextSettings) =>
+                setState((prev) => ({
+                  ...prev,
+                  quickNeedPriorityIds: nextSettings.priorityIds,
+                  quickNeedSoundEnabled: nextSettings.soundEnabled,
+                }))
+              }
+              onOpenQuickNeedPrint={() => setQuickNeedPrintOpen(true)}
+              onOpenSos={() => setSosOpen(true)}
+              onResetFamilyData={handleResetFamilyData}
             />
           ) : null}
 
@@ -1992,11 +2068,7 @@ export function DemoShell() {
                   },
                 }));
               }
-              if (navigationMode === 'discovery') {
-                setParentTab('understand');
-              } else {
-                setActiveOverlay('understand');
-              }
+              setActiveOverlay('profile-editor');
             }}
             onSnooze={() => {
               setPromptOpen(false);
@@ -2021,95 +2093,6 @@ export function DemoShell() {
           />
         </ParentMobileShell>
       ) : null}
-
-      <Modal
-        isOpen={settingsOpen}
-        title={settingsView === 'rewards' ? 'Quản lý giờ giải trí' : 'Cài đặt phụ huynh & Giải trí'}
-        onClose={() => {
-          setSettingsOpen(false);
-          setSettingsView('main');
-        }}
-      >
-        <div className="mobile-stack">
-          {settingsView === 'main' ? (
-            <Card>
-              <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>Thông tin ban đầu của bé</h3>
-              <div className="settings-profile-grid">
-                <label className="activity-log-field">
-                  <span className="activity-log-field__label">Tên gọi của con</span>
-                  <ImeInput
-                    type="text"
-                    className="activity-note-input"
-                    value={state.childProfile.name}
-                    onValueChange={(nextName) =>
-                      setState((prev) => ({
-                        ...prev,
-                        childProfile: { ...prev.childProfile, name: nextName },
-                      }))
-                    }
-                  />
-                </label>
-                <label className="activity-log-field">
-                  <span className="activity-log-field__label">Người đồng hành chính</span>
-                  <ImeInput
-                    type="text"
-                    className="activity-note-input"
-                    value={state.childProfile.companionName}
-                    onValueChange={(nextCompanion) =>
-                      setState((prev) => ({
-                        ...prev,
-                        childProfile: { ...prev.childProfile, companionName: nextCompanion },
-                      }))
-                    }
-                  />
-                </label>
-              </div>
-            </Card>
-          ) : null}
-
-          <ParentRewardsManager
-            stars={state.stars}
-            configs={state.rewardConfigs}
-            activeGrants={state.activeRewardGrants}
-            redemptions={state.rewardRedemptions}
-            starTransactions={state.starTransactions}
-            onSaveConfig={handleSaveRewardConfig}
-            onTopUpDemoStars={handleTopUpDemoStars}
-            displayMode={settingsView === 'rewards' ? 'configurator' : 'compact'}
-            onOpenConfigurator={() => setSettingsView('rewards')}
-            onBackFromConfigurator={() => setSettingsView('main')}
-          />
-
-          {settingsView === 'main' ? (
-            <>
-              <QuickNeedSettingsCard
-                priorityIds={state.quickNeedPriorityIds}
-                soundEnabled={state.quickNeedSoundEnabled}
-                onChangeSettings={(nextSettings) =>
-                  setState((prev) => ({
-                    ...prev,
-                    quickNeedPriorityIds: nextSettings.priorityIds,
-                    quickNeedSoundEnabled: nextSettings.soundEnabled,
-                  }))
-                }
-                onOpenPrint={() => {
-                  setSettingsOpen(false);
-                  setSettingsView('main');
-                  setQuickNeedPrintOpen(true);
-                }}
-              />
-              <Card>
-                <div className="mobile-card-actions">
-                  <Button variant="secondary" onClick={handleResetFamilyData}>
-                    <RotateCcw size={15} aria-hidden="true" />
-                    Đặt lại dữ liệu ban đầu
-                  </Button>
-                </div>
-              </Card>
-            </>
-          ) : null}
-        </div>
-      </Modal>
 
       <Modal
         isOpen={observationModalOpen}
