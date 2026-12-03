@@ -131,12 +131,21 @@ export function SolutionsView({
   const passedQuizSet = new Set([...passedMaterialQuizIds, ...localPassedIds]);
   const savedSet = new Set(savedMaterialIds);
 
+  const getFeedbackScore = (materialId: string): number => {
+    const feedback = materialFeedback[materialId];
+    if (feedback === 'relevant') return 1;
+    if (feedback === 'not-relevant') return -10;
+    return 0;
+  };
+
   const sortedMaterials = [...LEARNING_MATERIALS].sort((a, b) => {
     const aSymptom = getMatchedSymptomsForMaterial(a.id, observedSymptomSet).length > 0 ? 2 : 0;
     const bSymptom = getMatchedSymptomsForMaterial(b.id, observedSymptomSet).length > 0 ? 2 : 0;
     const aProblem = selectedProblemSet.has(a.problemId) ? 1 : 0;
     const bProblem = selectedProblemSet.has(b.problemId) ? 1 : 0;
-    return bSymptom + bProblem - (aSymptom + aProblem);
+    const aFeedback = getFeedbackScore(a.id);
+    const bFeedback = getFeedbackScore(b.id);
+    return bSymptom + bProblem + bFeedback - (aSymptom + aProblem + aFeedback);
   });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -403,11 +412,15 @@ export function SolutionsView({
               ? 'warning'
               : 'neutral';
 
+          const itemFeedback = materialFeedback[material.id];
+
           return (
             <Card
               key={material.id}
               selected={isPassed}
-              className={`solution-card cartoon-card domain-${material.problemId}`}
+              className={`solution-card cartoon-card domain-${material.problemId} ${
+                itemFeedback === 'not-relevant' ? 'solution-card--not-relevant' : ''
+              }`}
             >
               <div className="solution-card__head">
                 <img
@@ -422,6 +435,11 @@ export function SolutionsView({
                       {problem?.shortTitle ?? material.problemId}
                     </Badge>
                     <Badge tone={statusTone}>{statusLabel}</Badge>
+                    {itemFeedback === 'relevant' ? <Badge tone="success">Gần nhu cầu</Badge> : null}
+                    {itemFeedback === 'not-relevant' ? (
+                      <Badge tone="neutral">Chưa phù hợp</Badge>
+                    ) : null}
+                    {itemFeedback === 'unsure' ? <Badge tone="warning">Chưa rõ</Badge> : null}
                   </div>
                   <h3 className="solution-card__title">{cardCopy.displayTitle}</h3>
                   <div className="solution-card__meta">

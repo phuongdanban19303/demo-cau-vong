@@ -6888,6 +6888,33 @@ body {
   overflow: hidden;
 }
 
+.solution-card--not-relevant {
+  opacity: 0.72;
+}
+
+.material-feedback-note {
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.material-feedback-note--success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.material-feedback-note--warning {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.material-feedback-note--info {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
 .solution-card__head {
   display: flex;
   align-items: flex-start;

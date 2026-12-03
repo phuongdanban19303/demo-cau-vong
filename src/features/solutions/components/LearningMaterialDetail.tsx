@@ -21,6 +21,26 @@ const FEEDBACK_OPTIONS: Array<{ value: MaterialFeedbackValue; label: string }> =
   { value: 'unsure', label: 'Chưa rõ' },
 ];
 
+const FEEDBACK_NOTES: Record<
+  MaterialFeedbackValue,
+  { tone: 'success' | 'warning' | 'info'; message: string }
+> = {
+  relevant: {
+    tone: 'success',
+    message: 'Đã ghi nhận gần nhu cầu — bài này sẽ được ưu tiên hiển thị lên đầu danh sách.',
+  },
+  'not-relevant': {
+    tone: 'warning',
+    message:
+      'Đã đánh dấu chưa phù hợp — bài này sẽ được đẩy xuống cuối danh sách để không làm rối gợi ý.',
+  },
+  unsure: {
+    tone: 'info',
+    message:
+      'Không sao cả — bài này vẫn giữ nguyên vị trí để bạn xem lại sau hoặc lọc thêm ở mục Hiểu con.',
+  },
+};
+
 export function LearningMaterialDetail({
   material,
   isSaved = false,
@@ -176,6 +196,14 @@ export function LearningMaterialDetail({
               );
             })}
           </div>
+          {feedback ? (
+            <p
+              className={`material-feedback-note material-feedback-note--${FEEDBACK_NOTES[feedback].tone}`}
+              role="status"
+            >
+              {FEEDBACK_NOTES[feedback].message}
+            </p>
+          ) : null}
         </section>
       ) : null}
 
