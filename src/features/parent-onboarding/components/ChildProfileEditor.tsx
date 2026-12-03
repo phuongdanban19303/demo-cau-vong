@@ -199,7 +199,7 @@ export function ChildProfileEditor({
           birthDate: nextBirthDate,
           birthYear: checked.birthYear,
           birthMonth: checked.birthMonth,
-          ageGroup: checked.ageGroup,
+          ageGroup: checked.ageGroup ?? undefined,
           companionName: identityDraft.companionName.trim() || 'Bố mẹ',
         })
       );

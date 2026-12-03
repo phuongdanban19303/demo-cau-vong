@@ -37,14 +37,15 @@ export interface MaterialSuitabilityResult {
 const COMMUNICATION_HINT_MAP: Partial<Record<CommunicationLevel, string>> = {
   'pre-verbal': 'hợp trẻ giao tiếp bằng cử chỉ/kéo tay',
   'gestures-cards': 'hợp trẻ dùng chỉ tay, thẻ hình',
-  'single-words': 'hợp trẻ đang tập từ đơn, cụm ngắn',
-  'short-sentences': 'hợp trẻ nói câu ngắn tăng tương tác',
+  'short-phrases': 'hợp trẻ đang tập từ đơn, cụm ngắn',
+  sentences: 'hợp trẻ nói câu ngắn tăng tương tác',
 };
 
 const VISUAL_HINT_MAP: Partial<Record<VisualSupportLevel, string>> = {
+  'needs-real-objects': 'kèm đồ vật thật quen thuộc',
   'two-cards': 'thẻ 2 lựa chọn dễ nhìn',
-  'visual-schedule': 'kèm trình tự thẻ trực quan',
-  'short-text-steps': 'kèm các bước ngắn rõ ràng',
+  'multi-cards': 'kèm trình tự nhiều thẻ trực quan',
+  'short-text': 'kèm các bước ngắn rõ ràng',
 };
 
 export function evaluateMaterialSuitability(
