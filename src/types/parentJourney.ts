@@ -6,8 +6,14 @@ export type ProfileSection = 'about' | 'concerns' | 'capabilities' | 'goals';
 
 export type DemoAccountId = 'demo-parent-a' | 'demo-parent-b';
 
+export type RegisteredAccountId = `user-${string}`;
+
+export type AccountId = DemoAccountId | RegisteredAccountId;
+
 export type FamilyWorkspace =
-  { kind: 'guest' } | { kind: 'demo-account'; accountId: DemoAccountId };
+  | { kind: 'guest' }
+  | { kind: 'demo-account'; accountId: DemoAccountId }
+  | { kind: 'user-account'; accountId: RegisteredAccountId };
 
 export type MaterialFeedbackValue = 'relevant' | 'not-relevant' | 'unsure';
 

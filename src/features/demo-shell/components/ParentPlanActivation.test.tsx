@@ -33,8 +33,15 @@ describe('Parent 4-Week Plan Preview & Activation Flow', () => {
     vi.restoreAllMocks();
   });
 
-  it('requires guest to login into Demo account -> returns to preview without auto-activating -> activates exact edited 4-week plan on explicit confirm', async () => {
+  it('allows authenticated parent to preview, edit, and explicitly confirm-activate exact 4-week plan', async () => {
     seedReadyGuestState();
+    localStorage.setItem(
+      'app-cau-vong-demo-session-v1',
+      JSON.stringify({ accountId: 'demo-parent-b', signedInAt: '2026-12-03T10:00:00Z' })
+    );
+    const guestVal = localStorage.getItem(getFamilyWorkspaceKey(GUEST_WORKSPACE))!;
+    localStorage.setItem('app-cau-vong-family-v5:demo-parent-b', guestVal);
+
     render(<App />);
 
     // Open Hiểu con -> click Xem bản nháp lộ trình 4 tuần
@@ -49,17 +56,6 @@ describe('Parent 4-Week Plan Preview & Activation Flow', () => {
     fireEvent.click(deleteButtons[0]!);
     expect(screen.getAllByRole('button', { name: /Xóa buổi/i })).toHaveLength(initialCount - 1);
 
-    // Guest is asked to sign in to Demo account before activating
-    fireEvent.click(screen.getByRole('button', { name: /Đăng nhập Demo để lưu & kích hoạt/i }));
-
-    // Choose Demo A -> resolve transfer using guest draft -> returns to 4-week preview WITHOUT auto-activating
-    fireEvent.click(await screen.findByRole('button', { name: /Chọn Demo A/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Dùng bản nháp hiện tại/i }));
-
-    expect(
-      await screen.findByRole('heading', { name: /Bản nháp lộ trình 4 tuần/i })
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Xóa buổi/i })).toHaveLength(initialCount - 1);
     const activateBtn = screen.getByRole('button', {
       name: /Xác nhận & kích hoạt lộ trình 4 tuần/i,
     });

@@ -16,6 +16,8 @@ export interface SlotTimeWindow {
 
 export type AgeBand = 'toddler' | 'preschool' | 'school-age';
 
+export type ChildAgeGroup = '2-4' | '4-6' | '6-8';
+
 export type CommunicationLevel =
   'pre-verbal' | 'gestures-cards' | 'short-phrases' | 'sentences' | 'unknown';
 
@@ -33,12 +35,21 @@ export interface ChildCapabilities {
 
 export interface ChildProfile {
   name: string;
+  fullName?: string;
+  birthDate?: string;
   birthMonth?: number;
   birthYear?: number;
+  ageGroup?: ChildAgeGroup;
   companionName: string;
   preferredSlots: TimeSlot[];
   slotTimeWindows?: Partial<Record<TimeSlot, SlotTimeWindow>>;
   favoriteNote?: string;
+}
+
+export interface ParentAccountProfile {
+  name: string;
+  phone: string;
+  email: string;
 }
 
 export type AssessmentAnswerValue = 'often' | 'sometimes' | 'not-observed' | 'unknown' | 'no-issue';

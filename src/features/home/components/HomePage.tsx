@@ -17,7 +17,7 @@ import {
   Utensils,
   Volume2,
 } from 'lucide-react';
-import { APP_ILLUSTRATIONS, CARD_ILLUSTRATIONS, HOME_ILLUSTRATIONS } from '@/assets/illustrations';
+import { APP_ILLUSTRATIONS, CARD_ILLUSTRATIONS } from '@/assets/illustrations';
 import { PROBLEM_DOMAINS } from '@/features/assessment';
 import {
   PROFILE_SECTIONS_META,
@@ -39,6 +39,7 @@ import {
 } from '../data/discoveryContent.data';
 import { HOME_FEATURED_VIDEOS, type HomeJourneyTarget } from '../data/homeRoadmap.data';
 import { KnowledgeArticleDetail } from './KnowledgeArticleDetail';
+import { HomeGuidanceBanners } from '@/features/home/components/HomeGuidanceBanners';
 
 const TOPIC_ICON_MAP: Record<ProblemId, typeof MessageCircle> = {
   communication: MessageCircle,
@@ -71,7 +72,7 @@ export interface HomePageProps {
   onToggleSaved?: (materialId: string) => void;
   onMaterialFeedback?: (materialId: string, feedback: MaterialFeedbackValue) => void;
   onMaterialClose?: (info: { materialId: string; completed: boolean }) => void;
-  onEnterChildMode: () => void;
+  onEnterChildMode?: () => void;
   onNavigateJourneyStep?: (target: HomeJourneyTarget) => void;
 }
 
@@ -189,32 +190,32 @@ export function HomePage({
               <p>{trimmedName ? `Đồng hành cùng ${trimmedName}` : 'Dịu nhẹ mỗi ngày'}</p>
             </div>
           </div>
-          <Button variant="secondary" className="home-2d__child-pill" onClick={onEnterChildMode}>
-            <Smile size={16} aria-hidden="true" />
-            Vào Góc của con
-          </Button>
+          {onEnterChildMode ? (
+            <Button variant="secondary" className="home-2d__child-pill" onClick={onEnterChildMode}>
+              <Smile size={16} aria-hidden="true" />
+              Vào Góc của con
+            </Button>
+          ) : null}
         </header>
       ) : null}
 
+      <HomeGuidanceBanners
+        onUnderstand={handleUnderstandAction}
+        onCommunication={() =>
+          onSelectTopic ? onSelectTopic('communication') : handleMaterialsAction()
+        }
+        onHealth={handleMaterialsAction}
+      />
+
       {/* Block 1: Hero 2D */}
       <Card className="home-hero-2d">
-        <div className="home-hero-2d__grid">
-          <div className="home-hero-2d__copy">
-            <Badge tone="info" className="home-hero-2d__badge">
-              <PlayfulSticker name="rainbow" size={14} />
-              Nhẹ nhàng 5–8 phút/ngày
-            </Badge>
-            <h1 className="home-hero-2d__title">Đồng hành cùng con</h1>
-            <p className="home-hero-2d__subtitle">Tìm hiểu, học thử, chia sẻ dần</p>
-          </div>
-
-          <div className="home-hero-2d__art-wrap">
-            <img
-              src={HOME_ILLUSTRATIONS.hero}
-              alt="Minh họa Cầu Vồng đồng hành cùng mẹ và bé"
-              className="home-hero-2d__img cartoon-float"
-            />
-          </div>
+        <div className="home-hero-2d__copy">
+          <Badge tone="info" className="home-hero-2d__badge">
+            <PlayfulSticker name="rainbow" size={14} />
+            Nhẹ nhàng 5–8 phút/ngày
+          </Badge>
+          <h1 className="home-hero-2d__title">Đồng hành cùng con</h1>
+          <p className="home-hero-2d__subtitle">Tìm hiểu, học thử, chia sẻ dần</p>
         </div>
 
         <div className="home-hero-2d__actions">

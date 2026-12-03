@@ -29,7 +29,7 @@ export interface ParentMobileShellProps {
   onOpenUnderstand?: () => void;
   onOpenAccount?: () => void;
   onReturnToday?: () => void;
-  onSwitchToChild: () => void;
+  onSwitchToChild?: () => void;
   onOpenSos: () => void;
   onOpenSettings: () => void;
   children: ReactNode;
@@ -71,7 +71,9 @@ export function ParentMobileShell({
   const navTabs = isDiscovery ? DISCOVERY_TABS : ACTIVE_TABS;
 
   const subtitle = isDiscovery
-    ? 'Khám phá nhẹ nhàng · Dữ liệu lưu trên trình duyệt'
+    ? childName?.trim()
+      ? `Tạo hồ sơ cho ${childName.trim()}`
+      : 'Thiết lập hồ sơ đồng hành cho con'
     : childName?.trim()
       ? `Góc bố mẹ • Đồng hành cùng ${childName.trim()}`
       : 'Góc bố mẹ • Đồng hành cùng con mỗi ngày';
@@ -133,14 +135,16 @@ export function ParentMobileShell({
               <ShieldAlert size={15} aria-hidden="true" />
               SOS khẩn cấp
             </Button>
-            <Button
-              variant="secondary"
-              className="mobile-child-switch-btn"
-              onClick={onSwitchToChild}
-            >
-              <Smile size={15} aria-hidden="true" />
-              {isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}
-            </Button>
+            {onSwitchToChild ? (
+              <Button
+                variant="secondary"
+                className="mobile-child-switch-btn"
+                onClick={onSwitchToChild}
+              >
+                <Smile size={15} aria-hidden="true" />
+                {isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}
+              </Button>
+            ) : null}
           </div>
         </div>
 

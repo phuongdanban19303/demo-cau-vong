@@ -24,10 +24,12 @@ import {
 import type {
   AssessmentSnapshot,
   BehaviorObservation,
+  ChildAgeGroup,
   ChildCapabilities,
   ChildProfile,
   GoalSelection,
   OnboardingState,
+  ParentAccountProfile,
 } from '@/types/care';
 import type {
   ExternalAssessmentInfo,
@@ -262,6 +264,32 @@ function normalizeParentJourney(raw: unknown, legacyActivated: boolean): ParentJ
   };
 }
 
+function normalizeAgeGroup(value: unknown): ChildAgeGroup | undefined {
+  if (value === '2-4' || value === '4-6' || value === '6-8') {
+    return value;
+  }
+  return undefined;
+}
+
+function normalizeParentProfile(value: unknown): ParentAccountProfile | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const obj = value as Partial<ParentAccountProfile>;
+  if (
+    typeof obj.name !== 'string' ||
+    typeof obj.phone !== 'string' ||
+    typeof obj.email !== 'string'
+  ) {
+    return undefined;
+  }
+  return {
+    name: obj.name,
+    phone: obj.phone,
+    email: obj.email,
+  };
+}
+
 function normalizeOnboardingState(
   raw: unknown,
   fallback: OnboardingState,
@@ -288,6 +316,12 @@ function normalizeOnboardingState(
       obj.profileDraft && typeof obj.profileDraft === 'object'
         ? {
             name: typeof obj.profileDraft.name === 'string' ? obj.profileDraft.name : '',
+            fullName:
+              typeof obj.profileDraft.fullName === 'string' ? obj.profileDraft.fullName : undefined,
+            birthDate:
+              typeof obj.profileDraft.birthDate === 'string'
+                ? obj.profileDraft.birthDate
+                : undefined,
             birthMonth:
               typeof obj.profileDraft.birthMonth === 'number'
                 ? obj.profileDraft.birthMonth
@@ -296,6 +330,7 @@ function normalizeOnboardingState(
               typeof obj.profileDraft.birthYear === 'number'
                 ? obj.profileDraft.birthYear
                 : undefined,
+            ageGroup: normalizeAgeGroup(obj.profileDraft.ageGroup),
             companionName:
               typeof obj.profileDraft.companionName === 'string'
                 ? obj.profileDraft.companionName
@@ -406,6 +441,15 @@ export function normalizeToFamilyState(
       ? {
           ...fallback.childProfile,
           ...(source.childProfile as Partial<ChildProfile>),
+          fullName:
+            typeof (source.childProfile as Partial<ChildProfile>).fullName === 'string'
+              ? (source.childProfile as Partial<ChildProfile>).fullName
+              : undefined,
+          birthDate:
+            typeof (source.childProfile as Partial<ChildProfile>).birthDate === 'string'
+              ? (source.childProfile as Partial<ChildProfile>).birthDate
+              : undefined,
+          ageGroup: normalizeAgeGroup((source.childProfile as Partial<ChildProfile>).ageGroup),
           preferredSlots: Array.isArray(
             (source.childProfile as Partial<ChildProfile>).preferredSlots
           )
@@ -437,6 +481,7 @@ export function normalizeToFamilyState(
     activeMode:
       source.activeMode === 'child' || source.activeMode === 'parent' ? source.activeMode : null,
     parentTab: resolvedParentTab,
+    parentProfile: normalizeParentProfile(source.parentProfile),
     parentJourney: finalJourney,
     onboardingState: normalizeOnboardingState(
       source.onboardingState,
@@ -496,6 +541,8 @@ export function normalizeToFamilyState(
 function isNonDefaultProfile(profile: ChildProfile): boolean {
   if (
     profile.name.trim() !== '' ||
+    profile.birthDate !== undefined ||
+    profile.ageGroup !== undefined ||
     profile.birthYear !== undefined ||
     profile.birthMonth !== undefined ||
     (profile.companionName.trim() !== '' && profile.companionName.trim() !== 'Bố mẹ') ||
@@ -539,6 +586,7 @@ export function hasMeaningfulFamilyData(state: FamilyState): boolean {
   }
 
   if (
+    Boolean(state.parentProfile) ||
     isNonDefaultProfile(state.childProfile) ||
     isNonDefaultProfile(onboardingState.profileDraft) ||
     Object.keys(onboardingState.draftAnswers).length > 0 ||

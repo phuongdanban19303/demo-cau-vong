@@ -19,8 +19,15 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
   });
 
   it('opens the quick need board from the redemption dialog without spending stars', () => {
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'child',
+        onboardingState: { step: 'completed', completed: true },
+      })
+    );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Góc của con/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Vẽ tranh' }));
     const dialog = screen.getByRole('dialog', { name: 'Vẽ tranh' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Con cần…' }));

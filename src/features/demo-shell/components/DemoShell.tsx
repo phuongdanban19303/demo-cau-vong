@@ -20,8 +20,11 @@ import {
 } from '@/features/assessment';
 import {
   DemoAccountView,
+  MobileWelcomeFlow,
+  findAccountById,
   getWorkspaceFromSession,
   readDemoSession,
+  type AuthenticatedPayload,
   type DemoAccountId,
   type DemoSession,
   type GuestDraftResolutionMode,
@@ -32,6 +35,7 @@ import {
   UnderstandChildView,
   areCapabilitiesComplete,
   disablePrompt,
+  getJourneyReadiness,
   markPromptShownInSession,
   readPromptShownInSession,
   shouldShowPersonalizationPrompt,
@@ -109,6 +113,7 @@ import {
 } from '../services/parentPlan';
 import { getParentNavigationMode, normalizeParentTabForMode } from '../services/parentNavigation';
 import {
+  initializeAccountWorkspace,
   readConsistentSessionAndWorkspace,
   signOutDemoAccount,
   summarizeFamilyWorkspace,
@@ -194,7 +199,18 @@ export function DemoShell() {
 
   const navigationMode = getParentNavigationMode(state.parentJourney);
   const effectiveParentTab = normalizeParentTabForMode(state.parentTab, navigationMode);
-  const isSandboxMode = navigationMode === 'discovery' && childSandboxActive;
+  const journeyReadiness = getJourneyReadiness({
+    journey: state.parentJourney,
+    onboarding: state.onboardingState,
+  });
+  const childProfileDisplayName = (
+    state.childProfile.name || state.onboardingState.profileDraft.name
+  ).trim();
+  const hasCompleteChildProfile =
+    childProfileDisplayName.length > 0 && journeyReadiness.canPreviewPlan;
+  const canAccessChildMode =
+    navigationMode === 'active' || (workspace.kind !== 'guest' && hasCompleteChildProfile);
+  const isSandboxMode = canAccessChildMode && navigationMode === 'discovery' && childSandboxActive;
   const childState = isSandboxMode ? sandboxFamily.state : state;
   const setChildState = isSandboxMode ? sandboxFamily.setState : setState;
   const commitChildState = isSandboxMode ? sandboxFamily.commitState : commitState;
@@ -495,6 +511,9 @@ export function DemoShell() {
   };
 
   const handleSwitchToChildMode = () => {
+    if (!canAccessChildMode) {
+      return;
+    }
     setOpenChildExplorer(false);
     setSettingsOpen(false);
     setSettingsView('main');
@@ -981,6 +1000,29 @@ export function DemoShell() {
     }));
   };
 
+  const handleAuthenticated = async ({
+    session: nextSession,
+    account,
+    isNewRegistration,
+    isDemo,
+  }: AuthenticatedPayload) => {
+    setAuthBusy(true);
+    setAuthError(null);
+    const initRes = await initializeAccountWorkspace(account, {
+      isNewRegistration,
+      isDemo,
+    });
+    setAuthBusy(false);
+    if (!initRes.ok) {
+      setAuthError('Chưa khởi tạo được hồ sơ trên thiết bị. Vui lòng thử lại.');
+      return;
+    }
+    closeTransientOverlays();
+    setSession(nextSession);
+    setAccountSummaryNonce((n) => n + 1);
+    refreshFromStorage();
+  };
+
   const handleSelectDemoAccount = async (
     accountId: DemoAccountId,
     mode: GuestDraftResolutionMode
@@ -1218,6 +1260,13 @@ export function DemoShell() {
     );
   }
 
+  const requiresWelcomeAuth =
+    session === null && navigationMode !== 'active' && state.activeMode !== 'child';
+
+  if (requiresWelcomeAuth) {
+    return <MobileWelcomeFlow onAuthenticated={(payload) => void handleAuthenticated(payload)} />;
+  }
+
   const handleHomeJourneyNavigation = (target: HomeJourneyTarget) => {
     if (navigationMode === 'discovery') {
       if (target === 'assessment') {
@@ -1245,7 +1294,8 @@ export function DemoShell() {
   };
 
   const isActiveChildView =
-    isSandboxMode || (navigationMode === 'active' && state.activeMode === 'child');
+    canAccessChildMode &&
+    (isSandboxMode || (navigationMode === 'active' && state.activeMode === 'child'));
 
   const sandboxBanner = isSandboxMode ? (
     <div className="sandbox-banner" role="status">
@@ -1498,12 +1548,11 @@ export function DemoShell() {
       ? latestSnapshot.observedSymptoms
       : state.onboardingState.draftObservedSymptoms;
 
-  const accountLabel = session
-    ? session.accountId === 'demo-parent-a'
-      ? 'Demo A'
-      : 'Demo B'
-    : 'Khách';
+  const accountRecord = session ? findAccountById(session.accountId) : null;
+  const accountLabel = state.parentProfile?.name || accountRecord?.parent.name || 'Tài khoản';
 
+  const currentSummaryRes = summarizeFamilyWorkspace(workspace);
+  const currentSummary = currentSummaryRes.ok ? currentSummaryRes.summary : EMPTY_SUMMARY;
   const guestSummaryRes = summarizeFamilyWorkspace(GUEST_WORKSPACE);
   const guestSummary = guestSummaryRes.ok ? guestSummaryRes.summary : EMPTY_SUMMARY;
   const accountSummaries: Record<DemoAccountId, WorkspaceTransferSummary> = {
@@ -1528,6 +1577,19 @@ export function DemoShell() {
       session={session}
       guestSummary={guestSummary}
       accountSummaries={accountSummaries}
+      currentSummary={currentSummary}
+      parentProfile={state.parentProfile ?? accountRecord?.parent}
+      childName={childProfileDisplayName || accountRecord?.child.name}
+      childBirthDate={
+        state.childProfile.birthDate ||
+        state.onboardingState.profileDraft.birthDate ||
+        accountRecord?.child.birthDate
+      }
+      childAgeGroup={
+        state.childProfile.ageGroup ||
+        state.onboardingState.profileDraft.ageGroup ||
+        accountRecord?.child.ageGroup
+      }
       promptDisabled={state.parentJourney.prompt.disabled}
       busy={authBusy}
       errorMessage={authError}
@@ -1599,7 +1661,7 @@ export function DemoShell() {
       {!quickNeedPrintOpen ? (
         <ParentMobileShell
           stars={state.stars}
-          childName={state.childProfile.name}
+          childName={childProfileDisplayName}
           activeTab={effectiveParentTab}
           navigationMode={navigationMode}
           accountLabel={accountLabel}
@@ -1634,7 +1696,7 @@ export function DemoShell() {
             setActiveOverlay(null);
             setParentTab('today');
           }}
-          onSwitchToChild={handleSwitchToChildMode}
+          onSwitchToChild={canAccessChildMode ? handleSwitchToChildMode : undefined}
           onOpenSos={() => setSosOpen(true)}
           onOpenSettings={() => {
             setSettingsView('main');
@@ -1688,7 +1750,7 @@ export function DemoShell() {
                   setParentTab('today');
                 }
               }}
-              onEnterChildMode={handleSwitchToChildMode}
+              onEnterChildMode={canAccessChildMode ? handleSwitchToChildMode : undefined}
               onNavigateJourneyStep={handleHomeJourneyNavigation}
             />
           ) : null}
@@ -1776,7 +1838,7 @@ export function DemoShell() {
               onToggleTask={handleToggleTask}
               onOpenSchedule={() => setParentTab('schedule')}
               onOpenMaterials={() => setParentTab('materials')}
-              onSwitchToChild={handleSwitchToChildMode}
+              onSwitchToChild={canAccessChildMode ? handleSwitchToChildMode : undefined}
               onOpenObservation={() => setObservationModalOpen(true)}
             />
           ) : null}

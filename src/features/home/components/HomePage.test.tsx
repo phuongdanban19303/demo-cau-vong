@@ -3,6 +3,29 @@ import { describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
 
 describe('HomePage discovery 6 blocks', () => {
+  it('opens the existing understanding, communication and learning flows from the compact top banners', () => {
+    const onOpenUnderstand = vi.fn();
+    const onSelectTopic = vi.fn();
+    const onExploreMaterials = vi.fn();
+    render(
+      <HomePage
+        hasStartedRoadmap={false}
+        onOpenUnderstand={onOpenUnderstand}
+        onSelectTopic={onSelectTopic}
+        onExploreMaterials={onExploreMaterials}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu: Hiểu hành vi của con' }));
+    expect(onOpenUnderstand).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem banner: Hỗ trợ giao tiếp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu: Hỗ trợ giao tiếp' }));
+    expect(onSelectTopic).toHaveBeenCalledWith('communication');
+    fireEvent.click(screen.getByRole('button', { name: 'Xem banner: Chăm sóc sức khỏe' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu: Chăm sóc sức khỏe' }));
+    expect(onExploreMaterials).toHaveBeenCalledOnce();
+    expect(screen.getByRole('region', { name: 'Học liệu khởi đầu' })).toBeInTheDocument();
+  });
+
   it('renders 2D Hero, dynamic readiness card (no fake %), 4 starter materials, 7 topic chips, >=3 knowledge articles, and hides Tiếp tục học when empty', () => {
     render(
       <HomePage

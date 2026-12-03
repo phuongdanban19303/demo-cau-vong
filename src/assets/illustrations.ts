@@ -49,7 +49,45 @@ import journeyObserve2dImg from './illustrations/journey-observe-2d.jpg';
 import journeyProgress2dImg from './illustrations/journey-progress-2d.jpg';
 import journeySchedule2dImg from './illustrations/journey-schedule-2d.jpg';
 import journeyVideo2dImg from './illustrations/journey-video-2d.jpg';
+import onboardingSlide01Img from './illustrations/onboarding-cau-vong-v1/01-hieu-pho-tu-ky.png';
+import onboardingSlide02Img from '@/assets/illustrations/onboarding-cau-vong-v2/02-chuyen-gia-y-te.png';
+import onboardingSlide03Img from './illustrations/onboarding-cau-vong-v1/03-tien-bo-cua-con.png';
+import onboardingSlide04Img from './illustrations/onboarding-cau-vong-v1/04-lich-tap-va-hoc-lieu.png';
 import rainbowMascotImg from './illustrations/rainbow-mascot.jpg';
+
+export interface OnboardingSlideAsset {
+  id: string;
+  src: string;
+  title: string;
+  alt: string;
+}
+
+export const ONBOARDING_SLIDES: readonly OnboardingSlideAsset[] = [
+  {
+    id: 'slide-1',
+    src: onboardingSlide01Img,
+    title: 'Hiểu con từ hôm nay',
+    alt: 'Hiểu con từ hôm nay. Khám phá phổ tự kỷ, tôn trọng nét riêng. Mẹ và các bé giao tiếp, vẽ và chơi theo những cách khác nhau.',
+  },
+  {
+    id: 'slide-2',
+    src: onboardingSlide02Img,
+    title: 'Chuyên gia y tế đồng hành',
+    alt: 'Chuyên gia y tế đồng hành. Lắng nghe, thấu hiểu và đồng hành cùng con. Ba chuyên gia y tế minh họa trò chuyện cùng mẹ và bé.',
+  },
+  {
+    id: 'slide-3',
+    src: onboardingSlide03Img,
+    title: 'Mỗi bước nhỏ đều quý',
+    alt: 'Mỗi bước nhỏ đều quý. Ghi lại kỹ năng mới, trân trọng nỗ lực. Mẹ cùng bé ghi nhận các hoạt động vào sổ tiến bộ.',
+  },
+  {
+    id: 'slide-4',
+    src: onboardingSlide04Img,
+    title: 'Lịch rõ ràng, học dễ dàng',
+    alt: 'Lịch rõ ràng, học dễ dàng. Lịch tập và học liệu trong một nơi. Lịch bằng hình ảnh, video, sách tranh và thẻ học bên cạnh mẹ và bé.',
+  },
+];
 
 export const APP_ILLUSTRATIONS = {
   mascot: rainbowMascotImg,

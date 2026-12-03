@@ -1,15 +1,16 @@
-import { DEMO_SESSION_STORAGE_KEY, GUEST_WORKSPACE } from '@/services/familyWorkspace';
+import {
+  DEMO_SESSION_STORAGE_KEY,
+  GUEST_WORKSPACE,
+  isDemoAccountId,
+  isValidAccountId,
+} from '@/services/familyWorkspace';
 import {
   safeReadStorageItem,
   safeWriteStorageItem,
   withFamilyWriteTransaction,
 } from '@/services/familyWriteCoordinator';
-import type { DemoAccountId, FamilyWorkspace } from '@/types/parentJourney';
+import type { FamilyWorkspace } from '@/types/parentJourney';
 import type { DemoSession } from '../types/auth.types';
-
-function isValidDemoAccountId(value: unknown): value is DemoAccountId {
-  return value === 'demo-parent-a' || value === 'demo-parent-b';
-}
 
 export function readDemoSessionUnlocked(): DemoSession | null {
   const read = safeReadStorageItem(DEMO_SESSION_STORAGE_KEY);
@@ -30,7 +31,7 @@ export function readDemoSessionUnlocked(): DemoSession | null {
 
   const obj = parsed as Partial<DemoSession>;
   if (
-    !isValidDemoAccountId(obj.accountId) ||
+    !isValidAccountId(obj.accountId) ||
     typeof obj.signedInAt !== 'string' ||
     obj.signedInAt.trim().length === 0
   ) {
@@ -68,5 +69,8 @@ export function getWorkspaceFromSession(session: DemoSession | null): FamilyWork
   if (!session) {
     return GUEST_WORKSPACE;
   }
-  return { kind: 'demo-account', accountId: session.accountId };
+  if (isDemoAccountId(session.accountId)) {
+    return { kind: 'demo-account', accountId: session.accountId };
+  }
+  return { kind: 'user-account', accountId: session.accountId };
 }

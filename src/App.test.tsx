@@ -30,37 +30,58 @@ describe('App Demo Flow', () => {
     localStorage.clear();
   });
 
-  it('shows 2D HomePage with discovery 4-tab shell on cold start, runs sandbox Child Mode without persisting, and blocks parent tools in Child Mode', () => {
+  it('shows 4-slide onboarding carousel on cold start, completes 3-step registration with age classification, and enters child profile creation (Hiểu con)', async () => {
     const { unmount } = render(<App />);
 
-    expect(screen.getByRole('heading', { name: /^Đồng hành cùng con$/i })).toBeInTheDocument();
+    // Cold start renders 4-slide onboarding carousel with no bottom nav
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    // Tap "Bắt đầu ngay" -> 3-step registration
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ngay/i }));
+    expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0933445566' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: 'matkhau123' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
+
+    expect(screen.getByText(/Bước 2\/3/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Họ và tên bố\/mẹ/i), {
+      target: { value: 'Mẹ Thu Hà' },
+    });
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'thuha@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
+
+    expect(screen.getByText(/Bước 3\/3/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Tên thật của con/i), {
+      target: { value: 'Nguyễn Minh Anh' },
+    });
+    fireEvent.change(screen.getByLabelText(/Tên gọi ở nhà của bé/i), {
+      target: { value: 'Bé Kem' },
+    });
+    fireEvent.change(screen.getByLabelText(/Ngày sinh của bé/i), {
+      target: { value: '2021-06-15' },
+    });
+    expect(screen.getByText(/Từ 4 đến dưới 6 tuổi/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
+
+    // Registration completes and navigates straight into child profile creation (Hiểu con)
+    expect(await screen.findByRole('heading', { name: /Hiểu con từng bước/i })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Hiểu con$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Tài khoản$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Chia sẻ về con/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Hiểu con$/i })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(screen.getByText(/Tạo hồ sơ cho Bé Kem/i)).toBeInTheDocument();
 
-    // Preview parent reference video directly from HomePage without forced profile gate
-    fireEvent.click(screen.getAllByRole('button', { name: /Xem bài/i })[0]!);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^Đóng$/i }));
+    // Child profile is not complete yet -> Góc của con stays hidden
+    expect(screen.queryByRole('button', { name: /Vào Góc của con/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sang Góc của con/i })).not.toBeInTheDocument();
 
-    // Enter Child Mode in discovery -> opens memory sandbox
-    fireEvent.click(screen.getByRole('button', { name: /Vào Góc của con/i }));
-    expect(screen.getByText(/Trải nghiệm mẫu/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: /Hôm nay con muốn chơi gì\?/i })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Reset/i })).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('navigation', { name: /Menu điều hướng chính/i })
-    ).not.toBeInTheDocument();
-
-    // Reloading app returns to discovery HomePage (sandbox does NOT persist across reload)
+    // Reloading app keeps signed-in parent inside discovery profile flow
     unmount();
     render(<App />);
-    expect(screen.getByRole('heading', { name: /^Đồng hành cùng con$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hiểu con từng bước/i })).toBeInTheDocument();
   });
 
   it('renders 4-tab mobile menu (Hôm nay / Học liệu / Lịch tập / Tiến bộ) in Parent Mode and walks through tabs cleanly', () => {
@@ -104,8 +125,16 @@ describe('App Demo Flow', () => {
   });
 
   it('shows empty state when unconfigured and filters suitable child activities when assessment problems exist', () => {
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'child',
+        onboardingState: { step: 'completed', completed: true },
+        selectedProblems: [],
+      })
+    );
     const firstView = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Góc của con/i }));
     expect(screen.getByText(/Chưa có bài phù hợp được chọn/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Chơi ngay:/i })).not.toBeInTheDocument();
     firstView.unmount();
@@ -617,10 +646,14 @@ describe('App Demo Flow', () => {
     ).toBeGreaterThanOrEqual(1);
   });
 
-  it('allows guest to explore Học liệu without a form gate, filter, complete optional quiz, persist study progress on reload, and remain in discovery mode', () => {
+  it('allows signed-in discovery parent to explore Học liệu, filter, complete optional quiz, persist study progress on reload, and remain in discovery mode', () => {
+    localStorage.setItem(
+      'app-cau-vong-demo-session-v1',
+      JSON.stringify({ accountId: 'demo-parent-b', signedInAt: '2026-12-03T09:00:00Z' })
+    );
     const { unmount } = render(<App />);
 
-    // Open Học liệu directly from discovery bottom navigation (no forced registration form)
+    // Open Học liệu directly from discovery bottom navigation
     fireEvent.click(screen.getByRole('button', { name: /^Học liệu$/i }));
     expect(screen.getByRole('button', { name: /^Học liệu$/i })).toHaveAttribute(
       'aria-current',

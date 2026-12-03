@@ -13,20 +13,30 @@ describe('ParentMobileShell — Discovery vs Active Navigation', () => {
     localStorage.clear();
   });
 
-  it('shows 4 discovery tabs (Trang chủ / Học liệu / Hiểu con / Tài khoản) on cold start with no popup or forced form', () => {
+  it('shows 4-slide welcome carousel on cold start, and 4 discovery tabs after signing in with demo phone & password', async () => {
     render(<App />);
 
-    const bottomNav = screen.getByRole('navigation', { name: /Menu điều hướng chính/i });
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    // Sign in via "Đã có tài khoản" using displayed Demo 2 credentials
+    fireEvent.click(screen.getByRole('button', { name: /Đã có tài khoản/i }));
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0987654321' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
+
+    const bottomNav = await screen.findByRole('navigation', { name: /Menu điều hướng chính/i });
     expect(bottomNav).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Hiểu con$/i })).toHaveAttribute(
       'aria-current',
       'page'
     );
-    expect(screen.getByRole('button', { name: /^Học liệu$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Hiểu con$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Tài khoản$/i })).toBeInTheDocument();
 
-    // No active-only tabs and no forced form/popup on start
+    // No active-only tabs and no forced popup on start
     expect(screen.queryByRole('button', { name: /^Hôm nay$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Lịch tập$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Tiến bộ$/i })).not.toBeInTheDocument();

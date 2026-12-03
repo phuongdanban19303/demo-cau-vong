@@ -22,6 +22,7 @@ import type {
   ChildProfile,
   GoalSelection,
   OnboardingState,
+  ParentAccountProfile,
 } from '@/types/care';
 import type { MaterialFeedbackValue, ParentJourneyState } from '@/types/parentJourney';
 
@@ -32,6 +33,7 @@ export interface FamilyState {
   schemaVersion: 5;
   activeMode: AppMode | null;
   parentTab: ParentTab;
+  parentProfile?: ParentAccountProfile;
   parentJourney: ParentJourneyState;
   onboardingState: OnboardingState;
   childProfile: ChildProfile;

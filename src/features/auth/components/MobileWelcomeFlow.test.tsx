@@ -1,0 +1,173 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEMO_ACCOUNTS } from '../data/demoAccounts.data';
+import { MobileWelcomeFlow } from './MobileWelcomeFlow';
+
+function mockReducedMotion(matches: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion') ? matches : false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
+describe('MobileWelcomeFlow', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mockReducedMotion(false);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('renders 4 onboarding slides, auto-rotates through all 4 slides, and supports dot navigation', () => {
+    vi.useFakeTimers();
+    render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
+
+    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    const dots = screen.getAllByRole('tab');
+    expect(dots).toHaveLength(4);
+    expect(dots[0]).toHaveAttribute('aria-selected', 'true');
+
+    // Auto-advance through slides 2, 3, 4, and loop back to 1
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByAltText(/Chuyên gia y tế đồng hành/i)).toHaveAttribute(
+      'src',
+      expect.stringContaining('02-chuyen-gia-y-te.png')
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getAllByRole('tab')[3]).toHaveAttribute('aria-selected', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+
+    // Manual dot tap selects target slide
+    fireEvent.click(screen.getAllByRole('tab')[2]!);
+    expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
+
+    expect(screen.getByRole('button', { name: /Bắt đầu ngay/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Đã có tài khoản/i })).toBeInTheDocument();
+  });
+
+  it('disables auto-rotation when prefers-reduced-motion is enabled', () => {
+    vi.useFakeTimers();
+    mockReducedMotion(true);
+    render(<MobileWelcomeFlow onAuthenticated={vi.fn()} />);
+
+    act(() => {
+      vi.advanceTimersByTime(12000);
+    });
+    expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('walks through 3-step registration (phone/pass -> parent info -> child info with age classification) and calls onAuthenticated', async () => {
+    const onAuthenticated = vi.fn();
+    render(<MobileWelcomeFlow onAuthenticated={onAuthenticated} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ngay/i }));
+
+    // Step 1: Phone & Password
+    expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0933445566' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: 'abc12345' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
+
+    // Step 2: Parent Info
+    expect(screen.getByText(/Bước 2\/3/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Họ và tên bố\/mẹ/i), {
+      target: { value: 'Mẹ Thu Hà' },
+    });
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'thuha@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
+
+    // Step 3: Child Info & live age-group classification
+    expect(screen.getByText(/Bước 3\/3/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Tên gọi ở nhà của bé/i), {
+      target: { value: 'Bé Kem' },
+    });
+    fireEvent.change(screen.getByLabelText(/Ngày sinh của bé/i), {
+      target: { value: '2021-06-15' },
+    });
+
+    expect(screen.getByText(/Từ 4 đến dưới 6 tuổi/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Vui lòng nhập tên thật của con.');
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Tên thật của con/i), {
+      target: { value: '  Nguyễn Minh Anh  ' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
+
+    await vi.waitFor(() => {
+      expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    });
+    expect(onAuthenticated.mock.calls[0]?.[0]).toMatchObject({
+      isNewRegistration: true,
+      isDemo: false,
+      account: {
+        phone: '0933445566',
+        parent: { name: 'Mẹ Thu Hà', email: 'thuha@example.com' },
+        child: {
+          name: 'Bé Kem',
+          fullName: 'Nguyễn Minh Anh',
+          birthDate: '2021-06-15',
+          ageGroup: '4-6',
+        },
+      },
+    });
+  });
+
+  it('shows phone/password login with 2 demo accounts displayed below and signs in with demo credentials', async () => {
+    const onAuthenticated = vi.fn();
+    render(<MobileWelcomeFlow onAuthenticated={onAuthenticated} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Đã có tài khoản/i }));
+
+    // Displays 2 demo accounts' phone & password below the login inputs
+    const demo1 = DEMO_ACCOUNTS[0]!;
+    const demo2 = DEMO_ACCOUNTS[1]!;
+    expect(screen.getByText(new RegExp(demo1.phone))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(demo2.phone))).toBeInTheDocument();
+    expect(screen.getAllByText(new RegExp(demo1.password)).length).toBeGreaterThanOrEqual(2);
+
+    // Type demo1 credentials manually and submit
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: demo1.phone } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: demo1.password } });
+    fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
+
+    await vi.waitFor(() => {
+      expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    });
+    expect(onAuthenticated.mock.calls[0]?.[0]).toMatchObject({
+      isNewRegistration: false,
+      isDemo: true,
+      session: { accountId: demo1.id },
+    });
+  });
+});

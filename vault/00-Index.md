@@ -35,6 +35,10 @@
 - [[04-Checkpoints/2026-12-03-task2-3-storage-auth|Checkpoint: Tasks 2–3 Schema 5, Workspaces & Demo Auth]]
 - [[04-Checkpoints/2026-12-03-task7-plan-activation|Checkpoint: Task 7 Bản nháp & Kích hoạt lộ trình 4 tuần]]
 - [[04-Checkpoints/2026-12-03-hanh-trinh-phu-huynh-implemented|Checkpoint: Tổng hợp triển khai Tasks 0–8 & Verification]]
+- [[06-User-Stories/mobile-onboarding-va-dang-ky-tai-khoan|User Stories: Mobile Onboarding 4 Slide, Đăng ký & Đăng nhập]]
+- [[02-Specs/mobile-onboarding-va-dang-ky-tai-khoan|Spec: Mobile Onboarding 4 Slide, Đăng ký 3 Bước & Đăng nhập SĐT/Mật khẩu]]
+- [[05-Plans/plan-mobile-onboarding-va-dang-ky-tai-khoan|Plan: Triển khai Mobile Onboarding 4 Slide, Đăng ký & Đăng nhập]]
+- [[04-Checkpoints/2026-12-03-mobile-onboarding-va-dang-ky-tai-khoan|Checkpoint: Mobile Onboarding 4 Slide, Đăng ký & Đăng nhập]]
 
 ## Templates
 
