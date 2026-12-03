@@ -1,15 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  ArrowRight,
+  Award,
+  Bookmark,
+  BookmarkCheck,
   BookOpen,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Clock,
   Film,
   HelpCircle,
-  Layers,
   Play,
+  RotateCcw,
+  Search,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getActivityByMaterialId } from '@/features/activities';
@@ -19,23 +23,45 @@ import {
   isReferenceOnlyMaterial,
   type ProblemId,
 } from '@/features/assessment';
-import { Badge, Button, Card, CategoryIcon, Modal } from '@/components/ui';
-import { LEARNING_MATERIALS, SOLUTION_QUIZ_CHECKS } from '../data/solutions.data';
-import type { LearningMaterial } from '../types/solution.types';
+import { Badge, Button, Card, CategoryIcon, ImeInput, Modal } from '@/components/ui';
+import type { MaterialFeedbackValue } from '@/types/parentJourney';
+import {
+  LEARNING_MATERIALS,
+  MATERIAL_VIDEO_TESTS,
+  getMaterialCardCopy,
+} from '../data/solutions.data';
+import type { LearningMaterial, SolutionsContext } from '../types/solution.types';
 import { LearningMaterialDetail } from './LearningMaterialDetail';
 
+export interface SolutionsRoadmapPayload {
+  problemIds: ProblemId[];
+  materialIds: string[];
+}
+
 export interface SolutionsViewProps {
+  context?: SolutionsContext;
   selectedProblemIds: ProblemId[];
   observedSymptoms?: string[];
+  hasConfirmedCapabilities?: boolean;
   childName?: string;
   viewedMaterialIds: string[];
+  completedVideoIds?: string[];
+  passedMaterialQuizIds?: string[];
+  savedMaterialIds?: string[];
+  materialFeedback?: Record<string, MaterialFeedbackValue>;
+  initialFilterProblem?: 'all' | ProblemId | 'saved';
   onMarkViewed: (materialId: string) => void;
+  onMarkVideoCompleted?: (materialId: string) => void;
+  onPassVideoQuiz?: (materialId: string) => void;
+  onToggleSaved?: (materialId: string) => void;
+  onMaterialFeedback?: (materialId: string, value: MaterialFeedbackValue) => void;
+  onRequestPersonalization?: () => void;
+  onMaterialClose?: (meta: { materialId: string; completed: boolean }) => void;
+  onBuildRoadmap?: (payload: SolutionsRoadmapPayload) => void;
   onStartActivity?: (activityId: string) => void;
   onBack: () => void;
   onNext: () => void;
 }
-
-const INITIAL_VISIBLE_LIMIT = 5;
 
 function getMatchedSymptomsForMaterial(
   materialId: string,
@@ -58,208 +84,357 @@ function getMatchedSymptomsForMaterial(
   return Array.from(matched);
 }
 
+/**
+ * Full 22-material parent learning library open to guests and active parents.
+ */
 export function SolutionsView({
+  context = 'personalized',
   selectedProblemIds,
   observedSymptoms = [],
+  hasConfirmedCapabilities = false,
   childName,
   viewedMaterialIds,
+  completedVideoIds = [],
+  passedMaterialQuizIds = [],
+  savedMaterialIds = [],
+  materialFeedback = {},
+  initialFilterProblem = 'all',
   onMarkViewed,
+  onMarkVideoCompleted,
+  onPassVideoQuiz,
+  onToggleSaved,
+  onMaterialFeedback,
+  onRequestPersonalization,
+  onMaterialClose,
+  onBuildRoadmap,
   onStartActivity,
   onBack,
   onNext,
 }: SolutionsViewProps) {
-  const [filterProblem, setFilterProblem] = useState<'all' | ProblemId>('all');
-  const [showAllCatalog, setShowAllCatalog] = useState(false);
-  const [showAllItems, setShowAllItems] = useState(false);
+  const [filterProblem, setFilterProblem] = useState<'all' | ProblemId | 'saved'>(
+    initialFilterProblem
+  );
+  const [searchQuery, setSearchQuery] = useState('');
+  const [localCompletedIds, setLocalCompletedIds] = useState<string[]>([]);
+  const [localPassedIds, setLocalPassedIds] = useState<string[]>([]);
   const [activeMaterial, setActiveMaterial] = useState<LearningMaterial | null>(null);
-  const [selectedQuizAnswer, setSelectedQuizAnswer] = useState<number | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+  useEffect(() => {
+    setFilterProblem(initialFilterProblem);
+  }, [initialFilterProblem]);
 
   const observedSymptomSet = new Set(observedSymptoms);
-  const baseMaterials =
-    selectedProblemIds.length > 0 && !showAllCatalog
-      ? LEARNING_MATERIALS.filter((item) => selectedProblemIds.includes(item.problemId))
-      : showAllCatalog
-        ? LEARNING_MATERIALS
-        : [];
+  const selectedProblemSet = new Set(selectedProblemIds);
+  const completedVideoSet = new Set([...completedVideoIds, ...localCompletedIds]);
+  const passedQuizSet = new Set([...passedMaterialQuizIds, ...localPassedIds]);
+  const savedSet = new Set(savedMaterialIds);
 
-  // Prioritize lessons matching the child's observed symptoms first while preserving catalog order within ties
-  const relevantMaterials =
-    observedSymptomSet.size > 0
-      ? [...baseMaterials].sort((a, b) => {
-          const aMatch = getMatchedSymptomsForMaterial(a.id, observedSymptomSet).length > 0 ? 1 : 0;
-          const bMatch = getMatchedSymptomsForMaterial(b.id, observedSymptomSet).length > 0 ? 1 : 0;
-          return bMatch - aMatch;
-        })
-      : baseMaterials;
+  const sortedMaterials = [...LEARNING_MATERIALS].sort((a, b) => {
+    const aSymptom = getMatchedSymptomsForMaterial(a.id, observedSymptomSet).length > 0 ? 2 : 0;
+    const bSymptom = getMatchedSymptomsForMaterial(b.id, observedSymptomSet).length > 0 ? 2 : 0;
+    const aProblem = selectedProblemSet.has(a.problemId) ? 1 : 0;
+    const bProblem = selectedProblemSet.has(b.problemId) ? 1 : 0;
+    return bSymptom + bProblem - (aSymptom + aProblem);
+  });
 
-  const viewedRelevantCount = LEARNING_MATERIALS.filter(
-    (item) => selectedProblemIds.includes(item.problemId) && viewedMaterialIds.includes(item.id)
-  ).length;
-  const relevantTotalCount = LEARNING_MATERIALS.filter((item) =>
-    selectedProblemIds.includes(item.problemId)
-  ).length;
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleMaterials = sortedMaterials.filter((item) => {
+    if (filterProblem === 'saved') {
+      if (!savedSet.has(item.id)) {
+        return false;
+      }
+    } else if (filterProblem !== 'all' && item.problemId !== filterProblem) {
+      return false;
+    }
 
-  const filterProblemIds = showAllCatalog
-    ? PROBLEM_DOMAINS.map((domain) => domain.id)
-    : selectedProblemIds;
-  const activeFilter =
-    filterProblem !== 'all' && !filterProblemIds.includes(filterProblem) ? 'all' : filterProblem;
-  const visibleMaterials =
-    activeFilter === 'all'
-      ? relevantMaterials
-      : relevantMaterials.filter((item) => item.problemId === activeFilter);
-
-  const shouldCapList =
-    activeFilter === 'all' && !showAllCatalog && visibleMaterials.length > INITIAL_VISIBLE_LIMIT;
-  const displayedMaterials =
-    shouldCapList && !showAllItems
-      ? visibleMaterials.slice(0, INITIAL_VISIBLE_LIMIT)
-      : visibleMaterials;
+    if (!normalizedQuery) {
+      return true;
+    }
+    const cardCopy = getMaterialCardCopy(item);
+    const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
+    const haystack = [
+      item.title,
+      item.summary,
+      cardCopy.displayTitle,
+      cardCopy.shortDescription,
+      item.methodTag,
+      domain?.shortTitle ?? '',
+      ...(domain?.symptoms ?? []),
+      ...item.steps,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
 
   const handleOpenMaterial = (material: LearningMaterial) => {
-    setSelectedQuizAnswer(null);
+    setQuizAnswers({});
+    setQuizSubmitted(false);
     setActiveMaterial(material);
     onMarkViewed(material.id);
   };
 
-  const activeQuiz = activeMaterial ? SOLUTION_QUIZ_CHECKS[activeMaterial.id] : undefined;
+  const handleCloseActiveMaterial = () => {
+    if (activeMaterial) {
+      onMaterialClose?.({
+        materialId: activeMaterial.id,
+        completed: completedVideoSet.has(activeMaterial.id),
+      });
+    }
+    setActiveMaterial(null);
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+  };
+
+  const handleCompleteVideo = (materialId: string) => {
+    setLocalCompletedIds((prev) => (prev.includes(materialId) ? prev : [...prev, materialId]));
+    onMarkVideoCompleted?.(materialId);
+  };
+
+  const activeQuizQuestions = activeMaterial ? (MATERIAL_VIDEO_TESTS[activeMaterial.id] ?? []) : [];
+  const isActiveVideoCompleted = activeMaterial ? completedVideoSet.has(activeMaterial.id) : false;
+  const isActiveQuizPassed = activeMaterial ? passedQuizSet.has(activeMaterial.id) : false;
+  const allQuestionsAnswered =
+    activeQuizQuestions.length > 0 &&
+    activeQuizQuestions.every((_, idx) => typeof quizAnswers[idx] === 'number');
+  const quizCorrectCount = activeQuizQuestions.reduce(
+    (sum, q, idx) => (quizAnswers[idx] === q.correctIndex ? sum + 1 : sum),
+    0
+  );
+
+  const handleSubmitQuiz = () => {
+    if (!activeMaterial || !allQuestionsAnswered) {
+      return;
+    }
+    setQuizSubmitted(true);
+    if (quizCorrectCount === activeQuizQuestions.length) {
+      setLocalPassedIds((prev) =>
+        prev.includes(activeMaterial.id) ? prev : [...prev, activeMaterial.id]
+      );
+      onPassVideoQuiz?.(activeMaterial.id);
+    }
+  };
+
+  const handleRetryQuiz = () => {
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+  };
+
+  const studiedMaterials = LEARNING_MATERIALS.filter(
+    (m) =>
+      completedVideoSet.has(m.id) || passedQuizSet.has(m.id) || viewedMaterialIds.includes(m.id)
+  );
+
+  const handleTriggerPersonalizedAction = () => {
+    if (context === 'discovery') {
+      onRequestPersonalization?.();
+      return;
+    }
+    if (onBuildRoadmap) {
+      const studiedMaterialIds = Array.from(
+        new Set([
+          ...Array.from(passedQuizSet),
+          ...Array.from(completedVideoSet),
+          ...viewedMaterialIds,
+        ])
+      );
+      if (selectedProblemIds.length > 0) {
+        onBuildRoadmap({
+          problemIds: selectedProblemIds,
+          materialIds: studiedMaterialIds,
+        });
+        return;
+      }
+    }
+    if (onRequestPersonalization) {
+      onRequestPersonalization();
+      return;
+    }
+    onNext();
+  };
+
   const childDisplayName = childName?.trim() || 'con';
+  const recommendationBasisLabel =
+    selectedProblemIds.length > 0
+      ? hasConfirmedCapabilities
+        ? 'Theo thông tin đã chia sẻ'
+        : 'Theo mối quan tâm'
+      : 'Khám phá';
 
   return (
     <section aria-label="Giải pháp và học liệu hỗ trợ" className="solutions-view">
       <div className="solutions-header">
         <div className="solutions-header__title-wrap">
-          <h2>
-            <BookOpen size={20} aria-hidden="true" />
-            Bước 2: Kho Giải pháp &amp; Học liệu cho Bé
-          </h2>
-          <p>
-            {observedSymptoms.length > 0
-              ? `Ưu tiên bài học khớp với dấu hiệu của ${childDisplayName} từ Bước 1.`
-              : 'Video demo ~2 phút và hướng dẫn thực hành dễ áp dụng cùng con.'}
-          </p>
-        </div>
-        <Badge tone="success" className="solutions-viewed-badge">
-          <CheckCircle2 size={14} aria-hidden="true" />
-          <span>
-            Đã xem {viewedRelevantCount}/{relevantTotalCount}
-          </span>
-        </Badge>
-      </div>
-
-      <div className="solutions-context-bar">
-        <span className="solutions-context-bar__label">
-          {selectedProblemIds.length === 0
-            ? 'Chưa chọn nhóm hỗ trợ ở Bước 1'
-            : showAllCatalog
-              ? `Đang xem toàn bộ kho học liệu (${LEARNING_MATERIALS.length} bài)`
-              : `Đang hiển thị học liệu theo Bước 1 (${selectedProblemIds.length} nhóm)`}
-        </span>
-        <div className="solutions-context-bar__actions">
-          {LEARNING_MATERIALS.length > relevantTotalCount ? (
-            <Button
-              variant="secondary"
-              className="solutions-compact-btn"
-              onClick={() => setShowAllCatalog((prev) => !prev)}
-            >
-              {showAllCatalog ? 'Chỉ xem bài phù hợp' : 'Xem thêm học liệu khác'}
-            </Button>
+          <div className="solutions-header__top-row">
+            <h2>
+              <BookOpen size={18} aria-hidden="true" />
+              Thư viện Học liệu
+            </h2>
+            <Badge tone={selectedProblemIds.length > 0 ? 'success' : 'info'}>
+              {recommendationBasisLabel}
+            </Badge>
+          </div>
+          {observedSymptoms.length > 0 ? (
+            <p className="solutions-header__sub">Ưu tiên theo dấu hiệu của {childDisplayName}.</p>
           ) : null}
-          <Button variant="secondary" className="solutions-compact-btn" onClick={onBack}>
-            Điều chỉnh ở Bước 1
-          </Button>
+        </div>
+        <div className="solutions-progress-badges">
+          <Badge tone="info">
+            <CheckCircle2 size={13} aria-hidden="true" />
+            <span>
+              Đã học {completedVideoSet.size}/{LEARNING_MATERIALS.length} bài
+            </span>
+          </Badge>
+          <Badge tone="success" className="solutions-viewed-badge">
+            <Award size={13} aria-hidden="true" />
+            <span>
+              Củng cố {passedQuizSet.size}/{LEARNING_MATERIALS.length}
+            </span>
+          </Badge>
         </div>
       </div>
 
-      <div className="solutions-filter-bar" role="group" aria-label="Lọc học liệu theo vấn đề">
-        <button
-          type="button"
-          className={`pill-btn pill-btn--sm solutions-filter-pill ${activeFilter === 'all' ? 'pill-btn--active' : ''}`}
-          onClick={() => setFilterProblem('all')}
-        >
-          Tất cả ({relevantMaterials.length})
-        </button>
-        {filterProblemIds.map((problemId) => {
-          const problem = PROBLEM_DOMAINS.find((p) => p.id === problemId);
-          const count = relevantMaterials.filter((item) => item.problemId === problemId).length;
-          return (
-            <button
-              key={problemId}
-              type="button"
-              className={`pill-btn pill-btn--sm solutions-filter-pill ${activeFilter === problemId ? 'pill-btn--active' : ''}`}
-              onClick={() => setFilterProblem(problemId)}
-            >
-              <CategoryIcon name={problemId} size={13} />
-              <span>
-                {problem?.shortTitle ?? problemId} ({count})
-              </span>
-            </button>
-          );
-        })}
+      <div className="solutions-controls">
+        <div className="solutions-search-row">
+          <div className="solutions-search-box">
+            <Search size={15} color="#64748b" aria-hidden="true" />
+            <ImeInput
+              type="text"
+              className="solutions-search-input"
+              aria-label="Tìm học liệu theo vấn đề"
+              placeholder="Tìm học liệu theo chủ đề hoặc từ khóa..."
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+            />
+            {searchQuery.trim().length > 0 ? (
+              <button
+                type="button"
+                className="solutions-search-clear"
+                aria-label="Xóa từ khóa tìm kiếm"
+                onClick={() => setSearchQuery('')}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="solutions-filter-bar" role="group" aria-label="Lọc học liệu theo vấn đề">
+          <button
+            type="button"
+            className={`pill-btn pill-btn--sm solutions-filter-pill ${filterProblem === 'all' ? 'pill-btn--active' : ''}`}
+            onClick={() => setFilterProblem('all')}
+          >
+            Tất cả ({LEARNING_MATERIALS.length})
+          </button>
+          <button
+            type="button"
+            className={`pill-btn pill-btn--sm solutions-filter-pill ${filterProblem === 'saved' ? 'pill-btn--active' : ''}`}
+            onClick={() => setFilterProblem('saved')}
+          >
+            <Bookmark size={13} aria-hidden="true" />
+            <span>Đã lưu ({savedSet.size})</span>
+          </button>
+          {PROBLEM_DOMAINS.map((problem) => {
+            const count = LEARNING_MATERIALS.filter((item) => item.problemId === problem.id).length;
+            return (
+              <button
+                key={problem.id}
+                type="button"
+                className={`pill-btn pill-btn--sm solutions-filter-pill ${filterProblem === problem.id ? 'pill-btn--active' : ''}`}
+                onClick={() => setFilterProblem(problem.id)}
+              >
+                <CategoryIcon name={problem.id} size={13} />
+                <span>
+                  {problem.shortTitle} ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {visibleMaterials.length === 0 ? (
         <Card>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-            Hãy chọn ít nhất 1 nhóm hỗ trợ ở Bước 1 (Đánh giá) để hệ thống gợi ý bộ học liệu phù hợp
-            cho bé.
+            Không tìm thấy học liệu phù hợp bộ lọc hiện tại.
           </p>
           <div>
-            <Button onClick={onBack}>Quay lại Bước 1 để chọn nhóm</Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFilterProblem('all');
+                setSearchQuery('');
+              }}
+            >
+              Xóa bộ lọc
+            </Button>
           </div>
         </Card>
       ) : null}
 
-      <div className="grid-2 solutions-cards-grid">
-        {displayedMaterials.map((material) => {
+      <div className="solutions-cards-grid">
+        {visibleMaterials.map((material) => {
           const problem = PROBLEM_DOMAINS.find((p) => p.id === material.problemId);
+          const cardCopy = getMaterialCardCopy(material);
           const isViewed = viewedMaterialIds.includes(material.id);
+          const isCompleted = completedVideoSet.has(material.id);
+          const isPassed = passedQuizSet.has(material.id);
+          const isSaved = savedSet.has(material.id);
           const linkedActivity = getActivityByMaterialId(material.id);
           const referenceOnly = isReferenceOnlyMaterial(material.id) && !linkedActivity;
-          const matchingRule = RECOMMENDATION_RULES.find((rule) =>
-            rule.materialIds.includes(material.id)
-          );
           const matchedSymptoms = getMatchedSymptomsForMaterial(material.id, observedSymptomSet);
+
+          const statusLabel = isPassed
+            ? 'Đã qua câu hỏi'
+            : isCompleted
+              ? 'Đã học'
+              : isViewed
+                ? 'Đang học'
+                : referenceOnly
+                  ? 'Tài liệu tham khảo'
+                  : material.methodTag;
+
+          const statusTone = isPassed
+            ? 'success'
+            : isCompleted || isViewed || referenceOnly
+              ? 'warning'
+              : 'neutral';
 
           return (
             <Card
               key={material.id}
-              selected={isViewed}
-              className={`solution-card domain-${material.problemId}`}
+              selected={isPassed}
+              className={`solution-card cartoon-card domain-${material.problemId}`}
             >
               <div className="solution-card__head">
                 <img
                   src={DOMAIN_ILLUSTRATIONS[material.problemId]}
-                  alt={material.title}
+                  alt={cardCopy.displayTitle}
                   className="solution-card__thumb"
                 />
                 <div className="solution-card__head-info">
                   <div className="solution-card__badges">
                     <Badge tone="info">
-                      <CategoryIcon name={material.problemId} size={12} />
+                      <CategoryIcon name={material.problemId} size={11} />
                       {problem?.shortTitle ?? material.problemId}
                     </Badge>
-                    <Badge tone={isViewed ? 'success' : referenceOnly ? 'warning' : 'neutral'}>
-                      {isViewed
-                        ? 'Đã xem'
-                        : referenceOnly
-                          ? 'Tài liệu tham khảo'
-                          : material.methodTag}
-                    </Badge>
+                    <Badge tone={statusTone}>{statusLabel}</Badge>
                   </div>
-                  <h3 className="solution-card__title">{material.title}</h3>
+                  <h3 className="solution-card__title">{cardCopy.displayTitle}</h3>
                   <div className="solution-card__meta">
                     <span className="solution-card__meta-item">
-                      <Film size={12} aria-hidden="true" />
-                      Video {material.video.duration}
+                      <Film size={11} aria-hidden="true" />
+                      Bài minh họa
+                    </span>
+                    <span className="solution-card__meta-item" aria-hidden="true">
+                      ·
                     </span>
                     <span className="solution-card__meta-item">
-                      <Clock size={12} aria-hidden="true" />
+                      <Clock size={11} aria-hidden="true" />
                       {material.durationLabel}
-                    </span>
-                    <span className="solution-card__meta-item">
-                      <Layers size={12} aria-hidden="true" />
-                      {material.visualCards.length} thẻ hình
                     </span>
                   </div>
                 </div>
@@ -275,10 +450,7 @@ export function SolutionsView({
                 </div>
               ) : null}
 
-              <p className="solution-card__summary">{material.summary}</p>
-              {matchingRule ? (
-                <p className="solution-card__rationale">Vì sao gợi ý: {matchingRule.rationale}</p>
-              ) : null}
+              <p className="solution-card__summary">{cardCopy.shortDescription}</p>
 
               <div className="solution-card__actions">
                 <Button
@@ -286,15 +458,31 @@ export function SolutionsView({
                   className="solution-card__action-btn"
                   onClick={() => handleOpenMaterial(material)}
                 >
-                  <Play size={15} aria-hidden="true" />
+                  <Play size={14} aria-hidden="true" />
                   Mở học liệu
                 </Button>
-                {onStartActivity && linkedActivity ? (
+                {onToggleSaved ? (
                   <Button
-                    className="solution-card__action-btn"
+                    variant="secondary"
+                    className="solution-card__save-btn"
+                    aria-label={`${isSaved ? 'Bỏ lưu' : 'Lưu'}: ${cardCopy.displayTitle}`}
+                    aria-pressed={isSaved}
+                    onClick={() => onToggleSaved(material.id)}
+                  >
+                    {isSaved ? (
+                      <BookmarkCheck size={14} aria-hidden="true" />
+                    ) : (
+                      <Bookmark size={14} aria-hidden="true" />
+                    )}
+                    <span>{isSaved ? 'Đã lưu' : 'Lưu'}</span>
+                  </Button>
+                ) : null}
+                {context === 'personalized' && onStartActivity && linkedActivity ? (
+                  <Button
+                    className="solution-card__practice-btn"
                     onClick={() => onStartActivity(linkedActivity.id)}
                   >
-                    <Sparkles size={15} aria-hidden="true" />
+                    <Sparkles size={14} aria-hidden="true" />
                     Bắt đầu cùng con
                   </Button>
                 ) : null}
@@ -304,45 +492,69 @@ export function SolutionsView({
         })}
       </div>
 
-      {shouldCapList ? (
-        <Button
-          variant="secondary"
-          className="solutions-expand-btn"
-          aria-expanded={showAllItems}
-          onClick={() => setShowAllItems((prev) => !prev)}
-        >
-          {showAllItems ? (
-            <>
-              <ChevronUp size={16} aria-hidden="true" />
-              Thu gọn bớt
-            </>
-          ) : (
-            <>
-              <ChevronDown size={16} aria-hidden="true" />
-              Xem thêm {visibleMaterials.length - INITIAL_VISIBLE_LIMIT} học liệu
-            </>
-          )}
-        </Button>
+      {studiedMaterials.length > 0 ? (
+        <Card className="solutions-quiz-summary-card">
+          <div className="progress-card-head">
+            <strong style={{ fontSize: '0.96rem' }}>Câu hỏi củng cố sau bài đã mở</strong>
+            <Badge tone="info">
+              {passedQuizSet.size}/{studiedMaterials.length} đã qua
+            </Badge>
+          </div>
+          <div className="solutions-studied-chips">
+            {studiedMaterials.map((m) => {
+              const passed = passedQuizSet.has(m.id);
+              const copy = getMaterialCardCopy(m);
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`pill-btn pill-btn--sm ${passed ? 'pill-btn--active' : ''}`}
+                  onClick={() => handleOpenMaterial(m)}
+                >
+                  {passed ? '✓ Đã qua: ' : 'Xem lại: '}
+                  {copy.displayTitle}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
       ) : null}
 
-      <div className="step-footer">
-        <Button variant="secondary" onClick={onBack}>
-          Quay lại Bước 1
-        </Button>
-        <Button onClick={onNext}>Lên Thời khóa biểu</Button>
-      </div>
+      <Card className="solutions-roadmap-cta-card">
+        <div className="solutions-roadmap-cta__copy">
+          <strong>
+            {context === 'discovery'
+              ? 'Muốn nhận gợi ý theo thông tin của con?'
+              : `Bước tiếp theo: Lộ trình đồng hành cùng ${childDisplayName}`}
+          </strong>
+          <p>
+            {context === 'discovery'
+              ? 'Chia sẻ từng nhóm ngắn ở mục Hiểu con khi gia đình sẵn sàng.'
+              : 'Xem và điều chỉnh kế hoạch dựa trên nhu cầu và mục tiêu bạn đã xác nhận.'}
+          </p>
+        </div>
+        <div className="solutions-roadmap-cta__actions">
+          <Button variant="secondary" onClick={onBack}>
+            {context === 'discovery' ? 'Về Trang chủ' : 'Về Hôm nay'}
+          </Button>
+          <Button onClick={handleTriggerPersonalizedAction}>
+            {context === 'discovery' ? 'Tìm gợi ý cho con' : 'Lên lộ trình rèn luyện cùng con'}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Button>
+        </div>
+      </Card>
 
       <Modal
         isOpen={Boolean(activeMaterial)}
-        title={activeMaterial?.title ?? ''}
-        onClose={() => {
-          setActiveMaterial(null);
-          setSelectedQuizAnswer(null);
-        }}
+        variant="sheet"
+        title={activeMaterial ? getMaterialCardCopy(activeMaterial).displayTitle : ''}
+        onClose={handleCloseActiveMaterial}
       >
         {activeMaterial ? (
           <>
-            {onStartActivity && getActivityByMaterialId(activeMaterial.id) ? (
+            {context === 'personalized' &&
+            onStartActivity &&
+            getActivityByMaterialId(activeMaterial.id) ? (
               <div
                 style={{
                   display: 'flex',
@@ -363,7 +575,7 @@ export function SolutionsView({
                 <Button
                   onClick={() => {
                     const activity = getActivityByMaterialId(activeMaterial.id)!;
-                    setActiveMaterial(null);
+                    handleCloseActiveMaterial();
                     onStartActivity(activity.id);
                   }}
                 >
@@ -372,46 +584,133 @@ export function SolutionsView({
                 </Button>
               </div>
             ) : null}
-            <LearningMaterialDetail key={activeMaterial.id} material={activeMaterial} />
-            {activeQuiz ? (
-              <section className="solution-quick-quiz" aria-label="Kiểm tra nhanh hiểu đúng">
+
+            <LearningMaterialDetail
+              key={activeMaterial.id}
+              material={activeMaterial}
+              isSaved={savedSet.has(activeMaterial.id)}
+              feedback={materialFeedback[activeMaterial.id]}
+              onToggleSaved={onToggleSaved ? () => onToggleSaved(activeMaterial.id) : undefined}
+              onMaterialFeedback={
+                onMaterialFeedback ? (val) => onMaterialFeedback(activeMaterial.id, val) : undefined
+              }
+              onRequestPersonalization={
+                onRequestPersonalization
+                  ? () => {
+                      handleCloseActiveMaterial();
+                      onRequestPersonalization();
+                    }
+                  : undefined
+              }
+              onVideoComplete={() => handleCompleteVideo(activeMaterial.id)}
+            />
+
+            {!isActiveVideoCompleted ? (
+              <div className="solution-quiz-lock">
+                <div>
+                  <strong>Câu hỏi củng cố cho bố mẹ (tùy chọn)</strong>
+                  <p>
+                    Hoàn thành bài minh họa hoặc bấm nút bên cạnh nếu muốn làm 2 câu hỏi ôn nhanh.
+                  </p>
+                </div>
+                <Button onClick={() => handleCompleteVideo(activeMaterial.id)}>
+                  <CheckCircle2 size={15} aria-hidden="true" />
+                  Đã học xong — Mở câu hỏi
+                </Button>
+              </div>
+            ) : (
+              <section className="solution-quick-quiz" aria-label="Câu hỏi củng cố kiến thức">
                 <div className="solution-quick-quiz__head">
-                  <HelpCircle size={16} color="#0284c7" aria-hidden="true" />
-                  <strong>Kiểm tra nhanh hiểu đúng (1 câu)</strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <HelpCircle size={16} color="#0284c7" aria-hidden="true" />
+                    <strong>
+                      Câu hỏi củng cố kiến thức ({activeQuizQuestions.length} câu · Tùy chọn)
+                    </strong>
+                  </div>
+                  {isActiveQuizPassed ? <Badge tone="success">Đã qua (2/2)</Badge> : null}
                 </div>
-                <p className="solution-quick-quiz__q">{activeQuiz.question}</p>
-                <div className="solution-quick-quiz__options">
-                  {activeQuiz.options.map((opt, idx) => {
-                    const isPicked = selectedQuizAnswer === idx;
-                    const isCorrect = idx === activeQuiz.correctIndex;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        aria-pressed={isPicked}
-                        className={`solution-quick-quiz__opt ${
-                          isPicked
-                            ? isCorrect
-                              ? 'solution-quick-quiz__opt--correct'
-                              : 'solution-quick-quiz__opt--wrong'
-                            : ''
-                        }`}
-                        onClick={() => setSelectedQuizAnswer(idx)}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
+                <p
+                  style={{
+                    fontSize: '0.8rem',
+                    color: 'var(--text-secondary)',
+                    margin: '0.25rem 0',
+                  }}
+                >
+                  Chỉ dùng để bố mẹ tự ôn nội dung, không đánh giá bé và có thể bỏ qua.
+                </p>
+
+                {activeQuizQuestions.map((q, qIdx) => {
+                  const selectedIdx = quizAnswers[qIdx];
+                  return (
+                    <div
+                      key={q.question}
+                      role="group"
+                      aria-label={`Câu ${qIdx + 1}`}
+                      className="solution-quiz-question"
+                    >
+                      <p className="solution-quick-quiz__q">
+                        Câu {qIdx + 1}: {q.question}
+                      </p>
+                      <div className="solution-quick-quiz__options">
+                        {q.options.map((opt, optIdx) => {
+                          const isPicked = selectedIdx === optIdx;
+                          const isCorrect = optIdx === q.correctIndex;
+                          const feedbackClass =
+                            quizSubmitted && isPicked
+                              ? isCorrect
+                                ? 'solution-quick-quiz__opt--correct'
+                                : 'solution-quick-quiz__opt--wrong'
+                              : isPicked
+                                ? 'pill-btn--active'
+                                : '';
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              aria-pressed={isPicked}
+                              className={`solution-quick-quiz__opt ${feedbackClass}`}
+                              onClick={() => {
+                                setQuizSubmitted(false);
+                                setQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
+                              }}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {quizSubmitted ? (
+                        <p className="solution-quick-quiz__explain" role="status">
+                          {selectedIdx === q.correctIndex
+                            ? `Chính xác! ${q.explanation}`
+                            : `Gợi ý: ${q.explanation}`}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
+
+                <div className="solution-quiz-actions">
+                  <Button disabled={!allQuestionsAnswered} onClick={handleSubmitQuiz}>
+                    Kiểm tra kết quả
+                  </Button>
+                  {quizSubmitted && quizCorrectCount < activeQuizQuestions.length ? (
+                    <Button variant="secondary" onClick={handleRetryQuiz}>
+                      <RotateCcw size={14} aria-hidden="true" />
+                      Làm lại
+                    </Button>
+                  ) : null}
                 </div>
-                {selectedQuizAnswer !== null ? (
-                  <p className="solution-quick-quiz__explain" role="status">
-                    {selectedQuizAnswer === activeQuiz.correctIndex
-                      ? `Chính xác! ${activeQuiz.explanation}`
-                      : `Gợi ý: ${activeQuiz.explanation}`}
+
+                {quizSubmitted ? (
+                  <p className="solution-quiz-score" role="status">
+                    {quizCorrectCount === activeQuizQuestions.length
+                      ? `Hoàn thành (${quizCorrectCount}/${activeQuizQuestions.length}) — Bạn đã nắm trọng tâm bài học.`
+                      : `Đúng ${quizCorrectCount}/${activeQuizQuestions.length} câu — Hãy xem lại gợi ý nếu muốn thử lại.`}
                   </p>
                 ) : null}
               </section>
-            ) : null}
+            )}
           </>
         ) : null}
       </Modal>

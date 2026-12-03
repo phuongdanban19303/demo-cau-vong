@@ -1,33 +1,55 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
+import { describe, expect, it } from 'vitest';
 import { Modal } from './Modal';
 
-describe('Modal bottom-sheet swipe-down', () => {
-  it('slides up as a bottom sheet and closes when dragged down >= 80px, staying open if dragged < 80px', () => {
-    const onClose = vi.fn();
-    render(
-      <Modal isOpen title="Đánh giá buổi tập" variant="sheet" onClose={onClose}>
-        <p>Nội dung đánh giá</p>
+function ModalHarness() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen(true)}>
+        Mở hộp thoại
+      </button>
+      <Modal isOpen={open} title="Hộp thoại thử" onClose={() => setOpen(false)}>
+        <input aria-label="Ô nhập bên trong" />
+        <button type="button" onClick={() => setOpen(false)}>
+          Lưu và đóng
+        </button>
       </Modal>
-    );
+    </div>
+  );
+}
 
-    const dialog = screen.getByRole('dialog', { name: /Đánh giá buổi tập/i });
-    expect(dialog).toHaveClass('ui-modal-backdrop--sheet');
-    const sheet = dialog.querySelector('.ui-modal--sheet');
-    expect(sheet).toBeInTheDocument();
+describe('Modal accessibility', () => {
+  it('moves initial focus into dialog, closes on Escape, traps Tab/Shift+Tab, and restores focus to trigger on close', () => {
+    render(<ModalHarness />);
 
-    const handle = screen.getByTestId('modal-sheet-drag-handle');
+    const trigger = screen.getByRole('button', { name: /Mở hộp thoại/i });
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
 
-    // Drag down 40px (< 80px) -> does not close
-    fireEvent.mouseDown(handle, { clientY: 100 });
-    fireEvent.mouseMove(window, { clientY: 140 });
-    fireEvent.mouseUp(window, { clientY: 140 });
-    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: /Hộp thoại thử/i });
+    expect(dialog.contains(document.activeElement)).toBe(true);
 
-    // Touch swipe down 95px (>= 80px) -> closes!
-    fireEvent.touchStart(handle, { touches: [{ clientY: 100 }] });
-    fireEvent.touchMove(window, { touches: [{ clientY: 195 }] });
-    fireEvent.touchEnd(window, { changedTouches: [{ clientY: 195 }] });
-    expect(onClose).toHaveBeenCalledTimes(1);
+    const closeHeaderBtn = screen.getByRole('button', { name: /^Đóng$/i });
+    const innerInput = screen.getByLabelText(/Ô nhập bên trong/i);
+    const saveBtn = screen.getByRole('button', { name: /Lưu và đóng/i });
+
+    // Tab from last focusable wraps back to first focusable inside dialog
+    saveBtn.focus();
+    fireEvent.keyDown(dialog, { key: 'Tab' });
+    expect(document.activeElement).toBe(closeHeaderBtn);
+
+    // Shift+Tab from first focusable wraps back to last focusable inside dialog
+    closeHeaderBtn.focus();
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(saveBtn);
+
+    // Move focus to input and hit Escape -> closes modal and restores trigger focus
+    innerInput.focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(trigger);
   });
 });

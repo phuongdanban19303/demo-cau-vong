@@ -1,14 +1,16 @@
-export { LoginModal, type LoginModalProps } from './components/LoginModal';
-export { RoleIcon, type RoleIconProps } from './components/RoleIcon';
-export { AuthProvider } from './hooks/AuthProvider';
-export { useAuth } from './hooks/useAuth';
-export { DEMO_ACCOUNTS, USER_ROLES, USER_ROLE_META } from './data/accounts.data';
+export { DemoAccountView, type DemoAccountViewProps } from './components/DemoAccountView';
+export { DEMO_ACCOUNTS } from './data/demoAccounts.data';
+export {
+  getWorkspaceFromSession,
+  readDemoSession,
+  readDemoSessionUnlocked,
+  saveDemoSession,
+  writeDemoSessionUnlocked,
+} from './services/demoSession';
 export type {
-  AuthResult,
-  AuthSession,
-  AuthUser,
-  DemoAccount,
-  LoginCredentials,
-  RoleMeta,
-  UserRole,
+  DemoAccountId,
+  DemoAccountProfile,
+  DemoSession,
+  GuestDraftResolutionMode,
+  WorkspaceTransferSummary,
 } from './types/auth.types';

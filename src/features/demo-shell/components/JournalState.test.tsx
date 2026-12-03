@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '@/App';
 
 const storageKey = 'app-cau-vong-demo-state-v3';
+const v5GuestKey = 'app-cau-vong-family-v5:guest';
 
 beforeEach(() => {
   localStorage.clear();
@@ -11,62 +12,59 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-it('consumes each SOS journal request once and reconciles the saved incident with local-day totals', () => {
+it('opens and dismisses SOS safety modal without mutating activity logs or stars', () => {
+  localStorage.setItem(
+    storageKey,
+    JSON.stringify({
+      schemaVersion: 4,
+      activeMode: 'parent',
+      parentTab: 'today',
+      onboardingState: { step: 'completed', completed: true },
+      stars: 2,
+    })
+  );
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/i }));
-  const journal = () => fireEvent.click(screen.getByRole('button', { name: /^Nhật ký ABC$/i }));
-  const profile = () => fireEvent.click(screen.getByRole('button', { name: /^Hồ sơ Hiểu Con$/i }));
-  const sosToAbc = () => {
-    fireEvent.click(screen.getByRole('button', { name: /SOS khẩn cấp/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Con đã an toàn/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^Ghi sự việc ABC$/i }));
-  };
-  journal();
-  fireEvent.click(screen.getByRole('button', { name: /Xác nhận hôm nay không có sự việc/i }));
-  profile();
-  sosToAbc();
-  fireEvent.click(screen.getByRole('button', { name: /Lưu sự việc ABC/i }));
-  expect(screen.getByText('Hôm nay có 1 sự việc ABC đã ghi')).toBeInTheDocument();
-  expect(JSON.parse(localStorage.getItem(storageKey) ?? '{}').confirmedNoIncidentDates).toEqual([]);
-  profile();
-  journal();
-  expect(
-    screen.queryByRole('region', { name: /Biểu mẫu ghi sự việc ABC/i })
-  ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /Tiến bộ/i }));
-  expect(screen.getByText(/Hôm nay có 1 sự việc ABC đã ghi/i)).toBeInTheDocument();
-  sosToAbc();
-  expect(screen.getByRole('region', { name: /Biểu mẫu ghi sự việc ABC/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /SOS khẩn cấp/i }));
+  const sosDialog = screen.getByRole('dialog', { name: /Hỗ trợ an toàn SOS/i });
+  fireEvent.click(within(sosDialog).getByRole('button', { name: /Con đã an toàn/i }));
+  fireEvent.click(within(sosDialog).getByRole('button', { name: /Bỏ qua/i }));
+
+  const saved = JSON.parse(localStorage.getItem(v5GuestKey) ?? '{}');
+  expect(saved.stars).toBe(2);
+  expect(saved.activityLogs ?? []).toEqual([]);
 });
 
-it('removes untouched legacy example items and keeps family edits and choices', () => {
+it('safely migrates legacy v3 state containing old understandingProfile and abcIncidents without crashing DemoShell', () => {
   localStorage.setItem(
     storageKey,
     JSON.stringify({
       activeMode: 'parent',
       step: 7,
+      stars: 5,
+      tasks: [
+        {
+          id: 'legacy-1',
+          problemId: 'communication',
+          materialId: 'sol-comm-1',
+          weekNumber: 1,
+          dayIndex: 0,
+          slot: 'morning',
+          title: 'Ú òa',
+          goal: 'Giao tiếp mắt',
+          durationMinutes: 5,
+          completed: true,
+        },
+      ],
       understandingProfile: {
         childNickname: 'Bé Na',
         updatedAt: '2026-11-28',
-        items: [
-          {
-            id: 'prof-rest-1',
-            section: 'restSigns',
-            text: 'Khi bịt tai, con thường thích người lớn lùi lại và tắt bớt âm thanh.',
-            shareWithGrandparents: true,
-            useInSos: true,
-          },
-          {
-            id: 'prof-strength-1',
-            section: 'strengths',
-            text: 'Con thích nhảy.',
-            shareWithGrandparents: false,
-          },
-        ],
+        items: [{ id: 'prof-strength-1', section: 'strengths', text: 'Con thích nhảy.' }],
       },
+      abcIncidents: [{ id: 'abc-1', behavior: 'Khóc' }],
     })
   );
   render(<App />);
-  expect(screen.getByText('Con thích nhảy.')).toBeInTheDocument();
-  expect(screen.queryByText(/Khi bịt tai, con thường thích/i)).not.toBeInTheDocument();
+  expect(screen.getByText('5 sao')).toBeInTheDocument();
+  expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
+  expect(localStorage.getItem('app-cau-vong-pre-mobile-backup-v1')).toBeTruthy();
 });

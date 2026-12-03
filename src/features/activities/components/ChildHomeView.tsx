@@ -10,7 +10,7 @@ import type {
 } from '../types/activity.types';
 
 export interface ChildTodaySlotItem {
-  slot: 'morning' | 'afternoon' | 'evening';
+  slot: 'morning' | 'noon' | 'afternoon' | 'evening';
   label: string;
   title: string;
   completed: boolean;
@@ -271,7 +271,7 @@ export function ChildHomeView({
             <section aria-label="Lịch trình hôm nay của con" className="child-visual-schedule">
               <div className="kid-games-header">
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>Lịch trình hôm nay của con</h3>
-                <Badge tone="info">Sáng → Chiều → Tối</Badge>
+                <Badge tone="info">Sáng → Trưa → Chiều → Tối</Badge>
               </div>
               <div className="child-visual-schedule__grid">
                 {todaySlotSchedule.map((item) => {

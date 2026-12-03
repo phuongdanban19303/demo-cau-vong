@@ -125,9 +125,58 @@ export const GOAL_DEFINITIONS: GoalDefinition[] = [
     measurementUnit: 'bước',
     usualSupportCondition: 'Ánh sáng dịu, tắt màn hình 45 phút trước giờ ngủ; giữ giờ cố định.',
     difficultyLabel: 'Cơ bản (3 bước tối)',
-    sourceSymptoms: ['Khó ngủ / tỉnh đêm', 'Lo âu nơi lạ', 'Cơn Meltdown / Shutdown'],
-    materialIds: ['sol-emo-2', 'sol-emo-1'],
+    sourceSymptoms: [
+      'Khó ngủ / tỉnh đêm',
+      'Chống đối giờ ngủ / dậy sớm',
+      'Lo âu nơi lạ',
+      'Cơn Meltdown / Shutdown',
+    ],
+    materialIds: ['sol-emo-2', 'sol-emo-1', 'sol-sleep-1', 'sol-sleep-2'],
     activityIds: ['emotion-bedtime-sequence'],
+  },
+  {
+    id: 'goal-loud-heavy-work',
+    version: 1,
+    problemId: 'loud-force',
+    category: 'skill',
+    title: 'Nạp cảm giác bản thể & Điều chỉnh âm lượng 5 mức, Bàn tay dịu dàng',
+    observableBehavior:
+      'Trẻ thực hiện Heavy Work 10–15p trước lúc cần yên tĩnh, nhìn thước âm lượng 0–4 và chạm vai xin phép thay vì hét/xô đẩy.',
+    passCriteria: 'Hạ giọng theo nhắc nhở mức 2 và giữ lực tay êm dịu trong hoạt động chung.',
+    measurementMode: 'counts',
+    measurementUnit: 'lần điều chỉnh',
+    usualSupportCondition:
+      'Dùng bảng âm lượng 5 mức (Xanh dương → Đỏ), không quát to át tiếng con.',
+    difficultyLabel: 'Cơ bản (Hạ tông + Heavy Work)',
+    sourceSymptoms: [
+      'Nói hét quá to nơi yên tĩnh',
+      'Ôm siết / xô đẩy mạnh tay',
+      'Chen giọng / giật đồ bạn',
+    ],
+    materialIds: ['sol-loud-1', 'sol-loud-2', 'sol-loud-3'],
+    activityIds: ['sensory-rest-choice'],
+  },
+  {
+    id: 'goal-sib-safe-regulation',
+    version: 1,
+    problemId: 'self-injury',
+    category: 'health-monitoring',
+    title: 'Chặn lực an toàn tức thời, Kiểm tra đau ẩn & Hạ tải cảnh báo sớm',
+    observableBehavior:
+      'Phụ huynh nhận biết sớm dấu hiệu Rumbling, luồn gối/tay bảo vệ không ghì chặt, kiểm tra đau thực thể ẩn và giảm tải giác quan.',
+    passCriteria:
+      'Giữ an toàn vật lý cho con không thương tích và ghi nhận nguyên nhân kích hoạt sau cơn.',
+    measurementMode: 'counts',
+    measurementUnit: 'lần xử trí an toàn',
+    usualSupportCondition: 'Ưu tiên kiểm tra đau răng/tai/táo bón và giữ giọng trầm cực ngắn.',
+    difficultyLabel: 'An toàn ưu tiên số 1',
+    sourceSymptoms: [
+      'Đập đầu / tự tát mặt',
+      'Cắn tay / cấu xé da',
+      'Dấu hiệu sắp bùng nổ (Rumbling)',
+    ],
+    materialIds: ['sol-sib-1', 'sol-sib-2'],
+    activityIds: [],
   },
 ];
 
@@ -142,8 +191,16 @@ export const REFERENCE_ONLY_MATERIAL_IDS: readonly string[] = [
   'sol-gi-1',
   'sol-gi-2',
   'sol-gi-3',
+  'sol-gi-4',
   'sol-emo-1',
   'sol-emo-2',
+  'sol-sleep-1',
+  'sol-sleep-2',
+  'sol-loud-1',
+  'sol-loud-2',
+  'sol-loud-3',
+  'sol-sib-1',
+  'sol-sib-2',
 ];
 
 export const RECOMMENDATION_RULES: RecommendationRule[] = [
@@ -194,13 +251,13 @@ export const RECOMMENDATION_RULES: RecommendationRule[] = [
   {
     id: 'rule-feeding-meal-comms',
     problemId: 'feeding-gi',
-    symptomTags: ['Kén ăn theo màu/vị'],
+    symptomTags: ['Kén ăn theo màu/vị', 'Sợ kết cấu / nôn ọe'],
     goalIds: ['goal-feeding-meal-comms'],
-    materialIds: ['sol-gi-2', 'sol-gi-3'],
+    materialIds: ['sol-gi-2', 'sol-gi-3', 'sol-gi-4'],
     activityIds: ['feeding-meal-needs'],
-    referenceOnlyMaterialIds: ['sol-gi-2', 'sol-gi-3'],
+    referenceOnlyMaterialIds: ['sol-gi-2', 'sol-gi-3', 'sol-gi-4'],
     rationale:
-      'Tạo môi trường bữa ăn không áp lực với Khay 80/20, Food Chaining từng bước và cho con thẻ bày tỏ tiếp tục, nghỉ hoặc cần giúp.',
+      'Kết hợp giải mẫn cảm 6 nấc SOS, Khay 80/20, Food Chaining & vận động miệng ngoài bữa ăn giúp con tiếp cận món mới không áp lực.',
   },
   {
     id: 'rule-feeding-gi-monitoring',
@@ -211,18 +268,49 @@ export const RECOMMENDATION_RULES: RecommendationRule[] = [
     activityIds: [],
     referenceOnlyMaterialIds: ['sol-gi-1'],
     rationale:
-      'Các dấu hiệu đau bụng, táo bón cần được ghi nhận riêng để theo dõi sức khỏe và trao đổi bác sĩ nhi thay vì coi là bài luyện hành vi.',
+      'Các dấu hiệu đau bụng, táo bón cần được ghi nhận riêng theo thang Bristol để theo dõi sức khỏe và trao đổi bác sĩ nhi khi cần.',
   },
   {
     id: 'rule-emo-bedtime-routine',
     problemId: 'emotion-sleep',
-    symptomTags: ['Khó ngủ / tỉnh đêm', 'Lo âu nơi lạ', 'Cơn Meltdown / Shutdown'],
+    symptomTags: [
+      'Khó ngủ / tỉnh đêm',
+      'Chống đối giờ ngủ / dậy sớm',
+      'Lo âu nơi lạ',
+      'Cơn Meltdown / Shutdown',
+    ],
     goalIds: ['goal-emo-bedtime-routine'],
-    materialIds: ['sol-emo-2', 'sol-emo-1'],
+    materialIds: ['sol-emo-2', 'sol-emo-1', 'sol-sleep-1', 'sol-sleep-2'],
     activityIds: ['emotion-bedtime-sequence'],
-    referenceOnlyMaterialIds: ['sol-emo-1', 'sol-emo-2'],
+    referenceOnlyMaterialIds: ['sol-emo-1', 'sol-emo-2', 'sol-sleep-1', 'sol-sleep-2'],
     rationale:
-      'Giữ quy trình hạ nhiệt an toàn khi quá tải và cho con làm quen chuỗi chuẩn bị đi ngủ trên thẻ hình vào ban ngày.',
+      'Tái thiết lập nhịp sinh học sáng, phòng ngủ thân thiện giác quan, Bedtime Pass / Fading & quy trình hạ nhiệt 4 bước an toàn.',
+  },
+  {
+    id: 'rule-loud-heavy-work',
+    problemId: 'loud-force',
+    symptomTags: [
+      'Nói hét quá to nơi yên tĩnh',
+      'Ôm siết / xô đẩy mạnh tay',
+      'Chen giọng / giật đồ bạn',
+    ],
+    goalIds: ['goal-loud-heavy-work'],
+    materialIds: ['sol-loud-1', 'sol-loud-2', 'sol-loud-3'],
+    activityIds: ['sensory-rest-choice'],
+    referenceOnlyMaterialIds: ['sol-loud-1', 'sol-loud-2', 'sol-loud-3'],
+    rationale:
+      'Nạp cảm giác bản thể Heavy Work, trực quan hóa thước âm lượng 5 mức & dạy Bàn tay dịu dàng giúp con tự điều chỉnh tự nhiên.',
+  },
+  {
+    id: 'rule-sib-safe-regulation',
+    problemId: 'self-injury',
+    symptomTags: ['Đập đầu / tự tát mặt', 'Cắn tay / cấu xé da', 'Dấu hiệu sắp bùng nổ (Rumbling)'],
+    goalIds: ['goal-sib-safe-regulation'],
+    materialIds: ['sol-sib-1', 'sol-sib-2'],
+    activityIds: [],
+    referenceOnlyMaterialIds: ['sol-sib-1', 'sol-sib-2'],
+    rationale:
+      'Chặn lực an toàn tức thời không ghì chặt, ưu tiên kiểm tra đau thực thể ẩn và đọc sớm dấu hiệu Rumbling trước bùng nổ.',
   },
 ];
 

@@ -15,7 +15,7 @@ describe('ProblemSelector', () => {
       />
     );
 
-    expect(PROBLEM_DOMAINS).toHaveLength(5);
+    expect(PROBLEM_DOMAINS).toHaveLength(7);
     for (const domain of PROBLEM_DOMAINS) {
       expect(screen.getByText(domain.title)).toBeInTheDocument();
       expect(screen.getByAltText(new RegExp(domain.shortTitle, 'i'))).toBeInTheDocument();

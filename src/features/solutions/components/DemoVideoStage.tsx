@@ -7,6 +7,7 @@ import type { LearningMaterial } from '../types/solution.types';
 
 export interface DemoVideoStageProps {
   material: LearningMaterial;
+  onComplete?: () => void;
 }
 
 function parseMmSsToSeconds(mmss: string): number {
@@ -255,10 +256,113 @@ function renderGroupSceneIllustration(
           </text>
         </g>
       );
+    case 'loud-force':
+      return (
+        <g>
+          <rect width="480" height="220" rx="18" fill="#ECFDF5" />
+          {/* 5-level visual volume rainbow meter + soft ball */}
+          <rect
+            x="64"
+            y="134"
+            width="44"
+            height="36"
+            rx="10"
+            fill="#38BDF8"
+            stroke="#1E293B"
+            strokeWidth="2.5"
+          />
+          <rect
+            x="116"
+            y="116"
+            width="44"
+            height="54"
+            rx="10"
+            fill="#34D399"
+            stroke="#1E293B"
+            strokeWidth="2.5"
+          />
+          <rect
+            x="168"
+            y="96"
+            width="44"
+            height="74"
+            rx="10"
+            fill="#FACC15"
+            stroke="#1E293B"
+            strokeWidth={activeChapterIdx === 0 ? '4' : '2.5'}
+          />
+          <rect
+            x="220"
+            y="76"
+            width="44"
+            height="94"
+            rx="10"
+            fill="#FB923C"
+            stroke="#1E293B"
+            strokeWidth="2.5"
+          />
+          <rect
+            x="272"
+            y="56"
+            width="44"
+            height="114"
+            rx="10"
+            fill="#F87171"
+            stroke="#1E293B"
+            strokeWidth="2.5"
+          />
+          <circle cx="382" cy="116" r="42" fill="#A7F3D0" stroke="#059669" strokeWidth="3.5" />
+          <text x="190" y="192" textAnchor="middle" fill="#065F46" fontSize="14" fontWeight="800">
+            Giọng mức 2 êm dịu
+          </text>
+          <text x="382" y="121" textAnchor="middle" fill="#064E3B" fontSize="13" fontWeight="800">
+            Bóp nhẹ
+          </text>
+        </g>
+      );
+    case 'self-injury':
+      return (
+        <g>
+          <rect width="480" height="220" rx="18" fill="#F5F3FF" />
+          {/* Protective pillow cushion & low-light calm badge */}
+          <rect
+            x="92"
+            y="84"
+            width="132"
+            height="86"
+            rx="28"
+            fill="#DDD6FE"
+            stroke="#6D28D9"
+            strokeWidth="3.5"
+          />
+          <path
+            d="M158 148s-26-17-26-34a15 15 0 0 1 26-9 15 15 0 0 1 26 9c0 17-26 34-26 34Z"
+            fill="#FDA4AF"
+            stroke="#E11D48"
+            strokeWidth="2.5"
+          />
+          <rect
+            x="258"
+            y="88"
+            width="148"
+            height="72"
+            rx="16"
+            fill="#FFFFFF"
+            stroke="#7C3AED"
+            strokeWidth="3"
+          />
+          <text x="332" y="120" textAnchor="middle" fill="#4C1D95" fontSize="14" fontWeight="800">
+            Mẹ ở đây
+          </text>
+          <text x="332" y="142" textAnchor="middle" fill="#6D28D9" fontSize="12" fontWeight="700">
+            Chắn gối • Giảm ồn
+          </text>
+        </g>
+      );
   }
 }
 
-export function DemoVideoStage({ material }: DemoVideoStageProps) {
+export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
   const totalSeconds = Math.max(30, parseMmSsToSeconds(material.video.duration));
   const chapterOffsets = material.video.chapters.map((ch) => parseMmSsToSeconds(ch.time));
 
@@ -266,8 +370,16 @@ export function DemoVideoStage({ material }: DemoVideoStageProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const lastSpokenChapterRef = useRef<number | null>(null);
+  const completedNotifiedRef = useRef(false);
 
   useEffect(() => () => stopVietnameseSpeech(), []);
+
+  useEffect(() => {
+    if (elapsedSeconds >= totalSeconds && !completedNotifiedRef.current) {
+      completedNotifiedRef.current = true;
+      onComplete?.();
+    }
+  }, [elapsedSeconds, totalSeconds, onComplete]);
 
   useEffect(() => {
     if (!isPlaying) {
@@ -364,7 +476,7 @@ export function DemoVideoStage({ material }: DemoVideoStageProps) {
       >
         <div>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <Badge tone="info">Video Demo ~2p • {domainLabel}</Badge>
+            <Badge tone="info">Bài minh họa • {domainLabel}</Badge>
             <Badge tone="warning">
               {formatSecondsMmSs(elapsedSeconds)} / {material.video.duration}
             </Badge>
@@ -387,7 +499,7 @@ export function DemoVideoStage({ material }: DemoVideoStageProps) {
             {elapsedSeconds >= totalSeconds ? (
               <>
                 <RotateCcw size={15} aria-hidden="true" />
-                Phát lại video
+                Phát lại bài minh họa
               </>
             ) : isPlaying ? (
               <>
@@ -397,7 +509,7 @@ export function DemoVideoStage({ material }: DemoVideoStageProps) {
             ) : (
               <>
                 <Play size={15} aria-hidden="true" />
-                Phát video mô phỏng
+                Phát bài minh họa
               </>
             )}
           </Button>
@@ -408,7 +520,7 @@ export function DemoVideoStage({ material }: DemoVideoStageProps) {
         <svg
           viewBox="0 0 480 220"
           role="img"
-          aria-label={`Minh họa video demo nhóm ${domainLabel}`}
+          aria-label={`Minh họa bài học nhóm ${domainLabel}`}
           className="demo-video-stage__svg"
         >
           {renderGroupSceneIllustration(material.problemId, activeChapterIdx, isPlaying)}

@@ -1,16 +1,62 @@
-import { Lightbulb, ThumbsUp, XCircle } from 'lucide-react';
-import { Badge, PlayfulSticker } from '@/components/ui';
+import { Bookmark, BookmarkCheck, Lightbulb, Sparkles, ThumbsUp, XCircle } from 'lucide-react';
+import { isReferenceOnlyMaterial } from '@/features/assessment';
+import { Badge, Button, PlayfulSticker } from '@/components/ui';
+import type { MaterialFeedbackValue } from '@/types/parentJourney';
 import type { LearningMaterial } from '../types/solution.types';
 import { DemoVideoStage } from './DemoVideoStage';
 
 export interface LearningMaterialDetailProps {
   material: LearningMaterial;
+  isSaved?: boolean;
+  feedback?: MaterialFeedbackValue;
+  onToggleSaved?: () => void;
+  onMaterialFeedback?: (value: MaterialFeedbackValue) => void;
+  onRequestPersonalization?: () => void;
+  onVideoComplete?: () => void;
 }
 
-export function LearningMaterialDetail({ material }: LearningMaterialDetailProps) {
+const FEEDBACK_OPTIONS: Array<{ value: MaterialFeedbackValue; label: string }> = [
+  { value: 'relevant', label: 'Có' },
+  { value: 'not-relevant', label: 'Chưa phù hợp' },
+  { value: 'unsure', label: 'Chưa rõ' },
+];
+
+export function LearningMaterialDetail({
+  material,
+  isSaved = false,
+  feedback,
+  onToggleSaved,
+  onMaterialFeedback,
+  onRequestPersonalization,
+  onVideoComplete,
+}: LearningMaterialDetailProps) {
+  const referenceOnly = isReferenceOnlyMaterial(material.id);
+
   return (
     <div className="material-detail-sections">
-      <DemoVideoStage material={material} />
+      <div className="material-detail-meta-bar">
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <Badge tone="info">{material.methodTag}</Badge>
+          <Badge tone="neutral">{material.durationLabel}</Badge>
+          {referenceOnly ? <Badge tone="warning">Tài liệu tham khảo cho cha mẹ</Badge> : null}
+        </div>
+        {onToggleSaved ? (
+          <Button variant="secondary" onClick={onToggleSaved} aria-pressed={isSaved}>
+            {isSaved ? (
+              <BookmarkCheck size={15} aria-hidden="true" />
+            ) : (
+              <Bookmark size={15} aria-hidden="true" />
+            )}
+            {isSaved ? 'Đã lưu bài' : 'Lưu bài'}
+          </Button>
+        ) : null}
+      </div>
+
+      <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', margin: 0 }}>
+        {material.summary}
+      </p>
+
+      <DemoVideoStage material={material} onComplete={onVideoComplete} />
 
       <div className="material-takeaway-box">
         <Lightbulb
@@ -105,6 +151,42 @@ export function LearningMaterialDetail({ material }: LearningMaterialDetailProps
           ))}
         </div>
       </section>
+
+      {onMaterialFeedback ? (
+        <section className="material-feedback-box" aria-label="Đánh giá mức độ gần nhu cầu">
+          <strong style={{ fontSize: '0.9rem' }}>Nội dung có gần nhu cầu? (Tùy chọn)</strong>
+          <div
+            className="pill-group"
+            role="group"
+            aria-label="Nội dung có gần nhu cầu?"
+            style={{ marginTop: '0.45rem' }}
+          >
+            {FEEDBACK_OPTIONS.map((opt) => {
+              const active = feedback === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  className={`pill-btn pill-btn--sm ${active ? 'pill-btn--active' : ''}`}
+                  onClick={() => onMaterialFeedback(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {onRequestPersonalization ? (
+        <div className="material-personalize-row">
+          <Button variant="secondary" onClick={onRequestPersonalization}>
+            <Sparkles size={15} aria-hidden="true" />
+            Tìm gợi ý cho con
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

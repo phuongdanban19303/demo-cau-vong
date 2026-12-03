@@ -100,7 +100,7 @@ export function ParentTodayView({
               {childName?.trim() ? ` (${childName.trim()})` : ''}
             </p>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              Con đã tạm dừng giữa chừng. Bố mẹ hoặc con có thể tiếp tục từ bước đang làm.
+              Con đang tạm dừng, chạm để chơi tiếp ngay.
             </p>
             <div className="mobile-card-actions">
               <Button onClick={onResumePausedSession}>
@@ -173,8 +173,7 @@ export function ParentTodayView({
           {todayTasks.length === 0 ? (
             <div className="mobile-empty-box">
               <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
-                Hôm nay chưa có bài nào trong lịch. Bố mẹ có thể chọn học liệu phù hợp hoặc thêm bài
-                vào lịch tập.
+                Hôm nay chưa có bài. Thêm bài vào lịch hoặc xem học liệu.
               </p>
               <div className="mobile-card-actions">
                 <Button variant="secondary" onClick={onOpenMaterials}>

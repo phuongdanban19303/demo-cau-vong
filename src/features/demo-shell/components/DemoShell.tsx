@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageSquarePlus, RotateCcw, ShieldAlert } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
-  ACTIVITIES,
   ActivitySession,
   ChildHomeView,
   getActivityById,
@@ -15,29 +14,50 @@ import {
   type PendingActivitySession,
 } from '@/features/activities';
 import {
-  AssessmentFlow,
   getGoalDefinitionById,
   getRecommendedActivityIds,
-  type AssessmentCompletionPayload,
   type ProblemId,
 } from '@/features/assessment';
-import { SolutionsView } from '@/features/solutions';
 import {
-  adjustTasksForWeekPace,
-  applySchedulePreviewPreservingHistory,
+  DemoAccountView,
+  getWorkspaceFromSession,
+  readDemoSession,
+  type DemoAccountId,
+  type DemoSession,
+  type GuestDraftResolutionMode,
+  type WorkspaceTransferSummary,
+} from '@/features/auth';
+import {
+  PersonalizationPrompt,
+  UnderstandChildView,
+  areCapabilitiesComplete,
+  disablePrompt,
+  markPromptShownInSession,
+  readPromptShownInSession,
+  shouldShowPersonalizationPrompt,
+  snoozePrompt72h,
+  type PersonalizationPromptTrigger,
+} from '@/features/parent-onboarding';
+import { SolutionsView, type SolutionsRoadmapPayload } from '@/features/solutions';
+import {
+  DEMO_PARENT_ACCOUNTS,
+  DEMO_SESSION_STORAGE_KEY,
+  FAMILY_TRANSFER_JOURNAL_KEY,
+  GUEST_WORKSPACE,
+} from '@/services/familyWorkspace';
+import type { MaterialFeedbackValue } from '@/types/parentJourney';
+import {
+  buildTrainingPlanFromSurvey,
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
-  generatePersonalizedSchedule,
-  generateSevenDayPreviewSchedule,
-  generateTimetable,
   getRoadmapWeek,
   getTodayDayIndex,
-  moveTaskInList,
+  PRESET_ROADMAPS,
   RoadmapView,
   SchedulePreview,
   TIME_SLOTS,
-  type ChildResponse,
-  type RoadmapDuration,
+  TrainingSetupWizard,
+  type SlotTimeWindow,
   type TimeSlot,
   type TimetableTask,
 } from '@/features/roadmap';
@@ -47,8 +67,8 @@ import {
   ChildRewardsSection,
   EntertainmentAppView,
   ParentRewardsManager,
-  redeemRewardAtomically,
   RewardGrantsReminder,
+  applyRewardRedemptionToState,
   type DrawingStroke,
   type RewardAppConfig,
   type RewardAppId,
@@ -68,20 +88,33 @@ import {
   type NeedRequest,
   type QuickNeedCardId,
 } from '@/features/quick-need';
-import { NowNextChildCard, NowNextParentManager, NowNextReminder } from '@/features/now-next';
+import { NowNextChildCard, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
 import { Badge, Button, Card, ImeInput, Modal, PlayfulSticker } from '@/components/ui';
+import { HomePage, type HomeJourneyTarget } from '@/features/home';
 import { ParentMobileShell } from './ParentMobileShell';
 import { ParentTodayView } from './ParentTodayView';
-import { RoleGate } from './RoleGate';
 import { useFamilyState } from '../hooks/useFamilyState';
 import {
-  FAMILY_STATE_STORAGE_KEY,
   confirmActivityLogInState,
-  createDefaultOnboardingState,
   createInitialFamilyState,
+  peekFamilyStateReadOnly,
+  resetFamilyWorkspaceAtomically,
 } from '../services/familyStateStorage';
-import type { OnboardingState } from '@/types/care';
+import {
+  applyParentPlanDraft,
+  computePlanSourceFingerprint,
+  createParentPlanDraft,
+  type ParentPlanDraft,
+} from '../services/parentPlan';
+import { getParentNavigationMode, normalizeParentTabForMode } from '../services/parentNavigation';
+import {
+  readConsistentSessionAndWorkspace,
+  signOutDemoAccount,
+  summarizeFamilyWorkspace,
+  switchDemoAccount,
+  transferGuestWorkspace,
+} from '../services/workspaceTransfer';
 import type { ParentTab } from '../types/familyState.types';
 
 interface ActiveSessionState {
@@ -95,18 +128,53 @@ interface ActiveSessionState {
   initialSnapshot?: InProgressSessionSnapshot;
 }
 
-const STORAGE_KEY = FAMILY_STATE_STORAGE_KEY;
+const EMPTY_SUMMARY: WorkspaceTransferSummary = {
+  hasData: false,
+  stage: null,
+  concernCount: 0,
+  materialCount: 0,
+  taskCount: 0,
+  stars: 0,
+  isActivated: false,
+};
 
 export function DemoShell() {
-  const { state, setState, refreshFromStorage, storageFailed, setStorageFailed } = useFamilyState();
+  const [session, setSession] = useState<DemoSession | null>(() => readDemoSession());
+  const workspace = getWorkspaceFromSession(session);
+  const {
+    state,
+    setState,
+    commitState,
+    refreshFromStorage,
+    saveStatus,
+    storageFailed,
+    recoveryBlocked,
+    setStorageFailed,
+  } = useFamilyState(workspace, { mode: 'persistent' });
+  const sandboxFamily = useFamilyState(workspace, { mode: 'sandbox' });
+  const [childSandboxActive, setChildSandboxActive] = useState(false);
+  const [activeOverlay, setActiveOverlay] = useState<
+    'understand' | 'account' | 'plan-preview' | null
+  >(null);
+  const [isPreviewingHome, setIsPreviewingHome] = useState(false);
+  const [materialFilterRequest, setMaterialFilterRequest] = useState<'all' | ProblemId>('all');
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [planDraft, setPlanDraft] = useState<ParentPlanDraft | null>(null);
+  const [planEditedTasks, setPlanEditedTasks] = useState<TimetableTask[] | null>(null);
+  const [planDraftVersion, setPlanDraftVersion] = useState(0);
+  const [planError, setPlanError] = useState<string | null>(null);
+  const [planCommitBusy, setPlanCommitBusy] = useState(false);
+  const [pendingPlanReturn, setPendingPlanReturn] = useState(false);
+  const planCommitLockRef = useRef(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [, setAccountSummaryNonce] = useState(0);
   const [openChildExplorer, setOpenChildExplorer] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsView, setSettingsView] = useState<'main' | 'rewards'>('main');
-  const [nowNextModalOpen, setNowNextModalOpen] = useState(false);
   const [observationModalOpen, setObservationModalOpen] = useState(false);
-  const [isReassessing, setIsReassessing] = useState(false);
-  const [reassessDraft, setReassessDraft] = useState<OnboardingState | null>(null);
-  const pendingPreviewTasksRef = useRef<TimetableTask[] | null>(null);
+  const [isConfiguringTraining, setIsConfiguringTraining] = useState(false);
+  const [trainingHintProblems, setTrainingHintProblems] = useState<ProblemId[]>([]);
   const [activeSession, setActiveSession] = useState<ActiveSessionState | null>(null);
   const [activeRewardAppId, setActiveRewardAppId] = useState<RewardAppId | null>(null);
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
@@ -123,6 +191,82 @@ export function DemoShell() {
   const quickCommandSeqRef = useRef(0);
   const latestSnapshotRef = useRef<InProgressSessionSnapshot | null>(null);
   const [calendarDay, setCalendarDay] = useState(() => new Date().toDateString());
+
+  const navigationMode = getParentNavigationMode(state.parentJourney);
+  const effectiveParentTab = normalizeParentTabForMode(state.parentTab, navigationMode);
+  const isSandboxMode = navigationMode === 'discovery' && childSandboxActive;
+  const childState = isSandboxMode ? sandboxFamily.state : state;
+  const setChildState = isSandboxMode ? sandboxFamily.setState : setState;
+  const commitChildState = isSandboxMode ? sandboxFamily.commitState : commitState;
+
+  const closeTransientOverlays = useCallback(
+    (options?: { preservePendingPlan?: boolean }) => {
+      setChildSandboxActive(false);
+      sandboxFamily.setState(createInitialFamilyState());
+      setActiveOverlay(null);
+      setPromptOpen(false);
+      setIsPreviewingHome(false);
+      setOpenChildExplorer(false);
+      setSettingsOpen(false);
+      setSettingsView('main');
+      setObservationModalOpen(false);
+      setIsConfiguringTraining(false);
+      setActiveSession(null);
+      setActiveRewardAppId(null);
+      setActiveKidGameId(null);
+      setParentGateOpen(false);
+      setSosOpen(false);
+      setQuickNeedOpen(false);
+      setQuickNeedPrintOpen(false);
+      setKidGamePaused(false);
+      setRewardPaused(false);
+      setPlanError(null);
+      setPlanCommitBusy(false);
+      planCommitLockRef.current = false;
+      if (!options?.preservePendingPlan) {
+        setPlanDraft(null);
+        setPlanEditedTasks(null);
+        setPendingPlanReturn(false);
+      }
+      latestSnapshotRef.current = null;
+    },
+    [sandboxFamily]
+  );
+
+  useEffect(() => {
+    let active = true;
+    const syncSession = () => {
+      void readConsistentSessionAndWorkspace().then((res) => {
+        if (!active || !res.ok) {
+          return;
+        }
+        setSession((prev) => {
+          const prevId = prev?.accountId ?? null;
+          const nextId = res.session?.accountId ?? null;
+          if (prevId !== nextId) {
+            closeTransientOverlays();
+          }
+          return res.session;
+        });
+      });
+    };
+
+    const handleSessionStorage = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        event.key === DEMO_SESSION_STORAGE_KEY ||
+        event.key === FAMILY_TRANSFER_JOURNAL_KEY
+      ) {
+        syncSession();
+      }
+    };
+
+    window.addEventListener('storage', handleSessionStorage);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', handleSessionStorage);
+    };
+  }, [closeTransientOverlays]);
 
   useEffect(() => {
     const refreshDay = () => setCalendarDay(new Date().toDateString());
@@ -207,10 +351,10 @@ export function DemoShell() {
     (snapshot: InProgressSessionSnapshot) => {
       latestSnapshotRef.current = snapshot;
       if (snapshot.phase !== 'child-done') {
-        setState((prev) => ({ ...prev, pausedChildSession: snapshot }));
+        setChildState((prev) => ({ ...prev, pausedChildSession: snapshot }));
       }
     },
-    [setState]
+    [setChildState]
   );
 
   const startActivitySession = (
@@ -223,10 +367,10 @@ export function DemoShell() {
     if (!activity) {
       return;
     }
-    const matchingTask = taskId ? state.tasks.find((t) => t.id === taskId) : undefined;
+    const matchingTask = taskId ? childState.tasks.find((t) => t.id === taskId) : undefined;
     const goalId = matchingTask?.goalId ?? activity.goalId;
     const goalVersion = matchingTask?.goalVersion ?? activity.goalVersion;
-    const mode = modeOverride ?? state.activeMode ?? 'parent';
+    const mode = modeOverride ?? (isSandboxMode ? 'child' : state.activeMode) ?? 'parent';
     const sessionId = `sess-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     latestSnapshotRef.current = null;
     setActiveRewardAppId(null);
@@ -243,7 +387,7 @@ export function DemoShell() {
   };
 
   const handleResumePausedSession = () => {
-    const snapshot = state.pausedChildSession;
+    const snapshot = childState.pausedChildSession;
     if (!snapshot) {
       return;
     }
@@ -267,7 +411,7 @@ export function DemoShell() {
 
   const handleFinishChildSession = (pending: PendingActivitySession) => {
     latestSnapshotRef.current = null;
-    setState((prev) => {
+    setChildState((prev) => {
       const exists = prev.pendingSessions.some((item) => item.id === pending.id);
       const nextPending = exists
         ? prev.pendingSessions.map((item) => (item.id === pending.id ? pending : item))
@@ -334,10 +478,18 @@ export function DemoShell() {
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
     latestSnapshotRef.current = null;
+
+    if (isSandboxMode) {
+      setChildSandboxActive(false);
+      sandboxFamily.setState(createInitialFamilyState());
+      maybeTriggerPrompt('exit-sandbox', true);
+      return;
+    }
+
     setState((prev) => ({
       ...prev,
       activeMode: 'parent',
-      parentTab: 'today',
+      parentTab: navigationMode === 'active' ? 'today' : effectiveParentTab,
       pausedChildSession: shouldPause ? snapshot : prev.pausedChildSession,
     }));
   };
@@ -346,7 +498,6 @@ export function DemoShell() {
     setOpenChildExplorer(false);
     setSettingsOpen(false);
     setSettingsView('main');
-    setNowNextModalOpen(false);
     setSosOpen(false);
     setQuickNeedOpen(false);
     setKidGamePaused(false);
@@ -355,48 +506,19 @@ export function DemoShell() {
     setActiveRewardAppId(null);
     setActiveKidGameId(null);
     latestSnapshotRef.current = null;
+
+    if (navigationMode === 'discovery') {
+      sandboxFamily.setState(createInitialFamilyState());
+      setChildSandboxActive(true);
+      return;
+    }
+
     setState((prev) => ({ ...prev, activeMode: 'child' }));
   };
 
   const handleSaveActivityLog = (log: ActivitySessionLog) => {
     latestSnapshotRef.current = null;
     setState((prev) => confirmActivityLogInState(prev, log));
-  };
-
-  const handleScheduleToday = (
-    activityId: string,
-    slot: TimeSlot,
-    dayIndex: number,
-    weekNumber: number
-  ) => {
-    const activity = getActivityById(activityId);
-    if (!activity) {
-      return;
-    }
-    const newTask: TimetableTask = {
-      id: `custom-today-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      problemId: 'communication',
-      materialId: '',
-      activityId: activity.id,
-      weekNumber,
-      dayIndex,
-      slot,
-      title: activity.title,
-      goal: activity.goal,
-      durationMinutes: activity.recommendedMinutes ?? 10,
-      completed: false,
-    };
-    setState((prev) => ({
-      ...prev,
-      tasks: [...prev.tasks, newTask],
-    }));
-  };
-
-  const handleMoveRoadmapTask = (taskId: string, targetDayIndex: number, targetSlot: TimeSlot) => {
-    setState((prev) => ({
-      ...prev,
-      tasks: moveTaskInList(prev.tasks, taskId, targetDayIndex, targetSlot),
-    }));
   };
 
   const handleDeleteRoadmapTask = (taskId: string) => {
@@ -406,64 +528,153 @@ export function DemoShell() {
     }));
   };
 
-  const handleAdjustWeekPace = (weekNumber: number, response: ChildResponse) => {
+  const handleMarkViewed = (materialId: string) => {
+    const openedAt = new Date().toISOString();
     setState((prev) => ({
       ...prev,
-      tasks: adjustTasksForWeekPace(prev.tasks, weekNumber, response, getTodayDayIndex()),
+      viewedMaterialIds: prev.viewedMaterialIds.includes(materialId)
+        ? prev.viewedMaterialIds
+        : [...prev.viewedMaterialIds, materialId],
+      materialLastOpenedAt: {
+        ...prev.materialLastOpenedAt,
+        [materialId]: openedAt,
+      },
     }));
   };
 
-  const mergeTimetableWithExisting = (
-    prevTasks: TimetableTask[],
-    problemIds: ProblemId[],
-    duration: RoadmapDuration
-  ): TimetableTask[] => {
-    const generated = generateTimetable(problemIds, duration);
-    const prevById = new Map(prevTasks.map((task) => [task.id, task]));
-    const generatedIds = new Set(generated.map((task) => task.id));
-
-    const mergedGenerated = generated.map((task) => {
-      const existing = prevById.get(task.id);
-      if (!existing) {
-        return task;
-      }
-      return {
-        ...task,
-        completed: existing.completed,
-        dayIndex: existing.dayIndex,
-        slot: existing.slot,
-        durationMinutes: existing.durationMinutes,
-      };
+  const maybeTriggerPrompt = (trigger: PersonalizationPromptTrigger, forceExitSandbox = false) => {
+    const allowed = shouldShowPersonalizationPrompt({
+      trigger,
+      promptState: state.parentJourney.prompt,
+      isActivated: navigationMode === 'active',
+      blockers: {
+        onColdStart: false,
+        timerActive: false,
+        isMediaOrQuizActive: false,
+        isFormOrLoginOpen:
+          activeOverlay === 'account' ||
+          activeOverlay === 'understand' ||
+          activeOverlay === 'plan-preview' ||
+          (!forceExitSandbox &&
+            (effectiveParentTab === 'understand' || effectiveParentTab === 'account')) ||
+          settingsOpen ||
+          observationModalOpen ||
+          isConfiguringTraining,
+        isChildMode: !forceExitSandbox && (state.activeMode === 'child' || childSandboxActive),
+        isOtherModalOpen:
+          settingsOpen || observationModalOpen || parentGateOpen || quickNeedPrintOpen,
+        isSosOpen: sosOpen,
+      },
+      sessionAlreadyShown: readPromptShownInSession(),
     });
-
-    const customTasks = prevTasks.filter(
-      (task) => Boolean(task.activityId) && !generatedIds.has(task.id)
-    );
-    return [...mergedGenerated, ...customTasks];
+    if (allowed) {
+      markPromptShownInSession();
+      setPromptOpen(true);
+    }
   };
 
-  const handleMarkViewed = (materialId: string) => {
-    setState((prev) => {
-      if (prev.viewedMaterialIds.includes(materialId)) {
-        return prev;
-      }
-      return { ...prev, viewedMaterialIds: [...prev.viewedMaterialIds, materialId] };
-    });
+  const handleMaterialClose = ({ completed }: { materialId: string; completed: boolean }) => {
+    if (completed) {
+      maybeTriggerPrompt('complete-material');
+    } else if (state.viewedMaterialIds.length >= 2) {
+      maybeTriggerPrompt('browse-two-materials');
+    }
   };
 
-  const handleChangeDuration = (duration: RoadmapDuration) => {
+  const handleToggleSavedMaterial = (materialId: string) => {
     setState((prev) => {
-      const merged = mergeTimetableWithExisting(
-        prev.tasks,
-        prev.selectedProblems.map((p) => p.id),
-        duration
-      );
-      const mergedIds = new Set(merged.map((t) => t.id));
-      const preservedCustom = prev.tasks.filter((t) => t.isCustom && !mergedIds.has(t.id));
+      const exists = prev.savedMaterialIds.includes(materialId);
       return {
         ...prev,
-        duration,
-        tasks: [...preservedCustom, ...merged],
+        savedMaterialIds: exists
+          ? prev.savedMaterialIds.filter((id) => id !== materialId)
+          : [...prev.savedMaterialIds, materialId],
+      };
+    });
+  };
+
+  const handleMaterialFeedback = (materialId: string, value: MaterialFeedbackValue) => {
+    setState((prev) => ({
+      ...prev,
+      materialFeedback: {
+        ...prev.materialFeedback,
+        [materialId]: value,
+      },
+    }));
+  };
+
+  const handleMarkVideoCompleted = (materialId: string) => {
+    setState((prev) => {
+      if (prev.completedVideoIds.includes(materialId)) {
+        return prev;
+      }
+      return { ...prev, completedVideoIds: [...prev.completedVideoIds, materialId] };
+    });
+  };
+
+  const handlePassVideoQuiz = (materialId: string) => {
+    setState((prev) => ({
+      ...prev,
+      completedVideoIds: prev.completedVideoIds.includes(materialId)
+        ? prev.completedVideoIds
+        : [...prev.completedVideoIds, materialId],
+      passedMaterialQuizIds: prev.passedMaterialQuizIds.includes(materialId)
+        ? prev.passedMaterialQuizIds
+        : [...prev.passedMaterialQuizIds, materialId],
+    }));
+  };
+
+  const handleBuildRoadmapFromMaterials = ({ problemIds }: SolutionsRoadmapPayload) => {
+    setTrainingHintProblems(problemIds);
+    setIsConfiguringTraining(true);
+    setState((prev) => ({
+      ...prev,
+      parentTab: 'schedule',
+    }));
+  };
+
+  const handleCompleteTrainingSetup = ({
+    symptoms,
+    preferredSlots,
+    slotTimeWindows,
+    presetId,
+  }: {
+    symptoms: string[];
+    preferredSlots: TimeSlot[];
+    slotTimeWindows: Partial<Record<TimeSlot, SlotTimeWindow>>;
+    presetId: string;
+  }) => {
+    setIsConfiguringTraining(false);
+    setState((prev) => {
+      const plan = buildTrainingPlanFromSurvey({
+        symptoms,
+        preferredSlots,
+        slotTimeWindows,
+        presetId,
+        favoriteNote: prev.childProfile.favoriteNote,
+        childName: prev.childProfile.name,
+      });
+      const nextProblems = plan.selectedProblemIds.map((id) => ({
+        id,
+        priority: prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
+      }));
+      const preserved = prev.tasks.filter((t) => t.completed);
+      const preservedIds = new Set(preserved.map((t) => t.id));
+      return {
+        ...prev,
+        duration: '1m',
+        selectedPresetId: plan.presetId,
+        childProfile: {
+          ...prev.childProfile,
+          preferredSlots,
+          slotTimeWindows,
+        },
+        onboardingState: {
+          ...prev.onboardingState,
+          draftObservedSymptoms: symptoms,
+        },
+        selectedProblems: nextProblems,
+        tasks: [...preserved, ...plan.tasks.filter((t) => !preservedIds.has(t.id))],
       };
     });
   };
@@ -505,43 +716,6 @@ export function DemoShell() {
     });
   };
 
-  const handleCompleteWeekSample = (weekNumber: number) => {
-    setState((prev) => {
-      let earnedStars = 0;
-      const activeIds = prev.selectedProblems.map((p) => p.id);
-      const nextTasks = prev.tasks.map((task) => {
-        if (
-          task.weekNumber === weekNumber &&
-          (activeIds.includes(task.problemId) || Boolean(task.activityId)) &&
-          !task.completed
-        ) {
-          earnedStars += 1;
-          return { ...task, completed: true };
-        }
-        return task;
-      });
-      const nextTx =
-        earnedStars > 0
-          ? [
-              {
-                id: `tx-week-${Date.now()}`,
-                kind: 'activity' as const,
-                delta: earnedStars,
-                label: `Hoàn thành mẫu tuần ${weekNumber}`,
-                createdAt: new Date().toISOString(),
-              },
-              ...prev.starTransactions,
-            ]
-          : prev.starTransactions;
-      return {
-        ...prev,
-        tasks: nextTasks,
-        stars: prev.stars + earnedStars,
-        starTransactions: nextTx,
-      };
-    });
-  };
-
   const handleSaveRewardConfig = (appId: RewardAppId, nextConfig: RewardAppConfig) => {
     setState((prev) => ({
       ...prev,
@@ -574,15 +748,27 @@ export function DemoShell() {
     complete: (result: { ok: boolean; neededStars?: number }) => void
   ) => {
     unlockSpeechAudio();
-    void redeemRewardAtomically(STORAGE_KEY, appId, undefined, state, (result) => {
-      refreshFromStorage();
-      complete(result);
-    }).catch(() => setStorageFailed(true));
+    let outcome: { ok: boolean; neededStars?: number } = { ok: false };
+    void commitChildState(
+      (prev) => {
+        const redeemed = applyRewardRedemptionToState(prev, appId);
+        outcome = { ok: redeemed.ok, neededStars: redeemed.neededStars };
+        return redeemed.state;
+      },
+      (commitResult) => {
+        if (!commitResult.ok) {
+          setStorageFailed(true);
+          complete({ ok: false });
+          return;
+        }
+        complete(outcome);
+      }
+    );
   };
 
   const handleMarkRewardWarningShown = useCallback(
     (appId: RewardAppId, redemptionId: string, milestoneSec: number) => {
-      setState((prev) => {
+      setChildState((prev) => {
         const grant = prev.activeRewardGrants[appId];
         if (
           grant?.redemptionId !== redemptionId ||
@@ -606,7 +792,7 @@ export function DemoShell() {
         };
       });
     },
-    [setState]
+    [setChildState]
   );
 
   const handleSaveRewardDrawing = (
@@ -615,7 +801,7 @@ export function DemoShell() {
     dataUrl: string | undefined,
     strokes: DrawingStroke[]
   ) => {
-    setState((prev) => {
+    setChildState((prev) => {
       const grant = prev.activeRewardGrants[appId];
       if (!redemptionId) return { ...prev, freeDrawing: { dataUrl, strokes } };
       if (grant?.redemptionId !== redemptionId) {
@@ -636,7 +822,7 @@ export function DemoShell() {
   };
 
   const handleFinishRewardEarly = (appId: RewardAppId, redemptionId: string) => {
-    setState((prev) => {
+    setChildState((prev) => {
       const grant = prev.activeRewardGrants[appId];
       if (grant?.redemptionId !== redemptionId || grant.finishedEarly) {
         return prev;
@@ -658,7 +844,7 @@ export function DemoShell() {
   };
 
   const handleEarnKidGameStar = (game: KidGameDefinition, round: KidGameRound) => {
-    setState((prev) => ({
+    setChildState((prev) => ({
       ...prev,
       stars: prev.stars + 1,
       starTransactions: [
@@ -675,18 +861,17 @@ export function DemoShell() {
   };
 
   const handleResetFamilyData = () => {
-    setSosOpen(false);
-    setQuickNeedOpen(false);
-    setSettingsOpen(false);
-    setSettingsView('main');
-    setNowNextModalOpen(false);
-    setKidGamePaused(false);
-    setRewardPaused(false);
-    setActiveSession(null);
-    setActiveRewardAppId(null);
-    setActiveKidGameId(null);
-    latestSnapshotRef.current = null;
-    setState({ ...createInitialFamilyState(), activeMode: 'parent', parentTab: 'today' });
+    closeTransientOverlays();
+    void resetFamilyWorkspaceAtomically(workspace, {
+      clearGuestLegacy: workspace.kind === 'guest',
+    }).then((res) => {
+      if (!res.ok) {
+        setStorageFailed(true);
+        return;
+      }
+      setAccountSummaryNonce((n) => n + 1);
+      refreshFromStorage();
+    });
   };
 
   const currentActivity = activeSession ? getActivityById(activeSession.activityId) : undefined;
@@ -700,7 +885,7 @@ export function DemoShell() {
         (activeKidGameId ? getKidGameById(activeKidGameId)?.title : undefined) ??
         (activeRewardAppId ? 'Ứng dụng giải trí' : 'Góc của con'),
     };
-    setState((prev) => ({ ...prev, needRequests: [request, ...prev.needRequests] }));
+    setChildState((prev) => ({ ...prev, needRequests: [request, ...prev.needRequests] }));
   };
 
   const handleSupportNeed = (id: string, result: string) => {
@@ -763,7 +948,7 @@ export function DemoShell() {
 
   const handleMarkNowNextShown = useCallback(
     (planId: string, milestones: number[]) => {
-      setState((prev) => {
+      setChildState((prev) => {
         if (prev.nowNextPlan.id !== planId) {
           return prev;
         }
@@ -780,13 +965,13 @@ export function DemoShell() {
         };
       });
     },
-    [setState]
+    [setChildState]
   );
 
   const setParentTab = (tab: ParentTab) => {
-    setIsReassessing(false);
-    setReassessDraft(null);
-    setState((prev) => ({ ...prev, parentTab: tab }));
+    setActiveOverlay(null);
+    setIsPreviewingHome(false);
+    setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: tab }));
   };
 
   const handleAddBehaviorObservation = (observation: BehaviorObservation) => {
@@ -796,90 +981,154 @@ export function DemoShell() {
     }));
   };
 
-  const handleStartReassessment = () => {
-    const latestSnapshot = state.assessmentHistory[state.assessmentHistory.length - 1];
-    const base = createDefaultOnboardingState();
-    setReassessDraft({
-      ...base,
-      step: 'profile',
-      completed: false,
-      profileDraft: state.childProfile,
-      draftCapabilities: latestSnapshot?.capabilities ?? base.draftCapabilities,
-      draftSelectedGoalIds: state.selectedGoals.map((g) => g.goalId),
-    });
-    setIsReassessing(true);
+  const handleSelectDemoAccount = async (
+    accountId: DemoAccountId,
+    mode: GuestDraftResolutionMode
+  ) => {
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await transferGuestWorkspace({ kind: 'demo-account', accountId }, mode);
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError(
+        res.reason === 'conflict'
+          ? 'Tài khoản đã có dữ liệu, không thể bắt đầu trống mà chưa xác nhận.'
+          : 'Chưa lưu được trên trình duyệt. Vui lòng thử lại.'
+      );
+      return { ok: false, error: 'Chưa lưu được trên trình duyệt.' };
+    }
+    const shouldReturnToPlan = pendingPlanReturn;
+    closeTransientOverlays({ preservePendingPlan: shouldReturnToPlan });
+    setSession(res.session);
+    setAccountSummaryNonce((n) => n + 1);
+
+    if (shouldReturnToPlan) {
+      const targetPeek = peekFamilyStateReadOnly({ kind: 'demo-account', accountId });
+      setPendingPlanReturn(false);
+      if (
+        targetPeek.ok &&
+        !targetPeek.state.parentJourney.activatedAt &&
+        !targetPeek.state.parentJourney.legacyActivated
+      ) {
+        const draftRes = createParentPlanDraft(targetPeek.state);
+        if (draftRes.ok) {
+          const sameFingerprint = planDraft?.sourceFingerprint === draftRes.draft.sourceFingerprint;
+          setPlanDraft(draftRes.draft);
+          if (!sameFingerprint || !planEditedTasks) {
+            setPlanEditedTasks(draftRes.draft.tasks);
+          }
+          setPlanDraftVersion((v) => v + 1);
+          setActiveOverlay('plan-preview');
+        }
+      }
+    }
+    return { ok: true };
   };
 
-  const handleCompleteAssessment = (payload: AssessmentCompletionPayload) => {
-    const previewTasks =
-      pendingPreviewTasksRef.current ??
-      generateSevenDayPreviewSchedule({
-        goals: payload.goalDefinitions,
-        preferredSlots: payload.childProfile.preferredSlots,
-        weekNumber: currentWeek,
-      });
-    pendingPreviewTasksRef.current = null;
-    const wasReassessing = isReassessing;
-    setIsReassessing(false);
-    setReassessDraft(null);
+  const handleSwitchDemoAccount = async (accountId: DemoAccountId) => {
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await switchDemoAccount(accountId);
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError('Chưa chuyển được tài khoản trên trình duyệt. Vui lòng thử lại.');
+      return { ok: false, error: 'Chưa chuyển được tài khoản.' };
+    }
+    closeTransientOverlays();
+    setSession(res.session);
+    setAccountSummaryNonce((n) => n + 1);
+    return { ok: true };
+  };
 
-    setState((prev) => {
-      const nextProblems = payload.selectedProblemIds.map((id) => ({
-        id,
-        priority: prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
-      }));
-      const fullPersonalized = generatePersonalizedSchedule({
-        goals: payload.goalDefinitions,
-        selectedProblemIds: payload.selectedProblemIds,
-        preferredSlots: payload.childProfile.preferredSlots,
-        duration: prev.duration,
-        favoriteNote: payload.childProfile.favoriteNote,
-        childName: payload.childProfile.name,
-      });
-      const previewIds = new Set(previewTasks.map((t) => t.id));
-      const mergedIncoming = [
-        ...previewTasks,
-        ...fullPersonalized.filter(
-          (t) =>
-            !previewIds.has(t.id) &&
-            !(t.weekNumber === currentWeek && t.id.startsWith(`preview-w${currentWeek}-`))
-        ),
-      ];
-      const nextTasks = wasReassessing
-        ? applySchedulePreviewPreservingHistory(
-            prev.tasks,
-            mergedIncoming,
-            getRoadmapWeek(prev.roadmapStartDate),
-            getTodayDayIndex()
-          )
-        : mergedIncoming;
+  const openPlanPreviewFromState = (sourceState = state) => {
+    const draftRes = createParentPlanDraft(sourceState);
+    setPlanError(null);
+    if (!draftRes.ok) {
+      setPlanError(draftRes.message);
+      return;
+    }
+    setPlanDraft(draftRes.draft);
+    setPlanEditedTasks(draftRes.draft.tasks);
+    setPlanDraftVersion((v) => v + 1);
+    setIsPreviewingHome(false);
+    setActiveOverlay('plan-preview');
+  };
 
-      return {
-        ...prev,
-        childProfile: payload.childProfile,
-        assessmentHistory: [...prev.assessmentHistory, payload.snapshot],
-        selectedGoals: payload.selectedGoals,
-        selectedProblems: nextProblems,
-        tasks: nextTasks,
-        parentTab: 'today',
-        onboardingState: {
-          ...prev.onboardingState,
-          step: 'completed',
-          completed: true,
-          profileDraft: payload.childProfile,
-          updatedAt: new Date().toISOString(),
-        },
-      };
+  const handleConfirmActivatePlan = async (editedTasks: TimetableTask[]) => {
+    if (!planDraft || planCommitLockRef.current) {
+      return;
+    }
+    planCommitLockRef.current = true;
+    setPlanCommitBusy(true);
+    setPlanError(null);
+
+    const applied = applyParentPlanDraft(state, planDraft, editedTasks);
+    if (!applied.ok) {
+      planCommitLockRef.current = false;
+      setPlanCommitBusy(false);
+      setPlanError(applied.message);
+      return;
+    }
+
+    const committed = await commitState(() => applied.state);
+    planCommitLockRef.current = false;
+    setPlanCommitBusy(false);
+
+    if (!committed.ok) {
+      setPlanError('Không thể lưu lịch vào trình duyệt, vui lòng thử lại.');
+      return;
+    }
+
+    setPlanDraft(null);
+    setPlanEditedTasks(null);
+    setPendingPlanReturn(false);
+    setActiveOverlay(null);
+  };
+
+  const handleSignOut = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await signOutDemoAccount();
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError('Chưa đăng xuất được trên trình duyệt. Vui lòng thử lại.');
+      return { ok: false, error: 'Chưa đăng xuất được.' };
+    }
+    closeTransientOverlays();
+    setSession(null);
+    setAccountSummaryNonce((n) => n + 1);
+    return { ok: true };
+  };
+
+  const handleResetWorkspaceFromAccount = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await resetFamilyWorkspaceAtomically(workspace, {
+      clearGuestLegacy: workspace.kind === 'guest',
     });
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError(
+        res.reason === 'cleanup-failed'
+          ? 'Đã xóa hồ sơ hiện tại nhưng chưa dọn hết dữ liệu dự phòng cũ.'
+          : 'Chưa xóa được dữ liệu trên trình duyệt.'
+      );
+      refreshFromStorage();
+      return { ok: false, error: 'Chưa xóa hoàn toàn.' };
+    }
+    closeTransientOverlays();
+    setAccountSummaryNonce((n) => n + 1);
+    refreshFromStorage();
+    return { ok: true };
   };
 
   const childQuickNeedUi = (
     <>
       {!rewardPaused ? (
         <RewardGrantsReminder
-          muted={state.remindersMuted}
-          activeGrants={state.activeRewardGrants}
-          configs={state.rewardConfigs}
+          muted={childState.remindersMuted}
+          activeGrants={childState.activeRewardGrants}
+          configs={childState.rewardConfigs}
           excludeAppId={activeRewardAppId}
           onMarkWarningShown={handleMarkRewardWarningShown}
         />
@@ -890,17 +1139,17 @@ export function DemoShell() {
         (activeSession && activeSession.mode === 'child') ||
         activeKidGameId) ? (
         <NowNextReminder
-          plan={state.nowNextPlan}
+          plan={childState.nowNextPlan}
           onMarkShown={handleMarkNowNextShown}
-          muted={state.remindersMuted}
+          muted={childState.remindersMuted}
         />
       ) : null}
       <div className="quick-need-fab-wrap no-print" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
-        {state.remindersMuted ? (
+        {childState.remindersMuted ? (
           <Button
             variant="secondary"
             style={{ pointerEvents: 'auto' }}
-            onClick={() => setState((prev) => ({ ...prev, remindersMuted: false }))}
+            onClick={() => setChildState((prev) => ({ ...prev, remindersMuted: false }))}
           >
             Bật lại âm báo
           </Button>
@@ -912,10 +1161,10 @@ export function DemoShell() {
       </div>
       <QuickNeedOverlay
         open={quickNeedOpen}
-        priorityIds={state.quickNeedPriorityIds}
-        soundEnabled={state.quickNeedSoundEnabled && !state.remindersMuted}
+        priorityIds={childState.quickNeedPriorityIds}
+        soundEnabled={childState.quickNeedSoundEnabled && !childState.remindersMuted}
         onSoundChange={(enabled) =>
-          setState((prev) => ({
+          setChildState((prev) => ({
             ...prev,
             quickNeedSoundEnabled: enabled,
             remindersMuted: enabled ? false : prev.remindersMuted,
@@ -927,7 +1176,7 @@ export function DemoShell() {
         onStopActivity={triggerChildQuickStop}
         onCalmSilence={() => {
           triggerChildQuickPause();
-          setState((prev) => ({ ...prev, remindersMuted: true }));
+          setChildState((prev) => ({ ...prev, remindersMuted: true }));
         }}
         onSelectNeed={handleSelectNeed}
       />
@@ -950,42 +1199,68 @@ export function DemoShell() {
     </Modal>
   );
 
-  if (storageFailed) {
+  if (recoveryBlocked || storageFailed) {
     return (
       <main className="app-shell" role="alert">
         <Card>
-          <h2>Chưa lưu được thay đổi</h2>
-          <p>
-            Hãy kiểm tra dung lượng và quyền lưu dữ liệu của trình duyệt rồi tải lại để thử lại.
-          </p>
-          <Button onClick={() => window.location.reload()}>Tải lại</Button>
+          <h2>
+            {recoveryBlocked ? 'Cần khôi phục dữ liệu phiên trước' : 'Chưa lưu được thay đổi'}
+          </h2>
+          <p>Hãy kiểm tra dung lượng và quyền lưu dữ liệu của trình duyệt rồi thử khôi phục lại.</p>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <Button onClick={refreshFromStorage}>Thử lại</Button>
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Tải lại
+            </Button>
+          </div>
         </Card>
       </main>
     );
   }
 
-  if (state.activeMode === null) {
-    return (
-      <main className="app-shell">
-        <RoleGate
-          onSelectMode={(mode) =>
-            setState((prev) => ({
-              ...prev,
-              activeMode: mode,
-              parentTab: 'today',
-            }))
-          }
-        />
-      </main>
-    );
-  }
+  const handleHomeJourneyNavigation = (target: HomeJourneyTarget) => {
+    if (navigationMode === 'discovery') {
+      if (target === 'assessment') {
+        setParentTab('understand');
+        return;
+      }
+      if (target === 'materials') {
+        setParentTab('materials');
+        return;
+      }
+      setParentTab('understand');
+      return;
+    }
 
-  if (state.activeMode === 'child' && activeRewardAppId) {
-    const appConfig = state.rewardConfigs[activeRewardAppId];
-    const grant = appConfig.locked ? state.activeRewardGrants[activeRewardAppId] : undefined;
+    setIsPreviewingHome(false);
+    setActiveOverlay(null);
+    setState((prev) => ({
+      ...prev,
+      activeMode: 'parent',
+      parentTab: target === 'assessment' ? 'today' : target,
+    }));
+    if (target === 'assessment') {
+      setActiveOverlay('understand');
+    }
+  };
+
+  const isActiveChildView =
+    isSandboxMode || (navigationMode === 'active' && state.activeMode === 'child');
+
+  const sandboxBanner = isSandboxMode ? (
+    <div className="sandbox-banner" role="status">
+      <Badge tone="warning">Trải nghiệm mẫu</Badge>
+      <span>Không lưu vào hồ sơ gia đình</span>
+    </div>
+  ) : null;
+
+  if (isActiveChildView && activeRewardAppId) {
+    const appConfig = childState.rewardConfigs[activeRewardAppId];
+    const grant = appConfig.locked ? childState.activeRewardGrants[activeRewardAppId] : undefined;
     const totalMs = (grant?.durationMinutes ?? appConfig.durationMinutes) * 60_000;
     return (
       <main className="app-shell">
+        {sandboxBanner}
         {rewardPaused ? (
           <Card className="session-rest-card">
             <h2>Con đang nghỉ một chút</h2>
@@ -1013,16 +1288,16 @@ export function DemoShell() {
               grant?.warningMilestonesSeconds ?? appConfig.warningMilestonesSeconds
             }
             warningMode={
-              state.remindersMuted ? 'visual' : (grant?.warningMode ?? appConfig.warningMode)
+              childState.remindersMuted ? 'visual' : (grant?.warningMode ?? appConfig.warningMode)
             }
             nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
             shownWarningMilestones={grant?.shownWarningMilestones ?? []}
             key={grant?.redemptionId ?? activeRewardAppId}
             savedDrawingDataUrl={
-              appConfig.locked ? grant?.savedDrawingDataUrl : state.freeDrawing?.dataUrl
+              appConfig.locked ? grant?.savedDrawingDataUrl : childState.freeDrawing?.dataUrl
             }
             savedDrawingStrokes={
-              appConfig.locked ? grant?.savedDrawingStrokes : state.freeDrawing?.strokes
+              appConfig.locked ? grant?.savedDrawingStrokes : childState.freeDrawing?.strokes
             }
             finishedEarly={grant?.finishedEarly}
             paused={rewardPaused}
@@ -1061,6 +1336,7 @@ export function DemoShell() {
       : undefined;
     return (
       <main className="app-shell">
+        {activeSession.mode === 'child' ? sandboxBanner : null}
         {activeSession.mode === 'parent' ? (
           <header className="app-header">
             <div className="topbar__brand">
@@ -1121,11 +1397,12 @@ export function DemoShell() {
     );
   }
 
-  if (state.activeMode === 'child' && activeKidGameId) {
+  if (isActiveChildView && activeKidGameId) {
     const activeKidGame = getKidGameById(activeKidGameId);
     if (activeKidGame) {
       return (
         <main className="app-shell">
+          {sandboxBanner}
           {kidGamePaused ? (
             <Card className="session-rest-card">
               <h2>Con đang nghỉ một chút</h2>
@@ -1148,7 +1425,7 @@ export function DemoShell() {
             <KidGameSession
               key={activeKidGame.id}
               game={activeKidGame}
-              stars={state.stars}
+              stars={childState.stars}
               onEarnStar={handleEarnKidGameStar}
               onExit={() => {
                 setKidGamePaused(false);
@@ -1163,24 +1440,25 @@ export function DemoShell() {
     }
   }
 
-  if (state.activeMode === 'child') {
+  if (isActiveChildView) {
     return (
       <main className="app-shell">
+        {sandboxBanner}
         <ChildHomeView
           initiallyExplore={openChildExplorer}
           onCloseExplorer={() => setOpenChildExplorer(false)}
-          todayActivities={childHomeActivities}
-          todaySlotSchedule={childTodaySlots}
-          isFallbackSuggestions={isFallbackSuggestions}
-          pausedSession={state.pausedChildSession}
-          recommendedActivityIds={recommendedActivityIds}
-          stars={state.stars}
+          todayActivities={isSandboxMode ? [] : childHomeActivities}
+          todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
+          isFallbackSuggestions={isSandboxMode ? false : isFallbackSuggestions}
+          pausedSession={childState.pausedChildSession}
+          recommendedActivityIds={isSandboxMode ? [] : recommendedActivityIds}
+          stars={childState.stars}
           nowNextSection={
             <NowNextChildCard
-              muted={state.remindersMuted}
-              plan={state.nowNextPlan}
+              muted={childState.remindersMuted}
+              plan={childState.nowNextPlan}
               onUpdatePlan={(nextPlan) =>
-                setState((prev) => ({
+                setChildState((prev) => ({
                   ...prev,
                   nowNextPlan: nextPlan,
                 }))
@@ -1190,9 +1468,9 @@ export function DemoShell() {
           kidGamesSection={<KidGamesSection onStartGame={(gameId) => setActiveKidGameId(gameId)} />}
           rewardsSection={
             <ChildRewardsSection
-              stars={state.stars}
-              configs={state.rewardConfigs}
-              activeGrants={state.activeRewardGrants}
+              stars={childState.stars}
+              configs={childState.rewardConfigs}
+              activeGrants={childState.activeRewardGrants}
               onOpenApp={(appId) => {
                 unlockSpeechAudio();
                 setActiveKidGameId(null);
@@ -1214,13 +1492,107 @@ export function DemoShell() {
     );
   }
 
-  const showOnboardingOrReassess = !state.onboardingState.completed || isReassessing;
-
   const latestSnapshot = state.assessmentHistory[state.assessmentHistory.length - 1];
   const observedSymptoms =
     latestSnapshot?.observedSymptoms && latestSnapshot.observedSymptoms.length > 0
       ? latestSnapshot.observedSymptoms
       : state.onboardingState.draftObservedSymptoms;
+
+  const accountLabel = session
+    ? session.accountId === 'demo-parent-a'
+      ? 'Demo A'
+      : 'Demo B'
+    : 'Khách';
+
+  const guestSummaryRes = summarizeFamilyWorkspace(GUEST_WORKSPACE);
+  const guestSummary = guestSummaryRes.ok ? guestSummaryRes.summary : EMPTY_SUMMARY;
+  const accountSummaries: Record<DemoAccountId, WorkspaceTransferSummary> = {
+    'demo-parent-a': (() => {
+      const res = summarizeFamilyWorkspace({
+        kind: 'demo-account',
+        accountId: DEMO_PARENT_ACCOUNTS[0]!,
+      });
+      return res.ok ? res.summary : EMPTY_SUMMARY;
+    })(),
+    'demo-parent-b': (() => {
+      const res = summarizeFamilyWorkspace({
+        kind: 'demo-account',
+        accountId: DEMO_PARENT_ACCOUNTS[1]!,
+      });
+      return res.ok ? res.summary : EMPTY_SUMMARY;
+    })(),
+  };
+
+  const renderAccountView = (withBackAction?: () => void) => (
+    <DemoAccountView
+      session={session}
+      guestSummary={guestSummary}
+      accountSummaries={accountSummaries}
+      promptDisabled={state.parentJourney.prompt.disabled}
+      busy={authBusy}
+      errorMessage={authError}
+      pendingReturnHint={
+        pendingPlanReturn
+          ? 'Sau khi chọn tài khoản, ứng dụng sẽ quay lại bản nháp lộ trình 4 tuần để bạn xác nhận kích hoạt.'
+          : null
+      }
+      onSelectAccount={handleSelectDemoAccount}
+      onSwitchAccount={handleSwitchDemoAccount}
+      onSignOut={handleSignOut}
+      onResetCurrentWorkspace={handleResetWorkspaceFromAccount}
+      onOpenUnderstand={() => {
+        if (navigationMode === 'discovery') {
+          setParentTab('understand');
+        } else {
+          setActiveOverlay('understand');
+        }
+      }}
+      onTogglePromptDisabled={(disabled) =>
+        setState((prev) => ({
+          ...prev,
+          parentJourney: {
+            ...prev.parentJourney,
+            prompt: { ...prev.parentJourney.prompt, disabled },
+          },
+        }))
+      }
+      onCancel={withBackAction}
+    />
+  );
+
+  const renderUnderstandView = (withBackAction?: () => void) => (
+    <UnderstandChildView
+      input={{ journey: state.parentJourney, onboarding: state.onboardingState }}
+      saveStatus={saveStatus}
+      onChange={(next) =>
+        setState((prev) => ({
+          ...prev,
+          parentJourney: next.journey,
+          onboardingState: next.onboarding,
+        }))
+      }
+      onRetrySave={() => {
+        void refreshFromStorage();
+      }}
+      onExploreMaterials={() => {
+        setActiveOverlay(null);
+        setParentTab('materials');
+      }}
+      onPreviewPlan={() => openPlanPreviewFromState(state)}
+      onBack={withBackAction}
+    />
+  );
+
+  const isPlanDraftStale = Boolean(
+    planDraft && computePlanSourceFingerprint(state) !== planDraft.sourceFingerprint
+  );
+
+  const showHomeInShell =
+    (navigationMode === 'discovery' && effectiveParentTab === 'home' && activeOverlay === null) ||
+    (navigationMode === 'active' && isPreviewingHome);
+
+  const materialProblems =
+    navigationMode === 'discovery' ? state.parentJourney.concernIds : selectedProblemIds;
 
   return (
     <>
@@ -1228,9 +1600,40 @@ export function DemoShell() {
         <ParentMobileShell
           stars={state.stars}
           childName={state.childProfile.name}
-          activeTab={state.parentTab}
-          hideBottomNav={showOnboardingOrReassess}
+          activeTab={effectiveParentTab}
+          navigationMode={navigationMode}
+          accountLabel={accountLabel}
+          isPreviewingHome={navigationMode === 'active' && isPreviewingHome}
           onSelectTab={setParentTab}
+          onOpenHome={
+            navigationMode === 'active'
+              ? () => {
+                  setActiveOverlay(null);
+                  setIsPreviewingHome(true);
+                }
+              : undefined
+          }
+          onOpenUnderstand={
+            navigationMode === 'active'
+              ? () => {
+                  setIsPreviewingHome(false);
+                  setActiveOverlay('understand');
+                }
+              : undefined
+          }
+          onOpenAccount={
+            navigationMode === 'active'
+              ? () => {
+                  setIsPreviewingHome(false);
+                  setActiveOverlay('account');
+                }
+              : () => setParentTab('account')
+          }
+          onReturnToday={() => {
+            setIsPreviewingHome(false);
+            setActiveOverlay(null);
+            setParentTab('today');
+          }}
           onSwitchToChild={handleSwitchToChildMode}
           onOpenSos={() => setSosOpen(true)}
           onOpenSettings={() => {
@@ -1238,55 +1641,122 @@ export function DemoShell() {
             setSettingsOpen(true);
           }}
         >
-          {showOnboardingOrReassess ? (
-            <AssessmentFlow
-              mode={isReassessing ? 'reassess' : 'initial'}
-              onboardingState={
-                isReassessing && reassessDraft ? reassessDraft : state.onboardingState
-              }
-              onUpdateOnboarding={(nextDraft) => {
-                if (isReassessing) {
-                  setReassessDraft(nextDraft);
+          {showHomeInShell ? (
+            <HomePage
+              childName={state.childProfile.name || state.onboardingState.profileDraft.name}
+              hasStartedRoadmap={navigationMode === 'active'}
+              showTopbar={false}
+              journeyInput={{
+                journey: state.parentJourney,
+                onboarding: state.onboardingState,
+              }}
+              viewedMaterialIds={state.viewedMaterialIds}
+              completedVideoIds={state.completedVideoIds}
+              passedMaterialQuizIds={state.passedMaterialQuizIds}
+              savedMaterialIds={state.savedMaterialIds}
+              materialFeedback={state.materialFeedback}
+              materialLastOpenedAt={state.materialLastOpenedAt}
+              onExploreMaterials={() => {
+                setMaterialFilterRequest('all');
+                setIsPreviewingHome(false);
+                setParentTab('materials');
+              }}
+              onSelectTopic={(problemId) => {
+                setMaterialFilterRequest(problemId);
+                setIsPreviewingHome(false);
+                setParentTab('materials');
+              }}
+              onOpenUnderstand={() => {
+                setIsPreviewingHome(false);
+                if (navigationMode === 'discovery') {
+                  setParentTab('understand');
                 } else {
-                  setState((prev) => ({ ...prev, onboardingState: nextDraft }));
+                  setActiveOverlay('understand');
                 }
               }}
-              onCancelReassess={
-                isReassessing
-                  ? () => {
-                      setIsReassessing(false);
-                      setReassessDraft(null);
-                    }
-                  : undefined
-              }
-              renderScheduleStep={({
-                selectedGoals,
-                preferredSlots,
-                onBack,
-                onConfirmSchedule,
-              }) => {
-                const proposed = generateSevenDayPreviewSchedule({
-                  goals: selectedGoals,
-                  preferredSlots,
-                  weekNumber: currentWeek,
-                });
-                return (
-                  <SchedulePreview
-                    initialTasks={proposed}
-                    preferredSlots={preferredSlots}
-                    onCancel={onBack}
-                    onApply={(editedTasks) => {
-                      pendingPreviewTasksRef.current = editedTasks;
-                      onConfirmSchedule();
-                    }}
-                  />
-                );
+              onPreviewPlan={() => openPlanPreviewFromState(state)}
+              onOpenMaterial={handleMarkViewed}
+              onMarkVideoCompleted={handleMarkVideoCompleted}
+              onToggleSaved={handleToggleSavedMaterial}
+              onMaterialFeedback={handleMaterialFeedback}
+              onMaterialClose={handleMaterialClose}
+              onStartRoadmap={() => {
+                if (navigationMode === 'discovery') {
+                  setParentTab('understand');
+                } else {
+                  setIsPreviewingHome(false);
+                  setParentTab('today');
+                }
               }}
-              onComplete={handleCompleteAssessment}
+              onEnterChildMode={handleSwitchToChildMode}
+              onNavigateJourneyStep={handleHomeJourneyNavigation}
             />
           ) : null}
 
-          {!showOnboardingOrReassess && state.parentTab === 'today' ? (
+          {!showHomeInShell && activeOverlay === 'account'
+            ? renderAccountView(() => setActiveOverlay(null))
+            : null}
+
+          {!showHomeInShell && activeOverlay === 'understand'
+            ? renderUnderstandView(() => setActiveOverlay(null))
+            : null}
+
+          {!showHomeInShell && activeOverlay === 'plan-preview' && planDraft ? (
+            <SchedulePreview
+              key={`${planDraft.sourceFingerprint}-${planDraftVersion}`}
+              initialTasks={planEditedTasks ?? planDraft.tasks}
+              preferredSlots={state.onboardingState.profileDraft.preferredSlots}
+              weeksCount={4}
+              confirmLabel={
+                navigationMode === 'active'
+                  ? 'Cập nhật lịch 4 tuần (giữ lịch sử cũ)'
+                  : 'Xác nhận & kích hoạt lộ trình 4 tuần'
+              }
+              companionSummary={planDraft.companionSummary}
+              externalSummaryNote={planDraft.externalSummaryNote}
+              warningBanner={
+                isPlanDraftStale
+                  ? 'Hồ sơ Hiểu con vừa thay đổi. Hãy tạo lại bản nháp mới trước khi kích hoạt.'
+                  : null
+              }
+              errorBanner={planError}
+              busy={planCommitBusy}
+              requiresLogin={workspace.kind === 'guest'}
+              onTasksChange={setPlanEditedTasks}
+              onRefreshDraft={() => openPlanPreviewFromState(state)}
+              onRequestLoginBeforeActivate={() => {
+                setPendingPlanReturn(true);
+                setActiveOverlay('account');
+              }}
+              onApply={(editedTasks) => void handleConfirmActivatePlan(editedTasks)}
+              onCancel={() => {
+                setPendingPlanReturn(false);
+                setActiveOverlay(navigationMode === 'active' ? 'understand' : null);
+                if (navigationMode === 'discovery') {
+                  setParentTab('understand');
+                }
+              }}
+            />
+          ) : null}
+
+          {!showHomeInShell &&
+          activeOverlay === null &&
+          navigationMode === 'discovery' &&
+          effectiveParentTab === 'understand'
+            ? renderUnderstandView()
+            : null}
+
+          {!showHomeInShell &&
+          activeOverlay === null &&
+          navigationMode === 'discovery' &&
+          effectiveParentTab === 'account'
+            ? renderAccountView()
+            : null}
+
+          {!showHomeInShell &&
+          activeOverlay === null &&
+          navigationMode === 'active' &&
+          effectiveParentTab === 'today' ? (
             <ParentTodayView
               childName={state.childProfile.name}
               favoriteNote={state.childProfile.favoriteNote}
@@ -1311,159 +1781,114 @@ export function DemoShell() {
             />
           ) : null}
 
-          {!showOnboardingOrReassess && state.parentTab === 'materials' ? (
+          {!showHomeInShell && activeOverlay === null && effectiveParentTab === 'materials' ? (
             <SolutionsView
-              selectedProblemIds={selectedProblemIds}
-              observedSymptoms={observedSymptoms}
-              childName={state.childProfile.name}
-              viewedMaterialIds={state.viewedMaterialIds}
-              onMarkViewed={handleMarkViewed}
-              onStartActivity={(activityId) =>
-                startActivitySession(activityId, 'solutions', undefined, 'parent')
+              context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
+              selectedProblemIds={materialProblems}
+              observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+              hasConfirmedCapabilities={
+                state.parentJourney.confirmedSections.includes('capabilities') &&
+                areCapabilitiesComplete(state.onboardingState.draftCapabilities)
               }
-              onBack={() => setParentTab('today')}
-              onNext={() => setParentTab('schedule')}
+              childName={state.childProfile.name || state.onboardingState.profileDraft.name}
+              viewedMaterialIds={state.viewedMaterialIds}
+              completedVideoIds={state.completedVideoIds}
+              passedMaterialQuizIds={state.passedMaterialQuizIds}
+              savedMaterialIds={state.savedMaterialIds}
+              materialFeedback={state.materialFeedback}
+              initialFilterProblem={materialFilterRequest}
+              onMarkViewed={handleMarkViewed}
+              onMarkVideoCompleted={handleMarkVideoCompleted}
+              onPassVideoQuiz={handlePassVideoQuiz}
+              onToggleSaved={handleToggleSavedMaterial}
+              onMaterialFeedback={handleMaterialFeedback}
+              onMaterialClose={handleMaterialClose}
+              onRequestPersonalization={() => {
+                if (navigationMode === 'discovery') {
+                  setParentTab('understand');
+                } else {
+                  setActiveOverlay('understand');
+                }
+              }}
+              onBuildRoadmap={
+                navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
+              }
+              onStartActivity={
+                navigationMode === 'active'
+                  ? (activityId) =>
+                      startActivitySession(activityId, 'solutions', undefined, 'parent')
+                  : undefined
+              }
+              onBack={() => setParentTab(navigationMode === 'discovery' ? 'home' : 'today')}
+              onNext={() =>
+                setParentTab(navigationMode === 'discovery' ? 'understand' : 'schedule')
+              }
             />
           ) : null}
 
-          {!showOnboardingOrReassess && state.parentTab === 'schedule' ? (
+          {!showHomeInShell &&
+          activeOverlay === null &&
+          navigationMode === 'active' &&
+          effectiveParentTab === 'schedule' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-              <RoadmapView
-                currentWeek={currentWeek}
-                selectedProblemIds={selectedProblemIds}
-                duration={state.duration}
-                tasks={state.tasks}
-                activityLogs={state.activityLogs}
-                stars={state.stars}
-                childProfile={state.childProfile}
-                selectedGoals={state.selectedGoals}
-                onChangeDuration={handleChangeDuration}
-                onToggleTask={handleToggleTask}
-                onCompleteWeekSample={handleCompleteWeekSample}
-                onScheduleToday={handleScheduleToday}
-                onMoveTask={handleMoveRoadmapTask}
-                onDeleteTask={handleDeleteRoadmapTask}
-                onAdjustWeekPace={handleAdjustWeekPace}
-                onStartActivity={(activityId, taskId) =>
-                  startActivitySession(activityId, 'roadmap', taskId, 'parent')
-                }
-                onSaveTaskEvaluation={handleSaveActivityLog}
-                onAddCustomTask={(customTask) =>
-                  setState((prev) => ({ ...prev, tasks: [customTask, ...prev.tasks] }))
-                }
-                onUpdateTask={(updatedTask) =>
-                  setState((prev) => ({
-                    ...prev,
-                    tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
-                  }))
-                }
-                onUpdateChildInterests={(favoriteNote) =>
-                  setState((prev) => ({
-                    ...prev,
-                    childProfile: { ...prev.childProfile, favoriteNote },
-                  }))
-                }
-                onTogglePreferredSlot={(slot) =>
-                  setState((prev) => {
-                    const current = prev.childProfile.preferredSlots;
-                    const exists = current.includes(slot);
-                    const nextSlots = exists
-                      ? current.length > 1
-                        ? current.filter((s) => s !== slot)
-                        : current
-                      : [...current, slot];
-                    return {
+              {isConfiguringTraining ||
+              (state.tasks.length === 0 && observedSymptoms.length === 0) ? (
+                <TrainingSetupWizard
+                  childName={state.childProfile.name}
+                  initialSymptoms={observedSymptoms}
+                  initialPreferredSlots={state.childProfile.preferredSlots}
+                  initialSlotTimeWindows={state.childProfile.slotTimeWindows}
+                  initialProblemHints={trainingHintProblems}
+                  initialPresetId={state.selectedPresetId}
+                  onCancel={
+                    state.tasks.length > 0 ? () => setIsConfiguringTraining(false) : undefined
+                  }
+                  onComplete={handleCompleteTrainingSetup}
+                />
+              ) : (
+                <RoadmapView
+                  currentWeek={currentWeek}
+                  selectedProblemIds={selectedProblemIds}
+                  observedSymptoms={observedSymptoms}
+                  presetTitle={
+                    PRESET_ROADMAPS.find(
+                      (p) => p.id === (state.selectedPresetId ?? state.tasks[0]?.presetId)
+                    )?.title
+                  }
+                  duration={state.duration}
+                  tasks={state.tasks}
+                  activityLogs={state.activityLogs}
+                  stars={state.stars}
+                  childProfile={state.childProfile}
+                  selectedGoals={state.selectedGoals}
+                  onToggleTask={handleToggleTask}
+                  onDeleteTask={handleDeleteRoadmapTask}
+                  onStartActivity={(activityId, taskId) =>
+                    startActivitySession(activityId, 'roadmap', taskId, 'parent')
+                  }
+                  onSaveTaskEvaluation={handleSaveActivityLog}
+                  onUpdateTask={(updatedTask) =>
+                    setState((prev) => ({
                       ...prev,
-                      childProfile: { ...prev.childProfile, preferredSlots: nextSlots },
-                    };
-                  })
-                }
-                onChangeSelectedGoals={(nextGoals) =>
-                  setState((prev) => {
-                    const existingProblemIds = new Set(prev.selectedProblems.map((p) => p.id));
-                    const addedProblems = nextGoals
-                      .map((g) => g.problemId)
-                      .filter((id) => !existingProblemIds.has(id));
-                    const uniqueAdded = Array.from(new Set(addedProblems)).map((id) => ({
-                      id,
-                      priority: 'moderate' as const,
-                    }));
-                    const nextProblems = [...prev.selectedProblems, ...uniqueAdded];
-                    const prevPriorityKey = prev.selectedGoals
-                      .filter((g) => g.isPriority)
-                      .map((g) => g.goalId)
-                      .join(',');
-                    const nextPriorityKey = nextGoals
-                      .filter((g) => g.isPriority)
-                      .map((g) => g.goalId)
-                      .join(',');
-                    if (prevPriorityKey === nextPriorityKey) {
-                      return {
-                        ...prev,
-                        selectedGoals: nextGoals,
-                        selectedProblems: nextProblems,
-                      };
-                    }
-                    const prioritySelected = nextGoals.filter((g) => g.isPriority);
-                    const sourceGoals = prioritySelected.length > 0 ? prioritySelected : nextGoals;
-                    const goalDefs = sourceGoals
-                      .map((g) => getGoalDefinitionById(g.goalId))
-                      .filter((item): item is NonNullable<typeof item> => Boolean(item));
-                    const suggested = generatePersonalizedSchedule({
-                      goals: goalDefs,
-                      selectedProblemIds: nextProblems.map((p) => p.id),
-                      preferredSlots: prev.childProfile.preferredSlots,
-                      duration: prev.duration,
-                      favoriteNote: prev.childProfile.favoriteNote,
-                      childName: prev.childProfile.name,
-                    });
-                    const preserved = prev.tasks.filter((t) => t.completed || t.isCustom);
-                    const preservedIds = new Set(preserved.map((t) => t.id));
-                    return {
-                      ...prev,
-                      selectedGoals: nextGoals,
-                      selectedProblems: nextProblems,
-                      tasks: [...preserved, ...suggested.filter((t) => !preservedIds.has(t.id))],
-                    };
-                  })
-                }
-                onRegeneratePersonalizedSchedule={() =>
-                  setState((prev) => {
-                    const prioritySelected = prev.selectedGoals.filter((g) => g.isPriority);
-                    const sourceGoals =
-                      prioritySelected.length > 0 ? prioritySelected : prev.selectedGoals;
-                    const goalDefs = sourceGoals
-                      .map((g) => getGoalDefinitionById(g.goalId))
-                      .filter((item): item is NonNullable<typeof item> => Boolean(item));
-                    const suggested = generatePersonalizedSchedule({
-                      goals: goalDefs,
-                      selectedProblemIds: prev.selectedProblems.map((p) => p.id),
-                      preferredSlots: prev.childProfile.preferredSlots,
-                      duration: prev.duration,
-                      favoriteNote: prev.childProfile.favoriteNote,
-                      childName: prev.childProfile.name,
-                    });
-                    const preserved = prev.tasks.filter((t) => t.completed || t.isCustom);
-                    const preservedIds = new Set(preserved.map((t) => t.id));
-                    return {
-                      ...prev,
-                      tasks: [...preserved, ...suggested.filter((t) => !preservedIds.has(t.id))],
-                    };
-                  })
-                }
-                onReassess={handleStartReassessment}
-                onOpenNowNext={() => setNowNextModalOpen(true)}
-                isNowNextOpen={nowNextModalOpen}
-                onBack={() => setParentTab('materials')}
-                onNext={() => setParentTab('progress')}
-              />
+                      tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
+                    }))
+                  }
+                  onOpenSurveySetup={() => setIsConfiguringTraining(true)}
+                  onBack={() => setParentTab('materials')}
+                  onNext={() => setParentTab('progress')}
+                />
+              )}
             </div>
           ) : null}
 
-          {!showOnboardingOrReassess && state.parentTab === 'progress' ? (
+          {!showHomeInShell &&
+          activeOverlay === null &&
+          navigationMode === 'active' &&
+          effectiveParentTab === 'progress' ? (
             <ProgressView
               roadmapStartDate={state.roadmapStartDate}
               selectedProblemIds={selectedProblemIds}
+              observedSymptoms={observedSymptoms}
               stars={state.stars}
               completedTasksCount={completedTasksCount}
               totalTasksCount={activeTasks.length}
@@ -1475,13 +1900,63 @@ export function DemoShell() {
               )}
               onAddBehaviorObservation={handleAddBehaviorObservation}
               onUpdateActivityLog={handleSaveActivityLog}
+              onOpenSurveySetup={() => {
+                setIsConfiguringTraining(true);
+                setParentTab('schedule');
+              }}
               onBack={() => setParentTab('schedule')}
-              onReassess={handleStartReassessment}
+              onReassess={() => {
+                setIsPreviewingHome(false);
+                setActiveOverlay('understand');
+              }}
               onResetDemo={handleResetFamilyData}
             />
           ) : null}
 
           <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
+          <PersonalizationPrompt
+            isOpen={promptOpen}
+            initialConcerns={state.parentJourney.concernIds}
+            onAccept={(pickedConcerns) => {
+              setPromptOpen(false);
+              if (pickedConcerns.length > 0) {
+                setState((prev) => ({
+                  ...prev,
+                  parentJourney: {
+                    ...prev.parentJourney,
+                    concernIds: Array.from(
+                      new Set([...prev.parentJourney.concernIds, ...pickedConcerns])
+                    ),
+                  },
+                }));
+              }
+              if (navigationMode === 'discovery') {
+                setParentTab('understand');
+              } else {
+                setActiveOverlay('understand');
+              }
+            }}
+            onSnooze={() => {
+              setPromptOpen(false);
+              setState((prev) => ({
+                ...prev,
+                parentJourney: {
+                  ...prev.parentJourney,
+                  prompt: snoozePrompt72h(prev.parentJourney.prompt),
+                },
+              }));
+            }}
+            onDismissForever={() => {
+              setPromptOpen(false);
+              setState((prev) => ({
+                ...prev,
+                parentJourney: {
+                  ...prev.parentJourney,
+                  prompt: disablePrompt(prev.parentJourney.prompt),
+                },
+              }));
+            }}
+          />
         </ParentMobileShell>
       ) : null}
 
@@ -1590,18 +2065,6 @@ export function DemoShell() {
       </Modal>
 
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
-
-      <Modal
-        isOpen={nowNextModalOpen}
-        title="Chuyển hoạt động: Bây giờ → Tiếp theo"
-        onClose={() => setNowNextModalOpen(false)}
-      >
-        <NowNextParentManager
-          plan={state.nowNextPlan}
-          activities={ACTIVITIES}
-          onChangePlan={(nextPlan) => setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))}
-        />
-      </Modal>
     </>
   );
 }

@@ -413,15 +413,18 @@ describe('ParentRewardsManager & EntertainmentAppView', () => {
   });
 
   it('persists a legacy plan date on first read and preserves newer wallet data on old storage events', () => {
-    const key = 'app-cau-vong-demo-state-v3';
-    localStorage.setItem(key, JSON.stringify({ activeMode: 'child', stars: 4 }));
+    const legacyKey = 'app-cau-vong-demo-state-v3';
+    const v5Key = 'app-cau-vong-family-v5:guest';
+    localStorage.setItem(legacyKey, JSON.stringify({ activeMode: 'child', stars: 4 }));
     render(<App />);
-    const migrated = JSON.parse(localStorage.getItem(key)!);
+    const migrated = JSON.parse(localStorage.getItem(v5Key)!);
     expect(migrated.roadmapStartDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     vi.setSystemTime(new Date('2026-12-15T14:00:00Z'));
-    localStorage.setItem(key, JSON.stringify({ activeMode: 'child', stars: 12 }));
-    act(() => window.dispatchEvent(new StorageEvent('storage', { key, newValue: '{"stars":4}' })));
-    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
+    localStorage.setItem(v5Key, JSON.stringify({ ...migrated, activeMode: 'child', stars: 12 }));
+    act(() =>
+      window.dispatchEvent(new StorageEvent('storage', { key: v5Key, newValue: '{"stars":4}' }))
+    );
+    expect(JSON.parse(localStorage.getItem(v5Key)!)).toMatchObject({
       roadmapStartDate: migrated.roadmapStartDate,
       stars: 12,
     });

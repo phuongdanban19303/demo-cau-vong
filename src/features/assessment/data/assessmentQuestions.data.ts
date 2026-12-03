@@ -84,6 +84,20 @@ export const OBSERVATION_QUESTIONS: ObservationQuestion[] = [
     prompt: 'Con khó vào giấc buổi tối, hay tỉnh giấc đêm hoặc bùng nổ cơn căng thẳng khi mệt?',
     hint: 'Gợi ý chuỗi chuẩn bị ngủ không màn hình và hạ nhiệt an toàn.',
   },
+  {
+    id: 'loud-voice',
+    problemId: 'loud-force',
+    symptomTag: 'Nói hét quá to nơi yên tĩnh',
+    prompt: 'Con hay nói oang oang, hét lớn hoặc ôm siết, xô đẩy mạnh tay chưa kiểm soát lực?',
+    hint: 'Gợi ý nạp cảm giác bản thể (Heavy Work), thước đo âm lượng 5 mức & Bàn tay dịu dàng.',
+  },
+  {
+    id: 'sib-safety',
+    problemId: 'self-injury',
+    symptomTag: 'Đập đầu / tự tát mặt',
+    prompt: 'Con có hành vi đập đầu, cắn tay, cấu da hoặc căng gồng trước cơn bùng nổ?',
+    hint: 'Ưu tiên chặn lực an toàn tức thời, kiểm tra đau thực thể ẩn và giảm tải giác quan.',
+  },
 ];
 
 export const COMMUNICATION_LEVEL_OPTIONS: Array<{

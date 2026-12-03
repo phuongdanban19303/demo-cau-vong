@@ -1,10 +1,26 @@
 import type { ActivitySessionLog } from '@/features/activities';
-import type { SelectedProblem } from '@/features/assessment';
+import {
+  isCapabilitiesStarted,
+  PROBLEM_DOMAINS,
+  type SelectedProblem,
+} from '@/features/assessment';
 import { createDefaultNowNextPlan } from '@/features/now-next';
+import { createParentJourneyState } from '@/features/parent-onboarding';
 import { DEFAULT_QUICK_NEED_PRIORITY, normalizePriorityIds } from '@/features/quick-need';
 import { DEFAULT_REWARD_CONFIGS, normalizeRewardConfigs } from '@/features/rewards';
 import { getRoadmapStartDate, sanitizeLegacyTimetableTasks } from '@/features/roadmap';
-import { withStorageLock } from '@/services/storageLock';
+import {
+  GUEST_WORKSPACE,
+  LEGACY_FAMILY_BACKUP_KEY,
+  LEGACY_FAMILY_STATE_KEY,
+  getFamilyWorkspaceKey,
+} from '@/services/familyWorkspace';
+import {
+  FamilyRecoveryError,
+  safeReadStorageItem,
+  safeWriteStorageItem,
+  withFamilyWriteTransaction,
+} from '@/services/familyWriteCoordinator';
 import type {
   AssessmentSnapshot,
   BehaviorObservation,
@@ -13,12 +29,22 @@ import type {
   GoalSelection,
   OnboardingState,
 } from '@/types/care';
+import type {
+  ExternalAssessmentInfo,
+  FamilyWorkspace,
+  MaterialFeedbackValue,
+  ParentJourneyState,
+  ParentStage,
+  ProfileSection,
+} from '@/types/parentJourney';
+import type { ProblemId } from '@/types/care';
 import type { FamilyState, ParentTab } from '../types/familyState.types';
 
-export const FAMILY_STATE_STORAGE_KEY = 'app-cau-vong-demo-state-v3';
-export const FAMILY_BACKUP_STORAGE_KEY = 'app-cau-vong-pre-mobile-backup-v1';
+export const FAMILY_STATE_STORAGE_KEY = LEGACY_FAMILY_STATE_KEY;
+export const FAMILY_BACKUP_STORAGE_KEY = LEGACY_FAMILY_BACKUP_KEY;
 
-export type FamilyStorageErrorReason = 'corrupt-json' | 'backup-failed' | 'write-failed';
+export type FamilyStorageErrorReason =
+  'corrupt-json' | 'backup-failed' | 'write-failed' | 'recovery-failed' | 'cleanup-failed';
 
 export type LoadFamilyStateResult =
   | {
@@ -41,6 +67,9 @@ export type UpdateFamilyStateResult =
       reason: FamilyStorageErrorReason;
     };
 
+export type ResetFamilyWorkspaceResult =
+  { ok: true } | { ok: false; reason: FamilyStorageErrorReason };
+
 function createDefaultCapabilities(): ChildCapabilities {
   return {
     communicationLevel: 'unknown',
@@ -53,7 +82,7 @@ function createDefaultChildProfile(): ChildProfile {
   return {
     name: '',
     companionName: 'Bố mẹ',
-    preferredSlots: [],
+    preferredSlots: ['morning'],
   };
 }
 
@@ -72,9 +101,10 @@ export function createDefaultOnboardingState(): OnboardingState {
 
 export function createInitialFamilyState(): FamilyState {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     activeMode: null,
-    parentTab: 'today',
+    parentTab: 'home',
+    parentJourney: createParentJourneyState(),
     onboardingState: createDefaultOnboardingState(),
     childProfile: createDefaultChildProfile(),
     assessmentHistory: [],
@@ -82,6 +112,11 @@ export function createInitialFamilyState(): FamilyState {
     behaviorObservations: [],
     selectedProblems: [],
     viewedMaterialIds: [],
+    completedVideoIds: [],
+    passedMaterialQuizIds: [],
+    savedMaterialIds: [],
+    materialFeedback: {},
+    materialLastOpenedAt: {},
     duration: '1m',
     roadmapStartDate: getRoadmapStartDate(),
     tasks: [],
@@ -109,11 +144,122 @@ function isValidAnchorDate(value: unknown): value is string {
   );
 }
 
+function normalizeStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return Array.from(new Set(value.filter((item): item is string => typeof item === 'string')));
+}
+
 function normalizeParentTab(value: unknown): ParentTab {
-  if (value === 'today' || value === 'materials' || value === 'schedule' || value === 'progress') {
+  if (
+    value === 'home' ||
+    value === 'today' ||
+    value === 'materials' ||
+    value === 'understand' ||
+    value === 'account' ||
+    value === 'schedule' ||
+    value === 'progress'
+  ) {
     return value;
   }
-  return 'today';
+  return 'home';
+}
+
+function normalizeMaterialFeedback(value: unknown): Record<string, MaterialFeedbackValue> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+  const result: Record<string, MaterialFeedbackValue> = {};
+  for (const [id, feedback] of Object.entries(value as Record<string, unknown>)) {
+    if (feedback === 'relevant' || feedback === 'not-relevant' || feedback === 'unsure') {
+      result[id] = feedback;
+    }
+  }
+  return result;
+}
+
+function normalizeMaterialTimestamps(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [id, ts] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof ts === 'string' && ts.length > 0) {
+      result[id] = ts;
+    }
+  }
+  return result;
+}
+
+function normalizeStage(value: unknown): ParentStage | null {
+  if (value === 'exploring' || value === 'assessed' || value === 'unsure') {
+    return value;
+  }
+  return null;
+}
+
+function normalizeConfirmedSections(value: unknown): ProfileSection[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const valid = value.filter(
+    (s): s is ProfileSection =>
+      s === 'about' || s === 'concerns' || s === 'capabilities' || s === 'goals'
+  );
+  return Array.from(new Set(valid));
+}
+
+function normalizeExternalAssessment(value: unknown): ExternalAssessmentInfo | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return null;
+  }
+  const obj = value as Partial<ExternalAssessmentInfo>;
+  return {
+    date: typeof obj.date === 'string' ? obj.date : undefined,
+    provider: typeof obj.provider === 'string' ? obj.provider : undefined,
+    summary: typeof obj.summary === 'string' ? obj.summary.slice(0, 2000) : '',
+    unmappedGoalNote: typeof obj.unmappedGoalNote === 'string' ? obj.unmappedGoalNote : undefined,
+  };
+}
+
+const VALID_CONCERN_IDS = new Set<string>(PROBLEM_DOMAINS.map((domain) => domain.id));
+
+function isValidConcernId(value: unknown): value is ProblemId {
+  return typeof value === 'string' && VALID_CONCERN_IDS.has(value);
+}
+
+function normalizeParentJourney(raw: unknown, legacyActivated: boolean): ParentJourneyState {
+  const fallback = createParentJourneyState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {
+      ...fallback,
+      legacyActivated,
+    };
+  }
+  const obj = raw as Partial<ParentJourneyState>;
+  const concernIds = Array.isArray(obj.concernIds)
+    ? Array.from(new Set(obj.concernIds.filter(isValidConcernId)))
+    : [];
+  const promptObj = obj.prompt && typeof obj.prompt === 'object' ? obj.prompt : fallback.prompt;
+
+  return {
+    version: 1,
+    stage: normalizeStage(obj.stage),
+    concernIds,
+    confirmedSections: normalizeConfirmedSections(obj.confirmedSections),
+    externalAssessment: normalizeExternalAssessment(obj.externalAssessment),
+    activatedAt: typeof obj.activatedAt === 'string' && obj.activatedAt ? obj.activatedAt : null,
+    legacyActivated:
+      typeof obj.legacyActivated === 'boolean' ? obj.legacyActivated : legacyActivated,
+    prompt: {
+      snoozedUntil:
+        typeof promptObj.snoozedUntil === 'string' && promptObj.snoozedUntil
+          ? promptObj.snoozedUntil
+          : null,
+      disabled: promptObj.disabled === true,
+    },
+  };
 }
 
 function normalizeOnboardingState(
@@ -156,7 +302,16 @@ function normalizeOnboardingState(
                 : fallback.profileDraft.companionName,
             preferredSlots: Array.isArray(obj.profileDraft.preferredSlots)
               ? obj.profileDraft.preferredSlots
-              : [],
+              : ['morning'],
+            slotTimeWindows:
+              obj.profileDraft.slotTimeWindows &&
+              typeof obj.profileDraft.slotTimeWindows === 'object'
+                ? obj.profileDraft.slotTimeWindows
+                : undefined,
+            favoriteNote:
+              typeof obj.profileDraft.favoriteNote === 'string'
+                ? obj.profileDraft.favoriteNote
+                : undefined,
           }
         : fallback.profileDraft,
     draftAnswers: obj.draftAnswers && typeof obj.draftAnswers === 'object' ? obj.draftAnswers : {},
@@ -172,7 +327,7 @@ function normalizeOnboardingState(
   };
 }
 
-function normalizeToFamilyState(
+export function normalizeToFamilyState(
   rawParsed: Record<string, unknown>,
   migrateWithAnchor?: string
 ): FamilyState {
@@ -182,6 +337,7 @@ function normalizeToFamilyState(
   // If v3 had an active showcase session, restore the real family backup first.
   if (
     source.schemaVersion !== 4 &&
+    source.schemaVersion !== 5 &&
     source.activeShowcaseScenarioId &&
     source.showcaseFamilyBackup &&
     typeof source.showcaseFamilyBackup === 'object'
@@ -210,8 +366,34 @@ function normalizeToFamilyState(
     ? (source.activityLogs as ActivitySessionLog[])
     : [];
   const pendingSessions = Array.isArray(source.pendingSessions) ? source.pendingSessions : [];
+  const pausedChildSession =
+    (source.pausedChildSession as FamilyState['pausedChildSession']) ?? null;
   const stars =
     typeof source.stars === 'number' && Number.isFinite(source.stars) ? source.stars : 0;
+
+  const hasActiveLegacyTab =
+    source.parentTab === 'today' ||
+    source.parentTab === 'schedule' ||
+    source.parentTab === 'progress';
+  const hasActiveLegacyNowNext = Boolean(
+    source.nowNextPlan &&
+    typeof source.nowNextPlan === 'object' &&
+    (source.nowNextPlan as { status?: unknown }).status === 'active'
+  );
+
+  const hasLegacyPlanSignals =
+    tasks.length > 0 ||
+    activityLogs.length > 0 ||
+    pendingSessions.length > 0 ||
+    pausedChildSession !== null ||
+    selectedProblems.length > 0 ||
+    stars > 0 ||
+    source.activeMode === 'child' ||
+    hasActiveLegacyTab ||
+    hasActiveLegacyNowNext;
+
+  const isLegacyRecord = source.schemaVersion !== 5;
+  const legacyActivated = isLegacyRecord ? hasLegacyPlanSignals : false;
 
   const hasReturningSignals =
     activityLogs.length > 0 ||
@@ -232,15 +414,34 @@ function normalizeToFamilyState(
         }
       : fallback.childProfile;
 
+  const normalizedJourney = normalizeParentJourney(source.parentJourney, legacyActivated);
+
+  // Ensure legacy migration never upgrades stage to assessed or marks default slots as confirmed
+  const finalJourney: ParentJourneyState =
+    isLegacyRecord && !source.parentJourney
+      ? {
+          ...normalizedJourney,
+          stage: null,
+          confirmedSections: [],
+          legacyActivated,
+        }
+      : normalizedJourney;
+
+  const isActivePlan = Boolean(finalJourney.activatedAt) || finalJourney.legacyActivated;
+  const rawParentTab = normalizeParentTab(source.parentTab);
+  const resolvedParentTab: ParentTab =
+    source.parentTab === undefined ? (isActivePlan ? 'today' : 'home') : rawParentTab;
+
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     activeMode:
       source.activeMode === 'child' || source.activeMode === 'parent' ? source.activeMode : null,
-    parentTab: normalizeParentTab(source.parentTab),
+    parentTab: resolvedParentTab,
+    parentJourney: finalJourney,
     onboardingState: normalizeOnboardingState(
       source.onboardingState,
       fallback.onboardingState,
-      source.schemaVersion !== 4 && hasReturningSignals
+      source.schemaVersion !== 4 && source.schemaVersion !== 5 && hasReturningSignals
     ),
     childProfile,
     assessmentHistory: Array.isArray(source.assessmentHistory)
@@ -253,16 +454,21 @@ function normalizeToFamilyState(
       ? (source.behaviorObservations as BehaviorObservation[])
       : [],
     selectedProblems,
-    viewedMaterialIds: Array.isArray(source.viewedMaterialIds)
-      ? (source.viewedMaterialIds as string[])
-      : [],
+    viewedMaterialIds: normalizeStringList(source.viewedMaterialIds),
+    completedVideoIds: normalizeStringList(source.completedVideoIds),
+    passedMaterialQuizIds: normalizeStringList(source.passedMaterialQuizIds),
+    savedMaterialIds: normalizeStringList(source.savedMaterialIds),
+    materialFeedback: normalizeMaterialFeedback(source.materialFeedback),
+    materialLastOpenedAt: normalizeMaterialTimestamps(source.materialLastOpenedAt),
     duration,
+    selectedPresetId:
+      typeof source.selectedPresetId === 'string' ? source.selectedPresetId : undefined,
     roadmapStartDate,
     tasks,
     stars,
     activityLogs,
     pendingSessions,
-    pausedChildSession: (source.pausedChildSession as FamilyState['pausedChildSession']) ?? null,
+    pausedChildSession,
     remindersMuted: source.remindersMuted === true,
     needRequests: Array.isArray(source.needRequests) ? source.needRequests : [],
     rewardConfigs: normalizeRewardConfigs(source.rewardConfigs as FamilyState['rewardConfigs']),
@@ -287,85 +493,341 @@ function normalizeToFamilyState(
   };
 }
 
-export function loadAndMigrateFamilyState(migrateWithAnchor?: string): LoadFamilyStateResult {
-  const raw = localStorage.getItem(FAMILY_STATE_STORAGE_KEY);
-  if (raw === null) {
-    return {
-      ok: true,
-      state: createInitialFamilyState(),
-      migrated: false,
-    };
+function isNonDefaultProfile(profile: ChildProfile): boolean {
+  if (
+    profile.name.trim() !== '' ||
+    profile.birthYear !== undefined ||
+    profile.birthMonth !== undefined ||
+    (profile.companionName.trim() !== '' && profile.companionName.trim() !== 'Bố mẹ') ||
+    (profile.favoriteNote?.trim() ?? '') !== ''
+  ) {
+    return true;
+  }
+  if (profile.slotTimeWindows && Object.keys(profile.slotTimeWindows).length > 0) {
+    return true;
+  }
+  const slots = profile.preferredSlots;
+  if (slots.length !== 1 || slots[0] !== 'morning') {
+    return true;
+  }
+  return false;
+}
+
+export function hasMeaningfulFamilyData(state: FamilyState): boolean {
+  const { parentJourney, onboardingState } = state;
+  if (
+    parentJourney.stage !== null ||
+    parentJourney.concernIds.length > 0 ||
+    parentJourney.confirmedSections.length > 0 ||
+    parentJourney.activatedAt !== null ||
+    parentJourney.legacyActivated ||
+    parentJourney.prompt.disabled ||
+    parentJourney.prompt.snoozedUntil !== null
+  ) {
+    return true;
+  }
+  if (
+    parentJourney.externalAssessment &&
+    Boolean(
+      parentJourney.externalAssessment.summary.trim() ||
+      parentJourney.externalAssessment.provider?.trim() ||
+      parentJourney.externalAssessment.date?.trim() ||
+      parentJourney.externalAssessment.unmappedGoalNote?.trim()
+    )
+  ) {
+    return true;
   }
 
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return { ok: false, reason: 'corrupt-json' };
+  if (
+    isNonDefaultProfile(state.childProfile) ||
+    isNonDefaultProfile(onboardingState.profileDraft) ||
+    Object.keys(onboardingState.draftAnswers).length > 0 ||
+    isCapabilitiesStarted(onboardingState.draftCapabilities) ||
+    onboardingState.draftObservedSymptoms.length > 0 ||
+    onboardingState.draftSelectedGoalIds.length > 0
+  ) {
+    return true;
   }
 
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { ok: false, reason: 'corrupt-json' };
+  if (
+    state.assessmentHistory.length > 0 ||
+    state.selectedGoals.length > 0 ||
+    state.behaviorObservations.length > 0 ||
+    state.selectedProblems.length > 0 ||
+    state.viewedMaterialIds.length > 0 ||
+    state.completedVideoIds.length > 0 ||
+    state.passedMaterialQuizIds.length > 0 ||
+    state.savedMaterialIds.length > 0 ||
+    Object.keys(state.materialFeedback).length > 0 ||
+    Object.keys(state.materialLastOpenedAt).length > 0
+  ) {
+    return true;
   }
 
-  const parsedRecord = parsed as Record<string, unknown>;
-  const isAlreadyV4 = parsedRecord.schemaVersion === 4;
+  if (
+    state.tasks.length > 0 ||
+    state.stars > 0 ||
+    state.activityLogs.length > 0 ||
+    state.pendingSessions.length > 0 ||
+    state.pausedChildSession !== null ||
+    state.needRequests.length > 0 ||
+    state.rewardRedemptions.length > 0 ||
+    state.starTransactions.length > 0 ||
+    Object.keys(state.activeRewardGrants).length > 0
+  ) {
+    return true;
+  }
 
-  if (!isAlreadyV4) {
-    // Save one-time snapshot before modifying v3 document.
-    try {
-      const existingBackup = localStorage.getItem(FAMILY_BACKUP_STORAGE_KEY);
-      if (existingBackup === null) {
-        localStorage.setItem(FAMILY_BACKUP_STORAGE_KEY, raw);
-      }
-    } catch {
-      return { ok: false, reason: 'backup-failed' };
+  if (
+    state.freeDrawing &&
+    (Boolean(state.freeDrawing.dataUrl) || state.freeDrawing.strokes.length > 0)
+  ) {
+    return true;
+  }
+
+  if (state.remindersMuted || state.quickNeedSoundEnabled) {
+    return true;
+  }
+
+  if (
+    state.quickNeedPriorityIds.length !== DEFAULT_QUICK_NEED_PRIORITY.length ||
+    state.quickNeedPriorityIds.some((id, idx) => id !== DEFAULT_QUICK_NEED_PRIORITY[idx])
+  ) {
+    return true;
+  }
+
+  for (const appId of ['cartoon', 'music', 'drawing'] as const) {
+    const cur = state.rewardConfigs[appId];
+    const def = DEFAULT_REWARD_CONFIGS[appId];
+    if (
+      cur.locked !== def.locked ||
+      cur.starCost !== def.starCost ||
+      cur.durationMinutes !== def.durationMinutes ||
+      cur.warningMode !== def.warningMode ||
+      cur.nextActivity !== def.nextActivity
+    ) {
+      return true;
     }
   }
 
-  const normalized = normalizeToFamilyState(parsedRecord, migrateWithAnchor);
+  if (
+    state.nowNextPlan.status !== 'idle' ||
+    state.nowNextPlan.nowLabel.trim() !== '' ||
+    state.nowNextPlan.nextLabel.trim() !== ''
+  ) {
+    return true;
+  }
 
-  if (!isAlreadyV4 || (!isValidAnchorDate(parsedRecord.roadmapStartDate) && migrateWithAnchor)) {
-    try {
-      localStorage.setItem(FAMILY_STATE_STORAGE_KEY, JSON.stringify(normalized));
-    } catch {
+  return false;
+}
+
+function parseJsonRecord(raw: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
+    }
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+export function peekFamilyStateReadOnly(
+  workspace: FamilyWorkspace = GUEST_WORKSPACE,
+  migrateWithAnchor?: string
+): LoadFamilyStateResult {
+  const workspaceKey = getFamilyWorkspaceKey(workspace);
+  const currentRead = safeReadStorageItem(workspaceKey);
+  if (!currentRead.ok) {
+    return { ok: false, reason: 'write-failed' };
+  }
+
+  if (currentRead.value !== null) {
+    const parsed = parseJsonRecord(currentRead.value);
+    if (!parsed) {
+      return { ok: false, reason: 'corrupt-json' };
+    }
+    return {
+      ok: true,
+      state: normalizeToFamilyState(parsed, migrateWithAnchor),
+      migrated: parsed.schemaVersion !== 5,
+    };
+  }
+
+  if (workspace.kind === 'guest') {
+    const legacyRead = safeReadStorageItem(LEGACY_FAMILY_STATE_KEY);
+    if (!legacyRead.ok) {
       return { ok: false, reason: 'write-failed' };
+    }
+    if (legacyRead.value !== null) {
+      const legacyParsed = parseJsonRecord(legacyRead.value);
+      if (!legacyParsed) {
+        return { ok: false, reason: 'corrupt-json' };
+      }
+      return {
+        ok: true,
+        state: normalizeToFamilyState(legacyParsed, migrateWithAnchor),
+        migrated: true,
+      };
     }
   }
 
   return {
     ok: true,
-    state: normalized,
-    migrated: !isAlreadyV4,
+    state: createInitialFamilyState(),
+    migrated: false,
   };
 }
 
+export function loadAndMigrateFamilyStateUnlocked(
+  workspace: FamilyWorkspace = GUEST_WORKSPACE,
+  migrateWithAnchor?: string
+): LoadFamilyStateResult {
+  const workspaceKey = getFamilyWorkspaceKey(workspace);
+  const currentRead = safeReadStorageItem(workspaceKey);
+  if (!currentRead.ok) {
+    return { ok: false, reason: 'write-failed' };
+  }
+
+  // Case 1: Workspace v5 key already exists
+  if (currentRead.value !== null) {
+    const parsedRecord = parseJsonRecord(currentRead.value);
+    if (!parsedRecord) {
+      return { ok: false, reason: 'corrupt-json' };
+    }
+    const isAlreadyV5 = parsedRecord.schemaVersion === 5;
+    const normalized = normalizeToFamilyState(parsedRecord, migrateWithAnchor);
+    if (
+      !isAlreadyV5 ||
+      (!isValidAnchorDate(parsedRecord.roadmapStartDate) && Boolean(migrateWithAnchor))
+    ) {
+      if (!safeWriteStorageItem(workspaceKey, JSON.stringify(normalized))) {
+        return { ok: false, reason: 'write-failed' };
+      }
+    }
+    return {
+      ok: true,
+      state: normalized,
+      migrated: !isAlreadyV5,
+    };
+  }
+
+  // Case 2: Guest workspace empty — check legacy v3/v4 once and migrate with backup
+  if (workspace.kind === 'guest') {
+    const legacyRead = safeReadStorageItem(LEGACY_FAMILY_STATE_KEY);
+    if (!legacyRead.ok) {
+      return { ok: false, reason: 'write-failed' };
+    }
+    if (legacyRead.value !== null) {
+      const legacyRecord = parseJsonRecord(legacyRead.value);
+      if (!legacyRecord) {
+        return { ok: false, reason: 'corrupt-json' };
+      }
+
+      const existingBackup = safeReadStorageItem(LEGACY_FAMILY_BACKUP_KEY);
+      if (!existingBackup.ok) {
+        return { ok: false, reason: 'backup-failed' };
+      }
+      if (existingBackup.value === null) {
+        if (!safeWriteStorageItem(LEGACY_FAMILY_BACKUP_KEY, legacyRead.value)) {
+          return { ok: false, reason: 'backup-failed' };
+        }
+      }
+
+      const normalized = normalizeToFamilyState(legacyRecord, migrateWithAnchor);
+      if (!safeWriteStorageItem(workspaceKey, JSON.stringify(normalized))) {
+        return { ok: false, reason: 'write-failed' };
+      }
+      return {
+        ok: true,
+        state: normalized,
+        migrated: true,
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    state: createInitialFamilyState(),
+    migrated: false,
+  };
+}
+
+export function loadAndMigrateFamilyState(
+  workspace: FamilyWorkspace = GUEST_WORKSPACE,
+  migrateWithAnchor?: string
+): LoadFamilyStateResult {
+  return loadAndMigrateFamilyStateUnlocked(workspace, migrateWithAnchor);
+}
+
 export function updateFamilyStateAtomically(
+  workspace: FamilyWorkspace,
   updater: (previous: FamilyState) => FamilyState,
   migrateWithAnchor?: string,
   onCommitted?: (result: UpdateFamilyStateResult) => void
 ): Promise<UpdateFamilyStateResult> {
-  return withStorageLock(FAMILY_STATE_STORAGE_KEY, () => {
-    const loaded = loadAndMigrateFamilyState(migrateWithAnchor);
+  return withFamilyWriteTransaction(() => {
+    const loaded = loadAndMigrateFamilyStateUnlocked(workspace, migrateWithAnchor);
     if (!loaded.ok) {
-      onCommitted?.(loaded);
-      return loaded;
+      const failure: UpdateFamilyStateResult = { ok: false, reason: loaded.reason };
+      onCommitted?.(failure);
+      return failure;
     }
 
     const next = updater(loaded.state);
     if (next !== loaded.state) {
-      try {
-        localStorage.setItem(FAMILY_STATE_STORAGE_KEY, JSON.stringify(next));
-      } catch {
+      const workspaceKey = getFamilyWorkspaceKey(workspace);
+      if (!safeWriteStorageItem(workspaceKey, JSON.stringify(next))) {
         const failure: UpdateFamilyStateResult = { ok: false, reason: 'write-failed' };
         onCommitted?.(failure);
         return failure;
       }
     }
+
     const success: UpdateFamilyStateResult = { ok: true, state: next };
     onCommitted?.(success);
     return success;
+  }).catch((error: unknown) => {
+    const reason: FamilyStorageErrorReason =
+      error instanceof FamilyRecoveryError ? 'recovery-failed' : 'write-failed';
+    const failure: UpdateFamilyStateResult = { ok: false, reason };
+    onCommitted?.(failure);
+    return failure;
   });
+}
+
+export function resetFamilyWorkspaceUnlocked(
+  workspace: FamilyWorkspace,
+  options?: { clearGuestLegacy?: boolean }
+): ResetFamilyWorkspaceResult {
+  const workspaceKey = getFamilyWorkspaceKey(workspace);
+  const emptyRecord = JSON.stringify(createInitialFamilyState());
+  if (!safeWriteStorageItem(workspaceKey, emptyRecord)) {
+    return { ok: false, reason: 'write-failed' };
+  }
+
+  if (workspace.kind === 'guest' && options?.clearGuestLegacy) {
+    const removedState = safeWriteStorageItem(LEGACY_FAMILY_STATE_KEY, null);
+    const removedBackup = safeWriteStorageItem(LEGACY_FAMILY_BACKUP_KEY, null);
+    if (!removedState || !removedBackup) {
+      return { ok: false, reason: 'cleanup-failed' };
+    }
+  }
+
+  return { ok: true };
+}
+
+export function resetFamilyWorkspaceAtomically(
+  workspace: FamilyWorkspace,
+  options?: { clearGuestLegacy?: boolean }
+): Promise<ResetFamilyWorkspaceResult> {
+  return withFamilyWriteTransaction(() => resetFamilyWorkspaceUnlocked(workspace, options)).catch(
+    (error: unknown) => ({
+      ok: false,
+      reason: error instanceof FamilyRecoveryError ? 'recovery-failed' : 'write-failed',
+    })
+  );
 }
 
 export function confirmActivityLogInState(prev: FamilyState, log: ActivitySessionLog): FamilyState {

@@ -1,7 +1,7 @@
 import type { CategoryIconName } from './CategoryIcon';
 
 export type StickerName =
-  CategoryIconName | 'morning' | 'afternoon' | 'evening' | 'star' | 'rainbow';
+  CategoryIconName | 'morning' | 'noon' | 'afternoon' | 'evening' | 'star' | 'rainbow';
 
 export interface PlayfulStickerProps {
   name: StickerName;
@@ -33,6 +33,33 @@ export function PlayfulSticker({ name, size = 36, className }: PlayfulStickerPro
             d="M20 27.5c1.5 1.8 6.5 1.8 8 0"
             fill="none"
             stroke="#78350F"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'noon':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="24" cy="24" r="13" fill="#FDBA74" stroke="#EA580C" strokeWidth="2.4" />
+          <path
+            d="M24 3v5M24 40v5M3 24h5M40 24h5"
+            stroke="#EA580C"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <circle cx="19.5" cy="23" r="1.5" fill="#7C2D12" />
+          <circle cx="28.5" cy="23" r="1.5" fill="#7C2D12" />
+          <path
+            d="M19.5 27.5c1.6 1.8 7.4 1.8 9 0"
+            fill="none"
+            stroke="#7C2D12"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -250,6 +277,72 @@ export function PlayfulSticker({ name, size = 36, className }: PlayfulStickerPro
             stroke="#312E81"
             strokeWidth="2"
             strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'loud-force':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <rect
+            x="8"
+            y="16"
+            width="12"
+            height="16"
+            rx="4"
+            fill="#A7F3D0"
+            stroke="#059669"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M20 18l10-6v24l-10-6Z"
+            fill="#6EE7B7"
+            stroke="#059669"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M35 18c3 3.5 3 8.5 0 12"
+            fill="none"
+            stroke="#0284C7"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M39 14c4.5 5.5 4.5 14.5 0 20"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'self-injury':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            d="M24 8l13 5v10c0 9-5.5 15-13 18-7.5-3-13-9-13-18V13Z"
+            fill="#EDE9FE"
+            stroke="#7C3AED"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M24 29.5s-6.5-4.3-6.5-8.5a3.7 3.7 0 0 1 6.5-2.3A3.7 3.7 0 0 1 30.5 21c0 4.2-6.5 8.5-6.5 8.5Z"
+            fill="#FDA4AF"
+            stroke="#E11D48"
+            strokeWidth="1.8"
           />
         </svg>
       );

@@ -1,10 +1,13 @@
-import type { ProblemId } from '@/features/assessment';
+import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { getActivityById } from '@/features/activities';
 import { SOS_SAFE_STEPS } from '@/features/safety-sos';
 import type { GoalDefinition } from '@/types/care';
 import type {
   ChildResponse,
+  PresetRoadmapDefinition,
   RoadmapDuration,
+  SlotTimeWindow,
+  TaskTimingMode,
   TimeSlot,
   TimetableTask,
 } from '../types/roadmap.types';
@@ -15,9 +18,26 @@ export const WEEKDAY_SHORT_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] a
 
 export const TIME_SLOTS: Array<{ key: TimeSlot; label: string }> = [
   { key: 'morning', label: 'Sáng' },
+  { key: 'noon', label: 'Trưa' },
   { key: 'afternoon', label: 'Chiều' },
   { key: 'evening', label: 'Tối' },
 ];
+
+export const DEFAULT_SLOT_TIME_WINDOWS: Record<TimeSlot, SlotTimeWindow> = {
+  morning: { start: '08:00', end: '09:00' },
+  noon: { start: '12:00', end: '13:00' },
+  afternoon: { start: '16:30', end: '17:30' },
+  evening: { start: '19:30', end: '20:30' },
+};
+
+export function formatSlotWindowLabel(slot: TimeSlot, window?: SlotTimeWindow): string {
+  const meta = TIME_SLOTS.find((s) => s.key === slot);
+  const label = meta ? `Buổi ${meta.label}` : 'Buổi Tối';
+  if (window?.start && window?.end) {
+    return `${label} · ${window.start}–${window.end}`;
+  }
+  return label;
+}
 
 export interface DailyFixedRoutine {
   id: string;
@@ -83,6 +103,9 @@ interface TaskBlueprint {
   goal: string;
   materialId: string;
   durationMinutes: number;
+  timingMode: TaskTimingMode;
+  flexibleContext?: string;
+  symptomTags: string[];
 }
 
 const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
@@ -93,7 +116,9 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       title: 'Ú òa & chờ ánh mắt 3s',
       goal: 'Tăng tần suất trẻ chủ động nhìn vào mắt bố mẹ khi chơi 1-1.',
       materialId: 'sol-comm-1',
-      durationMinutes: 10,
+      durationMinutes: 8,
+      timingMode: 'scheduled',
+      symptomTags: ['Ít phản hồi tên gọi', 'Né giao tiếp mắt'],
     },
     {
       dayIndex: 2,
@@ -101,7 +126,9 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       title: 'Con muốn chơi gì? (Chỉ tay đổi thẻ)',
       goal: 'Trẻ bày tỏ một lựa chọn giữa quả bóng và ô tô bằng chạm thẻ, chỉ tay hoặc nói.',
       materialId: 'sol-comm-2',
-      durationMinutes: 15,
+      durationMinutes: 8,
+      timingMode: 'scheduled',
+      symptomTags: ['Chậm nói / nhại lời'],
     },
     {
       dayIndex: 4,
@@ -109,7 +136,9 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       title: 'Đọc sách & gọi tên quay đầu',
       goal: 'Tạo phản xạ quay đầu tích cực khi nghe tên gọi và bắt chước âm thanh.',
       materialId: 'sol-comm-3',
-      durationMinutes: 10,
+      durationMinutes: 8,
+      timingMode: 'scheduled',
+      symptomTags: ['Ít phản hồi tên gọi', 'Chậm nói / nhại lời'],
     },
     {
       dayIndex: 5,
@@ -117,17 +146,22 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       title: 'Ôn 3 lượt chơi tương tác',
       goal: 'Duy trì niềm vui giao tiếp luân phiên không ép buộc.',
       materialId: 'sol-comm-1',
-      durationMinutes: 10,
+      durationMinutes: 6,
+      timingMode: 'scheduled',
+      symptomTags: ['Né giao tiếp mắt'],
     },
   ],
   repetitive: [
     {
       dayIndex: 0,
       slot: 'morning',
-      title: 'Dán lịch thẻ TEACCH',
-      goal: 'Giúp trẻ dự đoán được 3 hoạt động chính trong ngày.',
+      title: 'Dán lịch thẻ Bây giờ – Tiếp theo',
+      goal: 'Giúp trẻ nhìn trước việc sắp làm để giảm lo âu khi đổi hoạt động.',
       materialId: 'sol-rep-1',
-      durationMinutes: 10,
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Linh hoạt khi chuyển việc',
+      symptomTags: ['Căng thẳng khi đổi việc'],
     },
     {
       dayIndex: 2,
@@ -135,23 +169,30 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       title: 'Tìm chiếc tất giống nhau',
       goal: 'Trẻ ghép hai chiếc tất cùng màu sắc và họa tiết thành một đôi.',
       materialId: 'sol-cog-socks',
-      durationMinutes: 10,
+      durationMinutes: 8,
+      timingMode: 'scheduled',
+      symptomTags: ['Xếp hàng / xoay bánh', 'Vẫy tay / nhón chân'],
     },
     {
       dayIndex: 3,
       slot: 'evening',
       title: 'Đồng hồ màu báo trước 5p',
-      goal: 'Giảm phản ứng chống đối khi ngắt giờ chơi.',
+      goal: 'Báo trước trực quan để ngắt giờ chơi êm ái.',
       materialId: 'sol-rep-2',
-      durationMinutes: 10,
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Trước khi dừng chơi / đổi việc',
+      symptomTags: ['Căng thẳng khi đổi việc'],
     },
     {
       dayIndex: 6,
       slot: 'afternoon',
-      title: 'Chuyển tiếp qua hộp Đã xong',
-      goal: 'Củng cố thói quen tự cất thẻ khi hoàn thành việc.',
-      materialId: 'sol-rep-1',
-      durationMinutes: 10,
+      title: 'Mở rộng trò chơi từ xếp xe (Join & Expand)',
+      goal: 'Ngồi chơi song song với con rồi thêm 1 biến thể nhỏ.',
+      materialId: 'sol-rep-3',
+      durationMinutes: 8,
+      timingMode: 'scheduled',
+      symptomTags: ['Xếp hàng / xoay bánh', 'Vẫy tay / nhón chân'],
     },
   ],
   sensory: [
@@ -159,25 +200,32 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       dayIndex: 1,
       slot: 'morning',
       title: 'Đẩy tường & bóp bóng 10s',
-      goal: 'Hỗ trợ điều hòa cảm giác bản thể nhẹ nhàng đầu ngày.',
+      goal: 'Hỗ trợ điều hòa cảm giác bản thể nhẹ nhàng cùng bố mẹ.',
       materialId: 'sol-sen-2',
-      durationMinutes: 10,
+      durationMinutes: 6,
+      timingMode: 'scheduled',
+      symptomTags: ['Nhìn đèn / ít cảm giác đau'],
     },
     {
       dayIndex: 3,
       slot: 'afternoon',
-      title: 'Thực hành Góc yên tĩnh',
-      goal: 'Dạy trẻ tự tìm vào góc êm dịu khi thấy quá ồn hoặc chói sáng.',
+      title: 'Thực hành Góc yên tĩnh (Calm Corner)',
+      goal: 'Cho trẻ vào góc êm dịu bất cứ khi nào thấy quá ồn hoặc chói sáng.',
       materialId: 'sol-sen-1',
-      durationMinutes: 10,
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Khi con thấy ồn / khó chịu',
+      symptomTags: ['Bịt tai vì tiếng ồn', 'Khó chịu mác vải'],
     },
     {
       dayIndex: 5,
       slot: 'evening',
       title: 'Thư giãn ôm gối mềm trước ngủ',
-      goal: 'Tạo cảm giác êm dịu theo sự thoải mái của trẻ trước giờ đi ngủ.',
+      goal: 'Tạo cảm giác êm dịu theo sự thoải mái của trẻ.',
       materialId: 'sol-sen-2',
-      durationMinutes: 10,
+      durationMinutes: 6,
+      timingMode: 'scheduled',
+      symptomTags: ['Khó chịu mác vải', 'Nhìn đèn / ít cảm giác đau'],
     },
   ],
   'feeding-gi': [
@@ -185,25 +233,54 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       dayIndex: 0,
       slot: 'morning',
       title: 'Uống nước ấm & ghi Bristol',
-      goal: 'Theo dõi phân và dấu hiệu đau bụng ẩn sau cáu gắt.',
+      goal: 'Theo dõi phân và dấu hiệu đau bụng ẩn trong ngày.',
       materialId: 'sol-gi-1',
       durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Linh hoạt trong ngày',
+      symptomTags: ['Táo bón / đầy hơi', 'Cáu gắt / tỳ bụng'],
     },
     {
       dayIndex: 2,
       slot: 'afternoon',
-      title: 'Làm quen 1 mẩu món mới',
-      goal: 'Cho trẻ nhìn/chạm món mới cạnh đĩa quen mà không ép ăn.',
+      title: 'Khay 80/20 & Bát không cảm ơn',
+      goal: 'Cho trẻ nhìn/chạm 1 mẩu món mới cạnh đĩa quen trong bữa ăn mà không ép.',
       materialId: 'sol-gi-2',
-      durationMinutes: 15,
+      durationMinutes: 10,
+      timingMode: 'flexible',
+      flexibleContext: 'Linh hoạt trong bữa ăn',
+      symptomTags: ['Kén ăn theo màu/vị', 'Sợ kết cấu / nôn ọe'],
     },
     {
       dayIndex: 4,
       slot: 'evening',
-      title: 'Massage bụng chiều kim đồng hồ',
-      goal: 'Hỗ trợ nhu động ruột và giảm đầy hơi buổi tối.',
-      materialId: 'sol-gi-1',
+      title: 'Food Chaining nối món quen sang rau củ',
+      goal: 'Giữ hình dáng/độ giòn quen thuộc và đổi 1 đặc tính nhỏ khi con ăn bữa chính.',
+      materialId: 'sol-gi-3',
       durationMinutes: 10,
+      timingMode: 'flexible',
+      flexibleContext: 'Linh hoạt trong bữa ăn',
+      symptomTags: ['Kén ăn theo màu/vị', 'Sợ kết cấu / nôn ọe'],
+    },
+    {
+      dayIndex: 3,
+      slot: 'noon',
+      title: 'Thổi bong bóng & hút sinh tố luyện cơ miệng',
+      goal: 'Tăng lực cơ hàm và độ bền nhai nuốt qua trò thổi hơi nhẹ nhàng.',
+      materialId: 'sol-gi-4',
+      durationMinutes: 6,
+      timingMode: 'scheduled',
+      symptomTags: ['Sợ kết cấu / nôn ọe', 'Kén ăn theo màu/vị'],
+    },
+    {
+      dayIndex: 5,
+      slot: 'evening',
+      title: 'Massage bụng chiều kim đồng hồ',
+      goal: 'Hỗ trợ nhu động ruột và giúp con thư giãn trước ngủ.',
+      materialId: 'sol-gi-1',
+      durationMinutes: 6,
+      timingMode: 'scheduled',
+      symptomTags: ['Táo bón / đầy hơi', 'Cáu gắt / tỳ bụng'],
     },
   ],
   'emotion-sleep': [
@@ -211,36 +288,373 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
       dayIndex: 0,
       slot: 'morning',
       title: 'Hít thở chậm & thẻ Muốn nghỉ',
-      goal: 'Luyện phản xạ chỉ thẻ xin nghỉ trước khi quá tải.',
+      goal: 'Giúp con chỉ thẻ xin nghỉ kịp lúc khi bắt đầu căng thẳng.',
       materialId: 'sol-emo-1',
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Khi con lo âu / căng thẳng',
+      symptomTags: ['Lo âu nơi lạ', 'Cơn Meltdown / Shutdown'],
+    },
+    {
+      dayIndex: 1,
+      slot: 'morning',
+      title: 'Đón nắng sáng 15p & tối ưu phòng ngủ dịu',
+      goal: 'Cố định giờ thức dậy, chuẩn bị rèm cản sáng, đèn hổ phách & white noise.',
+      materialId: 'sol-sleep-1',
       durationMinutes: 10,
+      timingMode: 'flexible',
+      flexibleContext: 'Buổi sáng & chuẩn bị phòng tối',
+      symptomTags: ['Khó ngủ / tỉnh đêm', 'Chống đối giờ ngủ / dậy sớm'],
     },
     {
       dayIndex: 2,
       slot: 'afternoon',
-      title: 'Ôn quy trình 4 bước Meltdown',
-      goal: 'Giữ bình tĩnh, đảm bảo an toàn vật lý nếu trẻ có cơn căng thẳng.',
+      title: 'Hạ nhiệt 4 bước khi quá tải (SOS)',
+      goal: 'Giảm ánh sáng, giảm ồn và giữ an toàn vật lý cho con.',
       materialId: 'sol-emo-1',
-      durationMinutes: 10,
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Khi con bùng nổ / căng thẳng',
+      symptomTags: ['Cơn Meltdown / Shutdown', 'Lo âu nơi lạ'],
     },
     {
       dayIndex: 4,
       slot: 'evening',
-      title: 'Tắt màn hình 45p trước ngủ',
-      goal: 'Xây dựng chuỗi Tắm ấm → Đọc sách → Tắt đèn cố định.',
-      materialId: 'sol-emo-2',
-      durationMinutes: 15,
+      title: 'Tắt màn hình 45p & Thẻ thông hành Bedtime Pass',
+      goal: 'Xây dựng chuỗi Tắm ấm → Đọc sách → Tắt đèn & phát 1–2 thẻ yêu cầu ngắn.',
+      materialId: 'sol-sleep-2',
+      durationMinutes: 10,
+      timingMode: 'scheduled',
+      symptomTags: ['Khó ngủ / tỉnh đêm', 'Chống đối giờ ngủ / dậy sớm'],
     },
     {
       dayIndex: 6,
       slot: 'evening',
-      title: 'Duy trì nếp ngủ cuối tuần',
-      goal: 'Giữ khung giờ lên giường ổn định tránh lệch nhịp sinh học.',
+      title: 'Đọc sách & giữ nếp ngủ ổn định',
+      goal: 'Giữ khung giờ lên giường cố định giúp con dễ vào giấc.',
       materialId: 'sol-emo-2',
-      durationMinutes: 15,
+      durationMinutes: 10,
+      timingMode: 'scheduled',
+      symptomTags: ['Khó ngủ / tỉnh đêm', 'Chống đối giờ ngủ / dậy sớm'],
+    },
+  ],
+  'loud-force': [
+    {
+      dayIndex: 0,
+      slot: 'morning',
+      title: 'Nạp bản thể Heavy Work (đẩy tường / nhào nặn)',
+      goal: 'Thực hiện 10p đẩy tường, bóp bóng cứng giúp ổn định lực khớp–cơ.',
+      materialId: 'sol-loud-1',
+      durationMinutes: 10,
+      timingMode: 'scheduled',
+      symptomTags: ['Ôm siết / xô đẩy mạnh tay', 'Nói hét quá to nơi yên tĩnh'],
+    },
+    {
+      dayIndex: 2,
+      slot: 'noon',
+      title: 'Bảng màu âm lượng 5 mức & Hạ tông ngược',
+      goal: 'Chỉ bảng màu mức 2 (Vàng) và hạ giọng nhẹ nhàng thay vì quát.',
+      materialId: 'sol-loud-2',
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Trước khi vào nơi cần yên tĩnh',
+      symptomTags: ['Nói hét quá to nơi yên tĩnh', 'Chen giọng / giật đồ bạn'],
+    },
+    {
+      dayIndex: 4,
+      slot: 'evening',
+      title: 'Thực hành Bàn tay dịu dàng & Chạm vai xin phép',
+      goal: 'Vuốt nhẹ thú bông lúc bình tĩnh và chạm vai 2 lần thay cho giật đồ.',
+      materialId: 'sol-loud-3',
+      durationMinutes: 8,
+      timingMode: 'scheduled',
+      symptomTags: ['Ôm siết / xô đẩy mạnh tay', 'Chen giọng / giật đồ bạn'],
+    },
+  ],
+  'self-injury': [
+    {
+      dayIndex: 1,
+      slot: 'afternoon',
+      title: 'Nhận diện sớm Rumbling & kiểm tra đau ẩn',
+      goal: 'Theo dõi dấu hiệu đỏ mặt/bịt tai để cho nghỉ sớm & kiểm tra răng/tai/bụng.',
+      materialId: 'sol-sib-2',
+      durationMinutes: 5,
+      timingMode: 'flexible',
+      flexibleContext: 'Khi thấy dấu hiệu sắp bùng nổ',
+      symptomTags: ['Dấu hiệu sắp bùng nổ (Rumbling)', 'Đập đầu / tự tát mặt'],
+    },
+    {
+      dayIndex: 3,
+      slot: 'evening',
+      title: 'Chắn gối an toàn & nạp áp lực sâu êm dịu',
+      goal: 'Luồn gối mềm, tắt ồn hạ sáng, nói ngắn “Mẹ ở đây” không ghì siết.',
+      materialId: 'sol-sib-1',
+      durationMinutes: 6,
+      timingMode: 'flexible',
+      flexibleContext: 'Áp dụng an toàn tức thời',
+      symptomTags: ['Đập đầu / tự tát mặt', 'Cắn tay / cấu xé da'],
+    },
+    {
+      dayIndex: 5,
+      slot: 'evening',
+      title: 'Thực hành ôm gối mềm & thẻ Xin nghỉ',
+      goal: 'Giúp con dùng thẻ Xin nghỉ thay cho cắn tay hay đập đầu khi căng thẳng.',
+      materialId: 'sol-sib-2',
+      durationMinutes: 6,
+      timingMode: 'scheduled',
+      symptomTags: ['Cắn tay / cấu xé da', 'Dấu hiệu sắp bùng nổ (Rumbling)'],
     },
   ],
 };
+
+export const PRESET_ROADMAPS: PresetRoadmapDefinition[] = [
+  {
+    id: 'preset-custom-matched',
+    title: 'Lộ trình Tổng hợp 4 tuần (Theo biểu hiện của bé)',
+    subtitle:
+      'Tự động ghép bài hẹn giờ đúng khung giờ rảnh + việc sinh hoạt linh hoạt theo vấn đề con gặp.',
+    targetProblems: [
+      'communication',
+      'repetitive',
+      'sensory',
+      'feeding-gi',
+      'emotion-sleep',
+      'loud-force',
+      'self-injury',
+    ],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Khớp toàn bộ biểu hiện đã chọn',
+    scheduleDomains: [],
+  },
+  {
+    id: 'preset-feeding-gi',
+    title: 'Lộ trình 4 tuần: Kén ăn 6 nấc SOS & Cắt táo bón',
+    subtitle: 'Khay 80/20 + Food Chaining + Luyện cơ miệng + Nhật ký phân Bristol.',
+    targetProblems: ['feeding-gi'],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Chuyên sâu Ăn uống & Tiêu hóa',
+    scheduleDomains: ['feeding-gi'],
+  },
+  {
+    id: 'preset-sleep-emotion',
+    title: 'Lộ trình 4 tuần: Ngủ sâu & Hạ nhiệt Meltdown',
+    subtitle: 'Ánh sáng sáng + Bedtime Pass + Fading + Quy trình hạ nhiệt 4 bước an toàn.',
+    targetProblems: ['emotion-sleep', 'sensory'],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Chuyên sâu Giấc ngủ & Cảm xúc',
+    scheduleDomains: ['emotion-sleep'],
+  },
+  {
+    id: 'preset-loud-force',
+    title: 'Lộ trình 4 tuần: Điều chỉnh giọng nói & Lực tay dịu dàng',
+    subtitle: 'Heavy Work đẩy tường + Thước đo âm lượng 5 mức + Bàn tay dịu dàng.',
+    targetProblems: ['loud-force', 'sensory'],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Chuyên sâu Ồn ào & Mạnh tay',
+    scheduleDomains: ['loud-force', 'sensory'],
+  },
+  {
+    id: 'preset-self-injury',
+    title: 'Lộ trình 4 tuần: An toàn Tự làm đau & Cảnh báo sớm',
+    subtitle: 'Chắn gối an toàn không ghì + Đọc sớm Rumbling + Kiểm tra đau ẩn.',
+    targetProblems: ['self-injury', 'emotion-sleep'],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Ưu tiên An toàn Tự làm đau',
+    scheduleDomains: ['self-injury', 'sensory'],
+  },
+  {
+    id: 'preset-comm-social',
+    title: 'Lộ trình 4 tuần: Giao tiếp 1-1 & Phản hồi tên gọi',
+    subtitle: 'Chơi 3 lần vui 1 gợi ý + Đổi thẻ Quick-AAC + Gọi tên quay đầu.',
+    targetProblems: ['communication'],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Chuyên sâu Giao tiếp & Ngôn ngữ',
+    scheduleDomains: ['communication'],
+  },
+  {
+    id: 'preset-rep-teacch',
+    title: 'Lộ trình 4 tuần: Chuyển tiếp êm ái TEACCH',
+    subtitle: 'Thẻ Bây giờ – Tiếp theo + Visual Timer 5p/1p + Join & Expand.',
+    targetProblems: ['repetitive'],
+    durationLabel: '4 tuần (1 tháng)',
+    highlightCountText: 'Chuyên sâu Lặp lại & Chuyển việc',
+    scheduleDomains: ['repetitive'],
+  },
+];
+
+export function getMatchedPresetRoadmaps(problemIds: ProblemId[]): PresetRoadmapDefinition[] {
+  const targetSet = new Set(problemIds);
+  const scored = PRESET_ROADMAPS.map((preset, index) => {
+    const overlapCount =
+      preset.id === 'preset-custom-matched'
+        ? targetSet.size + 10
+        : preset.targetProblems.filter((id) => targetSet.has(id)).length;
+    return { preset, overlapCount, index };
+  });
+  return scored
+    .sort((a, b) => b.overlapCount - a.overlapCount || a.index - b.index)
+    .map((entry) => entry.preset);
+}
+
+export function inferTaskTimingMeta(
+  task: Pick<TimetableTask, 'materialId' | 'problemId' | 'timingMode' | 'flexibleContext' | 'title'>
+): { timingMode: TaskTimingMode; flexibleContext?: string } {
+  if (task.timingMode === 'flexible') {
+    return {
+      timingMode: 'flexible',
+      flexibleContext:
+        task.flexibleContext ??
+        (task.problemId === 'feeding-gi' ? 'Linh hoạt trong bữa ăn' : 'Linh hoạt trong ngày'),
+    };
+  }
+  if (task.timingMode === 'scheduled') {
+    return { timingMode: 'scheduled' };
+  }
+
+  const normalized = `${task.materialId} ${task.title}`.toLowerCase();
+  if (
+    task.materialId === 'sol-gi-2' ||
+    task.materialId === 'sol-gi-3' ||
+    /khay 80\/20|food chaining|món mới|bữa ăn/.test(normalized)
+  ) {
+    return { timingMode: 'flexible', flexibleContext: 'Linh hoạt trong bữa ăn' };
+  }
+  if (
+    (task.materialId === 'sol-gi-1' || /bristol/.test(normalized)) &&
+    !/massage/.test(normalized)
+  ) {
+    return { timingMode: 'flexible', flexibleContext: 'Linh hoạt trong ngày' };
+  }
+  if (task.materialId === 'sol-sen-1' || /góc yên tĩnh/.test(normalized)) {
+    return { timingMode: 'flexible', flexibleContext: 'Khi con thấy ồn / khó chịu' };
+  }
+  if (task.materialId === 'sol-loud-2' || /bảng màu âm lượng|hạ tông/.test(normalized)) {
+    return { timingMode: 'flexible', flexibleContext: 'Trước khi vào nơi cần yên tĩnh' };
+  }
+  if (
+    task.materialId === 'sol-sib-1' ||
+    (/rumbling|chắn gối|an toàn tức thời/.test(normalized) && !/ôm gối mềm/.test(normalized))
+  ) {
+    return { timingMode: 'flexible', flexibleContext: 'Khi có dấu hiệu căng thẳng / bùng nổ' };
+  }
+  if (
+    task.materialId === 'sol-rep-1' ||
+    task.materialId === 'sol-rep-2' ||
+    /teacch|đồng hồ màu|bây giờ.*tiếp theo|chuyển tiếp/.test(normalized)
+  ) {
+    return { timingMode: 'flexible', flexibleContext: 'Linh hoạt khi chuyển việc' };
+  }
+  if (task.materialId === 'sol-emo-1' || /meltdown|muốn nghỉ/.test(normalized)) {
+    return { timingMode: 'flexible', flexibleContext: 'Khi con căng thẳng' };
+  }
+  return { timingMode: 'scheduled' };
+}
+
+export function buildTrainingPlanFromSurvey(input: {
+  symptoms: string[];
+  preferredSlots: TimeSlot[];
+  slotTimeWindows?: Partial<Record<TimeSlot, SlotTimeWindow>>;
+  presetId?: string;
+  favoriteNote?: string;
+  childName?: string;
+}): {
+  selectedProblemIds: ProblemId[];
+  symptoms: string[];
+  presetId: string;
+  presetTitle: string;
+  tasks: TimetableTask[];
+} {
+  const { symptoms, preferredSlots, slotTimeWindows, presetId, favoriteNote, childName } = input;
+  const chosenSlots: TimeSlot[] = preferredSlots.length > 0 ? preferredSlots : ['evening'];
+  const matchedDomains = PROBLEM_DOMAINS.filter((domain) =>
+    domain.symptoms.some((symptom) => symptoms.includes(symptom))
+  );
+  const selectedProblemIds: ProblemId[] =
+    matchedDomains.length > 0 ? matchedDomains.map((d) => d.id) : ['communication'];
+
+  const matchedPresets = getMatchedPresetRoadmaps(selectedProblemIds);
+  const activePreset =
+    (presetId ? PRESET_ROADMAPS.find((p) => p.id === presetId) : undefined) ??
+    matchedPresets[0] ??
+    PRESET_ROADMAPS[0]!;
+
+  const activeScheduleDomains: ProblemId[] =
+    activePreset.scheduleDomains.length > 0 ? activePreset.scheduleDomains : selectedProblemIds;
+
+  const trimmedFav = favoriteNote?.trim();
+  const displayName = childName?.trim() || 'bé';
+  const personalCue = trimmedFav ? `Kết hợp sở thích của ${displayName}: ${trimmedFav}` : undefined;
+  const symptomSet = new Set(symptoms);
+
+  const selectedBlueprints: Array<{ problemId: ProblemId; bp: TaskBlueprint }> = [];
+  for (const problemId of activeScheduleDomains) {
+    const allForDomain = BLUEPRINTS_BY_PROBLEM[problemId];
+    const matched = allForDomain.filter((bp) => bp.symptomTags.some((tag) => symptomSet.has(tag)));
+    const sourceBps = matched.length > 0 ? matched : allForDomain;
+    sourceBps.forEach((bp) => selectedBlueprints.push({ problemId, bp }));
+  }
+
+  const tasks: TimetableTask[] = [];
+  const scheduledBps = selectedBlueprints.filter((item) => item.bp.timingMode === 'scheduled');
+  const flexibleBps = selectedBlueprints.filter((item) => item.bp.timingMode === 'flexible');
+
+  for (let weekNumber = 1; weekNumber <= 4; weekNumber += 1) {
+    if (scheduledBps.length > 0) {
+      for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+        const picked = scheduledBps[(dayIndex + weekNumber - 1) % scheduledBps.length]!;
+        const chosenSlot = chosenSlots[(dayIndex + weekNumber - 1) % chosenSlots.length]!;
+        const slotWindow = slotTimeWindows?.[chosenSlot] ?? DEFAULT_SLOT_TIME_WINDOWS[chosenSlot];
+        tasks.push({
+          id: `sched-w${weekNumber}-d${dayIndex}-${picked.problemId}`,
+          problemId: picked.problemId,
+          materialId: picked.bp.materialId,
+          presetId: activePreset.id,
+          timingMode: 'scheduled',
+          symptomTags: picked.bp.symptomTags.filter((tag) => symptomSet.has(tag)),
+          weekNumber,
+          dayIndex,
+          slot: chosenSlot,
+          timeWindow: { ...slotWindow },
+          title: picked.bp.title,
+          goal: picked.bp.goal,
+          personalNote: personalCue,
+          durationMinutes: picked.bp.durationMinutes,
+          completed: false,
+        });
+      }
+    }
+
+    for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+      flexibleBps.forEach(({ problemId, bp }, fIdx) => {
+        tasks.push({
+          id: `flex-w${weekNumber}-d${dayIndex}-${problemId}-${fIdx}`,
+          problemId,
+          materialId: bp.materialId,
+          presetId: activePreset.id,
+          timingMode: 'flexible',
+          flexibleContext: bp.flexibleContext ?? 'Linh hoạt trong ngày',
+          symptomTags: bp.symptomTags.filter((tag) => symptomSet.has(tag)),
+          weekNumber,
+          dayIndex,
+          slot: 'afternoon',
+          title: bp.title,
+          goal: bp.goal,
+          personalNote: personalCue,
+          durationMinutes: bp.durationMinutes,
+          completed: false,
+        });
+      });
+    }
+  }
+
+  return {
+    selectedProblemIds: activeScheduleDomains,
+    symptoms,
+    presetId: activePreset.id,
+    presetTitle: activePreset.title,
+    tasks,
+  };
+}
 
 export function generateTimetable(
   selectedProblemIds: ProblemId[],
@@ -260,6 +674,9 @@ export function generateTimetable(
           id: `w${week}-${problemId}-${bIdx}`,
           problemId,
           materialId: bp.materialId,
+          timingMode: bp.timingMode,
+          flexibleContext: bp.flexibleContext,
+          symptomTags: bp.symptomTags,
           weekNumber: week,
           dayIndex,
           slot: bp.slot,

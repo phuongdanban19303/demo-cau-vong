@@ -3,7 +3,7 @@ import {
   calculateMeasurement,
   type ActivitySessionLog,
 } from '@/features/activities';
-import { getGoalDefinitionById } from '@/features/assessment';
+import { getGoalDefinitionById, PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import type { StarTransaction } from '@/features/rewards';
 import {
   getRoadmapStartDate,
@@ -508,4 +508,166 @@ export function buildMultiWeekSampleData(roadmapStartDate?: string): {
   ];
 
   return { sampleLogs, sampleObservations };
+}
+
+export interface ThreeLevelBreakdown {
+  total: number;
+  independentCount: number;
+  promptedCount: number;
+  notDoneCount: number;
+  independentRate: number | null;
+}
+
+export function buildThreeLevelBreakdown(logs: ActivitySessionLog[]): ThreeLevelBreakdown {
+  const independentCount = logs.filter((l) => l.supportLevel === 'independent').length;
+  const promptedCount = logs.filter((l) => l.supportLevel === 'prompted').length;
+  const notDoneCount = logs.filter((l) => l.supportLevel === 'not-done').length;
+  const total = independentCount + promptedCount + notDoneCount;
+  return {
+    total,
+    independentCount,
+    promptedCount,
+    notDoneCount,
+    independentRate: total > 0 ? Math.round((independentCount / total) * 100) : null,
+  };
+}
+
+export interface SymptomProgressSummary {
+  key: string;
+  label: string;
+  problemId: ProblemId;
+  domainTitle: string;
+  totalSessions: number;
+  independentCount: number;
+  promptedCount: number;
+  notDoneCount: number;
+  conclusion: string;
+}
+
+export type ProgressTimeRangeFilter = 'all' | 'week' | 'month';
+
+export function filterLogsByTimeRange(
+  logs: ActivitySessionLog[],
+  range: ProgressTimeRangeFilter,
+  nowMs: number = Date.now()
+): ActivitySessionLog[] {
+  if (range === 'all') {
+    return logs;
+  }
+  const days = range === 'week' ? 7 : 30;
+  const cutoffMs = nowMs - days * 86_400_000;
+  return logs.filter((log) => {
+    const ts = Date.parse(log.confirmedAt ?? log.completedAt);
+    return Number.isFinite(ts) && ts >= cutoffMs;
+  });
+}
+
+function inferProblemIdFromLog(
+  log: ActivitySessionLog,
+  tasks: TimetableTask[] | undefined
+): ProblemId {
+  const matchedTask = log.taskId ? tasks?.find((t) => t.id === log.taskId) : undefined;
+  if (matchedTask) {
+    return matchedTask.problemId;
+  }
+  const combined = `${log.activityId} ${log.activityTitle} ${log.groupTitle}`.toLowerCase();
+  if (/feeding|kén ăn|bristol|khay 80\/20|ăn uống|bụng|oral-motor/.test(combined)) {
+    return 'feeding-gi';
+  }
+  if (/ồn|mức 2|bàn tay dịu dàng|heavy work|đẩy tường|lực tay/.test(combined)) {
+    return 'loud-force';
+  }
+  if (/tự làm đau|chặn lực|rumbling|gối mềm/.test(combined)) {
+    return 'self-injury';
+  }
+  if (/sensory|yên tĩnh|giác quan|tai nghe/.test(combined)) {
+    return 'sensory';
+  }
+  if (/meltdown|ngủ|màn hình|cảm xúc|nghỉ|bedtime/.test(combined)) {
+    return 'emotion-sleep';
+  }
+  if (/teacch|đồng hồ|tất|xếp hàng|lặp lại|bây giờ/.test(combined)) {
+    return 'repetitive';
+  }
+  return 'communication';
+}
+
+function summarizeSymptomConclusion(
+  independent: number,
+  prompted: number,
+  notDone: number
+): string {
+  const total = independent + prompted + notDone;
+  if (total === 0) {
+    return 'Chưa có buổi tập nào được đánh giá cho biểu hiện này.';
+  }
+  if (independent > 0 && independent >= prompted + notDone) {
+    return 'Tiến bộ rõ — con chủ động tốt trong nhiều lần thực hành.';
+  }
+  if (independent + prompted > notDone) {
+    return 'Đang quen dần khi có bố mẹ đồng hành hỗ trợ.';
+  }
+  return 'Cần kiên trì thêm hoặc thử đổi khung giờ con thoải mái hơn.';
+}
+
+export function buildSymptomProgressSummaries(input: {
+  symptoms: string[];
+  selectedProblemIds: ProblemId[];
+  logs: ActivitySessionLog[];
+  tasks?: TimetableTask[];
+}): SymptomProgressSummary[] {
+  const { symptoms, selectedProblemIds, logs, tasks = [] } = input;
+
+  const taskById = new Map(tasks.map((t) => [t.id, t]));
+  const items: Array<{ key: string; label: string; problemId: ProblemId; domainTitle: string }> =
+    [];
+
+  if (symptoms.length > 0) {
+    for (const symptom of symptoms) {
+      const domain = PROBLEM_DOMAINS.find((d) => d.symptoms.includes(symptom));
+      items.push({
+        key: `sym-${symptom}`,
+        label: symptom,
+        problemId: domain?.id ?? 'communication',
+        domainTitle: domain?.shortTitle ?? 'Tổng hợp',
+      });
+    }
+  } else {
+    const domainIds =
+      selectedProblemIds.length > 0
+        ? selectedProblemIds
+        : Array.from(new Set(logs.map((l) => inferProblemIdFromLog(l, tasks))));
+    for (const pId of domainIds) {
+      const domain = PROBLEM_DOMAINS.find((d) => d.id === pId);
+      items.push({
+        key: `dom-${pId}`,
+        label: domain?.shortTitle ?? pId,
+        problemId: pId,
+        domainTitle: domain?.shortTitle ?? pId,
+      });
+    }
+  }
+
+  return items.map((item) => {
+    const matchedLogs = logs.filter((log) => {
+      const task = log.taskId ? taskById.get(log.taskId) : undefined;
+      if (symptoms.length > 0 && task?.symptomTags && task.symptomTags.length > 0) {
+        return task.symptomTags.includes(item.label);
+      }
+      return inferProblemIdFromLog(log, tasks) === item.problemId;
+    });
+
+    const independentCount = matchedLogs.filter((l) => l.supportLevel === 'independent').length;
+    const promptedCount = matchedLogs.filter((l) => l.supportLevel === 'prompted').length;
+    const notDoneCount = matchedLogs.filter((l) => l.supportLevel === 'not-done').length;
+
+    return {
+      ...item,
+      totalSessions: matchedLogs.length,
+      independentCount,
+      promptedCount,
+      notDoneCount,
+      conclusion: summarizeSymptomConclusion(independentCount, promptedCount, notDoneCount),
+    };
+  });
 }

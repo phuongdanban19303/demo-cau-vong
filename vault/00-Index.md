@@ -10,6 +10,31 @@
 - [[02-Specs/auth-login|Spec: Tính năng Đăng nhập Đa vai trò (Auth Login)]]
 - [[05-Plans/plan-auth-login|Plan: Tính năng Đăng nhập Đa vai trò (TDD)]]
 - [[02-Specs/sau-chuc-nang-gia-dinh-va-an-toan-sos|Spec: Gói An toàn SOS & 6 Chức năng Hỗ trợ Trẻ Tự kỷ và Gia đình]]
+- [[06-User-Stories/mo-rong-chi-so-danh-gia-va-thu-du-lieu|User Stories: Mở rộng Chỉ số Đánh giá & Nguồn Thu thập Dữ liệu]]
+- [[02-Specs/mo-rong-chi-so-danh-gia-va-thu-du-lieu|Spec: Mở rộng Chỉ số Đánh giá Toàn diện & Nguồn Thu thập Dữ liệu]]
+- [[06-User-Stories/home-page-lo-trinh-va-giao-dien-2d|User Stories: Trang chủ Lộ trình, Video Cha mẹ & Giao diện 2D]]
+- [[02-Specs/home-page-lo-trinh-va-giao-dien-2d|Spec: Thiết kế lại Luồng Trang chủ Lộ trình, Kho Video Cha mẹ & Giao diện 2D]]
+- [[05-Plans/plan-home-page-2d|Plan: Trang chủ Lộ trình, Kho Video Cha mẹ & Giao diện Hoạt hình 2D (TDD)]]
+- [[06-User-Stories/dang-ky-nhanh-hoc-lieu-test-video-lo-trinh|User Stories: Đăng ký nhanh Tên & Năm sinh, Kho Video, Bài test Video & Lộ trình]]
+- [[02-Specs/dang-ky-nhanh-hoc-lieu-test-video-lo-trinh|Spec: Đăng ký nhanh Tên & Năm sinh, Kho Video mở rộng, Bài test từng Video & Lên Lộ trình]]
+- [[06-User-Stories/toi-uu-lich-tap-khao-sat-danh-gia-3-muc|User Stories: Rút gọn Lịch tập (Hẹn giờ vs Linh hoạt), Khảo sát & Đánh giá 3 Mức độ]]
+- [[02-Specs/toi-uu-lich-tap-khao-sat-danh-gia-3-muc|Spec: Tối ưu Lịch tập (Hẹn giờ vs Linh hoạt), Khảo sát Biểu hiện & Đánh giá 3 Mức độ]]
+- [[06-User-Stories/lo-trinh-co-san-nghien-cuu-va-loc-tuan-thang|User Stories: Lộ trình Có sẵn Theo Nghiên cứu, Khung giờ Chi tiết & Lọc Tuần/Tháng]]
+- [[02-Specs/lo-trinh-co-san-nghien-cuu-va-loc-tuan-thang|Spec: Kho Video Nghiên cứu Đầy đủ, Khung giờ Rảnh Cụ thể, Lộ trình Có sẵn & Bộ lọc Tuần/Tháng]]
+- [[05-Plans/plan-lo-trinh-co-san-nghien-cuu-va-loc-tuan-thang|Plan: Triển khai Lộ trình Có sẵn Theo Nghiên cứu & Lọc Tuần/Tháng (TDD)]]
+
+## Bàn giao trải nghiệm phụ huynh — 2026-12-03
+
+- [[06-User-Stories/hanh-trinh-phu-huynh-kham-pha-va-ca-nhan-hoa|User Stories: Khám phá, hiểu con và bắt đầu kế hoạch]]
+- [[02-Specs/hanh-trinh-phu-huynh-kham-pha-va-ca-nhan-hoa|Spec: Hai hành trình phụ huynh, giao diện và chức năng]]
+- [[03-Decisions/ADR-002-Parent-Journey-And-Local-Workspaces|ADR: Hành trình phụ huynh và workspace cục bộ]]
+- [[05-Plans/plan-hanh-trinh-phu-huynh-kham-pha-va-ca-nhan-hoa|Plan: Triển khai theo TDD và nghiệm thu]]
+- [[05-Plans/prompt-antigravity-hanh-trinh-phu-huynh|Prompt bàn giao Antigravity]]
+- [[04-Checkpoints/2026-12-03-plan-hanh-trinh-phu-huynh|Checkpoint: Bàn giao kế hoạch và baseline verification]]
+- [[04-Checkpoints/2026-12-03-task0-baseline|Checkpoint: Task 0 Khôi phục baseline]]
+- [[04-Checkpoints/2026-12-03-task2-3-storage-auth|Checkpoint: Tasks 2–3 Schema 5, Workspaces & Demo Auth]]
+- [[04-Checkpoints/2026-12-03-task7-plan-activation|Checkpoint: Task 7 Bản nháp & Kích hoạt lộ trình 4 tuần]]
+- [[04-Checkpoints/2026-12-03-hanh-trinh-phu-huynh-implemented|Checkpoint: Tổng hợp triển khai Tasks 0–8 & Verification]]
 
 ## Templates
 

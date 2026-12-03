@@ -17,6 +17,15 @@ export interface ModalProps extends PropsWithChildren {
 }
 
 const SHEET_DISMISS_THRESHOLD_PX = 80;
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
+  if (!container) {
+    return [];
+  }
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+}
 
 function extractClientY(
   event:
@@ -42,6 +51,9 @@ export function Modal({ isOpen, title, onClose, variant = 'center', children }: 
   const [isDragging, setIsDragging] = useState(false);
   const startYRef = useRef<number | null>(null);
   const currentOffsetRef = useRef(0);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -52,6 +64,68 @@ export function Modal({ isOpen, title, onClose, variant = 'center', children }: 
       startYRef.current = null;
       currentOffsetRef.current = 0;
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      const focusables = getFocusableElements(dialogRef.current);
+      if (focusables.length > 0) {
+        focusables[0]!.focus();
+      } else {
+        dialogRef.current?.focus();
+      }
+    } else if (!isOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev && document.contains(prev)) {
+        prev.focus();
+      }
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') {
+        return;
+      }
+      const focusables = getFocusableElements(dialogRef.current);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialogRef.current?.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialogRef.current?.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -135,6 +209,8 @@ export function Modal({ isOpen, title, onClose, variant = 'center', children }: 
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className={`ui-modal-backdrop ${isSheet ? 'ui-modal-backdrop--sheet' : ''}`}
       role="dialog"
       aria-modal="true"

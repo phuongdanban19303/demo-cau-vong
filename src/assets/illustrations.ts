@@ -40,13 +40,28 @@ import celebrationRainbowImg from './illustrations/celebration-rainbow.jpg';
 import communicationImg from './illustrations/domain-communication.jpg';
 import emotionSleepImg from './illustrations/domain-emotion-sleep.jpg';
 import feedingGiImg from './illustrations/domain-feeding-gi.jpg';
+import loudForceImg from './illustrations/domain-loud-force.jpg';
 import repetitiveImg from './illustrations/domain-repetitive.jpg';
+import selfInjuryImg from './illustrations/domain-self-injury.jpg';
 import sensoryImg from './illustrations/domain-sensory.jpg';
+import heroRainbow2dImg from './illustrations/hero-rainbow-2d.jpg';
+import journeyObserve2dImg from './illustrations/journey-observe-2d.jpg';
+import journeyProgress2dImg from './illustrations/journey-progress-2d.jpg';
+import journeySchedule2dImg from './illustrations/journey-schedule-2d.jpg';
+import journeyVideo2dImg from './illustrations/journey-video-2d.jpg';
 import rainbowMascotImg from './illustrations/rainbow-mascot.jpg';
 
 export const APP_ILLUSTRATIONS = {
   mascot: rainbowMascotImg,
   celebration: celebrationRainbowImg,
+};
+
+export const HOME_ILLUSTRATIONS = {
+  hero: heroRainbow2dImg,
+  observe: journeyObserve2dImg,
+  video: journeyVideo2dImg,
+  schedule: journeySchedule2dImg,
+  progress: journeyProgress2dImg,
 };
 
 export const CARD_ILLUSTRATIONS = {
@@ -95,4 +110,6 @@ export const DOMAIN_ILLUSTRATIONS: Record<CategoryIconName, string> = {
   sensory: sensoryImg,
   'feeding-gi': feedingGiImg,
   'emotion-sleep': emotionSleepImg,
+  'loud-force': loudForceImg,
+  'self-injury': selfInjuryImg,
 };

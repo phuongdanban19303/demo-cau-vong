@@ -7,10 +7,14 @@
 
 ## 1. Rules (Hiến pháp dự án)
 
-1. **Spec-First**: Không viết code tính năng khi chưa có đặc tả trong `vault/02-Specs/<feature>.md`. Mọi thay đổi kiến trúc lớn phải ghi lại ADR trong `vault/03-Decisions/`.
+1. **Story & Spec-First**: Viết User Story tại `vault/06-User-Stories/<feature>.md` (theo `_Template-User-Story.md`), sau đó viết đặc tả tại `vault/02-Specs/<feature>.md` trước khi viết code tính năng. Mọi thay đổi kiến trúc lớn phải ghi lại ADR trong `vault/03-Decisions/`.
 2. **TDD (Test-Driven Development)**: Viết test (`*.test.ts` / `*.test.tsx`) thất bại trước (Red), viết code tối thiểu để pass (Green), rồi refactor (Refactor).
 3. **No-Placeholder**: Tuyệt đối không để lại `TODO`, `FIXME`, `console.log`, mock/stub rỗng, hoặc `any` trong code hoàn thiện.
 4. **Checkpoint**: Sau mỗi bước lớn (`/spec`, `/plan`, `/build`, `/test`), bắt buộc chạy `npm run verify` và ghi checkpoint vào `vault/04-Checkpoints/` trước khi chuyển pha.
+5. **Quy chuẩn Trải nghiệm & Giao diện Hoạt hình 2D (Home-First & Low Cognitive Load)**:
+   - **Trang chủ dẫn luồng (Home-First Landing)**: Điểm mở đầu ứng dụng là **Trang chủ (`Home`)** giới thiệu trực quan các tính năng theo **Lộ trình đồng hành** và **Video/Học liệu tham khảo cho cha mẹ** trước khi yêu cầu nhập liệu, kèm lối vào nhanh _Góc của con_ và _Bắt đầu lộ trình_.
+   - **Phong cách Hoạt hình 2D dễ thương, dịu giác quan**: Sử dụng tranh/nhân vật/biểu tượng hoạt hình 2D (`svg` phẳng hoặc ảnh 2D đồng bộ tại `src/assets/illustrations/` & `src/assets/cards/`, ưu tiên sinh ảnh đồng nhất qua `image-generator` khi cần), màu pastel dịu mắt, chuyển động mượt nhẹ (luôn hỗ trợ `prefers-reduced-motion`, tuyệt đối không nhấp nháy gắt gây quá tải giác quan).
+   - **Tối giản chữ (Minimal Text)**: Hạn chế tối đa đoạn văn dài, câu mô tả thừa hoặc chữ lặp gây rối mắt; mỗi thẻ ưu tiên **1 hình minh họa 2D + 1 tiêu đề ngắn (`<= 7` từ) + 1 nhãn/mô tả súc tích (`<= 12` từ)**, phần hướng dẫn chi tiết đưa vào modal/bottom-sheet mở khi người dùng chạm xem.
 
 ---
 
@@ -23,6 +27,7 @@
   - `vault/03-Decisions/` — Architecture Decision Records (ADR)
   - `vault/04-Checkpoints/` — Nhật ký checkpoint theo phiên
   - `vault/05-Plans/` — Kế hoạch triển khai chi tiết (`/plan`) trước khi `/build`
+  - `vault/06-User-Stories/` — User Stories tách riêng theo vai trò & luồng nghiệp vụ (`_Template-User-Story.md`)
 - **Mã nguồn (`src/`)**: React 19 + TypeScript (strict) + Vite theo kiến trúc **feature-based**:
   - `src/app/` — App providers, router
   - `src/features/<feature>/` — Feature slices độc lập (`components/`, `hooks/`, `services/`, `types/`, `index.ts`)
@@ -36,7 +41,7 @@
 
 Các quy trình chuẩn nằm trong `.agents/skills/` (theo chuẩn Antigravity progressive disclosure):
 
-- **`spec`** (`/spec`): Thu thập yêu cầu, viết đặc tả tại `vault/02-Specs/`.
+- **`spec`** (`/spec`): Thu thập yêu cầu, viết User Story tại `vault/06-User-Stories/` và đặc tả tại `vault/02-Specs/`.
 - **`plan`** (`/plan`): Phân rã spec thành các bước nhỏ, xác định file, test case, subagent cần dùng và lưu tại `vault/05-Plans/`.
 - **`build`** (`/build`): Triển khai code theo TDD và kiến trúc feature-based.
 - **`test`** (`/test`): Chạy `npm run verify` (`typecheck` + `lint` + `format:check` + `test` + `build`).
