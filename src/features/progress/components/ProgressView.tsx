@@ -281,8 +281,8 @@ export function ProgressView({
 
       <section aria-label="Phân tích theo biểu hiện của con">
         <Card className="progress-section-card">
-          <div className="progress-card-head">
-            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <div className="progress-card-head progress-card-head--tight">
+            <h3 className="progress-section-title">
               <Activity size={17} color="#059669" aria-hidden="true" />
               Phân tích theo biểu hiện của con
             </h3>
@@ -333,16 +333,21 @@ export function ProgressView({
 
               {pendingSymptoms.length > 0 ? (
                 evaluatedSymptoms.length === 0 ? (
-                  <div className="progress-pending-chips" aria-label="Biểu hiện đang theo dõi">
-                    {pendingSymptoms.map((item) => {
-                      const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
-                      return (
-                        <span key={item.key} className="progress-pending-chip">
-                          <strong>{item.label}</strong>
-                          <small>{domain?.shortTitle ?? item.domainTitle} · Chưa đánh giá</small>
-                        </span>
-                      );
-                    })}
+                  <div className="progress-pending-wrap">
+                    <p className="progress-pending-caption">
+                      Chưa có buổi đánh giá ({pendingSymptoms.length} biểu hiện đang theo dõi)
+                    </p>
+                    <div className="progress-pending-chips" aria-label="Biểu hiện đang theo dõi">
+                      {pendingSymptoms.map((item) => {
+                        const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
+                        return (
+                          <span key={item.key} className="progress-pending-chip">
+                            <strong>{item.label}</strong>
+                            <small>{domain?.shortTitle ?? item.domainTitle}</small>
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
                 ) : (
                   <div className="progress-pending-wrap">

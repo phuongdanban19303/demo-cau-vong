@@ -8984,10 +8984,35 @@ body {
   line-height: 1.35;
 }
 
+.progress-card-head--tight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.progress-section-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
 .progress-pending-wrap {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.progress-pending-caption {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .progress-pending-toggle {
@@ -9007,21 +9032,29 @@ body {
 }
 
 .progress-pending-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.38rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+@media (min-width: 900px) {
+  .progress-pending-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .progress-pending-chip {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  gap: 0.08rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.72rem;
+  justify-content: center;
+  gap: 0.12rem;
+  min-width: 0;
+  padding: 0.48rem 0.62rem;
+  border-radius: 0.78rem;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
-  font-size: 0.76rem;
-  line-height: 1.25;
+  font-size: 0.78rem;
+  line-height: 1.28;
 }
 
 .progress-pending-chip strong {
