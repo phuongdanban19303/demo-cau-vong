@@ -185,12 +185,14 @@ describe('MobileWelcomeFlow', () => {
 
     // Step 1: Phone & Password
     expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
+    expect(screen.getByTestId('auth-illustration-register-1')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0933445566' } });
     fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: 'abc12345' } });
     fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
 
     // Step 2: Parent Info
     expect(screen.getByText(/Bước 2\/3/i)).toBeInTheDocument();
+    expect(screen.getByTestId('auth-illustration-register-2')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Họ và tên bố\/mẹ/i), {
       target: { value: 'Mẹ Thu Hà' },
     });
@@ -199,6 +201,7 @@ describe('MobileWelcomeFlow', () => {
 
     // Step 3: Child Info & live age-group classification
     expect(screen.getByText(/Bước 3\/3/i)).toBeInTheDocument();
+    expect(screen.getByTestId('auth-illustration-register-3')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Tên gọi ở nhà của bé/i), {
       target: { value: 'Bé Kem' },
     });

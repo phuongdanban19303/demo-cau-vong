@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Baby,
   Calendar,
+  Check,
   Eye,
   EyeOff,
   Lock,
@@ -11,7 +13,8 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import { Badge, Button, Card, ImeInput } from '@/components/ui';
+import { MotionConfig, motion } from 'framer-motion';
+import { Badge, Button, Card, DateDdMmYyyyInput, ImeInput } from '@/components/ui';
 import {
   findAccountByPhone,
   isValidEmail,
@@ -21,6 +24,7 @@ import {
 } from '../services/accountRegistry';
 import { calculateChildAgeFromBirthDate } from '../services/childAge';
 import type { DemoSession, RegisteredAccountRecord } from '../types/auth.types';
+import { AuthStepIllustration } from './AuthStepIllustration';
 
 export interface RegisterFlowProps {
   onBackToWelcome: () => void;
@@ -140,230 +144,283 @@ export function RegisterFlow({
   };
 
   return (
-    <section className="mobile-auth-screen" aria-label="Đăng ký tài khoản Cầu Vồng">
-      <header className="mobile-auth-header">
-        <button
-          type="button"
-          className="mobile-auth-back-btn"
-          onClick={handleStepBack}
-          aria-label="Quay lại"
-        >
-          <ArrowLeft size={20} aria-hidden="true" />
-        </button>
-        <div className="mobile-auth-header-title">
-          <h1>Tạo tài khoản gia đình</h1>
-          <span className="mobile-auth-step-pill">Bước {step}/3</span>
+    <MotionConfig reducedMotion="user">
+      <section
+        className="mobile-auth-screen mobile-auth-screen--vivid"
+        aria-label="Đăng ký tài khoản Cầu Vồng"
+      >
+        <div className="mobile-auth-ambient" aria-hidden="true">
+          <span className="mobile-auth-blob mobile-auth-blob--sky" />
+          <span className="mobile-auth-blob mobile-auth-blob--peach" />
+          <span className="mobile-auth-blob mobile-auth-blob--mint" />
         </div>
-      </header>
 
-      <div className="mobile-auth-progress" aria-hidden="true">
-        <span className={`mobile-auth-progress-bar ${step >= 1 ? 'is-filled' : ''}`} />
-        <span className={`mobile-auth-progress-bar ${step >= 2 ? 'is-filled' : ''}`} />
-        <span className={`mobile-auth-progress-bar ${step >= 3 ? 'is-filled' : ''}`} />
-      </div>
+        <header className="mobile-auth-header">
+          <button
+            type="button"
+            className="mobile-auth-back-btn"
+            onClick={handleStepBack}
+            aria-label="Quay lại"
+          >
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+          <div className="mobile-auth-header-title">
+            <h1>Tạo tài khoản gia đình</h1>
+            <span className="mobile-auth-step-pill">Bước {step}/3</span>
+          </div>
+        </header>
 
-      {step === 1 ? (
-        <Card className="mobile-auth-card">
-          <form onSubmit={handleNextStep1} className="mobile-auth-form" noValidate>
-            <div className="mobile-auth-intro">
-              <h2>Nhập số điện thoại để bắt đầu</h2>
-              <p>Số điện thoại dùng để lưu riêng hồ sơ và đăng nhập lại trên thiết bị.</p>
-            </div>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <Phone size={15} aria-hidden="true" /> Số điện thoại
-              </span>
-              <input
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                className="activity-note-input"
-                placeholder="Ví dụ: 0912345678"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </label>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <Lock size={15} aria-hidden="true" /> Mật khẩu
-              </span>
-              <div className="mobile-password-wrap">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  className="activity-note-input"
-                  placeholder="Tối thiểu 6 ký tự"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="mobile-password-toggle"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </label>
-
-            {error ? (
-              <p className="inline-field-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <Button type="submit" className="mobile-auth-submit-btn">
-              Tiếp tục
-            </Button>
-
-            <button type="button" className="mobile-auth-inline-link" onClick={onSwitchToLogin}>
-              Đã có tài khoản? Đăng nhập ngay
-            </button>
-          </form>
-        </Card>
-      ) : null}
-
-      {step === 2 ? (
-        <Card className="mobile-auth-card">
-          <form onSubmit={handleNextStep2} className="mobile-auth-form" noValidate>
-            <div className="mobile-auth-intro">
-              <h2>Thông tin cá nhân của bố mẹ</h2>
-              <p>Giúp ứng dụng xưng hô gần gũi và lưu thông tin liên hệ gia đình.</p>
-            </div>
-
-            <div className="mobile-auth-readonly-chip">
-              <span>SĐT đăng ký:</span>
-              <strong>{normalizedPhone}</strong>
-            </div>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <User size={15} aria-hidden="true" /> Họ và tên bố/mẹ
-              </span>
-              <ImeInput
-                type="text"
-                className="activity-note-input"
-                placeholder="Ví dụ: Mẹ Minh Anh"
-                value={parentName}
-                onValueChange={setParentName}
-              />
-            </label>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <Mail size={15} aria-hidden="true" /> Email
-              </span>
-              <input
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                className="activity-note-input"
-                placeholder="Ví dụ: minhanh@gmail.com"
-                value={parentEmail}
-                onChange={(e) => setParentEmail(e.target.value)}
-              />
-            </label>
-
-            {error ? (
-              <p className="inline-field-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <Button type="submit" className="mobile-auth-submit-btn">
-              Tiếp tục
-            </Button>
-          </form>
-        </Card>
-      ) : null}
-
-      {step === 3 ? (
-        <Card className="mobile-auth-card">
-          <form onSubmit={(e) => void handleSubmitStep3(e)} className="mobile-auth-form" noValidate>
-            <div className="mobile-auth-intro">
-              <h2>Thông tin cá nhân của bé</h2>
-              <p>Ngày sinh giúp tính tuổi chính xác và phân loại đúng nhóm phát triển.</p>
-            </div>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <User size={15} aria-hidden="true" /> Tên thật của con
-              </span>
-              <ImeInput
-                type="text"
-                className="activity-note-input"
-                placeholder="Ví dụ: Nguyễn Minh Anh"
-                value={childFullName}
-                onValueChange={setChildFullName}
-              />
-            </label>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <Baby size={15} aria-hidden="true" /> Tên gọi ở nhà của bé
-              </span>
-              <ImeInput
-                type="text"
-                className="activity-note-input"
-                placeholder="Ví dụ: Bé Bông"
-                value={childName}
-                onValueChange={setChildName}
-              />
-            </label>
-
-            <label className="activity-log-field">
-              <span className="activity-log-field__label">
-                <Calendar size={15} aria-hidden="true" /> Ngày sinh của bé
-              </span>
-              <input
-                type="date"
-                className="activity-note-input"
-                max={getTodayIsoDate()}
-                value={childBirthDate}
-                onChange={(e) => setChildBirthDate(e.target.value)}
-              />
-            </label>
-
-            {ageSummary && ageSummary.valid ? (
+        <div className="mobile-auth-stepper" aria-hidden="true">
+          {[
+            { num: 1 as const, label: 'Tài khoản' },
+            { num: 2 as const, label: 'Bố mẹ' },
+            { num: 3 as const, label: 'Bé yêu' },
+          ].map((item) => {
+            const isDone = step > item.num;
+            const isActive = step === item.num;
+            return (
               <div
-                className={`mobile-age-classification ${
-                  ageSummary.isSupportedAge ? 'is-supported' : 'is-unsupported'
+                key={item.num}
+                className={`mobile-auth-stepper-item ${isActive ? 'is-active' : ''} ${
+                  isDone ? 'is-done' : ''
                 }`}
-                role="status"
               >
-                <div className="mobile-age-classification__row">
-                  <span>Tuổi hiện tại:</span>
-                  <strong>{ageSummary.ageLabel}</strong>
-                </div>
-                {ageSummary.ageGroupLabel ? (
-                  <div className="mobile-age-classification__row">
-                    <span>Phân loại nhóm tuổi:</span>
-                    <Badge tone="success">
-                      <Sparkles size={13} aria-hidden="true" />
-                      {ageSummary.ageGroupLabel}
-                    </Badge>
-                  </div>
-                ) : (
-                  <p className="inline-field-error">{ageSummary.error}</p>
-                )}
+                <span className="mobile-auth-stepper-dot">
+                  {isDone ? <Check size={12} aria-hidden="true" /> : item.num}
+                </span>
+                <span className="mobile-auth-stepper-label">{item.label}</span>
               </div>
+            );
+          })}
+        </div>
+
+        <div className="mobile-auth-body">
+          <motion.div
+            key={step}
+            className="mobile-auth-card-motion"
+            initial={{ opacity: 0, y: 12, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.26, ease: 'easeOut' }}
+          >
+            {step === 1 ? (
+              <Card className="mobile-auth-card mobile-auth-card--vivid">
+                <AuthStepIllustration scene="register-1" />
+                <form onSubmit={handleNextStep1} className="mobile-auth-form" noValidate>
+                  <div className="mobile-auth-intro">
+                    <h2>Nhập số điện thoại để bắt đầu</h2>
+                    <p>Số điện thoại dùng để lưu riêng hồ sơ và đăng nhập lại trên thiết bị.</p>
+                  </div>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <Phone size={15} aria-hidden="true" /> Số điện thoại
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      className="activity-note-input"
+                      placeholder="Ví dụ: 0912345678"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </label>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <Lock size={15} aria-hidden="true" /> Mật khẩu
+                    </span>
+                    <div className="mobile-password-wrap">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        className="activity-note-input"
+                        placeholder="Tối thiểu 6 ký tự"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="mobile-password-toggle"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </label>
+
+                  {error ? (
+                    <p className="inline-field-error" role="alert">
+                      {error}
+                    </p>
+                  ) : null}
+
+                  <Button type="submit" className="mobile-auth-submit-btn">
+                    <span>Tiếp tục</span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Button>
+
+                  <button
+                    type="button"
+                    className="mobile-auth-inline-link"
+                    onClick={onSwitchToLogin}
+                  >
+                    Đã có tài khoản? Đăng nhập ngay
+                  </button>
+                </form>
+              </Card>
             ) : null}
 
-            {error ? (
-              <p className="inline-field-error" role="alert">
-                {error}
-              </p>
+            {step === 2 ? (
+              <Card className="mobile-auth-card mobile-auth-card--vivid">
+                <AuthStepIllustration scene="register-2" />
+                <form onSubmit={handleNextStep2} className="mobile-auth-form" noValidate>
+                  <div className="mobile-auth-intro">
+                    <h2>Thông tin cá nhân của bố mẹ</h2>
+                    <p>Giúp ứng dụng xưng hô gần gũi và lưu thông tin liên hệ gia đình.</p>
+                  </div>
+
+                  <div className="mobile-auth-readonly-chip">
+                    <span>SĐT đăng ký:</span>
+                    <strong>{normalizedPhone}</strong>
+                  </div>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <User size={15} aria-hidden="true" /> Họ và tên bố/mẹ
+                    </span>
+                    <ImeInput
+                      type="text"
+                      className="activity-note-input"
+                      placeholder="Ví dụ: Mẹ Minh Anh"
+                      value={parentName}
+                      onValueChange={setParentName}
+                    />
+                  </label>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <Mail size={15} aria-hidden="true" /> Email
+                    </span>
+                    <input
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      className="activity-note-input"
+                      placeholder="Ví dụ: minhanh@gmail.com"
+                      value={parentEmail}
+                      onChange={(e) => setParentEmail(e.target.value)}
+                    />
+                  </label>
+
+                  {error ? (
+                    <p className="inline-field-error" role="alert">
+                      {error}
+                    </p>
+                  ) : null}
+
+                  <Button type="submit" className="mobile-auth-submit-btn">
+                    <span>Tiếp tục</span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Button>
+                </form>
+              </Card>
             ) : null}
 
-            <Button type="submit" className="mobile-auth-submit-btn" disabled={submitting}>
-              {submitting ? 'Đang tạo tài khoản...' : 'Hoàn tất đăng ký & tạo hồ sơ con'}
-            </Button>
-          </form>
-        </Card>
-      ) : null}
-    </section>
+            {step === 3 ? (
+              <Card className="mobile-auth-card mobile-auth-card--vivid">
+                <AuthStepIllustration scene="register-3" />
+                <form
+                  onSubmit={(e) => void handleSubmitStep3(e)}
+                  className="mobile-auth-form"
+                  noValidate
+                >
+                  <div className="mobile-auth-intro">
+                    <h2>Thông tin cá nhân của bé</h2>
+                    <p>Ngày sinh giúp tính tuổi chính xác và phân loại đúng nhóm phát triển.</p>
+                  </div>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <User size={15} aria-hidden="true" /> Tên thật của con
+                    </span>
+                    <ImeInput
+                      type="text"
+                      className="activity-note-input"
+                      placeholder="Ví dụ: Nguyễn Minh Anh"
+                      value={childFullName}
+                      onValueChange={setChildFullName}
+                    />
+                  </label>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <Baby size={15} aria-hidden="true" /> Tên gọi ở nhà của bé
+                    </span>
+                    <ImeInput
+                      type="text"
+                      className="activity-note-input"
+                      placeholder="Ví dụ: Bé Bông"
+                      value={childName}
+                      onValueChange={setChildName}
+                    />
+                  </label>
+
+                  <label className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <Calendar size={15} aria-hidden="true" /> Ngày sinh của bé
+                    </span>
+                    <DateDdMmYyyyInput
+                      maxDate={getTodayIsoDate()}
+                      value={childBirthDate}
+                      onValueChange={setChildBirthDate}
+                    />
+                  </label>
+
+                  {ageSummary && ageSummary.valid ? (
+                    <div
+                      className={`mobile-age-classification ${
+                        ageSummary.isSupportedAge ? 'is-supported' : 'is-unsupported'
+                      }`}
+                      role="status"
+                    >
+                      <div className="mobile-age-classification__row">
+                        <span>Tuổi hiện tại:</span>
+                        <strong>{ageSummary.ageLabel}</strong>
+                      </div>
+                      {ageSummary.ageGroupLabel ? (
+                        <div className="mobile-age-classification__row">
+                          <span>Phân loại nhóm tuổi:</span>
+                          <Badge tone="success">
+                            <Sparkles size={13} aria-hidden="true" />
+                            {ageSummary.ageGroupLabel}
+                          </Badge>
+                        </div>
+                      ) : (
+                        <p className="inline-field-error">{ageSummary.error}</p>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {error ? (
+                    <p className="inline-field-error" role="alert">
+                      {error}
+                    </p>
+                  ) : null}
+
+                  <Button type="submit" className="mobile-auth-submit-btn" disabled={submitting}>
+                    <Sparkles size={17} aria-hidden="true" />
+                    <span>
+                      {submitting ? 'Đang tạo tài khoản...' : 'Hoàn tất đăng ký & tạo hồ sơ con'}
+                    </span>
+                  </Button>
+                </form>
+              </Card>
+            ) : null}
+          </motion.div>
+        </div>
+      </section>
+    </MotionConfig>
   );
 }

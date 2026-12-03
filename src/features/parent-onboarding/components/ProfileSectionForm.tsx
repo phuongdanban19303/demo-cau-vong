@@ -10,7 +10,7 @@ import {
   deriveAssessmentSummary,
   getGoalDefinitionById,
 } from '@/features/assessment';
-import { Badge, Button, Card, ImeInput } from '@/components/ui';
+import { Badge, Button, Card, DateDdMmYyyyInput, ImeInput } from '@/components/ui';
 import type {
   AssessmentAnswerValue,
   AdultSupportPreference,
@@ -113,12 +113,9 @@ export function ProfileSectionForm({
 
             <label className="activity-log-field">
               <span className="activity-log-field__label">Ngày sinh của bé</span>
-              <input
-                type="date"
-                className="activity-note-input"
+              <DateDdMmYyyyInput
                 value={profile.birthDate ?? ''}
-                onChange={(e) => {
-                  const nextBirthDate = e.target.value;
+                onValueChange={(nextBirthDate) => {
                   if (!nextBirthDate) {
                     onChange(
                       updateProfileAboutDraft(input, {

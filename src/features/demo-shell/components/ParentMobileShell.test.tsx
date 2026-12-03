@@ -125,4 +125,37 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
     expect(screen.getByText(/5 sao/i)).toBeInTheDocument();
     expect(screen.queryByText(/BS\. Minh/i)).not.toBeInTheDocument();
   });
+
+  it('keeps bottom navigation outside tab-stage and anchored directly inside mobile-parent-shell', () => {
+    localStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify({ accountId: 'demo-parent-a', signedInAt: '2026-12-03T09:00:00Z' })
+    );
+    const activeState = createInitialFamilyState();
+    activeState.activeMode = 'parent';
+    activeState.parentTab = 'home';
+    activeState.profileSavedAt = '2026-12-03T09:00:00Z';
+    activeState.parentJourney.activatedAt = '2026-12-03T09:00:00Z';
+    localStorage.setItem(
+      getFamilyWorkspaceKey({ kind: 'demo-account', accountId: 'demo-parent-a' }),
+      JSON.stringify(activeState)
+    );
+
+    const { container } = render(<App />);
+    const shell = container.querySelector('.mobile-parent-shell');
+    const content = container.querySelector('.mobile-parent-content');
+    const tabStage = container.querySelector('.mobile-parent-tab-stage');
+    const bottomNav = screen.getByRole('navigation', { name: /Menu điều hướng chính/i });
+
+    expect(shell).not.toBeNull();
+    expect(content).not.toBeNull();
+    expect(tabStage).not.toBeNull();
+    expect(bottomNav.parentElement).toBe(shell);
+    expect(content?.contains(bottomNav)).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/i }));
+    expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i }).parentElement).toBe(
+      shell
+    );
+  });
 });

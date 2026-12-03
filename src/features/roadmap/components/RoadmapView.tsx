@@ -17,7 +17,14 @@ import { getActivityForTask, type ActivitySessionLog } from '@/features/activiti
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { LEARNING_MATERIALS, LearningMaterialDetail } from '@/features/solutions';
 import type { ChildProfile, GoalSelection } from '@/types/care';
-import { Badge, Button, CategoryIcon, Modal, PlayfulSticker } from '@/components/ui';
+import {
+  AnimatedSceneBanner,
+  Badge,
+  Button,
+  CategoryIcon,
+  Modal,
+  PlayfulSticker,
+} from '@/components/ui';
 import {
   DEFAULT_SLOT_TIME_WINDOWS,
   formatSlotWindowLabel,
@@ -90,7 +97,6 @@ function sortTasksChronologically(a: TimetableTask, b: TimetableTask): number {
  * - Collapsible drawer for flexible daily routines + uncluttered [⋯] sheet for Chỉnh giờ / Xóa
  */
 export function RoadmapView({
-  observedSymptoms = [],
   presetTitle,
   currentWeek = 1,
   tasks,
@@ -379,8 +385,9 @@ export function RoadmapView({
 
   return (
     <section aria-label="Lịch học của bố mẹ với con" className="roadmap-view mobile-stack">
-      <div className="roadmap-top-header">
-        <div className="progress-header__title">
+      <div className="roadmap-top-header roadmap-top-header--illustrated">
+        <AnimatedSceneBanner scene="schedule" compact className="roadmap-header-scene" />
+        <div className="progress-header__title" style={{ flex: 1, minWidth: 0 }}>
           <h2 className="roadmap-top-header__title">
             <CalendarClock size={19} color="#0284c7" aria-hidden="true" />
             Lịch học của bố mẹ với {childDisplayName}
@@ -388,7 +395,6 @@ export function RoadmapView({
           {presetTitle ? (
             <p className="roadmap-header-sub">
               <strong>{presetTitle}</strong>
-              {observedSymptoms.length > 0 ? ` · ${observedSymptoms.length} biểu hiện` : ''}
             </p>
           ) : null}
         </div>

@@ -19,7 +19,15 @@ import {
 import { DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getActivityByMaterialId } from '@/features/activities';
 import { PROBLEM_DOMAINS, isReferenceOnlyMaterial, type ProblemId } from '@/features/assessment';
-import { Badge, Button, Card, CategoryIcon, ImeInput, Modal } from '@/components/ui';
+import {
+  AnimatedSceneBanner,
+  Badge,
+  Button,
+  Card,
+  CategoryIcon,
+  ImeInput,
+  Modal,
+} from '@/components/ui';
 import type { AutismSupportLevel, ChildAgeGroup, ChildCapabilities } from '@/types/care';
 import type { MaterialFeedbackValue } from '@/types/parentJourney';
 import {
@@ -296,21 +304,24 @@ export function SolutionsView({
     <section aria-label="Giải pháp và học liệu hỗ trợ" className="solutions-view">
       <Card className="solutions-hero-card">
         <div className="solutions-header">
-          <div className="solutions-header__title-wrap">
-            <div className="solutions-header__top-row">
-              <h2>
-                <BookOpen size={18} aria-hidden="true" />
-                Thư viện Học liệu
-              </h2>
-              <Badge tone={selectedProblemIds.length > 0 ? 'success' : 'info'}>
-                {recommendationBasisLabel}
-              </Badge>
+          <div className="solutions-header__lead">
+            <div className="solutions-header__title-wrap">
+              <div className="solutions-header__top-row">
+                <h2>
+                  <BookOpen size={18} aria-hidden="true" />
+                  Thư viện Học liệu
+                </h2>
+                <Badge tone={selectedProblemIds.length > 0 ? 'success' : 'info'}>
+                  {recommendationBasisLabel}
+                </Badge>
+              </div>
+              {observedSymptoms.length > 0 || selectedProblemIds.length > 0 ? (
+                <p className="solutions-header__sub">
+                  Ưu tiên theo dấu hiệu &amp; nhu cầu của {childDisplayName}.
+                </p>
+              ) : null}
             </div>
-            {observedSymptoms.length > 0 || selectedProblemIds.length > 0 ? (
-              <p className="solutions-header__sub">
-                Ưu tiên theo dấu hiệu &amp; nhu cầu của {childDisplayName}.
-              </p>
-            ) : null}
+            <AnimatedSceneBanner scene="library" compact />
           </div>
           <div className="solutions-progress-badges">
             <Badge tone="info">

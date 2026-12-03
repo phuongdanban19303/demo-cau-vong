@@ -20,7 +20,7 @@ import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import type { StarTransaction } from '@/features/rewards';
 import { THREE_LEVEL_OPTIONS, type TimetableTask } from '@/features/roadmap';
 import type { BehaviorObservation } from '@/types/care';
-import { Badge, Button, Card, ImeInput, Modal } from '@/components/ui';
+import { AnimatedSceneBanner, Badge, Button, Card, ImeInput, Modal } from '@/components/ui';
 import { formatLogTimestamp, SUPPORT_BADGE_TONE } from '../services/logFormatting';
 import {
   buildSymptomProgressSummaries,
@@ -125,8 +125,8 @@ export function ProgressView({
 
   return (
     <section aria-label="Đánh giá tiến bộ và báo cáo tổng quan" className="progress-view-stack">
-      <div className="progress-header">
-        <div className="progress-header__title">
+      <Card className="progress-hero-banner">
+        <div className="progress-header__title" style={{ flex: 1, minWidth: 0 }}>
           <h2>
             <BarChart3 size={20} aria-hidden="true" />
             Tiến bộ của con
@@ -135,7 +135,8 @@ export function ProgressView({
             Tổng hợp 3 mức độ hiệu quả trực tiếp theo các biểu hiện đang theo dõi.
           </p>
         </div>
-      </div>
+        <AnimatedSceneBanner scene="progress" compact />
+      </Card>
 
       <div className="progress-range-bar" role="group" aria-label="Lọc tiến bộ theo tuần và tháng">
         <button

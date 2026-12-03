@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BookOpen, CalendarDays, Home, Settings, Smile, Sparkles } from 'lucide-react';
+import { MotionConfig, motion } from 'framer-motion';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getAgeGroupLabel } from '@/features/auth';
 import { Badge, Button, PlayfulSticker } from '@/components/ui';
@@ -55,79 +56,95 @@ export function ParentMobileShell({
   const trimmedChildName = childName?.trim();
 
   return (
-    <main className="app-shell mobile-parent-shell">
-      <header className="app-header mobile-parent-header mobile-parent-header--compact">
-        <div className="mobile-header-top mobile-header-top--balanced">
-          <div className="topbar__brand">
-            <img src={APP_ILLUSTRATIONS.mascot} alt="" className="brand-mascot" />
-            <div className="topbar__title">
-              <h1>Cùng Con</h1>
-              {trimmedChildName ? <p>Đồng hành cùng {trimmedChildName}</p> : null}
-            </div>
-          </div>
-
-          {ageGroupText || showStars ? (
-            <div className="mobile-header-meta mobile-header-meta--status">
-              {ageGroupText ? (
-                <Badge tone="info" className="mobile-age-pill">
-                  {ageGroupText}
-                </Badge>
-              ) : null}
-              {showStars ? (
-                <Badge tone="warning" className="mobile-stars-badge">
-                  <PlayfulSticker name="star" size={14} />
-                  {stars} sao
-                </Badge>
-              ) : null}
-            </div>
-          ) : null}
-
-          {onSwitchToChild ? (
-            <Button
-              variant="secondary"
-              className="mobile-child-switch-btn mobile-header-pill-btn"
-              onClick={onSwitchToChild}
-            >
-              <Smile size={15} aria-hidden="true" />
-              <span>{isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}</span>
-            </Button>
-          ) : onOpenProfileEditor ? (
-            <Button
-              variant="secondary"
-              className="mobile-header-pill-btn mobile-profile-pill-btn"
-              onClick={onOpenProfileEditor}
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>Hoàn tất hồ sơ</span>
-            </Button>
-          ) : null}
+    <MotionConfig reducedMotion="user">
+      <main className="app-shell mobile-parent-shell mobile-parent-shell--vivid">
+        <div className="mobile-shell-ambient" aria-hidden="true">
+          <span className="mobile-shell-blob mobile-shell-blob--sky" />
+          <span className="mobile-shell-blob mobile-shell-blob--mint" />
         </div>
-      </header>
+        <header className="app-header mobile-parent-header mobile-parent-header--compact">
+          <div className="mobile-header-top mobile-header-top--balanced">
+            <div className="topbar__brand">
+              <img src={APP_ILLUSTRATIONS.mascot} alt="" className="brand-mascot" />
+              <div className="topbar__title">
+                <h1>Cùng Con</h1>
+                {trimmedChildName ? <p>Đồng hành cùng {trimmedChildName}</p> : null}
+              </div>
+            </div>
 
-      <div className="mobile-parent-content">{children}</div>
+            {ageGroupText || showStars ? (
+              <div className="mobile-header-meta mobile-header-meta--status">
+                {ageGroupText ? (
+                  <Badge tone="info" className="mobile-age-pill">
+                    {ageGroupText}
+                  </Badge>
+                ) : null}
+                {showStars ? (
+                  <Badge tone="warning" className="mobile-stars-badge">
+                    <PlayfulSticker name="star" size={14} />
+                    {stars} sao
+                  </Badge>
+                ) : null}
+              </div>
+            ) : null}
 
-      {!hideBottomNav ? (
-        <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
-          <div className="bottom-nav__inner">
-            {MOBILE_NAV_TABS.map((item) => {
-              const isActive = activeTab === item.id;
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`}
-                  onClick={() => onSelectTab(item.id)}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+            {onSwitchToChild ? (
+              <Button
+                variant="secondary"
+                className="mobile-child-switch-btn mobile-header-pill-btn"
+                onClick={onSwitchToChild}
+              >
+                <Smile size={15} aria-hidden="true" />
+                <span>{isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}</span>
+              </Button>
+            ) : onOpenProfileEditor ? (
+              <Button
+                variant="secondary"
+                className="mobile-header-pill-btn mobile-profile-pill-btn"
+                onClick={onOpenProfileEditor}
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                <span>Hoàn tất hồ sơ</span>
+              </Button>
+            ) : null}
           </div>
-        </nav>
-      ) : null}
-    </main>
+        </header>
+
+        <div className="mobile-parent-content">
+          <motion.div
+            key={activeTab}
+            className="mobile-parent-tab-stage"
+            initial={{ opacity: 0.94 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
+          >
+            {children}
+          </motion.div>
+        </div>
+
+        {!hideBottomNav ? (
+          <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
+            <div className="bottom-nav__inner">
+              {MOBILE_NAV_TABS.map((item) => {
+                const isActive = activeTab === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`}
+                    onClick={() => onSelectTab(item.id)}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        ) : null}
+      </main>
+    </MotionConfig>
   );
 }

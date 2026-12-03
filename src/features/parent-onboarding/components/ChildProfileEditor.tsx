@@ -23,7 +23,16 @@ import {
   formatIsoDateForDisplay,
   getAgeGroupLabel,
 } from '@/features/auth';
-import { Badge, Button, Card, ImeInput, Modal, ProgressBar } from '@/components/ui';
+import {
+  AnimatedSceneBanner,
+  Badge,
+  Button,
+  Card,
+  DateDdMmYyyyInput,
+  ImeInput,
+  Modal,
+  ProgressBar,
+} from '@/components/ui';
 import type {
   AdultSupportPreference,
   AutismSupportLevel,
@@ -306,10 +315,15 @@ export function ChildProfileEditor({
             </Badge>
           </div>
 
-          <h2>{isEditing ? 'Chỉnh sửa hồ sơ cho con' : 'Hoàn tất hồ sơ cho con'}</h2>
-          <p className="profile-editor-hero__sub">
-            Trả lời nhanh từng bước (1 phút) để mở <strong>Góc Học Tập</strong> phù hợp cho bé.
-          </p>
+          <div className="profile-editor-hero__lead">
+            <div className="profile-editor-hero__copy">
+              <h2>{isEditing ? 'Chỉnh sửa hồ sơ cho con' : 'Hoàn tất hồ sơ cho con'}</h2>
+              <p className="profile-editor-hero__sub">
+                Trả lời nhanh từng bước (1 phút) để mở <strong>Góc Học Tập</strong> phù hợp cho bé.
+              </p>
+            </div>
+            <AnimatedSceneBanner scene="profile" compact />
+          </div>
 
           <ProgressBar value={activeStep} max={5} label={`Bước ${activeStep} / 5`} />
 
@@ -652,13 +666,11 @@ export function ChildProfileEditor({
               <span className="activity-log-field__label">
                 <Calendar size={14} aria-hidden="true" /> Ngày sinh của bé
               </span>
-              <input
-                type="date"
-                className="activity-note-input"
+              <DateDdMmYyyyInput
                 value={identityDraft.birthDate}
-                onChange={(e) => {
+                onValueChange={(nextIso) => {
                   setIdentityError(null);
-                  setIdentityDraft((prev) => ({ ...prev, birthDate: e.target.value }));
+                  setIdentityDraft((prev) => ({ ...prev, birthDate: nextIso }));
                 }}
               />
             </label>

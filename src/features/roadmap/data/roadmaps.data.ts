@@ -410,7 +410,7 @@ const BLUEPRINTS_BY_PROBLEM: Record<ProblemId, TaskBlueprint[]> = {
 export const PRESET_ROADMAPS: PresetRoadmapDefinition[] = [
   {
     id: 'preset-custom-matched',
-    title: 'Lộ trình Tổng hợp 4 tuần (Theo biểu hiện của bé)',
+    title: 'Lộ trình Tổng hợp 4 tuần',
     subtitle:
       'Tự động ghép bài hẹn giờ đúng khung giờ rảnh + việc sinh hoạt linh hoạt theo vấn đề con gặp.',
     targetProblems: [
