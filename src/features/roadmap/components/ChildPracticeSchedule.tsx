@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarClock, CheckCircle2, Play } from 'lucide-react';
 import { getActivityForTask } from '@/features/activities';
 import { PROBLEM_DOMAINS } from '@/features/assessment';
-import { Badge, CategoryIcon, PlayfulSticker } from '@/components/ui';
+import { AnimatedSceneBanner, Badge, CategoryIcon, PlayfulSticker } from '@/components/ui';
 import {
   getTodayDayIndex,
   TIME_SLOTS,
@@ -64,8 +64,9 @@ export function ChildPracticeSchedule({
 
   return (
     <section aria-label="Lịch tập của con" className="child-visual-schedule child-schedule-section">
-      <div className="roadmap-top-header">
-        <div className="progress-header__title">
+      <div className="roadmap-top-header roadmap-top-header--illustrated">
+        <AnimatedSceneBanner scene="child-schedule" compact className="roadmap-header-scene" />
+        <div className="progress-header__title" style={{ flex: 1, minWidth: 0 }}>
           <h2 className="roadmap-top-header__title">
             <CalendarClock size={19} color="#0284c7" aria-hidden="true" />
             Lịch tập của con

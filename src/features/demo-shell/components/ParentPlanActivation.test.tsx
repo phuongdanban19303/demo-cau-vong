@@ -128,7 +128,7 @@ describe('Child Profile 5-Question Completion -> Unlock Góc Học Tập & Sched
     fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa thông tin bé/i }));
     expect((screen.getByLabelText(/Tên gọi của bé/i) as HTMLInputElement).value).toBe('Bé Bí');
     expect((screen.getByLabelText(/Ngày sinh của bé/i) as HTMLInputElement).value).toBe(
-      '2024-01-03'
+      '03/01/2024'
     );
     expect((screen.getByLabelText(/Người đồng hành/i) as HTMLInputElement).value).toBe('Bố Trung');
   });

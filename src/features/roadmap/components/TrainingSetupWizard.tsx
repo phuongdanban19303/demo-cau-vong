@@ -3,7 +3,14 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, Sparkles } from 'lucide-rea
 import { MotionConfig, motion } from 'framer-motion';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import type { SlotTimeWindow } from '@/types/care';
-import { Badge, Button, Card, CategoryIcon, ProgressBar } from '@/components/ui';
+import {
+  AnimatedSceneBanner,
+  Badge,
+  Button,
+  Card,
+  CategoryIcon,
+  ProgressBar,
+} from '@/components/ui';
 import { getMatchedPresetRoadmaps } from '../data/roadmaps.data';
 import type { TimeSlot } from '../types/roadmap.types';
 
@@ -105,10 +112,15 @@ export function TrainingSetupWizard({
             </Badge>
           </div>
 
-          <h2>Chọn dấu hiệu &amp; lộ trình cho {childDisplay}</h2>
-          <p className="profile-editor-hero__sub">
-            Chạm từng nhóm ngắn để gợi ý lộ trình chơi học linh hoạt mỗi ngày.
-          </p>
+          <div className="profile-editor-hero__lead">
+            <div className="profile-editor-hero__copy">
+              <h2>Chọn dấu hiệu &amp; lộ trình cho {childDisplay}</h2>
+              <p className="profile-editor-hero__sub">
+                Chạm từng nhóm ngắn để gợi ý lộ trình chơi học linh hoạt mỗi ngày.
+              </p>
+            </div>
+            <AnimatedSceneBanner scene="wizard" compact />
+          </div>
 
           <ProgressBar
             value={activeStep}

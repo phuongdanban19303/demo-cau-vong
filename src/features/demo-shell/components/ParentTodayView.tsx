@@ -25,7 +25,7 @@ import {
   TaskEvaluationSummary,
   type TimetableTask,
 } from '@/features/roadmap';
-import { Badge, Button, Card, Modal } from '@/components/ui';
+import { AnimatedSceneBanner, Badge, Button, Card, Modal } from '@/components/ui';
 
 export interface ParentTodayViewProps {
   childName?: string;
@@ -76,9 +76,27 @@ export function ParentTodayView({
   const pausedActivity = pausedChildSession
     ? getActivityById(pausedChildSession.activityId)
     : undefined;
+  const completedTodayCount = todayTasks.filter((t) => t.completed).length;
 
   return (
     <div className="mobile-stack" aria-label="Tổng quan hôm nay">
+      <Card className="today-hero-banner">
+        <div className="today-hero-banner__copy">
+          <Badge tone={todayTasks.length > 0 ? 'info' : 'neutral'}>
+            {todayTasks.length > 0
+              ? `${completedTodayCount}/${todayTasks.length} bài hôm nay xong`
+              : 'Hôm nay nhẹ nhàng'}
+          </Badge>
+          <strong>Đồng hành cùng {childName?.trim() || 'bé'}</strong>
+          <span>
+            {todayTasks.length > 0
+              ? 'Chạm Bắt đầu cùng con ở bên dưới để chơi 1 lượt ngắn.'
+              : 'Mở Góc Học Tập hoặc Lịch tuần để chọn hoạt động phù hợp.'}
+          </span>
+        </div>
+        <AnimatedSceneBanner scene="today" compact />
+      </Card>
+
       <NeedRequestsSection
         requests={needRequests}
         onSupport={onSupportNeed}

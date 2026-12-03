@@ -9,7 +9,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { Badge, Button, Card, Modal } from '@/components/ui';
+import { Badge, Button, Card, DateDdMmYyyyInput, Modal } from '@/components/ui';
 import {
   FEEDING_MEAL_SLOTS,
   FEEDING_METHOD_LABELS,
@@ -477,12 +477,7 @@ export function FeedingStep4Roadmap({
           <div className="mobile-stack">
             <label className="activity-log-field">
               <span className="activity-log-field__label">Ngày đánh giá</span>
-              <input
-                type="date"
-                className="activity-note-input"
-                value={evalDate}
-                onChange={(e) => setEvalDate(e.target.value)}
-              />
+              <DateDdMmYyyyInput value={evalDate} onValueChange={setEvalDate} />
             </label>
 
             <div className="mobile-stack" style={{ gap: '0.55rem' }}>

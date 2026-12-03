@@ -159,7 +159,7 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('keeps the autism guide compact and opens one chapter at a time in a dialog', () => {
+  it('opens an interactive flip-book guide that flips pages on click/tap and attaches ebook & scientific PDF links', () => {
     render(<HomePage onExploreMaterials={vi.fn()} onOpenProfileEditor={vi.fn()} />);
     const card = within(screen.getByRole('region', { name: 'Định hình kiến thức phổ tự kỷ' }));
     const openGuide = card.getByRole('button', { name: 'Đọc cẩm nang' });
@@ -168,24 +168,50 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     openGuide.focus();
     fireEvent.click(openGuide);
     const guide = within(screen.getByRole('dialog', { name: 'Hiểu đúng về phổ tự kỷ' }));
-    const spectrum = guide.getByRole('button', { name: 'Vì sao gọi là phổ?' });
-    const behavior = guide.getByRole('button', { name: 'Quan sát trước khi phản ứng' });
-    expect(guide.getAllByRole('heading', { level: 3 })).toHaveLength(5);
-    expect(spectrum).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(spectrum);
-    expect(spectrum).toHaveAttribute('aria-expanded', 'true');
-    const spectrumExample = guide.getByText(/thích chơi xếp hình/);
-    expect(spectrumExample.closest('[id]')).not.toHaveAttribute('hidden');
 
-    fireEvent.click(behavior);
-    expect(spectrum).toHaveAttribute('aria-expanded', 'false');
-    expect(spectrumExample.closest('[id]')).toHaveAttribute('hidden');
-    expect(behavior).toHaveAttribute('aria-expanded', 'true');
-    expect(guide.getByText(/tiếng máy xay/).closest('[id]')).not.toHaveAttribute('hidden');
-    expect(guide.getByRole('link', { name: /WHO/ })).toHaveAttribute(
+    // Opens on the cover with 5 chapter entries
+    expect(guide.getByText(/Bìa sách/i)).toBeInTheDocument();
+    const spectrum = guide.getByRole('button', { name: /Vì sao gọi là phổ\?/i });
+    expect(guide.getByRole('button', { name: /Quan sát trước khi phản ứng/i })).toBeInTheDocument();
+
+    // Flip to Chapter 1 by clicking the chapter (or tapping next page)
+    fireEvent.click(spectrum);
+    expect(guide.getByText(/Trang 1\/5/i)).toBeInTheDocument();
+    expect(guide.getByText(/thích chơi xếp hình/)).toBeInTheDocument();
+
+    // Flip forward to Chapter 2 via Trang sau button
+    fireEvent.click(guide.getByRole('button', { name: /Trang sau/i }));
+    expect(guide.getByText(/Trang 2\/5/i)).toBeInTheDocument();
+    expect(guide.getByText(/tiếng máy xay/)).toBeInTheDocument();
+
+    // Flip back to Chapter 1 via Trang trước
+    fireEvent.click(guide.getByRole('button', { name: /Trang trước/i }));
+    expect(guide.getByText(/Trang 1\/5/i)).toBeInTheDocument();
+
+    // Attaches hungvuongkids interactive ebook + multiple scientific PDF references
+    expect(guide.getByRole('link', { name: /Hùng Vương Kids/i })).toHaveAttribute(
+      'href',
+      'https://hungvuongkids.vn/ebook/971515f0-27c8-4c8c-9b70-9a27a5efdc4d'
+    );
+    expect(guide.getByRole('link', { name: /Bộ Y tế \(QĐ 1862\/QĐ-BYT\)/i })).toHaveAttribute(
+      'href',
+      'https://file.medinet.gov.vn/%2Fdata%2Fsoytehcm%5Ctrungtamytehocmon%5Cattachments%2F2022_7%2Fquyet-dinh-1862-qd-byt-2022-huong-dan-chan-doan-va-can-thiep-tre-co-roi-loan-ph_187202210.pdf'
+    );
+    expect(
+      guide.getByRole('link', { name: /Sổ tay điều trị rối loạn phổ tự kỷ/i })
+    ).toHaveAttribute(
+      'href',
+      'https://www.ohsu.edu/sites/default/files/2021-02/ASD-Handbook-Vietnamese-Translation.pdf'
+    );
+    expect(guide.getByRole('link', { name: /CDC — Milestone Moments/i })).toHaveAttribute(
+      'href',
+      'https://stacks.cdc.gov/view/cdc/112314/cdc_112314_DS1.pdf'
+    );
+    expect(guide.getByRole('link', { name: /WHO.*Tổng quan/i })).toHaveAttribute(
       'href',
       expect.stringContaining('who.int')
     );
+    expect(guide.getAllByText(/^PDF$/i).length).toBeGreaterThanOrEqual(3);
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

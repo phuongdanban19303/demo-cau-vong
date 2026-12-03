@@ -8,7 +8,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import { Badge, Button, Card } from '@/components/ui';
+import { Badge, Button, Card, DateDdMmYyyyInput } from '@/components/ui';
 import { FEEDING_MEAL_SLOTS, formatLocalDateKey } from '../data/feedingDemo.data';
 import { evaluateFeedingAnalytics } from '../services/feedingAnalytics';
 import type {
@@ -86,13 +86,11 @@ export function FeedingStep5Analytics({
             ))}
           </div>
 
-          <input
-            type="date"
+          <DateDdMmYyyyInput
             aria-label="Chọn ngày mốc xem báo cáo"
-            className="activity-note-input"
             style={{ width: 'auto' }}
             value={referenceDate}
-            onChange={(e) => setReferenceDate(e.target.value)}
+            onValueChange={setReferenceDate}
           />
         </div>
 

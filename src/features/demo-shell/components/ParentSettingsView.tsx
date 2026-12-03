@@ -25,7 +25,7 @@ import {
   type StarTransaction,
 } from '@/features/rewards';
 import { QuickNeedSettingsCard, type QuickNeedCardId } from '@/features/quick-need';
-import { Badge, Button, Card, Modal } from '@/components/ui';
+import { AnimatedSceneBanner, Badge, Button, Card, Modal } from '@/components/ui';
 import type { ChildProfile, ParentAccountProfile } from '@/types/care';
 
 export interface ParentSettingsViewProps {
@@ -131,6 +131,14 @@ export function ParentSettingsView({
 
   return (
     <section className="mobile-stack settings-page" aria-label="Cài đặt phụ huynh">
+      <Card className="settings-hero-banner">
+        <div className="settings-hero-banner__copy">
+          <strong>Cài đặt gia đình</strong>
+          <span>Quản lý hồ sơ, giờ giải trí &amp; thẻ giao tiếp của con.</span>
+        </div>
+        <AnimatedSceneBanner scene="settings" compact />
+      </Card>
+
       {/* 1. Hồ sơ của bé */}
       <Card className="settings-card settings-card--sky">
         <div className="settings-card__header">

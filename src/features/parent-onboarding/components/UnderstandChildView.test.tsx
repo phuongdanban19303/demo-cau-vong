@@ -68,13 +68,13 @@ describe('UnderstandChildView', () => {
     expect(screen.getByRole('button', { name: /Đã đưa con đi đánh giá/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Chưa rõ bắt đầu từ đâu/i })).toBeInTheDocument();
 
-    // Open Section 1 (about) and verify at most 3 simultaneous text/number fields
+    // Open Section 1 (about) and verify at most 4 simultaneous text/number fields (name, dd/MM/yyyy birthDate, birthYear, companion)
     fireEvent.click(screen.getByRole('button', { name: /Đang tìm hiểu biểu hiện/i }));
     fireEvent.click(screen.getByRole('button', { name: /Về gia đình và bé/i }));
     const openSection = screen.getByRole('region', { name: /Phần 1: Về gia đình và bé/i });
     const inputs = within(openSection).getAllByRole('textbox');
     const numbers = within(openSection).getAllByRole('spinbutton');
-    expect(inputs.length + numbers.length).toBeLessThanOrEqual(3);
+    expect(inputs.length + numbers.length).toBeLessThanOrEqual(4);
 
     fireEvent.change(screen.getByLabelText(/Tên gọi của con/i), { target: { value: 'Bé Bông' } });
     fireEvent.change(screen.getByLabelText(/Năm sinh/i), { target: { value: '2022' } });

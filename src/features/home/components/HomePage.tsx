@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card, Modal } from '@/components/ui';
-import { AutismGuideDialog } from '@/features/home/components/AutismGuideDialog';
+import { AutismFlipBookDialog } from '@/features/home/components/AutismFlipBookDialog';
 import styles from '@/features/home/components/HomePage.module.css';
 import type { ProblemId } from '@/types/care';
 import type { HomeGuidanceTrackingState, HomeTopicId } from '@/types/parentJourney';
@@ -384,7 +384,7 @@ export function HomePage({
         aria-hidden="true"
       />
 
-      <AutismGuideDialog isOpen={autismGuideOpen} onClose={() => setAutismGuideOpen(false)} />
+      <AutismFlipBookDialog isOpen={autismGuideOpen} onClose={() => setAutismGuideOpen(false)} />
 
       {/* Modal chi tiết cho 3 chủ đề */}
       <Modal
