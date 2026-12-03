@@ -90,6 +90,12 @@ describe('ProgressView (Symptom-driven + 3 levels)', () => {
     expect(screen.getByText(/5 ⭐/)).toBeInTheDocument();
     expect(screen.getByText(/Con chủ động tốt: chạm thử súp lơ/i)).toBeInTheDocument();
 
+    // Concrete progress summary ("Con đã tiến bộ như thế nào")
+    const insightBox = screen.getByLabelText(/Tóm tắt con đã tiến bộ như thế nào/i);
+    expect(within(insightBox).getByText(/2\/2 buổi/i)).toBeInTheDocument();
+    expect(within(insightBox).getByText(/Tự làm được:/i)).toBeInTheDocument();
+    expect(within(insightBox).getByText(/Khay 80\/20 & Bát không cảm ơn/i)).toBeInTheDocument();
+
     // Symptom analysis region breaks down chosen symptoms using the 3 levels
     const symptomRegion = screen.getByRole('region', { name: /Phân tích theo biểu hiện của con/i });
     expect(within(symptomRegion).getByText('Kén ăn theo màu/vị')).toBeInTheDocument();

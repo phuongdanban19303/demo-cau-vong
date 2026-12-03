@@ -47,7 +47,6 @@ it('updates preset schedule time from Lịch tập without creating custom tasks
   fireEvent.click(screen.getByRole('button', { name: /Tùy chọn: Ú òa & chờ ánh mắt 3s/i }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Chỉnh giờ/i }));
   const dialog = screen.getByRole('dialog', { name: /Chỉnh thời gian tập/i });
-  fireEvent.click(within(dialog).getByRole('button', { name: /Buổi Tối/i }));
   fireEvent.change(within(dialog).getByLabelText(/Giờ bắt đầu/i), { target: { value: '20:00' } });
   fireEvent.change(within(dialog).getByLabelText(/Giờ kết thúc/i), { target: { value: '20:30' } });
   fireEvent.click(within(dialog).getByRole('button', { name: /Lưu thời gian/i }));
@@ -110,8 +109,8 @@ it('migrates legacy v3 schedule and stars into schemaVersion 4 without duplicati
   );
   renderDemoShell();
   expect(screen.getByText('8 sao')).toBeInTheDocument();
-  const migrated = JSON.parse(localStorage.getItem('app-cau-vong-demo-state-v3') ?? '{}');
-  expect(migrated.schemaVersion).toBe(4);
+  const migrated = JSON.parse(localStorage.getItem('app-cau-vong-family-v5:guest') ?? '{}');
+  expect(migrated.schemaVersion).toBe(5);
   expect(migrated.stars).toBe(8);
   expect(localStorage.getItem('app-cau-vong-pre-mobile-backup-v1')).toBeTruthy();
 });

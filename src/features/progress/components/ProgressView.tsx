@@ -5,6 +5,8 @@ import {
   BarChart3,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Edit3,
   RotateCcw,
@@ -78,6 +80,7 @@ export function ProgressView({
   onResetDemo,
 }: ProgressViewProps) {
   const [timeRange, setTimeRange] = useState<ProgressTimeRangeFilter>('all');
+  const [showPendingSymptoms, setShowPendingSymptoms] = useState(false);
   const [editingLog, setEditingLog] = useState<ActivitySessionLog | null>(null);
   const [editLevel, setEditLevel] = useState<SupportLevel>('prompted');
   const [editNote, setEditNote] = useState('');
@@ -94,6 +97,28 @@ export function ProgressView({
     logs: sortedLogs,
     tasks,
   });
+
+  const independentLogs = sortedLogs.filter((l) => l.supportLevel === 'independent');
+  const promptedLogs = sortedLogs.filter((l) => l.supportLevel === 'prompted');
+  const notDoneLogs = sortedLogs.filter(
+    (l) => l.supportLevel !== 'independent' && l.supportLevel !== 'prompted'
+  );
+
+  const getSymptomTotal = (s: (typeof symptomSummaries)[number]) =>
+    s.independentCount + s.promptedCount + s.notDoneCount;
+
+  const evaluatedSymptoms = symptomSummaries.filter((s) => getSymptomTotal(s) > 0);
+  const pendingSymptoms = symptomSummaries.filter((s) => getSymptomTotal(s) === 0);
+
+  const uniqueTitles = (logs: ActivitySessionLog[], limit = 2) =>
+    Array.from(new Set(logs.map((l) => l.activityTitle))).slice(0, limit);
+
+  const independentHighlights = uniqueTitles(independentLogs);
+  const promptedHighlights = uniqueTitles(promptedLogs);
+  const notDoneHighlights = uniqueTitles(notDoneLogs);
+  const positiveCount = breakdown.independentCount + breakdown.promptedCount;
+  const positiveRate =
+    breakdown.total > 0 ? Math.round((positiveCount / breakdown.total) * 100) : null;
 
   const independentWidth =
     breakdown.total > 0 ? Math.round((breakdown.independentCount / breakdown.total) * 100) : 0;
@@ -206,6 +231,52 @@ export function ProgressView({
           <Badge tone="warning">Làm cùng bố mẹ: {breakdown.promptedCount}</Badge>
           <Badge tone="neutral">Còn khó / Chưa hợp tác: {breakdown.notDoneCount}</Badge>
         </div>
+
+        <div className="progress-insight-box" aria-label="Tóm tắt con đã tiến bộ như thế nào">
+          {breakdown.total === 0 ? (
+            <p className="progress-insight-empty">
+              Chưa có buổi đánh giá trong khoảng lọc này. Hãy đánh giá 1 buổi tập để xem chi tiết
+              tiến bộ của con.
+            </p>
+          ) : (
+            <>
+              <p className="progress-insight-lead">
+                Con hợp tác tốt{' '}
+                <strong>
+                  {positiveCount}/{breakdown.total} buổi
+                </strong>{' '}
+                ({positiveRate}%) — trong đó <strong>{breakdown.independentCount} buổi</strong> con
+                tự chủ động.
+              </p>
+              <ul className="progress-insight-list">
+                {independentHighlights.length > 0 ? (
+                  <li>
+                    <span className="progress-insight-tag progress-insight-tag--good">
+                      Tự làm được:
+                    </span>{' '}
+                    {independentHighlights.join(', ')}
+                  </li>
+                ) : null}
+                {promptedHighlights.length > 0 ? (
+                  <li>
+                    <span className="progress-insight-tag progress-insight-tag--mid">
+                      Đang tiến bộ cùng bố mẹ:
+                    </span>{' '}
+                    {promptedHighlights.join(', ')}
+                  </li>
+                ) : null}
+                {notDoneHighlights.length > 0 ? (
+                  <li>
+                    <span className="progress-insight-tag progress-insight-tag--low">
+                      Cần hỗ trợ thêm:
+                    </span>{' '}
+                    {notDoneHighlights.join(', ')}
+                  </li>
+                ) : null}
+              </ul>
+            </>
+          )}
+        </div>
       </Card>
 
       <section aria-label="Phân tích theo biểu hiện của con">
@@ -229,33 +300,82 @@ export function ProgressView({
               </p>
               {onOpenSurveySetup ? (
                 <Button variant="secondary" onClick={onOpenSurveySetup}>
-                  Chọn biểu hiện &amp; giờ rảnh
+                  Chọn biểu hiện
                 </Button>
               ) : null}
             </div>
           ) : (
-            <div className="progress-symptom-grid">
-              {symptomSummaries.map((item) => {
-                const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
-                return (
-                  <article
-                    key={item.key}
-                    className={`progress-symptom-card domain-${item.problemId}`}
-                  >
-                    <div className="progress-stage-row__head">
-                      <strong style={{ fontSize: '0.96rem' }}>{item.label}</strong>
-                      <Badge tone="neutral">{domain?.shortTitle ?? item.domainTitle}</Badge>
-                    </div>
-                    <div className="progress-symptom-counts">
-                      <Badge tone="success">Chủ động: {item.independentCount}</Badge>
-                      <Badge tone="warning">Cùng bố mẹ: {item.promptedCount}</Badge>
-                      <Badge tone="neutral">Còn khó: {item.notDoneCount}</Badge>
-                    </div>
-                    <p className="progress-symptom-conclusion">{item.conclusion}</p>
-                  </article>
-                );
-              })}
-            </div>
+            <>
+              {evaluatedSymptoms.length > 0 ? (
+                <div className="progress-symptom-grid">
+                  {evaluatedSymptoms.map((item) => {
+                    const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
+                    return (
+                      <article
+                        key={item.key}
+                        className={`progress-symptom-card domain-${item.problemId}`}
+                      >
+                        <div className="progress-stage-row__head">
+                          <strong className="progress-symptom-title">{item.label}</strong>
+                          <Badge tone="neutral">{domain?.shortTitle ?? item.domainTitle}</Badge>
+                        </div>
+                        <div className="progress-symptom-counts">
+                          <Badge tone="success">Chủ động: {item.independentCount}</Badge>
+                          <Badge tone="warning">Cùng bố mẹ: {item.promptedCount}</Badge>
+                          <Badge tone="neutral">Còn khó: {item.notDoneCount}</Badge>
+                        </div>
+                        <p className="progress-symptom-conclusion">{item.conclusion}</p>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {pendingSymptoms.length > 0 ? (
+                evaluatedSymptoms.length === 0 ? (
+                  <div className="progress-pending-chips" aria-label="Biểu hiện đang theo dõi">
+                    {pendingSymptoms.map((item) => {
+                      const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
+                      return (
+                        <span key={item.key} className="progress-pending-chip">
+                          <strong>{item.label}</strong>
+                          <small>{domain?.shortTitle ?? item.domainTitle} · Chưa đánh giá</small>
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="progress-pending-wrap">
+                    <button
+                      type="button"
+                      className="progress-pending-toggle"
+                      aria-expanded={showPendingSymptoms}
+                      onClick={() => setShowPendingSymptoms((prev) => !prev)}
+                    >
+                      <span>Chưa có buổi đánh giá ({pendingSymptoms.length} biểu hiện)</span>
+                      {showPendingSymptoms ? (
+                        <ChevronUp size={15} aria-hidden="true" />
+                      ) : (
+                        <ChevronDown size={15} aria-hidden="true" />
+                      )}
+                    </button>
+                    {showPendingSymptoms ? (
+                      <div className="progress-pending-chips">
+                        {pendingSymptoms.map((item) => {
+                          const domain = PROBLEM_DOMAINS.find((d) => d.id === item.problemId);
+                          return (
+                            <span key={item.key} className="progress-pending-chip">
+                              <strong>{item.label}</strong>
+                              <small>{domain?.shortTitle ?? item.domainTitle}</small>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                )
+              ) : null}
+            </>
           )}
         </Card>
       </section>

@@ -1,5 +1,111 @@
 import type { LearningMaterial, VideoQuizQuestion } from '../types/solution.types';
 
+export const MATERIAL_CARD_COPY: Record<
+  string,
+  { displayTitle: string; shortDescription: string }
+> = {
+  'sol-comm-1': {
+    displayTitle: 'Chơi 3 lượt, đợi ánh mắt',
+    shortDescription: 'Chơi mặt-đối-mặt giúp con chủ động nhìn và kết nối.',
+  },
+  'sol-comm-2': {
+    displayTitle: 'Chỉ tay và đổi thẻ Quick-AAC',
+    shortDescription: 'Giúp con bày tỏ lựa chọn rõ ràng bằng thẻ hình.',
+  },
+  'sol-comm-3': {
+    displayTitle: 'Đọc sách và gọi tên quay đầu',
+    shortDescription: 'Gọi tên 1 lần, chạm vai nhẹ tạo phản xạ vui.',
+  },
+  'sol-rep-1': {
+    displayTitle: 'Lịch trình trực quan 3 thẻ TEACCH',
+    shortDescription: 'Giúp con nhìn trước việc sắp làm để giảm lo âu.',
+  },
+  'sol-rep-2': {
+    displayTitle: 'Đồng hồ màu báo trước 5p/1p',
+    shortDescription: 'Báo trước trực quan để kết thúc giờ chơi êm ái.',
+  },
+  'sol-rep-3': {
+    displayTitle: 'Mở rộng từ trò chơi của con',
+    shortDescription: 'Chơi song song rồi thêm một biến thể nhỏ nhẹ nhàng.',
+  },
+  'sol-cog-socks': {
+    displayTitle: 'Ghép đôi tất giống nhau',
+    shortDescription: 'Luyện quan sát màu sắc và họa tiết bằng đồ quen.',
+  },
+  'sol-sen-1': {
+    displayTitle: 'Góc yên tĩnh chống quá tải',
+    shortDescription: 'Tạo nơi trú ẩn dịu mắt, giảm ồn cho con nghỉ.',
+  },
+  'sol-sen-2': {
+    displayTitle: 'Đẩy tường và đồ chơi bóp tay',
+    shortDescription: 'Hoạt động giác quan nhẹ nhàng giúp con tự điều hòa.',
+  },
+  'sol-gi-1': {
+    displayTitle: 'Nhật ký Tiêu hóa (Thang Bristol)',
+    shortDescription: 'Theo dõi táo bón và dấu hiệu đau bụng cần khám nhi.',
+  },
+  'sol-gi-2': {
+    displayTitle: 'Làm quen món mới 6 nấc SOS',
+    shortDescription: 'Khay 80/20 và bát học hỏi giúp tiếp cận món không ép.',
+  },
+  'sol-gi-3': {
+    displayTitle: 'Nối chuỗi món quen sang rau củ',
+    shortDescription: 'Đổi mỗi lần một đặc tính nhỏ từ món con thích.',
+  },
+  'sol-emo-1': {
+    displayTitle: 'Hạ nhiệt 4 bước khi quá tải',
+    shortDescription: 'Giảm sáng, giảm ồn và giữ an toàn vật lý cho con.',
+  },
+  'sol-emo-2': {
+    displayTitle: 'Vệ sinh giấc ngủ 45p không màn hình',
+    shortDescription: 'Chuỗi tắm ấm, đọc sách, tắt đèn giúp dễ vào giấc.',
+  },
+  'sol-gi-4': {
+    displayTitle: 'Luyện cơ miệng và ngừa táo bón',
+    shortDescription: 'Thổi bong bóng, chất xơ ẩn và kê chân khi đi vệ sinh.',
+  },
+  'sol-sleep-1': {
+    displayTitle: 'Ánh sáng sáng và phòng ngủ dịu',
+    shortDescription: 'Cố định giờ dậy, nắng sáng, đèn ấm và white noise.',
+  },
+  'sol-sleep-2': {
+    displayTitle: 'Thẻ thông hành giờ ngủ Bedtime Pass',
+    shortDescription: 'Giảm chống đối giờ ngủ và giữ im dịu khi tỉnh đêm.',
+  },
+  'sol-loud-1': {
+    displayTitle: 'Hoạt động khớp cơ Heavy Work',
+    shortDescription: 'Đẩy tường, nhào nặn giúp con điều chỉnh lực tự nhiên.',
+  },
+  'sol-loud-2': {
+    displayTitle: 'Thước âm lượng 5 mức và hạ tông',
+    shortDescription: 'Chỉ bảng màu và hạ giọng êm thay vì quát lớn.',
+  },
+  'sol-loud-3': {
+    displayTitle: 'Bàn tay dịu dàng và chạm vai',
+    shortDescription: 'Thực hành chạm nhẹ xin phép lúc con đang bình tĩnh.',
+  },
+  'sol-sib-1': {
+    displayTitle: 'Chắn gối an toàn khi tự làm đau',
+    shortDescription: 'Luồn gối bảo vệ, không ghì chặt và tắt bớt ồn sáng.',
+  },
+  'sol-sib-2': {
+    displayTitle: 'Dấu hiệu sớm Rumbling và đau ẩn',
+    shortDescription: 'Kiểm tra đau răng, tai, bụng và hỗ trợ nghỉ sớm.',
+  },
+};
+
+export function getMaterialCardCopy(material: LearningMaterial): {
+  displayTitle: string;
+  shortDescription: string;
+} {
+  return (
+    MATERIAL_CARD_COPY[material.id] ?? {
+      displayTitle: material.displayTitle ?? material.title,
+      shortDescription: material.shortDescription ?? material.summary,
+    }
+  );
+}
+
 export const LEARNING_MATERIALS: LearningMaterial[] = [
   {
     id: 'sol-comm-1',

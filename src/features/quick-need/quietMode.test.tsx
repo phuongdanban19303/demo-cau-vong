@@ -41,7 +41,7 @@ it('enables card speech from a phone tap, persists it, and lets the child silenc
   expect(vi.mocked(unlockSpeechAudio).mock.invocationCallOrder[0]).toBeLessThan(
     vi.mocked(speakVietnamese).mock.invocationCallOrder[0]!
   );
-  expect(JSON.parse(localStorage.getItem('app-cau-vong-demo-state-v3')!)).toMatchObject({
+  expect(JSON.parse(localStorage.getItem('app-cau-vong-family-v5:guest')!)).toMatchObject({
     remindersMuted: false,
     quickNeedSoundEnabled: true,
     needRequests: [],
@@ -58,7 +58,7 @@ it('enables card speech from a phone tap, persists it, and lets the child silenc
   fireEvent.click(screen.getByRole('button', { name: 'Tắt âm thanh' }));
   expect(screen.getByRole('button', { name: 'Bật âm thanh' })).toBeInTheDocument();
   expect(
-    JSON.parse(localStorage.getItem('app-cau-vong-demo-state-v3')!).quickNeedSoundEnabled
+    JSON.parse(localStorage.getItem('app-cau-vong-family-v5:guest')!).quickNeedSoundEnabled
   ).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Bật âm thanh' }));
   fireEvent.click(screen.getByRole('button', { name: 'Chọn lại thẻ khác' }));
@@ -67,7 +67,7 @@ it('enables card speech from a phone tap, persists it, and lets the child silenc
   expect(speakVietnamese).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Bật âm thanh' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Bật âm thanh' }));
-  expect(JSON.parse(localStorage.getItem('app-cau-vong-demo-state-v3')!).remindersMuted).toBe(
+  expect(JSON.parse(localStorage.getItem('app-cau-vong-family-v5:guest')!).remindersMuted).toBe(
     false
   );
 });

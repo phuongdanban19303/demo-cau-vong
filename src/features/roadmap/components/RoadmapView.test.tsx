@@ -63,7 +63,7 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
     expect(within(flexibleSection).queryByText(/Khay 80\/20/i)).not.toBeInTheDocument();
   });
 
-  it('supports compact Week dropdown (Tuần 1..4), Cả tuần, and Month switch seamlessly', () => {
+  it('supports compact Week dropdown (Tuần 1..4) and Bảng tuần (Buổi × T2..CN matrix) without Cả tuần/Tháng buttons', () => {
     const tasks: TimetableTask[] = [
       {
         id: 'w1-task',
@@ -110,6 +110,9 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
       />
     );
 
+    expect(screen.queryByRole('button', { name: /^Cả tuần$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Tháng$/i })).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
     expect(screen.getByText('Bài Tuần 1 chờ ánh mắt')).toBeInTheDocument();
     expect(screen.queryByText('Bài Tuần 2 đẩy tường Heavy Work')).not.toBeInTheDocument();
@@ -119,10 +122,19 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
     expect(screen.getByText('Bài Tuần 2 đẩy tường Heavy Work')).toBeInTheDocument();
     expect(screen.queryByText('Bài Tuần 1 chờ ánh mắt')).not.toBeInTheDocument();
 
-    // Switch to Theo tháng -> shows both weeks chronologically
-    fireEvent.click(screen.getByRole('button', { name: /^Tháng$/i }));
-    expect(screen.getByText('Bài Tuần 1 chờ ánh mắt')).toBeInTheDocument();
-    expect(screen.getByText('Bài Tuần 2 đẩy tường Heavy Work')).toBeInTheDocument();
+    // Switch to Bảng tuần -> renders Buổi × T2..CN weekly timetable matrix for selected week
+    fireEvent.click(screen.getByRole('button', { name: /^Bảng tuần$/i }));
+    const boardRegion = screen.getByRole('region', { name: /Thời khóa biểu bảng tuần/i });
+    expect(within(boardRegion).getByText(/Thời khóa biểu Tuần 2/i)).toBeInTheDocument();
+    expect(within(boardRegion).getByRole('columnheader', { name: /^Buổi$/i })).toBeInTheDocument();
+    expect(within(boardRegion).getByText('Bài Tuần 2 đẩy tường Heavy Work')).toBeInTheDocument();
+
+    // Clicking a day header in Bảng tuần returns to day detail view
+    fireEvent.click(within(boardRegion).getByRole('button', { name: /Xem chi tiết Thứ 2/i }));
+    expect(
+      screen.queryByRole('region', { name: /Thời khóa biểu bảng tuần/i })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Việc hẹn giờ cùng con/i })).toBeInTheDocument();
   });
 
   it('keeps cards uncluttered and groups Chỉnh giờ + Xóa cleanly inside [⋯] options sheet alongside 3-level evaluation', () => {
@@ -166,13 +178,19 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
 
     fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
 
-    // Edit time via [⋯] action sheet
+    // Edit time via [⋯] action sheet — keeps only Week + clock start/end (day & slot moved via drag-drop)
     fireEvent.click(screen.getByRole('button', { name: /Tùy chọn: Chơi 1-1 chờ ánh mắt 3s/i }));
     const actionSheet = screen.getByRole('dialog');
     fireEvent.click(within(actionSheet).getByRole('button', { name: /Chỉnh giờ/i }));
 
     const timeDialog = screen.getByRole('dialog', { name: /Chỉnh thời gian tập/i });
-    fireEvent.click(within(timeDialog).getByRole('button', { name: /Buổi Trưa/i }));
+    expect(
+      within(timeDialog).queryByRole('group', { name: /Chọn ngày tập/i })
+    ).not.toBeInTheDocument();
+    expect(
+      within(timeDialog).queryByRole('group', { name: /Chọn buổi tập/i })
+    ).not.toBeInTheDocument();
+    fireEvent.click(within(timeDialog).getByRole('button', { name: /^Tuần 2$/i }));
     fireEvent.change(within(timeDialog).getByLabelText(/Giờ bắt đầu/i), {
       target: { value: '12:30' },
     });
@@ -184,10 +202,50 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
     expect(onUpdateTask).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 't-sched-1',
-        slot: 'noon',
+        weekNumber: 2,
+        dayIndex: 0,
+        slot: 'evening',
         timeWindow: { start: '12:30', end: '13:00' },
       })
     );
+
+    // Switch back to Tuần 1 and test pointer drag-and-drop onto another (day, slot) cell in Bảng tuần
+    fireEvent.change(screen.getByLabelText(/Chọn tuần/i), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Bảng tuần$/i }));
+    const boardRegion = screen.getByRole('region', { name: /Thời khóa biểu bảng tuần/i });
+    const dragArea = within(boardRegion)
+      .getByText('Chơi 1-1 chờ ánh mắt 3s')
+      .closest('.roadmap-matrix-card__drag-area');
+    expect(dragArea).not.toBeNull();
+    const targetCell = boardRegion.querySelector('td[data-slot="noon"][data-day-index="2"]');
+    expect(targetCell).not.toBeNull();
+
+    const originalElementsFromPoint = document.elementsFromPoint;
+    document.elementsFromPoint = () => [targetCell!];
+    try {
+      fireEvent(
+        dragArea!,
+        new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10, button: 0 })
+      );
+      fireEvent(
+        window,
+        new MouseEvent('pointermove', { bubbles: true, clientX: 120, clientY: 120 })
+      );
+      fireEvent(window, new MouseEvent('pointerup', { bubbles: true, clientX: 120, clientY: 120 }));
+    } finally {
+      document.elementsFromPoint = originalElementsFromPoint;
+    }
+
+    expect(onUpdateTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 't-sched-1',
+        dayIndex: 2,
+        slot: 'noon',
+      })
+    );
+
+    // Return to day view for remaining evaluation & delete assertions
+    fireEvent.click(within(boardRegion).getByRole('button', { name: /Xem chi tiết Thứ 2/i }));
 
     // 3-level evaluation works in 1 tap from card
     fireEvent.click(screen.getByRole('button', { name: /Đánh giá buổi tập/i }));

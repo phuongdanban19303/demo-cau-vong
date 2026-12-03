@@ -476,7 +476,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       >
         <div>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <Badge tone="info">Video Demo ~2p • {domainLabel}</Badge>
+            <Badge tone="info">Bài minh họa • {domainLabel}</Badge>
             <Badge tone="warning">
               {formatSecondsMmSs(elapsedSeconds)} / {material.video.duration}
             </Badge>
@@ -499,7 +499,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
             {elapsedSeconds >= totalSeconds ? (
               <>
                 <RotateCcw size={15} aria-hidden="true" />
-                Phát lại video
+                Phát lại bài minh họa
               </>
             ) : isPlaying ? (
               <>
@@ -509,7 +509,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
             ) : (
               <>
                 <Play size={15} aria-hidden="true" />
-                Phát video mô phỏng
+                Phát bài minh họa
               </>
             )}
           </Button>
@@ -520,7 +520,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
         <svg
           viewBox="0 0 480 220"
           role="img"
-          aria-label={`Minh họa video demo nhóm ${domainLabel}`}
+          aria-label={`Minh họa bài học nhóm ${domainLabel}`}
           className="demo-video-stage__svg"
         >
           {renderGroupSceneIllustration(material.problemId, activeChapterIdx, isPlaying)}

@@ -23,13 +23,16 @@ import type {
   GoalSelection,
   OnboardingState,
 } from '@/types/care';
+import type { MaterialFeedbackValue, ParentJourneyState } from '@/types/parentJourney';
 
-export type ParentTab = 'home' | 'today' | 'materials' | 'schedule' | 'progress';
+export type ParentTab =
+  'home' | 'today' | 'materials' | 'understand' | 'account' | 'schedule' | 'progress';
 
 export interface FamilyState {
-  schemaVersion: 4;
+  schemaVersion: 5;
   activeMode: AppMode | null;
   parentTab: ParentTab;
+  parentJourney: ParentJourneyState;
   onboardingState: OnboardingState;
   childProfile: ChildProfile;
   assessmentHistory: AssessmentSnapshot[];
@@ -39,6 +42,9 @@ export interface FamilyState {
   viewedMaterialIds: string[];
   completedVideoIds: string[];
   passedMaterialQuizIds: string[];
+  savedMaterialIds: string[];
+  materialFeedback: Record<string, MaterialFeedbackValue>;
+  materialLastOpenedAt: Record<string, string>;
   duration: RoadmapDuration;
   selectedPresetId?: string;
   roadmapStartDate: string;

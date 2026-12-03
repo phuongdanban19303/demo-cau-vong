@@ -23,6 +23,19 @@
 - [[02-Specs/lo-trinh-co-san-nghien-cuu-va-loc-tuan-thang|Spec: Kho Video Nghiên cứu Đầy đủ, Khung giờ Rảnh Cụ thể, Lộ trình Có sẵn & Bộ lọc Tuần/Tháng]]
 - [[05-Plans/plan-lo-trinh-co-san-nghien-cuu-va-loc-tuan-thang|Plan: Triển khai Lộ trình Có sẵn Theo Nghiên cứu & Lọc Tuần/Tháng (TDD)]]
 
+## Bàn giao trải nghiệm phụ huynh — 2026-12-03
+
+- [[06-User-Stories/hanh-trinh-phu-huynh-kham-pha-va-ca-nhan-hoa|User Stories: Khám phá, hiểu con và bắt đầu kế hoạch]]
+- [[02-Specs/hanh-trinh-phu-huynh-kham-pha-va-ca-nhan-hoa|Spec: Hai hành trình phụ huynh, giao diện và chức năng]]
+- [[03-Decisions/ADR-002-Parent-Journey-And-Local-Workspaces|ADR: Hành trình phụ huynh và workspace cục bộ]]
+- [[05-Plans/plan-hanh-trinh-phu-huynh-kham-pha-va-ca-nhan-hoa|Plan: Triển khai theo TDD và nghiệm thu]]
+- [[05-Plans/prompt-antigravity-hanh-trinh-phu-huynh|Prompt bàn giao Antigravity]]
+- [[04-Checkpoints/2026-12-03-plan-hanh-trinh-phu-huynh|Checkpoint: Bàn giao kế hoạch và baseline verification]]
+- [[04-Checkpoints/2026-12-03-task0-baseline|Checkpoint: Task 0 Khôi phục baseline]]
+- [[04-Checkpoints/2026-12-03-task2-3-storage-auth|Checkpoint: Tasks 2–3 Schema 5, Workspaces & Demo Auth]]
+- [[04-Checkpoints/2026-12-03-task7-plan-activation|Checkpoint: Task 7 Bản nháp & Kích hoạt lộ trình 4 tuần]]
+- [[04-Checkpoints/2026-12-03-hanh-trinh-phu-huynh-implemented|Checkpoint: Tổng hợp triển khai Tasks 0–8 & Verification]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

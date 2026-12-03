@@ -48,11 +48,13 @@ describe('Task 5 — SchedulePreview & 7-day proposal', () => {
       />
     );
 
-    const slotSelect = screen.getAllByLabelText(/Khung giờ buổi/i)[0] as HTMLSelectElement;
+    fireEvent.click(screen.getAllByRole('button', { name: /Chỉnh buổi/i })[0]!);
+    const slotSelect = screen.getByLabelText(/Khung giờ buổi/i) as HTMLSelectElement;
     fireEvent.change(slotSelect, { target: { value: 'evening' } });
 
-    const durationInput = screen.getAllByLabelText(/Thời lượng \(phút\)/i)[0] as HTMLInputElement;
+    const durationInput = screen.getByLabelText(/Thời lượng \(phút\)/i) as HTMLInputElement;
     fireEvent.change(durationInput, { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Xong$/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Áp dụng lịch/i }));
     expect(onApply).toHaveBeenCalledTimes(1);
@@ -149,5 +151,45 @@ describe('Task 5 — SchedulePreview & 7-day proposal', () => {
     expect(week1Feeding?.title).toMatch(/Khay 80\/20/i);
     expect(week2Feeding?.title).toMatch(/Food Chaining/i);
     expect(week4Feeding?.title).toMatch(/90–90–90|đa dạng/i);
+  });
+
+  it('supports 4-week preview week filters and blocks confirmation when all sessions are deleted', () => {
+    const onApply = vi.fn();
+    const goals = GOAL_DEFINITIONS.filter((g) => g.id === 'goal-comm-choice-aac');
+    const week1 = generateSevenDayPreviewSchedule({
+      goals,
+      preferredSlots: ['evening'],
+      weekNumber: 1,
+    });
+    const week2 = generateSevenDayPreviewSchedule({
+      goals,
+      preferredSlots: ['evening'],
+      weekNumber: 2,
+    }).map((t, idx) => ({ ...t, id: `w2-${idx}` }));
+
+    render(
+      <SchedulePreview
+        initialTasks={[...week1.slice(0, 1), ...week2.slice(0, 1)]}
+        preferredSlots={['evening']}
+        weeksCount={4}
+        confirmLabel="Xác nhận & kích hoạt lộ trình 4 tuần"
+        onApply={onApply}
+      />
+    );
+
+    expect(screen.getByRole('heading', { name: /Bản nháp lộ trình 4 tuần/i })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Thời khóa biểu Tuần 1/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Tuần 2 \(1\)/i })).toBeInTheDocument();
+
+    // Delete Week 1 session, then switch to Tuần 2 timetable and delete Week 2 session
+    fireEvent.click(screen.getByRole('button', { name: /Xóa buổi/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Tuần 2/i }));
+    expect(screen.getByRole('region', { name: /Thời khóa biểu Tuần 2/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xóa buổi/i }));
+
+    expect(
+      screen.getByRole('button', { name: /Xác nhận & kích hoạt lộ trình 4 tuần/i })
+    ).toBeDisabled();
+    expect(screen.getByText(/Không thể kích hoạt lịch trống/i)).toBeInTheDocument();
   });
 });

@@ -1,4 +1,9 @@
 import type { ProblemId } from '@/features/assessment';
+import type { MaterialFeedbackValue } from '@/types/parentJourney';
+
+export type SolutionsContext = 'discovery' | 'personalized';
+
+export type MaterialRelevanceFeedback = MaterialFeedbackValue;
 
 export interface VideoChapter {
   time: string;
@@ -21,6 +26,8 @@ export interface LearningMaterial {
   id: string;
   problemId: ProblemId;
   title: string;
+  displayTitle?: string;
+  shortDescription?: string;
   methodTag: string;
   durationLabel: string;
   summary: string;

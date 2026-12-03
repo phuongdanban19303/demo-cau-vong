@@ -4,47 +4,75 @@ import { App } from '@/App';
 
 const stateKey = 'app-cau-vong-demo-state-v3';
 
-describe('Family views on a shared device', () => {
+describe('Family privacy & mode boundaries on a shared device', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('isolates family data, resets just the example, and restores the original after reload', () => {
-    localStorage.setItem(stateKey, JSON.stringify({ activeMode: 'parent', stars: 47 }));
+  it('restores family stars cleanly after reloading and keeps parent settings hidden in Child Mode', () => {
+    localStorage.setItem(
+      stateKey,
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'parent',
+        parentTab: 'today',
+        onboardingState: { step: 'completed', completed: true },
+        stars: 47,
+      })
+    );
     const view = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Dữ liệu minh họa/ }));
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở dữ liệu minh họa/ })[0]!);
-    expect(screen.queryByText('47 sao')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Thoát dữ liệu minh họa/ })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: /^Reset$/ }));
+    expect(screen.getByText('47 sao')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
+    expect(screen.queryByRole('button', { name: /Cài đặt phụ huynh/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
     view.unmount();
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Thoát dữ liệu minh họa/ }));
-    expect(screen.getByText('47 sao')).toBeInTheDocument();
+    expect(screen.getAllByText('47 sao').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('offers only the shared sheet until a caregiver explicitly returns to parent mode', () => {
+  it('requires parent gate confirmation before returning from Child Mode to Parent Mode', () => {
+    localStorage.setItem(
+      stateKey,
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'child',
+        onboardingState: { step: 'completed', completed: true },
+      })
+    );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Cho ông bà xem$/ }));
-    expect(screen.getByRole('region', { name: /Cho ông bà xem/ })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Nhật ký ABC|Reset|SOS khẩn cấp/ })
-    ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mở' }));
-    expect(screen.getByRole('button', { name: /Nhật ký ABC/ })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Dành cho bố mẹ/i }));
+    const gate = screen.getByRole('dialog', { name: /Mở Góc bố mẹ\?/i });
+    fireEvent.click(within(gate).getByRole('button', { name: /Quay lại/i }));
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Dành cho bố mẹ/i }));
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: /Mở Góc bố mẹ\?/i })).getByRole('button', {
+        name: 'Mở',
+      })
+    );
+    expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
   });
 
   it('prints from a standalone card sheet without mounting private parent content', () => {
+    localStorage.setItem(
+      stateKey,
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'parent',
+        parentTab: 'today',
+        onboardingState: { step: 'completed', completed: true },
+      })
+    );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Góc bố mẹ/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Hồ sơ Hiểu Con$/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Bản in thẻ/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Bản in thẻ/i }));
     expect(screen.getByRole('dialog', { name: /Bản in bộ thẻ/ })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/Nội dung mục hồ sơ/)).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
-    expect(screen.getByLabelText(/Nội dung mục hồ sơ/)).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
   });
 });

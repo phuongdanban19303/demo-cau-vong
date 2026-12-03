@@ -1,21 +1,9 @@
 import { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarClock,
-  Check,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Sparkles } from 'lucide-react';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import type { SlotTimeWindow } from '@/types/care';
-import { Badge, Button, Card, CategoryIcon, PlayfulSticker } from '@/components/ui';
-import {
-  DEFAULT_SLOT_TIME_WINDOWS,
-  getMatchedPresetRoadmaps,
-  TIME_SLOTS,
-} from '../data/roadmaps.data';
+import { Badge, Button, Card, CategoryIcon } from '@/components/ui';
+import { getMatchedPresetRoadmaps } from '../data/roadmaps.data';
 import type { TimeSlot } from '../types/roadmap.types';
 
 export interface TrainingSetupResult {
@@ -36,42 +24,30 @@ export interface TrainingSetupWizardProps {
   onComplete: (result: TrainingSetupResult) => void;
 }
 
-function buildInitialWindows(
-  initial?: Partial<Record<TimeSlot, SlotTimeWindow>>
-): Record<TimeSlot, SlotTimeWindow> {
-  return {
-    morning: initial?.morning ?? { ...DEFAULT_SLOT_TIME_WINDOWS.morning },
-    noon: initial?.noon ?? { ...DEFAULT_SLOT_TIME_WINDOWS.noon },
-    afternoon: initial?.afternoon ?? { ...DEFAULT_SLOT_TIME_WINDOWS.afternoon },
-    evening: initial?.evening ?? { ...DEFAULT_SLOT_TIME_WINDOWS.evening },
-  };
-}
+const FLEXIBLE_SLOTS: TimeSlot[] = ['morning', 'noon', 'afternoon', 'evening'];
 
 /**
- * 3-step guided setup:
+ * 2-step guided setup:
  * 1) Parents check child's observed issues across all 7 research domains.
- * 2) Parents select free sessions (Sáng / Trưa / Chiều / Tối) and enter exact clock windows.
- * 3) Parents choose one curated 4-week Preset Roadmap matched from child's problems.
+ * 2) Parents choose one curated 4-week Preset Roadmap matched from child's problems (flexible anytime).
  */
 export function TrainingSetupWizard({
   childName,
   initialSymptoms = [],
-  initialPreferredSlots = ['evening'],
-  initialSlotTimeWindows,
+  initialPreferredSlots,
   initialProblemHints = [],
   initialPresetId,
   onCancel,
   onComplete,
 }: TrainingSetupWizardProps) {
-  const [step, setStep] = useState<'symptoms' | 'slots' | 'presets'>('symptoms');
+  const [step, setStep] = useState<'symptoms' | 'presets'>('symptoms');
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>(initialSymptoms);
-  const [preferredSlots, setPreferredSlots] = useState<TimeSlot[]>(
-    initialPreferredSlots.length > 0 ? initialPreferredSlots : ['evening']
-  );
-  const [slotWindows, setSlotWindows] = useState<Record<TimeSlot, SlotTimeWindow>>(() =>
-    buildInitialWindows(initialSlotTimeWindows)
-  );
   const [error, setError] = useState('');
+
+  const flexiblePreferredSlots =
+    initialPreferredSlots && initialPreferredSlots.length > 0
+      ? initialPreferredSlots
+      : FLEXIBLE_SLOTS;
 
   const childDisplay = childName?.trim() || 'con';
 
@@ -94,24 +70,6 @@ export function TrainingSetupWizard({
     );
   };
 
-  const toggleSlot = (slot: TimeSlot) => {
-    setError('');
-    setPreferredSlots((prev) =>
-      prev.includes(slot) ? prev.filter((item) => item !== slot) : [...prev, slot]
-    );
-  };
-
-  const updateSlotTime = (slot: TimeSlot, field: 'start' | 'end', value: string) => {
-    setError('');
-    setSlotWindows((prev) => ({
-      ...prev,
-      [slot]: {
-        ...prev[slot],
-        [field]: value,
-      },
-    }));
-  };
-
   if (step === 'symptoms') {
     return (
       <section aria-label="Thiết lập luyện tập" className="mobile-stack">
@@ -120,13 +78,14 @@ export function TrainingSetupWizard({
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <CheckCircle2 size={18} color="#0284c7" aria-hidden="true" />
               <h2 style={{ fontSize: '1.08rem', fontWeight: 800 }}>
-                Bước 1/3: Chọn vấn đề {childDisplay} đang gặp
+                Bước 1/2: Chọn vấn đề {childDisplay} đang gặp
               </h2>
             </div>
             <Badge tone="info">Đã chọn {selectedSymptoms.length}</Badge>
           </div>
           <p className="training-setup__hint">
-            Chạm chọn các biểu hiện cần cải thiện (kể cả ăn uống, giấc ngủ, ồn ào hay tự làm đau).
+            Chạm chọn các biểu hiện cần cải thiện — gia đình có thể chơi và học linh hoạt bất cứ lúc
+            nào trong ngày.
           </p>
 
           <div className="training-symptom-groups">
@@ -175,120 +134,6 @@ export function TrainingSetupWizard({
                   return;
                 }
                 setError('');
-                setStep('slots');
-              }}
-            >
-              Tiếp theo: Chọn giờ rảnh
-              <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          </div>
-        </Card>
-      </section>
-    );
-  }
-
-  if (step === 'slots') {
-    return (
-      <section aria-label="Thiết lập luyện tập" className="mobile-stack">
-        <Card className="training-setup-card">
-          <div className="progress-card-head">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <CalendarClock size={18} color="#0284c7" aria-hidden="true" />
-              <h2 style={{ fontSize: '1.08rem', fontWeight: 800 }}>
-                Bước 2/3: Điền khung giờ rảnh chơi cùng {childDisplay}
-              </h2>
-            </div>
-            <Badge tone="info">Chỉ cho bài hẹn giờ</Badge>
-          </div>
-
-          <div className="inline-note" role="note">
-            <Clock size={16} color="#0284c7" aria-hidden="true" />
-            <span>
-              Khung giờ rảnh chỉ áp dụng cho bài cần hẹn giờ chơi cùng con. Các việc sinh hoạt (bữa
-              ăn, góc yên tĩnh) được xếp <strong>linh hoạt cả ngày</strong>.
-            </span>
-          </div>
-
-          <div className="training-slot-rows" role="group" aria-label="Chọn khung giờ rảnh">
-            {TIME_SLOTS.map((slot) => {
-              const active = preferredSlots.includes(slot.key);
-              const win = slotWindows[slot.key];
-              return (
-                <div
-                  key={slot.key}
-                  className={`training-slot-row ${active ? 'training-slot-row--active' : ''}`}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    className={`pill-btn training-slot-pill ${active ? 'pill-btn--active' : ''}`}
-                    onClick={() => toggleSlot(slot.key)}
-                  >
-                    <PlayfulSticker name={slot.key} size={22} />
-                    <span>Buổi {slot.label}</span>
-                  </button>
-
-                  {active ? (
-                    <div className="training-time-range">
-                      <label className="training-time-field">
-                        <span>Từ</span>
-                        <input
-                          type="time"
-                          aria-label={`Giờ bắt đầu Buổi ${slot.label}`}
-                          value={win.start}
-                          onChange={(e) => updateSlotTime(slot.key, 'start', e.target.value)}
-                        />
-                      </label>
-                      <label className="training-time-field">
-                        <span>Đến</span>
-                        <input
-                          type="time"
-                          aria-label={`Giờ kết thúc Buổi ${slot.label}`}
-                          value={win.end}
-                          onChange={(e) => updateSlotTime(slot.key, 'end', e.target.value)}
-                        />
-                      </label>
-                    </div>
-                  ) : (
-                    <span className="training-slot-off-hint">Chạm để chọn giờ rảnh</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {error ? (
-            <p className="error-text" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="step-footer">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setError('');
-                setStep('symptoms');
-              }}
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              Quay lại chọn biểu hiện
-            </Button>
-            <Button
-              onClick={() => {
-                if (preferredSlots.length === 0) {
-                  setError('Hãy chọn ít nhất 1 buổi rảnh (Sáng, Trưa, Chiều hoặc Tối).');
-                  return;
-                }
-                for (const s of preferredSlots) {
-                  const win = slotWindows[s];
-                  if (!win.start || !win.end || win.start >= win.end) {
-                    const meta = TIME_SLOTS.find((item) => item.key === s);
-                    setError(`Giờ kết thúc của Buổi ${meta?.label ?? s} cần muộn hơn giờ bắt đầu.`);
-                    return;
-                  }
-                }
-                setError('');
                 setStep('presets');
               }}
             >
@@ -301,11 +146,6 @@ export function TrainingSetupWizard({
     );
   }
 
-  const chosenWindows: Partial<Record<TimeSlot, SlotTimeWindow>> = {};
-  for (const s of preferredSlots) {
-    chosenWindows[s] = { ...slotWindows[s] };
-  }
-
   return (
     <section aria-label="Thiết lập luyện tập" className="mobile-stack">
       <Card className="training-setup-card">
@@ -313,15 +153,15 @@ export function TrainingSetupWizard({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
             <Sparkles size={18} color="#0284c7" aria-hidden="true" />
             <h2 style={{ fontSize: '1.08rem', fontWeight: 800 }}>
-              Bước 3/3: Chọn lộ trình có sẵn cho {childDisplay}
+              Bước 2/2: Chọn lộ trình có sẵn cho {childDisplay}
             </h2>
           </div>
-          <Badge tone="success">Lộ trình chuẩn hóa</Badge>
+          <Badge tone="success">Chơi học mọi lúc</Badge>
         </div>
 
         <p className="training-setup__hint">
-          Các lộ trình có sẵn bên dưới đã được sắp theo vấn đề của bé — bố mẹ chỉ cần chạm chọn lộ
-          trình phù hợp, sau đó có thể chỉnh giờ tập hoặc xóa từng bài.
+          Các lộ trình dưới đây được sắp theo vấn đề của bé — bố mẹ có thể cùng con chơi học bất cứ
+          lúc nào trong ngày.
         </p>
 
         <div className="training-preset-list" role="list" aria-label="Danh sách lộ trình có sẵn">
@@ -366,8 +206,8 @@ export function TrainingSetupWizard({
                   onClick={() =>
                     onComplete({
                       symptoms: selectedSymptoms,
-                      preferredSlots,
-                      slotTimeWindows: chosenWindows,
+                      preferredSlots: flexiblePreferredSlots,
+                      slotTimeWindows: {},
                       presetId: preset.id,
                     })
                   }
@@ -381,9 +221,9 @@ export function TrainingSetupWizard({
         </div>
 
         <div className="step-footer">
-          <Button variant="secondary" onClick={() => setStep('slots')}>
+          <Button variant="secondary" onClick={() => setStep('symptoms')}>
             <ArrowLeft size={16} aria-hidden="true" />
-            Quay lại chỉnh giờ rảnh
+            Quay lại chọn biểu hiện
           </Button>
         </div>
       </Card>
