@@ -1,14 +1,82 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '@/App';
-import { GUEST_WORKSPACE, getFamilyWorkspaceKey } from '@/services/familyWorkspace';
+import { DEMO_SESSION_STORAGE_KEY, getFamilyWorkspaceKey } from '@/services/familyWorkspace';
 
-describe('Child Mode Memory Sandbox before activation', () => {
+const ACCOUNT_A_WORKSPACE = {
+  kind: 'demo-account',
+  accountId: 'demo-parent-a',
+} as const;
+
+describe('Child Mode Access & Memory Sandbox before activation', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('runs Child Mode in an isolated in-memory sandbox before plan activation without persisting stars, drawings, need requests, or pending sessions', () => {
+  it('hides Góc của con for guests and signed-in accounts with incomplete child profiles', () => {
+    // 1. Guest on cold start
+    const guestView = render(<App />);
+    expect(screen.queryByRole('button', { name: /Vào Góc của con/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sang Góc của con/i })).not.toBeInTheDocument();
+    guestView.unmount();
+
+    // 2. Signed-in demo account with empty/incomplete child profile
+    localStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify({ accountId: 'demo-parent-a', signedInAt: '2026-12-03T10:00:00.000Z' })
+    );
+    localStorage.setItem(
+      getFamilyWorkspaceKey(ACCOUNT_A_WORKSPACE),
+      JSON.stringify({
+        schemaVersion: 5,
+        childProfile: { name: '', favoriteThings: [] },
+        parentJourney: {
+          stage: 'exploring',
+          confirmedSections: ['about'],
+          concernIds: [],
+          promptDismissedCount: 0,
+        },
+      })
+    );
+    render(<App />);
+    expect(screen.queryByRole('button', { name: /Vào Góc của con/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sang Góc của con/i })).not.toBeInTheDocument();
+  });
+
+  it('runs Child Mode in an isolated in-memory sandbox for signed-in accounts with a complete child profile before plan activation', () => {
+    localStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify({ accountId: 'demo-parent-a', signedInAt: '2026-12-03T10:00:00.000Z' })
+    );
+    localStorage.setItem(
+      getFamilyWorkspaceKey(ACCOUNT_A_WORKSPACE),
+      JSON.stringify({
+        schemaVersion: 5,
+        childProfile: { name: 'Bé Bông', birthYear: 2022, favoriteThings: [] },
+        onboardingState: {
+          step: 'done',
+          completed: false,
+          profileDraft: {
+            name: 'Bé Bông',
+            birthYear: 2022,
+            companionName: 'Mẹ',
+            preferredSlots: ['morning'],
+          },
+          draftCapabilities: {
+            communicationLevel: 'gestures-cards',
+            visualSupport: 'two-cards',
+            adultSupport: 'light-cue',
+          },
+          draftSelectedGoalIds: ['goal-comm-choice-aac'],
+        },
+        parentJourney: {
+          stage: 'exploring',
+          confirmedSections: ['about', 'concerns', 'capabilities', 'goals'],
+          concernIds: ['communication'],
+          promptDismissedCount: 0,
+        },
+      })
+    );
     render(<App />);
 
     // Enter Child Mode from discovery Home
@@ -31,11 +99,11 @@ describe('Child Mode Memory Sandbox before activation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Dành cho bố mẹ/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Mở$/i }));
 
-    // Should return to discovery parent tabs, and guest storage must NOT contain sandbox data
+    // Should return to discovery parent tabs, and account storage must NOT contain sandbox data
     expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
-    const guestRaw = localStorage.getItem(getFamilyWorkspaceKey(GUEST_WORKSPACE));
-    if (guestRaw) {
-      const parsed = JSON.parse(guestRaw);
+    const accountRaw = localStorage.getItem(getFamilyWorkspaceKey(ACCOUNT_A_WORKSPACE));
+    if (accountRaw) {
+      const parsed = JSON.parse(accountRaw);
       expect(parsed.stars).toBe(0);
       expect(parsed.needRequests).toEqual([]);
       expect(parsed.pendingSessions).toEqual([]);

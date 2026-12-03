@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readDemoSession } from '@/features/auth';
+import { getWorkspaceFromSession, readDemoSession, registerParentAccount } from '@/features/auth';
 import {
   DEMO_SESSION_STORAGE_KEY,
   FAMILY_TRANSFER_JOURNAL_KEY,
@@ -11,6 +11,7 @@ import { recoverFamilyWriteJournal } from '@/services/familyWriteCoordinator';
 import { createInitialFamilyState, loadAndMigrateFamilyState } from './familyStateStorage';
 import {
   signOutDemoAccount,
+  initializeAccountWorkspace,
   summarizeFamilyWorkspace,
   switchDemoAccount,
   transferGuestWorkspace,
@@ -30,6 +31,42 @@ function seedWorkspace(
 }
 
 describe('workspaceTransfer', () => {
+  it('preserves the registered legal name and home name in the family profile and draft after reload', async () => {
+    const now = new Date(2026, 11, 3, 10);
+    const registered = await registerParentAccount(
+      {
+        phone: '0933112233',
+        password: 'matkhau123',
+        parentName: 'Mẹ Anh',
+        parentEmail: 'anh@example.com',
+        childName: 'Bé Sóc',
+        childFullName: 'Nguyễn Minh Khang',
+        childBirthDate: '2021-08-15',
+      },
+      now
+    );
+    expect(registered.ok).toBe(true);
+    if (!registered.ok) throw new Error(registered.error);
+    expect(
+      await initializeAccountWorkspace(
+        registered.account,
+        { isNewRegistration: true, isDemo: false },
+        now
+      )
+    ).toEqual({ ok: true });
+    const reloaded = loadAndMigrateFamilyState(getWorkspaceFromSession(registered.session));
+    expect(reloaded.ok).toBe(true);
+    if (!reloaded.ok) throw new Error('Không tải được hồ sơ gia đình.');
+    expect(reloaded.state.childProfile).toMatchObject({
+      name: 'Bé Sóc',
+      fullName: 'Nguyễn Minh Khang',
+    });
+    expect(reloaded.state.onboardingState.profileDraft).toMatchObject({
+      name: 'Bé Sóc',
+      fullName: 'Nguyễn Minh Khang',
+    });
+  });
+
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();

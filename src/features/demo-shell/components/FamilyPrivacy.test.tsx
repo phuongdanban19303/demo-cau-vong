@@ -68,7 +68,8 @@ describe('Family privacy & mode boundaries on a shared device', () => {
       })
     );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt phụ huynh/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Thiết lập thẻ “Con cần…”/i }));
     fireEvent.click(screen.getByRole('button', { name: /Bản in thẻ/i }));
     expect(screen.getByRole('dialog', { name: /Bản in bộ thẻ/ })).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();

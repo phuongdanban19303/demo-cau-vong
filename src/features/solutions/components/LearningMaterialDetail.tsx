@@ -7,6 +7,8 @@ import { DemoVideoStage } from './DemoVideoStage';
 
 export interface LearningMaterialDetailProps {
   material: LearningMaterial;
+  childName?: string;
+  suitabilityReason?: string;
   isSaved?: boolean;
   feedback?: MaterialFeedbackValue;
   onToggleSaved?: () => void;
@@ -43,6 +45,8 @@ const FEEDBACK_NOTES: Record<
 
 export function LearningMaterialDetail({
   material,
+  childName,
+  suitabilityReason,
   isSaved = false,
   feedback,
   onToggleSaved,
@@ -55,7 +59,7 @@ export function LearningMaterialDetail({
   return (
     <div className="material-detail-sections">
       <div className="material-detail-meta-bar">
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <div className="material-detail-badges">
           <Badge tone="info">{material.methodTag}</Badge>
           <Badge tone="neutral">{material.durationLabel}</Badge>
           {referenceOnly ? <Badge tone="warning">Tài liệu tham khảo cho cha mẹ</Badge> : null}
@@ -72,9 +76,17 @@ export function LearningMaterialDetail({
         ) : null}
       </div>
 
-      <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', margin: 0 }}>
-        {material.summary}
-      </p>
+      {suitabilityReason ? (
+        <div className="material-suitability-banner" role="note">
+          <Sparkles size={16} aria-hidden="true" />
+          <div>
+            <strong>Vì sao phù hợp với {childName || 'con'}:</strong>{' '}
+            <span>{suitabilityReason}</span>
+          </div>
+        </div>
+      ) : null}
+
+      <p className="material-detail-summary">{material.summary}</p>
 
       <DemoVideoStage material={material} onComplete={onVideoComplete} />
 
@@ -82,21 +94,18 @@ export function LearningMaterialDetail({
         <Lightbulb
           size={18}
           color="#d97706"
-          style={{ flexShrink: 0, marginTop: 2 }}
+          className="material-takeaway-icon"
           aria-hidden="true"
         />
-        <div>
-          <strong style={{ fontSize: '0.88rem' }}>Trọng tâm bố mẹ cần nhớ:</strong>{' '}
-          <span style={{ fontSize: '0.88rem', color: 'var(--text-primary)' }}>
-            {material.video.keyTakeaway}
-          </span>
+        <div className="material-takeaway-copy">
+          <strong>Trọng tâm bố mẹ cần nhớ:</strong> <span>{material.video.keyTakeaway}</span>
         </div>
       </div>
 
       <section aria-label="Các bước thực hành" className="material-section-block">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <div className="material-section-head">
           <Badge tone="info">Phần 1</Badge>
-          <h4 style={{ margin: 0 }}>Các bước thực hành cùng con</h4>
+          <h4>Các bước thực hành cùng con</h4>
         </div>
         <ol className="material-steps-grid">
           {material.steps.map((step, index) => (
@@ -109,25 +118,17 @@ export function LearningMaterialDetail({
       </section>
 
       <section aria-label="Nên làm và Cần tránh" className="material-section-block">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <div className="material-section-head">
           <Badge tone="success">Phần 2</Badge>
-          <h4 style={{ margin: 0 }}>Nguyên tắc thực hành</h4>
+          <h4>Nguyên tắc thực hành</h4>
         </div>
         <div className="do-dont-grid">
           <div className="do-box">
-            <h4
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                color: '#047857',
-                marginBottom: '0.4rem',
-              }}
-            >
+            <h4 className="material-box-title material-box-title--do">
               <ThumbsUp size={16} aria-hidden="true" />
               Nên làm
             </h4>
-            <ul className="symptom-list" style={{ color: '#065f46' }}>
+            <ul className="symptom-list material-list--do">
               {material.doList.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -135,19 +136,11 @@ export function LearningMaterialDetail({
           </div>
 
           <div className="dont-box">
-            <h4
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                color: '#b91c1c',
-                marginBottom: '0.4rem',
-              }}
-            >
+            <h4 className="material-box-title material-box-title--dont">
               <XCircle size={16} aria-hidden="true" />
               Cần tránh
             </h4>
-            <ul className="symptom-list" style={{ color: '#991b1b' }}>
+            <ul className="symptom-list material-list--dont">
               {material.dontList.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -157,16 +150,16 @@ export function LearningMaterialDetail({
       </section>
 
       <section aria-label="Bộ thẻ trực quan cho trẻ" className="material-section-block">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <div className="material-section-head">
           <Badge tone="warning">Phần 3</Badge>
-          <h4 style={{ margin: 0 }}>Bộ thẻ trực quan dùng cùng con</h4>
+          <h4>Bộ thẻ trực quan dùng cùng con</h4>
         </div>
         <div className="visual-cards-grid">
           {material.visualCards.map((cardItem) => (
             <div key={cardItem.title} className="visual-card">
               <PlayfulSticker name={material.problemId} size={46} />
               <span>{cardItem.title}</span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{cardItem.cue}</span>
+              <span className="visual-card__cue">{cardItem.cue}</span>
             </div>
           ))}
         </div>
@@ -174,12 +167,11 @@ export function LearningMaterialDetail({
 
       {onMaterialFeedback ? (
         <section className="material-feedback-box" aria-label="Đánh giá mức độ gần nhu cầu">
-          <strong style={{ fontSize: '0.9rem' }}>Nội dung có gần nhu cầu? (Tùy chọn)</strong>
+          <strong className="material-feedback-title">Nội dung có gần nhu cầu? (Tùy chọn)</strong>
           <div
-            className="pill-group"
+            className="pill-group material-feedback-pills"
             role="group"
             aria-label="Nội dung có gần nhu cầu?"
-            style={{ marginTop: '0.45rem' }}
           >
             {FEEDBACK_OPTIONS.map((opt) => {
               const active = feedback === opt.value;

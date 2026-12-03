@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { calculateChildAgeFromBirthDate, getAgeGroupLabel } from '@/features/auth';
 import {
   ADULT_SUPPORT_OPTIONS,
   COMMUNICATION_LEVEL_OPTIONS,
@@ -84,6 +85,10 @@ export function ProfileSectionForm({
   if (section === 'about') {
     const birthYearInvalid =
       profile.birthYear !== undefined && !isValidBirthYear(profile.birthYear);
+    const birthDateAge = profile.birthDate
+      ? calculateChildAgeFromBirthDate(profile.birthDate)
+      : null;
+    const ageGroupLabel = getAgeGroupLabel(birthDateAge?.ageGroup ?? profile.ageGroup);
 
     return (
       <section aria-label="Phần 1: Về gia đình và bé" className="understand-section-form">
@@ -103,6 +108,38 @@ export function ProfileSectionForm({
                 onValueChange={(nextName) =>
                   onChange(updateProfileAboutDraft(input, { ...profile, name: nextName }))
                 }
+              />
+            </label>
+
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">Ngày sinh của bé</span>
+              <input
+                type="date"
+                className="activity-note-input"
+                value={profile.birthDate ?? ''}
+                onChange={(e) => {
+                  const nextBirthDate = e.target.value;
+                  if (!nextBirthDate) {
+                    onChange(
+                      updateProfileAboutDraft(input, {
+                        ...profile,
+                        birthDate: undefined,
+                        ageGroup: undefined,
+                      })
+                    );
+                    return;
+                  }
+                  const computed = calculateChildAgeFromBirthDate(nextBirthDate);
+                  onChange(
+                    updateProfileAboutDraft(input, {
+                      ...profile,
+                      birthDate: nextBirthDate,
+                      birthYear: computed.birthYear ?? profile.birthYear,
+                      birthMonth: computed.birthMonth ?? profile.birthMonth,
+                      ageGroup: computed.ageGroup ?? undefined,
+                    })
+                  );
+                }}
               />
             </label>
 
@@ -144,6 +181,28 @@ export function ProfileSectionForm({
               />
             </label>
           </div>
+
+          {birthDateAge?.valid && (birthDateAge.ageLabel || ageGroupLabel) ? (
+            <div className="mobile-age-classification is-supported" role="status">
+              <div className="mobile-age-classification__row">
+                <span>Độ tuổi của bé:</span>
+                <strong>{birthDateAge.ageLabel}</strong>
+              </div>
+              {ageGroupLabel ? (
+                <div className="mobile-age-classification__row">
+                  <span>Nhóm phân loại:</span>
+                  <Badge tone="info">{ageGroupLabel}</Badge>
+                </div>
+              ) : null}
+            </div>
+          ) : ageGroupLabel ? (
+            <div className="mobile-age-classification is-supported" role="status">
+              <div className="mobile-age-classification__row">
+                <span>Nhóm phân loại:</span>
+                <Badge tone="info">{ageGroupLabel}</Badge>
+              </div>
+            </div>
+          ) : null}
 
           {birthYearInvalid ? (
             <p className="inline-field-error" role="alert">

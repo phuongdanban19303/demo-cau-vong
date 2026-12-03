@@ -7,6 +7,7 @@ import {
   type PropsWithChildren,
   type TouchEvent as ReactTouchEvent,
 } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import { Button } from './Button';
 
 export interface ModalProps extends PropsWithChildren {
@@ -14,6 +15,7 @@ export interface ModalProps extends PropsWithChildren {
   title: string;
   onClose: () => void;
   variant?: 'center' | 'sheet';
+  className?: string;
 }
 
 const SHEET_DISMISS_THRESHOLD_PX = 80;
@@ -46,7 +48,14 @@ function extractClientY(
   return null;
 }
 
-export function Modal({ isOpen, title, onClose, variant = 'center', children }: ModalProps) {
+export function Modal({
+  isOpen,
+  title,
+  onClose,
+  variant = 'center',
+  className = '',
+  children,
+}: ModalProps) {
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const startYRef = useRef<number | null>(null);
@@ -208,55 +217,67 @@ export function Modal({ isOpen, title, onClose, variant = 'center', children }: 
   };
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      className={`ui-modal-backdrop ${isSheet ? 'ui-modal-backdrop--sheet' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        className={`ui-modal ${isSheet ? 'ui-modal--sheet' : ''}`}
-        style={
-          isSheet && dragOffset > 0
-            ? {
-                transform: `translateY(${dragOffset}px)`,
-                transition: isDragging ? 'none' : undefined,
-              }
-            : undefined
-        }
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`ui-modal-backdrop ${isSheet ? 'ui-modal-backdrop--sheet' : 'ui-modal-backdrop--center'}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            onClose();
+          }
+        }}
       >
-        {isSheet ? (
-          <div
-            className="ui-modal-sheet-handle-bar no-print"
-            data-testid="modal-sheet-drag-handle"
-            aria-label="Kéo xuống để đóng"
-            onPointerDown={beginSheetDrag}
-            onMouseDown={beginSheetDrag}
-            onTouchStart={beginSheetDrag}
-          >
-            <span className="ui-modal-sheet-handle-pill" aria-hidden="true" />
-          </div>
-        ) : null}
-        <div
-          className="ui-modal__header no-print"
-          onPointerDown={isSheet ? beginSheetDrag : undefined}
-          onMouseDown={isSheet ? beginSheetDrag : undefined}
-          onTouchStart={isSheet ? beginSheetDrag : undefined}
+        <motion.div
+          className={`ui-modal ${isSheet ? 'ui-modal--sheet' : 'ui-modal--center'} ${className}`.trim()}
+          initial={isSheet ? { opacity: 0, y: 36 } : { opacity: 0, scale: 0.86, y: 26 }}
+          animate={isSheet ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, y: 0 }}
+          transition={
+            isSheet
+              ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+              : { type: 'spring', stiffness: 360, damping: 25, mass: 0.85 }
+          }
+          style={
+            isSheet && dragOffset > 0
+              ? {
+                  transform: `translateY(${dragOffset}px)`,
+                  transition: isDragging ? 'none' : undefined,
+                }
+              : undefined
+          }
         >
-          <h2>{title}</h2>
-          <Button variant="secondary" onClick={onClose} aria-label="Đóng">
-            Đóng
-          </Button>
-        </div>
-        <div className="ui-modal__body">{children}</div>
-      </div>
-    </div>
+          {isSheet ? (
+            <div
+              className="ui-modal-sheet-handle-bar no-print"
+              data-testid="modal-sheet-drag-handle"
+              aria-label="Kéo xuống để đóng"
+              onPointerDown={beginSheetDrag}
+              onMouseDown={beginSheetDrag}
+              onTouchStart={beginSheetDrag}
+            >
+              <span className="ui-modal-sheet-handle-pill" aria-hidden="true" />
+            </div>
+          ) : null}
+          <div
+            className="ui-modal__header no-print"
+            onPointerDown={isSheet ? beginSheetDrag : undefined}
+            onMouseDown={isSheet ? beginSheetDrag : undefined}
+            onTouchStart={isSheet ? beginSheetDrag : undefined}
+          >
+            <h2>{title}</h2>
+            <Button variant="secondary" onClick={onClose} aria-label="Đóng">
+              Đóng
+            </Button>
+          </div>
+          <div className="ui-modal__body">{children}</div>
+        </motion.div>
+      </motion.div>
+    </MotionConfig>
   );
 }

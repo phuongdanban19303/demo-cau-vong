@@ -1,3 +1,4 @@
+import { calculateChildAgeFromBirthDate } from '@/features/auth';
 import { GOAL_DEFINITIONS, getGoalDefinitionById } from '@/features/assessment';
 import type {
   ChildCapabilities,
@@ -175,8 +176,16 @@ export function isSectionDataValid(
 ): boolean {
   const { journey, onboarding } = input;
   switch (section) {
-    case 'about':
-      return journey.stage !== null && isValidBirthYear(onboarding.profileDraft.birthYear, now);
+    case 'about': {
+      const hasValidBirthDate = Boolean(
+        onboarding.profileDraft.birthDate &&
+        calculateChildAgeFromBirthDate(onboarding.profileDraft.birthDate, now).valid
+      );
+      return (
+        journey.stage !== null &&
+        (hasValidBirthDate || isValidBirthYear(onboarding.profileDraft.birthYear, now))
+      );
+    }
     case 'concerns':
       return journey.concernIds.length > 0;
     case 'capabilities':

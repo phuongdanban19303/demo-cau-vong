@@ -57,13 +57,20 @@ it('opens schedule tab for active parent without selected assessment problems', 
     })
   );
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Lịch học' }));
   expect(screen.getByRole('region', { name: /Thiết lập luyện tập/i })).toBeInTheDocument();
 });
 
 it('keeps child home free of an unassigned transition', () => {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      schemaVersion: 4,
+      activeMode: 'child',
+      onboardingState: { step: 'completed', completed: true },
+    })
+  );
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: /Vào Góc của con/i }));
   expect(screen.queryByRole('region', { name: 'Bây giờ và Tiếp theo' })).not.toBeInTheDocument();
 });
 

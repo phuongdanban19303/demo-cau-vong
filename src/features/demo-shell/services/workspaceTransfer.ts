@@ -1,11 +1,15 @@
 import {
+  calculateChildAgeFromBirthDate,
+  getWorkspaceFromSession,
   readDemoSessionUnlocked,
   writeDemoSessionUnlocked,
   type DemoAccountId,
   type DemoSession,
   type GuestDraftResolutionMode,
+  type RegisteredAccountRecord,
   type WorkspaceTransferSummary,
 } from '@/features/auth';
+import { generateTimetable } from '@/features/roadmap';
 import {
   DEMO_SESSION_STORAGE_KEY,
   FAMILY_TRANSFER_JOURNAL_KEY,
@@ -238,6 +242,104 @@ export async function signOutDemoAccount(): Promise<AccountSwitchResult> {
   }
 }
 
+export async function initializeAccountWorkspace(
+  account: RegisteredAccountRecord,
+  options: { isNewRegistration: boolean; isDemo: boolean },
+  now: Date = new Date()
+): Promise<{ ok: boolean }> {
+  const workspace = getWorkspaceFromSession({
+    accountId: account.id,
+    signedInAt: now.toISOString(),
+  });
+  const targetKey = getFamilyWorkspaceKey(workspace);
+
+  try {
+    return await withFamilyWriteTransaction(() => {
+      const loaded = loadAndMigrateFamilyStateUnlocked(workspace);
+      if (!loaded.ok) {
+        return { ok: false };
+      }
+
+      if (!options.isNewRegistration && hasMeaningfulFamilyData(loaded.state)) {
+        if (!loaded.state.parentProfile) {
+          const updated: FamilyState = {
+            ...loaded.state,
+            parentProfile: account.parent,
+          };
+          safeWriteStorageItem(targetKey, JSON.stringify(updated));
+        }
+        return { ok: true };
+      }
+
+      const base = createInitialFamilyState();
+      const ageInfo = calculateChildAgeFromBirthDate(account.child.birthDate, now);
+      const prefilledChild = {
+        ...base.childProfile,
+        name: account.child.name,
+        fullName: account.child.fullName,
+        birthDate: account.child.birthDate,
+        birthYear: ageInfo.birthYear,
+        birthMonth: ageInfo.birthMonth,
+        ageGroup: account.child.ageGroup,
+        companionName: account.parent.name,
+      };
+
+      const isSeededActiveDemo = options.isDemo && account.id === 'demo-parent-a';
+      const seededTasks = isSeededActiveDemo ? generateTimetable(['communication'], '1m') : [];
+
+      const nextState: FamilyState = isSeededActiveDemo
+        ? {
+            ...base,
+            activeMode: 'parent',
+            parentTab: 'home',
+            parentProfile: account.parent,
+            profileSavedAt: now.toISOString(),
+            childProfile: prefilledChild,
+            stars: 3,
+            selectedProblems: [{ id: 'communication', priority: 'moderate' }],
+            tasks: seededTasks,
+            onboardingState: {
+              ...base.onboardingState,
+              step: 'completed',
+              completed: true,
+              profileDraft: prefilledChild,
+              draftCapabilities: {
+                communicationLevel: 'gestures-cards',
+                visualSupport: 'two-cards',
+                adultSupport: 'light-cue',
+              },
+              draftSelectedGoalIds: ['goal-comm-choice-aac'],
+              updatedAt: now.toISOString(),
+            },
+            parentJourney: {
+              ...base.parentJourney,
+              stage: 'exploring',
+              concernIds: ['communication'],
+              confirmedSections: ['about', 'concerns', 'capabilities', 'goals'],
+              activatedAt: now.toISOString(),
+            },
+          }
+        : {
+            ...base,
+            activeMode: 'parent',
+            parentTab: 'home',
+            parentProfile: account.parent,
+            profileSavedAt: null,
+            childProfile: prefilledChild,
+            onboardingState: {
+              ...base.onboardingState,
+              profileDraft: prefilledChild,
+              updatedAt: now.toISOString(),
+            },
+          };
+
+      return { ok: safeWriteStorageItem(targetKey, JSON.stringify(nextState)) };
+    });
+  } catch {
+    return { ok: false };
+  }
+}
+
 export async function readConsistentSessionAndWorkspace(): Promise<{
   ok: boolean;
   session: DemoSession | null;
@@ -249,9 +351,7 @@ export async function readConsistentSessionAndWorkspace(): Promise<{
       return {
         ok: true,
         session,
-        workspace: session
-          ? { kind: 'demo-account', accountId: session.accountId }
-          : GUEST_WORKSPACE,
+        workspace: getWorkspaceFromSession(session),
       };
     });
   } catch {

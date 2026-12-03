@@ -23,15 +23,20 @@ import {
 } from '@/services/familyWriteCoordinator';
 import type {
   AssessmentSnapshot,
+  AutismSupportLevel,
   BehaviorObservation,
+  ChildAgeGroup,
   ChildCapabilities,
   ChildProfile,
   GoalSelection,
   OnboardingState,
+  ParentAccountProfile,
 } from '@/types/care';
 import type {
   ExternalAssessmentInfo,
   FamilyWorkspace,
+  HomeGuidanceTrackingState,
+  HomeTopicId,
   MaterialFeedbackValue,
   ParentJourneyState,
   ParentStage,
@@ -99,11 +104,22 @@ export function createDefaultOnboardingState(): OnboardingState {
   };
 }
 
+export function createDefaultHomeGuidanceState(): HomeGuidanceTrackingState {
+  return {
+    viewedTopicIds: [],
+    companionPopupShownCount: 0,
+    topicsPopupShownCount: 0,
+    topicsPopupDismissed: false,
+  };
+}
+
 export function createInitialFamilyState(): FamilyState {
   return {
     schemaVersion: 5,
     activeMode: null,
     parentTab: 'home',
+    profileSavedAt: null,
+    homeGuidance: createDefaultHomeGuidanceState(),
     parentJourney: createParentJourneyState(),
     onboardingState: createDefaultOnboardingState(),
     childProfile: createDefaultChildProfile(),
@@ -158,12 +174,43 @@ function normalizeParentTab(value: unknown): ParentTab {
     value === 'materials' ||
     value === 'understand' ||
     value === 'account' ||
+    value === 'settings' ||
     value === 'schedule' ||
     value === 'progress'
   ) {
     return value;
   }
   return 'home';
+}
+
+function normalizeHomeGuidanceState(raw: unknown): HomeGuidanceTrackingState {
+  const fallback = createDefaultHomeGuidanceState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return fallback;
+  }
+  const obj = raw as Partial<HomeGuidanceTrackingState>;
+  const viewedTopicIds = Array.isArray(obj.viewedTopicIds)
+    ? Array.from(
+        new Set(
+          obj.viewedTopicIds.filter(
+            (id): id is HomeTopicId =>
+              id === 'behavior' || id === 'communication' || id === 'health'
+          )
+        )
+      )
+    : [];
+  return {
+    viewedTopicIds,
+    companionPopupShownCount:
+      typeof obj.companionPopupShownCount === 'number' && obj.companionPopupShownCount >= 0
+        ? obj.companionPopupShownCount
+        : 0,
+    topicsPopupShownCount:
+      typeof obj.topicsPopupShownCount === 'number' && obj.topicsPopupShownCount >= 0
+        ? obj.topicsPopupShownCount
+        : 0,
+    topicsPopupDismissed: obj.topicsPopupDismissed === true,
+  };
 }
 
 function normalizeMaterialFeedback(value: unknown): Record<string, MaterialFeedbackValue> {
@@ -262,6 +309,39 @@ function normalizeParentJourney(raw: unknown, legacyActivated: boolean): ParentJ
   };
 }
 
+function normalizeAgeGroup(value: unknown): ChildAgeGroup | undefined {
+  if (value === '2-4' || value === '4-6' || value === '6-8') {
+    return value;
+  }
+  return undefined;
+}
+
+function normalizeAutismSupportLevel(value: unknown): AutismSupportLevel | undefined {
+  if (value === 'level-1' || value === 'level-2' || value === 'level-3') {
+    return value;
+  }
+  return undefined;
+}
+
+function normalizeParentProfile(value: unknown): ParentAccountProfile | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const obj = value as Partial<ParentAccountProfile>;
+  if (
+    typeof obj.name !== 'string' ||
+    typeof obj.phone !== 'string' ||
+    typeof obj.email !== 'string'
+  ) {
+    return undefined;
+  }
+  return {
+    name: obj.name,
+    phone: obj.phone,
+    email: obj.email,
+  };
+}
+
 function normalizeOnboardingState(
   raw: unknown,
   fallback: OnboardingState,
@@ -288,6 +368,12 @@ function normalizeOnboardingState(
       obj.profileDraft && typeof obj.profileDraft === 'object'
         ? {
             name: typeof obj.profileDraft.name === 'string' ? obj.profileDraft.name : '',
+            fullName:
+              typeof obj.profileDraft.fullName === 'string' ? obj.profileDraft.fullName : undefined,
+            birthDate:
+              typeof obj.profileDraft.birthDate === 'string'
+                ? obj.profileDraft.birthDate
+                : undefined,
             birthMonth:
               typeof obj.profileDraft.birthMonth === 'number'
                 ? obj.profileDraft.birthMonth
@@ -296,6 +382,8 @@ function normalizeOnboardingState(
               typeof obj.profileDraft.birthYear === 'number'
                 ? obj.profileDraft.birthYear
                 : undefined,
+            ageGroup: normalizeAgeGroup(obj.profileDraft.ageGroup),
+            autismSupportLevel: normalizeAutismSupportLevel(obj.profileDraft.autismSupportLevel),
             companionName:
               typeof obj.profileDraft.companionName === 'string'
                 ? obj.profileDraft.companionName
@@ -406,6 +494,18 @@ export function normalizeToFamilyState(
       ? {
           ...fallback.childProfile,
           ...(source.childProfile as Partial<ChildProfile>),
+          fullName:
+            typeof (source.childProfile as Partial<ChildProfile>).fullName === 'string'
+              ? (source.childProfile as Partial<ChildProfile>).fullName
+              : undefined,
+          birthDate:
+            typeof (source.childProfile as Partial<ChildProfile>).birthDate === 'string'
+              ? (source.childProfile as Partial<ChildProfile>).birthDate
+              : undefined,
+          ageGroup: normalizeAgeGroup((source.childProfile as Partial<ChildProfile>).ageGroup),
+          autismSupportLevel: normalizeAutismSupportLevel(
+            (source.childProfile as Partial<ChildProfile>).autismSupportLevel
+          ),
           preferredSlots: Array.isArray(
             (source.childProfile as Partial<ChildProfile>).preferredSlots
           )
@@ -427,16 +527,20 @@ export function normalizeToFamilyState(
         }
       : normalizedJourney;
 
-  const isActivePlan = Boolean(finalJourney.activatedAt) || finalJourney.legacyActivated;
   const rawParentTab = normalizeParentTab(source.parentTab);
-  const resolvedParentTab: ParentTab =
-    source.parentTab === undefined ? (isActivePlan ? 'today' : 'home') : rawParentTab;
+  const resolvedParentTab: ParentTab = source.parentTab === undefined ? 'home' : rawParentTab;
 
   return {
     schemaVersion: 5,
     activeMode:
       source.activeMode === 'child' || source.activeMode === 'parent' ? source.activeMode : null,
     parentTab: resolvedParentTab,
+    parentProfile: normalizeParentProfile(source.parentProfile),
+    profileSavedAt:
+      typeof source.profileSavedAt === 'string' && source.profileSavedAt
+        ? source.profileSavedAt
+        : null,
+    homeGuidance: normalizeHomeGuidanceState(source.homeGuidance),
     parentJourney: finalJourney,
     onboardingState: normalizeOnboardingState(
       source.onboardingState,
@@ -496,6 +600,8 @@ export function normalizeToFamilyState(
 function isNonDefaultProfile(profile: ChildProfile): boolean {
   if (
     profile.name.trim() !== '' ||
+    profile.birthDate !== undefined ||
+    profile.ageGroup !== undefined ||
     profile.birthYear !== undefined ||
     profile.birthMonth !== undefined ||
     (profile.companionName.trim() !== '' && profile.companionName.trim() !== 'Bố mẹ') ||
@@ -539,6 +645,7 @@ export function hasMeaningfulFamilyData(state: FamilyState): boolean {
   }
 
   if (
+    Boolean(state.parentProfile) ||
     isNonDefaultProfile(state.childProfile) ||
     isNonDefaultProfile(onboardingState.profileDraft) ||
     Object.keys(onboardingState.draftAnswers).length > 0 ||

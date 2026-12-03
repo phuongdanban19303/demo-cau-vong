@@ -24,6 +24,7 @@ it('opens and dismisses SOS safety modal without mutating activity logs or stars
     })
   );
   render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
   fireEvent.click(screen.getByRole('button', { name: /SOS khẩn cấp/i }));
   const sosDialog = screen.getByRole('dialog', { name: /Hỗ trợ an toàn SOS/i });
   fireEvent.click(within(sosDialog).getByRole('button', { name: /Con đã an toàn/i }));

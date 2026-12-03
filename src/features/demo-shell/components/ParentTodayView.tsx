@@ -45,7 +45,7 @@ export interface ParentTodayViewProps {
   onOpenSchedule: () => void;
   onOpenMaterials: () => void;
   onOpenObservation?: () => void;
-  onSwitchToChild: () => void;
+  onSwitchToChild?: () => void;
 }
 
 export function ParentTodayView({
@@ -157,7 +157,7 @@ export function ParentTodayView({
               className="today-schedule-link-btn"
               onClick={onOpenSchedule}
             >
-              Xem lịch tập
+              Xem lịch học
             </Button>
           </div>
 
@@ -286,10 +286,12 @@ export function ParentTodayView({
                 Ghi nhận dấu hiệu nhanh
               </Button>
             ) : null}
-            <Button onClick={onSwitchToChild}>
-              <Smile size={16} aria-hidden="true" />
-              Mở Góc của con
-            </Button>
+            {onSwitchToChild ? (
+              <Button onClick={onSwitchToChild}>
+                <Smile size={16} aria-hidden="true" />
+                Mở Góc của con
+              </Button>
+            ) : null}
           </div>
         </Card>
       </section>

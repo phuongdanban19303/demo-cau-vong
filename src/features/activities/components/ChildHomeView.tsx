@@ -28,6 +28,7 @@ export interface ChildHomeViewProps {
   recommendedActivityIds?: string[];
   stars?: number;
   nowNextSection?: ReactNode;
+  childScheduleSection?: ReactNode;
   kidGamesSection?: ReactNode;
   rewardsSection?: ReactNode;
   onStartActivity: (activityId: string, taskId?: string) => void;
@@ -45,6 +46,7 @@ export function ChildHomeView({
   recommendedActivityIds,
   stars = 0,
   nowNextSection,
+  childScheduleSection,
   kidGamesSection,
   rewardsSection,
   onStartActivity,
@@ -267,54 +269,57 @@ export function ChildHomeView({
             </Button>
           </div>
 
-          {todaySlotSchedule.length > 0 ? (
-            <section aria-label="Lịch trình hôm nay của con" className="child-visual-schedule">
-              <div className="kid-games-header">
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>Lịch trình hôm nay của con</h3>
-                <Badge tone="info">Sáng → Trưa → Chiều → Tối</Badge>
-              </div>
-              <div className="child-visual-schedule__grid">
-                {todaySlotSchedule.map((item) => {
-                  const content = (
-                    <div
-                      className={`child-visual-schedule__slot ${
-                        item.completed ? 'child-visual-schedule__slot--done' : ''
-                      }`}
-                    >
-                      <div className="child-visual-schedule__top">
-                        <span className="child-visual-schedule__period">
-                          <PlayfulSticker name={item.slot} size={22} />
-                          <strong>{item.label}</strong>
-                        </span>
-                        {item.completed ? <Badge tone="success">Đã xong</Badge> : null}
-                      </div>
-                      <span className="child-visual-schedule__title">{item.title}</span>
-                    </div>
-                  );
-
-                  if (item.activityId && !item.completed) {
-                    const targetActivityId = item.activityId;
-                    return (
-                      <button
-                        key={item.slot}
-                        type="button"
-                        className="child-visual-schedule__btn"
-                        onClick={() => onStartActivity(targetActivityId, item.taskId)}
+          {childScheduleSection ??
+            (todaySlotSchedule.length > 0 ? (
+              <section aria-label="Lịch trình hôm nay của con" className="child-visual-schedule">
+                <div className="kid-games-header">
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>
+                    Lịch trình hôm nay của con
+                  </h3>
+                  <Badge tone="info">Sáng → Trưa → Chiều → Tối</Badge>
+                </div>
+                <div className="child-visual-schedule__grid">
+                  {todaySlotSchedule.map((item) => {
+                    const content = (
+                      <div
+                        className={`child-visual-schedule__slot ${
+                          item.completed ? 'child-visual-schedule__slot--done' : ''
+                        }`}
                       >
-                        {content}
-                      </button>
+                        <div className="child-visual-schedule__top">
+                          <span className="child-visual-schedule__period">
+                            <PlayfulSticker name={item.slot} size={22} />
+                            <strong>{item.label}</strong>
+                          </span>
+                          {item.completed ? <Badge tone="success">Đã xong</Badge> : null}
+                        </div>
+                        <span className="child-visual-schedule__title">{item.title}</span>
+                      </div>
                     );
-                  }
 
-                  return (
-                    <div key={item.slot} style={{ display: 'flex' }}>
-                      {content}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
+                    if (item.activityId && !item.completed) {
+                      const targetActivityId = item.activityId;
+                      return (
+                        <button
+                          key={item.slot}
+                          type="button"
+                          className="child-visual-schedule__btn"
+                          onClick={() => onStartActivity(targetActivityId, item.taskId)}
+                        >
+                          {content}
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <div key={item.slot} style={{ display: 'flex' }}>
+                        {content}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null)}
 
           {kidGamesSection}
 

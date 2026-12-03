@@ -1,26 +1,36 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TrainingSetupWizard } from './TrainingSetupWizard';
 
-describe('TrainingSetupWizard', () => {
-  it('guides parents through Step 1 (all 7 research domains) directly to Step 2 (curated preset roadmap matched to child issues) without locking clock windows', () => {
+describe('TrainingSetupWizard (Profile-style step-by-step UI)', () => {
+  it('renders 1 domain per step like profile setup with stepper tabs, allows jumping across domains, and picks curated presets on the final step', () => {
     const onSubmit = vi.fn();
 
     render(<TrainingSetupWizard childName="Bé Na" initialSymptoms={[]} onComplete={onSubmit} />);
 
-    // Step 1 shows all 7 domains including nghiên cứu.docx Loud/Force and Self-Injury
-    expect(screen.getByRole('group', { name: /Giao tiếp & Xã hội/i })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: /Ăn uống & Tiêu hóa/i })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: /Ồn ào & Mạnh tay/i })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: /Tự làm đau/i })).toBeInTheDocument();
+    const stepper = screen.getByRole('tablist', { name: /Các bước chọn dấu hiệu và lộ trình/i });
+    expect(within(stepper).getAllByRole('tab')).toHaveLength(8);
 
+    // Step 1 shows Giao tiếp & Xã hội only (not all 7 groups stacked at once)
+    expect(screen.getByRole('heading', { name: /Giao tiếp & Xã hội/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Ăn uống & Tiêu hóa/i })).not.toBeInTheDocument();
+
+    // Jump to Ăn uống via stepper tab & pick symptom
+    fireEvent.click(within(stepper).getByRole('tab', { name: /Ăn uống/i }));
+    expect(screen.getByRole('heading', { name: /Ăn uống & Tiêu hóa/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Kén ăn theo màu\/vị/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Nói hét quá to nơi yên tĩnh/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo: Chọn lộ trình có sẵn/i }));
 
-    // Step 2 skips clock-window inputs completely and lets parents pick preset roadmaps directly
+    // Jump to Ồn ào & Mạnh tay via stepper tab & pick symptom
+    fireEvent.click(within(stepper).getByRole('tab', { name: /Mạnh tay/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Nói hét quá to nơi yên tĩnh/i }));
+
+    // Jump directly to preset step (Step 8 / Lộ trình)
+    fireEvent.click(screen.getByRole('button', { name: /Xem lộ trình gợi ý/i }));
+
     expect(screen.queryByText(/Điền khung giờ rảnh/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Bước 2\/2: Chọn lộ trình có sẵn/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Chọn lộ trình có sẵn cho Bé Na/i })
+    ).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: /Áp dụng lộ trình này/i })[0]!);
 
     expect(onSubmit).toHaveBeenCalledWith(

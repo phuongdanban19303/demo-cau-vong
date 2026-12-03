@@ -38,11 +38,17 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
 
     expect(
       screen.queryByRole('button', {
-        name: /Tùy chỉnh & thêm lịch|Thêm buổi tập|Tạo bài riêng/i,
+        name: /Tùy chỉnh & thêm lịch|Thêm buổi tập|Tạo bài riêng|Về Học liệu|Xem Tiến bộ của bé/i,
       })
     ).not.toBeInTheDocument();
 
     // Week dropdown + 7-column day strip
+    expect(
+      screen.getByRole('heading', { name: /Lịch học của bố mẹ với Bé Na/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Lịch học của bố mẹ với Bé Na/i })
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/Chọn tuần/i)).toBeInTheDocument();
     const dayStrip = screen.getByRole('group', { name: /Chọn ngày trong tuần/i });
     expect(within(dayStrip).getAllByRole('button')).toHaveLength(7);

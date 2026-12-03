@@ -300,4 +300,75 @@ describe('SolutionsView', () => {
 
     expect(within(screen.getByRole('dialog')).getByText(/giữ nguyên vị trí/i)).toBeInTheDocument();
   });
+
+  it('shows a dedicated Phù hợp với <childName> filter tab by default in personalized mode and displays suitability explanation below cards and in detail view', () => {
+    render(
+      <SolutionsView
+        context="personalized"
+        selectedProblemIds={['communication']}
+        observedSymptoms={['Chậm nói / nhại lời']}
+        selectedGoalIds={['goal-comm-choice-aac']}
+        childAgeGroup="2-4"
+        autismSupportLevel="level-2"
+        capabilities={{
+          communicationLevel: 'gestures-cards',
+          visualSupport: 'two-cards',
+          adultSupport: 'light-cue',
+        }}
+        childName="Bé Bí"
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    // Dedicated suitable filter tab is active by default and filters to matching courses (3 communication materials)
+    const suitableTab = screen.getByRole('button', { name: /Phù hợp với Bé Bí \(3\)/i });
+    expect(suitableTab).toBeInTheDocument();
+    expect(suitableTab).toHaveClass('pill-btn--active');
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(3);
+
+    // Suitability explanation text is displayed underneath cards
+    expect(screen.getAllByText(/Phù hợp.*Bé Bí:/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Chậm nói \/ nhại lời/i).length).toBeGreaterThanOrEqual(1);
+
+    // Opening lesson detail also shows why it fits the child
+    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Vì sao phù hợp với Bé Bí/i)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Đóng/i }));
+
+    // Switching to Tất cả (22) reveals the full 22-course library
+    fireEvent.click(screen.getByRole('button', { name: /Tất cả \(22\)/i }));
+    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(22);
+
+    // Personalized CTA omits Về Hôm nay and hides when training symptom survey is completed
+    expect(screen.queryByRole('button', { name: /Về Hôm nay/i })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Lên lộ trình rèn luyện cùng con/i })
+    ).toBeInTheDocument();
+  });
+
+  it('hides Bước tiếp theo / Lên lộ trình card when training symptom survey is already completed', () => {
+    render(
+      <SolutionsView
+        context="personalized"
+        selectedProblemIds={['communication']}
+        observedSymptoms={['Chậm nói / nhại lời']}
+        hasCompletedTrainingSurvey={true}
+        childName="Bé Bí"
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByText(/Bước tiếp theo: Lộ trình đồng hành/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Lên lộ trình rèn luyện cùng con/i })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Về Hôm nay/i })).not.toBeInTheDocument();
+  });
 });

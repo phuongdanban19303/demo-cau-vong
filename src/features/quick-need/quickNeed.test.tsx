@@ -91,6 +91,23 @@ describe('QuickNeed ("Con cần…")', () => {
     }
   });
 
+  it('supports compact 1-button mode in QuickNeedSettingsCard to navigate to editor', () => {
+    const onOpenEditor = vi.fn();
+    render(
+      <QuickNeedSettingsCard
+        priorityIds={['rest', 'too-loud']}
+        soundEnabled={false}
+        onChangeSettings={vi.fn()}
+        displayMode="compact"
+        onOpenEditor={onOpenEditor}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: /Ưu tiên thẻ Đau/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Thiết lập thẻ “Con cần…”/i }));
+    expect(onOpenEditor).toHaveBeenCalledTimes(1);
+  });
+
   it('hides Parent NeedRequestsSection when empty and shows polished request cards when present', () => {
     const onSupport = vi.fn();
     const onOpenAbc = vi.fn();

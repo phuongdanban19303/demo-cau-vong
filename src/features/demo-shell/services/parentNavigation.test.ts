@@ -13,16 +13,19 @@ describe('parentNavigation', () => {
     expect(getParentNavigationMode({ ...base, legacyActivated: true })).toBe('active');
   });
 
-  it('normalizes tabs to valid entries for each navigation mode', () => {
+  it('normalizes tabs to the 4 fixed mobile menu tabs (home, materials, schedule, settings)', () => {
     expect(normalizeParentTabForMode('home', 'discovery')).toBe('home');
-    expect(normalizeParentTabForMode('understand', 'discovery')).toBe('understand');
-    expect(normalizeParentTabForMode('today', 'discovery')).toBe('home');
-    expect(normalizeParentTabForMode('schedule', 'discovery')).toBe('home');
+    expect(normalizeParentTabForMode('materials', 'discovery')).toBe('materials');
+    expect(normalizeParentTabForMode('schedule', 'discovery')).toBe('schedule');
+    expect(normalizeParentTabForMode('settings', 'discovery')).toBe('settings');
+    expect(normalizeParentTabForMode('today', 'discovery')).toBe('schedule');
+    expect(normalizeParentTabForMode('understand', 'discovery')).toBe('settings');
 
-    expect(normalizeParentTabForMode('today', 'active')).toBe('today');
-    expect(normalizeParentTabForMode('progress', 'active')).toBe('progress');
-    expect(normalizeParentTabForMode('home', 'active')).toBe('today');
-    expect(normalizeParentTabForMode('understand', 'active')).toBe('today');
-    expect(normalizeParentTabForMode('account', 'active')).toBe('today');
+    expect(normalizeParentTabForMode('home', 'active')).toBe('home');
+    expect(normalizeParentTabForMode('materials', 'active')).toBe('materials');
+    expect(normalizeParentTabForMode('schedule', 'active')).toBe('schedule');
+    expect(normalizeParentTabForMode('settings', 'active')).toBe('settings');
+    expect(normalizeParentTabForMode('today', 'active')).toBe('schedule');
+    expect(normalizeParentTabForMode('progress', 'active')).toBe('schedule');
   });
 });

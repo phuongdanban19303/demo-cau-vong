@@ -1,100 +1,135 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App';
-import { GUEST_WORKSPACE, getFamilyWorkspaceKey } from '@/services/familyWorkspace';
+import {
+  ACCOUNT_REGISTRY_STORAGE_KEY,
+  DEMO_SESSION_STORAGE_KEY,
+  getFamilyWorkspaceKey,
+} from '@/services/familyWorkspace';
 import { createInitialFamilyState } from '../services/familyStateStorage';
 
-function seedReadyGuestState() {
-  const state = createInitialFamilyState();
-  state.parentJourney = {
-    ...state.parentJourney,
-    stage: 'exploring',
-    concernIds: ['communication'],
-    confirmedSections: ['about', 'concerns', 'capabilities', 'goals'],
-  };
-  state.onboardingState.profileDraft = {
-    name: 'Bé Bông',
-    birthYear: 2022,
-    companionName: 'Mẹ',
-    preferredSlots: ['evening'],
-  };
-  state.onboardingState.draftCapabilities = {
-    communicationLevel: 'gestures-cards',
-    visualSupport: 'two-cards',
-    adultSupport: 'light-cue',
-  };
-  state.onboardingState.draftSelectedGoalIds = ['goal-comm-choice-aac'];
-  localStorage.setItem(getFamilyWorkspaceKey(GUEST_WORKSPACE), JSON.stringify(state));
-}
-
-describe('Parent 4-Week Plan Preview & Activation Flow', () => {
+describe('Child Profile 5-Question Completion -> Unlock Góc Học Tập & Schedule', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('requires guest to login into Demo account -> returns to preview without auto-activating -> activates exact edited 4-week plan on explicit confirm', async () => {
-    seedReadyGuestState();
+  it('requires completing and saving the 5-question child profile before unlocking Góc Học Tập, then activates tailored schedule', async () => {
+    const state = createInitialFamilyState();
+    state.onboardingState.profileDraft = {
+      name: 'Bé Bông',
+      birthDate: '2022-06-15',
+      birthYear: 2022,
+      birthMonth: 6,
+      ageGroup: '4-6',
+      companionName: 'Mẹ',
+      preferredSlots: ['morning'],
+    };
+    state.childProfile = { ...state.onboardingState.profileDraft };
+
+    localStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify({ accountId: 'demo-parent-b', signedInAt: '2026-12-03T10:00:00Z' })
+    );
+    localStorage.setItem(
+      getFamilyWorkspaceKey({ kind: 'demo-account', accountId: 'demo-parent-b' }),
+      JSON.stringify(state)
+    );
+
     render(<App />);
 
-    // Open Hiểu con -> click Xem bản nháp lộ trình 4 tuần
-    fireEvent.click(screen.getByRole('button', { name: /^Hiểu con$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Xem bản nháp lộ trình 4 tuần/i }));
+    // Initially opens on 5-question profile setup
+    expect(screen.getByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })).toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { name: /Bản nháp lộ trình 4 tuần/i })).toBeInTheDocument();
+    // Navigating to Góc Học Tập before saving shows lock card
+    fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/i }));
+    expect(screen.getByRole('region', { name: /Khóa Góc Học Tập/i })).toBeInTheDocument();
 
-    // Remove the first session in preview so we verify exact edited list persistence
-    const deleteButtons = screen.getAllByRole('button', { name: /Xóa buổi/i });
-    const initialCount = deleteButtons.length;
-    fireEvent.click(deleteButtons[0]!);
-    expect(screen.getAllByRole('button', { name: /Xóa buổi/i })).toHaveLength(initialCount - 1);
+    // Open profile editor from lock card
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ ngay/i }));
+    expect(screen.getByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })).toBeInTheDocument();
 
-    // Guest is asked to sign in to Demo account before activating
-    fireEvent.click(screen.getByRole('button', { name: /Đăng nhập Demo để lưu & kích hoạt/i }));
+    // Answer the 5 concise steps
+    fireEvent.click(screen.getByRole('button', { name: /Mức 2 · Cần hỗ trợ vừa/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Giao tiếp & Xã hội/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chỉ tay, cử chỉ hoặc dùng thẻ hình/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chọn dễ nhất với 2 thẻ ảnh lớn/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Chỉ cần nhắc nhẹ bằng lời hoặc chỉ tay/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Bày tỏ nhu cầu\/lựa chọn bằng thẻ hình/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Tối$/i }));
 
-    // Choose Demo A -> resolve transfer using guest draft -> returns to 4-week preview WITHOUT auto-activating
-    fireEvent.click(await screen.findByRole('button', { name: /Chọn Demo A/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Dùng bản nháp hiện tại/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lưu hồ sơ & Mở Góc Học Tập/i }));
 
+    // Unlocks Góc Học Tập immediately
+    expect(screen.queryByRole('region', { name: /Khóa Góc Học Tập/i })).not.toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { name: /Bản nháp lộ trình 4 tuần/i })
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Xóa buổi/i })).toHaveLength(initialCount - 1);
-    const activateBtn = screen.getByRole('button', {
-      name: /Xác nhận & kích hoạt lộ trình 4 tuần/i,
-    });
-    expect(activateBtn).toBeInTheDocument();
-
-    // Explicit confirm (and test double click idempotency) -> activates 4-tab active shell
-    fireEvent.click(activateBtn);
-    fireEvent.click(activateBtn);
-
-    expect(await screen.findByRole('button', { name: /^Hôm nay$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Tiến bộ$/i })).toBeInTheDocument();
+      (await screen.findAllByRole('button', { name: /Mở học liệu/i })).length
+    ).toBeGreaterThanOrEqual(2);
   });
 
-  it('stays on preview and shows error alert when storage write fails during activation', async () => {
-    seedReadyGuestState();
-    // Sign in directly via session storage to test signed-in commit failure
+  it('preserves registered child nickname, birthDate, and parent name when opening or resetting profile', async () => {
     localStorage.setItem(
-      'app-cau-vong-demo-session-v1',
-      JSON.stringify({ accountId: 'demo-parent-a', signedInAt: '2026-12-03T10:00:00Z' })
+      ACCOUNT_REGISTRY_STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: 'user-0868920271-test',
+          phone: '0868920271',
+          password: 'password123',
+          parent: {
+            name: 'Bố Trung',
+            phone: '0868920271',
+            email: 'trung8d2005@gmail.com',
+          },
+          child: {
+            name: 'Bé Bí',
+            fullName: 'Nguyễn Bé Bí',
+            birthDate: '2024-01-03',
+            ageGroup: '2-4',
+          },
+          createdAt: '2026-12-03T08:00:00Z',
+        },
+      ])
     );
-    const guestVal = localStorage.getItem(getFamilyWorkspaceKey(GUEST_WORKSPACE))!;
-    localStorage.setItem('app-cau-vong-family-v5:demo-parent-a', guestVal);
+    localStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify({ accountId: 'user-0868920271-test', signedInAt: '2026-12-03T08:00:00Z' })
+    );
+    // Simulate workspace whose profileDraft became empty (e.g. after reset or incomplete storage)
+    const emptyWorkspace = createInitialFamilyState();
+    emptyWorkspace.profileSavedAt = '2026-12-03T08:05:00Z';
+    localStorage.setItem(
+      getFamilyWorkspaceKey({ kind: 'user-account', accountId: 'user-0868920271-test' }),
+      JSON.stringify(emptyWorkspace)
+    );
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /^Hiểu con$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Xem bản nháp lộ trình 4 tuần/i }));
 
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('QuotaExceededError');
-    });
+    // Open Settings -> Đặt lại dữ liệu ban đầu -> Confirm reset
+    fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Đặt lại dữ liệu ban đầu/i }));
+    const confirmDialog = screen.getByRole('dialog', { name: /Xác nhận đặt lại dữ liệu/i });
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: /Đặt lại dữ liệu/i }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Xác nhận & kích hoạt lộ trình 4 tuần/i }));
-    expect(await screen.findByText(/Không thể lưu lịch vào trình duyệt/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Hôm nay$/i })).not.toBeInTheDocument();
-    setItemSpy.mockRestore();
+    // Reopen Hoàn tất hồ sơ -> registered nickname, birthDate, and parent name are restored
+    fireEvent.click(await screen.findByRole('button', { name: /Hoàn tất hồ sơ/i }));
+    expect(
+      await screen.findByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Bé Bí/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Bố Trung/).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa thông tin bé/i }));
+    expect((screen.getByLabelText(/Tên gọi của bé/i) as HTMLInputElement).value).toBe('Bé Bí');
+    expect((screen.getByLabelText(/Ngày sinh của bé/i) as HTMLInputElement).value).toBe(
+      '2024-01-03'
+    );
+    expect((screen.getByLabelText(/Người đồng hành/i) as HTMLInputElement).value).toBe('Bố Trung');
   });
 });

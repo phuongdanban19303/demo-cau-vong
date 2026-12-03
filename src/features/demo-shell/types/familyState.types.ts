@@ -22,16 +22,25 @@ import type {
   ChildProfile,
   GoalSelection,
   OnboardingState,
+  ParentAccountProfile,
 } from '@/types/care';
-import type { MaterialFeedbackValue, ParentJourneyState } from '@/types/parentJourney';
+import type {
+  HomeGuidanceTrackingState,
+  MaterialFeedbackValue,
+  ParentJourneyState,
+} from '@/types/parentJourney';
 
-export type ParentTab =
-  'home' | 'today' | 'materials' | 'understand' | 'account' | 'schedule' | 'progress';
+export type ParentNavTab = 'home' | 'materials' | 'schedule' | 'settings';
+
+export type ParentTab = ParentNavTab | 'today' | 'understand' | 'account' | 'progress';
 
 export interface FamilyState {
   schemaVersion: 5;
   activeMode: AppMode | null;
   parentTab: ParentTab;
+  parentProfile?: ParentAccountProfile;
+  profileSavedAt: string | null;
+  homeGuidance: HomeGuidanceTrackingState;
   parentJourney: ParentJourneyState;
   onboardingState: OnboardingState;
   childProfile: ChildProfile;

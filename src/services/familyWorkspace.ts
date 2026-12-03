@@ -1,4 +1,4 @@
-import type { DemoAccountId, FamilyWorkspace } from '@/types/parentJourney';
+import type { AccountId, DemoAccountId, FamilyWorkspace } from '@/types/parentJourney';
 
 export const GUEST_WORKSPACE: FamilyWorkspace = { kind: 'guest' };
 
@@ -11,8 +11,20 @@ export const LEGACY_FAMILY_STATE_KEY = 'app-cau-vong-demo-state-v3';
 export const LEGACY_FAMILY_BACKUP_KEY = 'app-cau-vong-pre-mobile-backup-v1';
 
 export const DEMO_SESSION_STORAGE_KEY = 'app-cau-vong-demo-session-v1';
+export const ACCOUNT_REGISTRY_STORAGE_KEY = 'app-cau-vong-accounts-v1';
 export const FAMILY_WRITE_LOCK_NAME = 'app-cau-vong-family-write-v5';
 export const FAMILY_TRANSFER_JOURNAL_KEY = 'app-cau-vong-transfer-journal-v1';
+
+export function isDemoAccountId(value: unknown): value is DemoAccountId {
+  return value === 'demo-parent-a' || value === 'demo-parent-b';
+}
+
+export function isValidAccountId(value: unknown): value is AccountId {
+  return (
+    isDemoAccountId(value) ||
+    (typeof value === 'string' && value.startsWith('user-') && value.length > 5)
+  );
+}
 
 export function getFamilyWorkspaceKey(workspace: FamilyWorkspace): string {
   if (workspace.kind === 'guest') {
@@ -35,7 +47,7 @@ export function isSameFamilyWorkspace(a: FamilyWorkspace, b: FamilyWorkspace): b
   if (a.kind === 'guest' && b.kind === 'guest') {
     return true;
   }
-  if (a.kind === 'demo-account' && b.kind === 'demo-account') {
+  if (a.kind !== 'guest' && b.kind !== 'guest') {
     return a.accountId === b.accountId;
   }
   return false;
@@ -48,6 +60,7 @@ export function isFamilyWorkspaceStorageKey(key: string | null): boolean {
   return (
     key.startsWith(FAMILY_WORKSPACE_PREFIX) ||
     key === DEMO_SESSION_STORAGE_KEY ||
+    key === ACCOUNT_REGISTRY_STORAGE_KEY ||
     key === FAMILY_TRANSFER_JOURNAL_KEY ||
     key === LEGACY_FAMILY_STATE_KEY
   );
