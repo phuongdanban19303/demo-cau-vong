@@ -10,6 +10,13 @@ export interface VisualCardItem {
   cue: string;
 }
 
+export interface VideoQuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface LearningMaterial {
   id: string;
   problemId: ProblemId;

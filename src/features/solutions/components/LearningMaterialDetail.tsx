@@ -5,12 +5,13 @@ import { DemoVideoStage } from './DemoVideoStage';
 
 export interface LearningMaterialDetailProps {
   material: LearningMaterial;
+  onVideoComplete?: () => void;
 }
 
-export function LearningMaterialDetail({ material }: LearningMaterialDetailProps) {
+export function LearningMaterialDetail({ material, onVideoComplete }: LearningMaterialDetailProps) {
   return (
     <div className="material-detail-sections">
-      <DemoVideoStage material={material} />
+      <DemoVideoStage material={material} onComplete={onVideoComplete} />
 
       <div className="material-takeaway-box">
         <Lightbulb

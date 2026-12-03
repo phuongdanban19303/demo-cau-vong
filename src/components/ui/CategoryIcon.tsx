@@ -3,12 +3,20 @@ import {
   HeartPulse,
   MessageCircleHeart,
   Repeat,
+  ShieldAlert,
   Utensils,
+  Volume2,
   type LucideIcon,
 } from 'lucide-react';
 
 export type CategoryIconName =
-  'communication' | 'repetitive' | 'sensory' | 'feeding-gi' | 'emotion-sleep';
+  | 'communication'
+  | 'repetitive'
+  | 'sensory'
+  | 'feeding-gi'
+  | 'emotion-sleep'
+  | 'loud-force'
+  | 'self-injury';
 
 const ICON_MAP: Record<CategoryIconName, LucideIcon> = {
   communication: MessageCircleHeart,
@@ -16,6 +24,8 @@ const ICON_MAP: Record<CategoryIconName, LucideIcon> = {
   sensory: Ear,
   'feeding-gi': Utensils,
   'emotion-sleep': HeartPulse,
+  'loud-force': Volume2,
+  'self-injury': ShieldAlert,
 };
 
 export interface CategoryIconProps {

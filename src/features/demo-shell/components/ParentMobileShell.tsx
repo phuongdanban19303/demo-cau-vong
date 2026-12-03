@@ -18,6 +18,7 @@ export interface ParentMobileShellProps {
   activeTab: ParentTab;
   hideBottomNav?: boolean;
   onSelectTab: (tab: ParentTab) => void;
+  onOpenHome?: () => void;
   onSwitchToChild: () => void;
   onOpenSos: () => void;
   onOpenSettings: () => void;
@@ -37,6 +38,7 @@ export function ParentMobileShell({
   activeTab,
   hideBottomNav = false,
   onSelectTab,
+  onOpenHome,
   onSwitchToChild,
   onOpenSos,
   onOpenSettings,
@@ -84,6 +86,12 @@ export function ParentMobileShell({
             <ShieldAlert size={16} aria-hidden="true" />
             SOS khẩn cấp
           </Button>
+          {onOpenHome ? (
+            <Button variant="secondary" className="mobile-home-btn" onClick={onOpenHome}>
+              <Home size={16} aria-hidden="true" />
+              <span>Trang chủ</span>
+            </Button>
+          ) : null}
           <Button variant="secondary" className="mobile-child-switch-btn" onClick={onSwitchToChild}>
             <Smile size={16} aria-hidden="true" />
             Sang Góc của con

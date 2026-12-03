@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageSquarePlus, RotateCcw, ShieldAlert } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
-  ACTIVITIES,
   ActivitySession,
   ChildHomeView,
   getActivityById,
@@ -21,25 +20,19 @@ import {
   type AssessmentCompletionPayload,
   type ProblemId,
 } from '@/features/assessment';
-import { SolutionsView } from '@/features/solutions';
+import { SolutionsView, type SolutionsRoadmapPayload } from '@/features/solutions';
 import {
-  adjustTasksForWeekPace,
-  applySchedulePreviewPreservingHistory,
+  buildTrainingPlanFromSurvey,
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
-  generatePersonalizedSchedule,
-  generateSevenDayPreviewSchedule,
-  generateTimetable,
   getRoadmapWeek,
   getTodayDayIndex,
-  moveTaskInList,
+  PRESET_ROADMAPS,
   RoadmapView,
-  SchedulePreview,
   TIME_SLOTS,
-  type ChildResponse,
-  type RoadmapDuration,
+  TrainingSetupWizard,
+  type SlotTimeWindow,
   type TimeSlot,
-  type TimetableTask,
 } from '@/features/roadmap';
 import { BehaviorObservationForm, ProgressView } from '@/features/progress';
 import type { BehaviorObservation } from '@/types/care';
@@ -68,12 +61,12 @@ import {
   type NeedRequest,
   type QuickNeedCardId,
 } from '@/features/quick-need';
-import { NowNextChildCard, NowNextParentManager, NowNextReminder } from '@/features/now-next';
+import { NowNextChildCard, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
 import { Badge, Button, Card, ImeInput, Modal, PlayfulSticker } from '@/components/ui';
+import { HomePage, type HomeJourneyTarget } from '@/features/home';
 import { ParentMobileShell } from './ParentMobileShell';
 import { ParentTodayView } from './ParentTodayView';
-import { RoleGate } from './RoleGate';
 import { useFamilyState } from '../hooks/useFamilyState';
 import {
   FAMILY_STATE_STORAGE_KEY,
@@ -102,11 +95,11 @@ export function DemoShell() {
   const [openChildExplorer, setOpenChildExplorer] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsView, setSettingsView] = useState<'main' | 'rewards'>('main');
-  const [nowNextModalOpen, setNowNextModalOpen] = useState(false);
   const [observationModalOpen, setObservationModalOpen] = useState(false);
   const [isReassessing, setIsReassessing] = useState(false);
   const [reassessDraft, setReassessDraft] = useState<OnboardingState | null>(null);
-  const pendingPreviewTasksRef = useRef<TimetableTask[] | null>(null);
+  const [isConfiguringTraining, setIsConfiguringTraining] = useState(false);
+  const [trainingHintProblems, setTrainingHintProblems] = useState<ProblemId[]>([]);
   const [activeSession, setActiveSession] = useState<ActiveSessionState | null>(null);
   const [activeRewardAppId, setActiveRewardAppId] = useState<RewardAppId | null>(null);
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
@@ -346,7 +339,6 @@ export function DemoShell() {
     setOpenChildExplorer(false);
     setSettingsOpen(false);
     setSettingsView('main');
-    setNowNextModalOpen(false);
     setSosOpen(false);
     setQuickNeedOpen(false);
     setKidGamePaused(false);
@@ -363,83 +355,11 @@ export function DemoShell() {
     setState((prev) => confirmActivityLogInState(prev, log));
   };
 
-  const handleScheduleToday = (
-    activityId: string,
-    slot: TimeSlot,
-    dayIndex: number,
-    weekNumber: number
-  ) => {
-    const activity = getActivityById(activityId);
-    if (!activity) {
-      return;
-    }
-    const newTask: TimetableTask = {
-      id: `custom-today-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      problemId: 'communication',
-      materialId: '',
-      activityId: activity.id,
-      weekNumber,
-      dayIndex,
-      slot,
-      title: activity.title,
-      goal: activity.goal,
-      durationMinutes: activity.recommendedMinutes ?? 10,
-      completed: false,
-    };
-    setState((prev) => ({
-      ...prev,
-      tasks: [...prev.tasks, newTask],
-    }));
-  };
-
-  const handleMoveRoadmapTask = (taskId: string, targetDayIndex: number, targetSlot: TimeSlot) => {
-    setState((prev) => ({
-      ...prev,
-      tasks: moveTaskInList(prev.tasks, taskId, targetDayIndex, targetSlot),
-    }));
-  };
-
   const handleDeleteRoadmapTask = (taskId: string) => {
     setState((prev) => ({
       ...prev,
       tasks: deleteTaskInList(prev.tasks, taskId),
     }));
-  };
-
-  const handleAdjustWeekPace = (weekNumber: number, response: ChildResponse) => {
-    setState((prev) => ({
-      ...prev,
-      tasks: adjustTasksForWeekPace(prev.tasks, weekNumber, response, getTodayDayIndex()),
-    }));
-  };
-
-  const mergeTimetableWithExisting = (
-    prevTasks: TimetableTask[],
-    problemIds: ProblemId[],
-    duration: RoadmapDuration
-  ): TimetableTask[] => {
-    const generated = generateTimetable(problemIds, duration);
-    const prevById = new Map(prevTasks.map((task) => [task.id, task]));
-    const generatedIds = new Set(generated.map((task) => task.id));
-
-    const mergedGenerated = generated.map((task) => {
-      const existing = prevById.get(task.id);
-      if (!existing) {
-        return task;
-      }
-      return {
-        ...task,
-        completed: existing.completed,
-        dayIndex: existing.dayIndex,
-        slot: existing.slot,
-        durationMinutes: existing.durationMinutes,
-      };
-    });
-
-    const customTasks = prevTasks.filter(
-      (task) => Boolean(task.activityId) && !generatedIds.has(task.id)
-    );
-    return [...mergedGenerated, ...customTasks];
   };
 
   const handleMarkViewed = (materialId: string) => {
@@ -451,19 +371,78 @@ export function DemoShell() {
     });
   };
 
-  const handleChangeDuration = (duration: RoadmapDuration) => {
+  const handleMarkVideoCompleted = (materialId: string) => {
     setState((prev) => {
-      const merged = mergeTimetableWithExisting(
-        prev.tasks,
-        prev.selectedProblems.map((p) => p.id),
-        duration
-      );
-      const mergedIds = new Set(merged.map((t) => t.id));
-      const preservedCustom = prev.tasks.filter((t) => t.isCustom && !mergedIds.has(t.id));
+      if (prev.completedVideoIds.includes(materialId)) {
+        return prev;
+      }
+      return { ...prev, completedVideoIds: [...prev.completedVideoIds, materialId] };
+    });
+  };
+
+  const handlePassVideoQuiz = (materialId: string) => {
+    setState((prev) => ({
+      ...prev,
+      completedVideoIds: prev.completedVideoIds.includes(materialId)
+        ? prev.completedVideoIds
+        : [...prev.completedVideoIds, materialId],
+      passedMaterialQuizIds: prev.passedMaterialQuizIds.includes(materialId)
+        ? prev.passedMaterialQuizIds
+        : [...prev.passedMaterialQuizIds, materialId],
+    }));
+  };
+
+  const handleBuildRoadmapFromMaterials = ({ problemIds }: SolutionsRoadmapPayload) => {
+    setTrainingHintProblems(problemIds);
+    setIsConfiguringTraining(true);
+    setState((prev) => ({
+      ...prev,
+      parentTab: 'schedule',
+    }));
+  };
+
+  const handleCompleteTrainingSetup = ({
+    symptoms,
+    preferredSlots,
+    slotTimeWindows,
+    presetId,
+  }: {
+    symptoms: string[];
+    preferredSlots: TimeSlot[];
+    slotTimeWindows: Partial<Record<TimeSlot, SlotTimeWindow>>;
+    presetId: string;
+  }) => {
+    setIsConfiguringTraining(false);
+    setState((prev) => {
+      const plan = buildTrainingPlanFromSurvey({
+        symptoms,
+        preferredSlots,
+        slotTimeWindows,
+        presetId,
+        favoriteNote: prev.childProfile.favoriteNote,
+        childName: prev.childProfile.name,
+      });
+      const nextProblems = plan.selectedProblemIds.map((id) => ({
+        id,
+        priority: prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
+      }));
+      const preserved = prev.tasks.filter((t) => t.completed);
+      const preservedIds = new Set(preserved.map((t) => t.id));
       return {
         ...prev,
-        duration,
-        tasks: [...preservedCustom, ...merged],
+        duration: '1m',
+        selectedPresetId: plan.presetId,
+        childProfile: {
+          ...prev.childProfile,
+          preferredSlots,
+          slotTimeWindows,
+        },
+        onboardingState: {
+          ...prev.onboardingState,
+          draftObservedSymptoms: symptoms,
+        },
+        selectedProblems: nextProblems,
+        tasks: [...preserved, ...plan.tasks.filter((t) => !preservedIds.has(t.id))],
       };
     });
   };
@@ -500,43 +479,6 @@ export function DemoShell() {
         ...prev,
         tasks: nextTasks,
         stars: prev.stars + earnedStar,
-        starTransactions: nextTx,
-      };
-    });
-  };
-
-  const handleCompleteWeekSample = (weekNumber: number) => {
-    setState((prev) => {
-      let earnedStars = 0;
-      const activeIds = prev.selectedProblems.map((p) => p.id);
-      const nextTasks = prev.tasks.map((task) => {
-        if (
-          task.weekNumber === weekNumber &&
-          (activeIds.includes(task.problemId) || Boolean(task.activityId)) &&
-          !task.completed
-        ) {
-          earnedStars += 1;
-          return { ...task, completed: true };
-        }
-        return task;
-      });
-      const nextTx =
-        earnedStars > 0
-          ? [
-              {
-                id: `tx-week-${Date.now()}`,
-                kind: 'activity' as const,
-                delta: earnedStars,
-                label: `Hoàn thành mẫu tuần ${weekNumber}`,
-                createdAt: new Date().toISOString(),
-              },
-              ...prev.starTransactions,
-            ]
-          : prev.starTransactions;
-      return {
-        ...prev,
-        tasks: nextTasks,
-        stars: prev.stars + earnedStars,
         starTransactions: nextTx,
       };
     });
@@ -675,11 +617,12 @@ export function DemoShell() {
   };
 
   const handleResetFamilyData = () => {
+    setIsConfiguringTraining(false);
+    setTrainingHintProblems([]);
     setSosOpen(false);
     setQuickNeedOpen(false);
     setSettingsOpen(false);
     setSettingsView('main');
-    setNowNextModalOpen(false);
     setKidGamePaused(false);
     setRewardPaused(false);
     setActiveSession(null);
@@ -811,66 +754,23 @@ export function DemoShell() {
   };
 
   const handleCompleteAssessment = (payload: AssessmentCompletionPayload) => {
-    const previewTasks =
-      pendingPreviewTasksRef.current ??
-      generateSevenDayPreviewSchedule({
-        goals: payload.goalDefinitions,
-        preferredSlots: payload.childProfile.preferredSlots,
-        weekNumber: currentWeek,
-      });
-    pendingPreviewTasksRef.current = null;
     const wasReassessing = isReassessing;
     setIsReassessing(false);
     setReassessDraft(null);
 
-    setState((prev) => {
-      const nextProblems = payload.selectedProblemIds.map((id) => ({
-        id,
-        priority: prev.selectedProblems.find((p) => p.id === id)?.priority ?? ('moderate' as const),
-      }));
-      const fullPersonalized = generatePersonalizedSchedule({
-        goals: payload.goalDefinitions,
-        selectedProblemIds: payload.selectedProblemIds,
-        preferredSlots: payload.childProfile.preferredSlots,
-        duration: prev.duration,
-        favoriteNote: payload.childProfile.favoriteNote,
-        childName: payload.childProfile.name,
-      });
-      const previewIds = new Set(previewTasks.map((t) => t.id));
-      const mergedIncoming = [
-        ...previewTasks,
-        ...fullPersonalized.filter(
-          (t) =>
-            !previewIds.has(t.id) &&
-            !(t.weekNumber === currentWeek && t.id.startsWith(`preview-w${currentWeek}-`))
-        ),
-      ];
-      const nextTasks = wasReassessing
-        ? applySchedulePreviewPreservingHistory(
-            prev.tasks,
-            mergedIncoming,
-            getRoadmapWeek(prev.roadmapStartDate),
-            getTodayDayIndex()
-          )
-        : mergedIncoming;
-
-      return {
-        ...prev,
-        childProfile: payload.childProfile,
-        assessmentHistory: [...prev.assessmentHistory, payload.snapshot],
-        selectedGoals: payload.selectedGoals,
-        selectedProblems: nextProblems,
-        tasks: nextTasks,
-        parentTab: 'today',
-        onboardingState: {
-          ...prev.onboardingState,
-          step: 'completed',
-          completed: true,
-          profileDraft: payload.childProfile,
-          updatedAt: new Date().toISOString(),
-        },
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      childProfile: payload.childProfile,
+      assessmentHistory: [...prev.assessmentHistory, payload.snapshot],
+      parentTab: wasReassessing ? 'progress' : 'materials',
+      onboardingState: {
+        ...prev.onboardingState,
+        step: 'completed',
+        completed: true,
+        profileDraft: payload.childProfile,
+        updatedAt: new Date().toISOString(),
+      },
+    }));
   };
 
   const childQuickNeedUi = (
@@ -964,17 +864,64 @@ export function DemoShell() {
     );
   }
 
-  if (state.activeMode === null) {
+  const handleHomeJourneyNavigation = (target: HomeJourneyTarget) => {
+    if (target === 'assessment') {
+      if (state.onboardingState.completed) {
+        handleStartReassessment();
+      }
+      setState((prev) => ({
+        ...prev,
+        activeMode: 'parent',
+        parentTab: 'today',
+      }));
+      return;
+    }
+
+    if (!state.onboardingState.completed) {
+      if (target === 'materials' && typeof document !== 'undefined') {
+        const videoSection = document.getElementById('home-videos-section');
+        if (videoSection && typeof videoSection.scrollIntoView === 'function') {
+          videoSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        return;
+      }
+      setState((prev) => ({
+        ...prev,
+        activeMode: 'parent',
+        parentTab: 'today',
+      }));
+      return;
+    }
+
+    setIsReassessing(false);
+    setReassessDraft(null);
+    setState((prev) => ({
+      ...prev,
+      activeMode: 'parent',
+      parentTab: target,
+    }));
+  };
+
+  if (
+    state.activeMode === null ||
+    (state.activeMode === 'parent' && state.parentTab === 'home' && !isReassessing)
+  ) {
     return (
-      <main className="app-shell">
-        <RoleGate
-          onSelectMode={(mode) =>
+      <main className="app-shell app-shell--home">
+        <HomePage
+          childName={state.childProfile.name}
+          hasStartedRoadmap={state.onboardingState.completed}
+          onStartRoadmap={() => {
+            setIsReassessing(false);
+            setReassessDraft(null);
             setState((prev) => ({
               ...prev,
-              activeMode: mode,
+              activeMode: 'parent',
               parentTab: 'today',
-            }))
-          }
+            }));
+          }}
+          onEnterChildMode={handleSwitchToChildMode}
+          onNavigateJourneyStep={handleHomeJourneyNavigation}
         />
       </main>
     );
@@ -1231,6 +1178,7 @@ export function DemoShell() {
           activeTab={state.parentTab}
           hideBottomNav={showOnboardingOrReassess}
           onSelectTab={setParentTab}
+          onOpenHome={() => setParentTab('home')}
           onSwitchToChild={handleSwitchToChildMode}
           onOpenSos={() => setSosOpen(true)}
           onOpenSettings={() => {
@@ -1259,29 +1207,6 @@ export function DemoShell() {
                     }
                   : undefined
               }
-              renderScheduleStep={({
-                selectedGoals,
-                preferredSlots,
-                onBack,
-                onConfirmSchedule,
-              }) => {
-                const proposed = generateSevenDayPreviewSchedule({
-                  goals: selectedGoals,
-                  preferredSlots,
-                  weekNumber: currentWeek,
-                });
-                return (
-                  <SchedulePreview
-                    initialTasks={proposed}
-                    preferredSlots={preferredSlots}
-                    onCancel={onBack}
-                    onApply={(editedTasks) => {
-                      pendingPreviewTasksRef.current = editedTasks;
-                      onConfirmSchedule();
-                    }}
-                  />
-                );
-              }}
               onComplete={handleCompleteAssessment}
             />
           ) : null}
@@ -1317,7 +1242,12 @@ export function DemoShell() {
               observedSymptoms={observedSymptoms}
               childName={state.childProfile.name}
               viewedMaterialIds={state.viewedMaterialIds}
+              completedVideoIds={state.completedVideoIds}
+              passedMaterialQuizIds={state.passedMaterialQuizIds}
               onMarkViewed={handleMarkViewed}
+              onMarkVideoCompleted={handleMarkVideoCompleted}
+              onPassVideoQuiz={handlePassVideoQuiz}
+              onBuildRoadmap={handleBuildRoadmapFromMaterials}
               onStartActivity={(activityId) =>
                 startActivitySession(activityId, 'solutions', undefined, 'parent')
               }
@@ -1328,135 +1258,53 @@ export function DemoShell() {
 
           {!showOnboardingOrReassess && state.parentTab === 'schedule' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-              <RoadmapView
-                currentWeek={currentWeek}
-                selectedProblemIds={selectedProblemIds}
-                duration={state.duration}
-                tasks={state.tasks}
-                activityLogs={state.activityLogs}
-                stars={state.stars}
-                childProfile={state.childProfile}
-                selectedGoals={state.selectedGoals}
-                onChangeDuration={handleChangeDuration}
-                onToggleTask={handleToggleTask}
-                onCompleteWeekSample={handleCompleteWeekSample}
-                onScheduleToday={handleScheduleToday}
-                onMoveTask={handleMoveRoadmapTask}
-                onDeleteTask={handleDeleteRoadmapTask}
-                onAdjustWeekPace={handleAdjustWeekPace}
-                onStartActivity={(activityId, taskId) =>
-                  startActivitySession(activityId, 'roadmap', taskId, 'parent')
-                }
-                onSaveTaskEvaluation={handleSaveActivityLog}
-                onAddCustomTask={(customTask) =>
-                  setState((prev) => ({ ...prev, tasks: [customTask, ...prev.tasks] }))
-                }
-                onUpdateTask={(updatedTask) =>
-                  setState((prev) => ({
-                    ...prev,
-                    tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
-                  }))
-                }
-                onUpdateChildInterests={(favoriteNote) =>
-                  setState((prev) => ({
-                    ...prev,
-                    childProfile: { ...prev.childProfile, favoriteNote },
-                  }))
-                }
-                onTogglePreferredSlot={(slot) =>
-                  setState((prev) => {
-                    const current = prev.childProfile.preferredSlots;
-                    const exists = current.includes(slot);
-                    const nextSlots = exists
-                      ? current.length > 1
-                        ? current.filter((s) => s !== slot)
-                        : current
-                      : [...current, slot];
-                    return {
+              {isConfiguringTraining ||
+              (state.tasks.length === 0 && observedSymptoms.length === 0) ? (
+                <TrainingSetupWizard
+                  childName={state.childProfile.name}
+                  initialSymptoms={observedSymptoms}
+                  initialPreferredSlots={state.childProfile.preferredSlots}
+                  initialSlotTimeWindows={state.childProfile.slotTimeWindows}
+                  initialProblemHints={trainingHintProblems}
+                  initialPresetId={state.selectedPresetId}
+                  onCancel={
+                    state.tasks.length > 0 ? () => setIsConfiguringTraining(false) : undefined
+                  }
+                  onComplete={handleCompleteTrainingSetup}
+                />
+              ) : (
+                <RoadmapView
+                  currentWeek={currentWeek}
+                  selectedProblemIds={selectedProblemIds}
+                  observedSymptoms={observedSymptoms}
+                  presetTitle={
+                    PRESET_ROADMAPS.find(
+                      (p) => p.id === (state.selectedPresetId ?? state.tasks[0]?.presetId)
+                    )?.title
+                  }
+                  duration={state.duration}
+                  tasks={state.tasks}
+                  activityLogs={state.activityLogs}
+                  stars={state.stars}
+                  childProfile={state.childProfile}
+                  selectedGoals={state.selectedGoals}
+                  onToggleTask={handleToggleTask}
+                  onDeleteTask={handleDeleteRoadmapTask}
+                  onStartActivity={(activityId, taskId) =>
+                    startActivitySession(activityId, 'roadmap', taskId, 'parent')
+                  }
+                  onSaveTaskEvaluation={handleSaveActivityLog}
+                  onUpdateTask={(updatedTask) =>
+                    setState((prev) => ({
                       ...prev,
-                      childProfile: { ...prev.childProfile, preferredSlots: nextSlots },
-                    };
-                  })
-                }
-                onChangeSelectedGoals={(nextGoals) =>
-                  setState((prev) => {
-                    const existingProblemIds = new Set(prev.selectedProblems.map((p) => p.id));
-                    const addedProblems = nextGoals
-                      .map((g) => g.problemId)
-                      .filter((id) => !existingProblemIds.has(id));
-                    const uniqueAdded = Array.from(new Set(addedProblems)).map((id) => ({
-                      id,
-                      priority: 'moderate' as const,
-                    }));
-                    const nextProblems = [...prev.selectedProblems, ...uniqueAdded];
-                    const prevPriorityKey = prev.selectedGoals
-                      .filter((g) => g.isPriority)
-                      .map((g) => g.goalId)
-                      .join(',');
-                    const nextPriorityKey = nextGoals
-                      .filter((g) => g.isPriority)
-                      .map((g) => g.goalId)
-                      .join(',');
-                    if (prevPriorityKey === nextPriorityKey) {
-                      return {
-                        ...prev,
-                        selectedGoals: nextGoals,
-                        selectedProblems: nextProblems,
-                      };
-                    }
-                    const prioritySelected = nextGoals.filter((g) => g.isPriority);
-                    const sourceGoals = prioritySelected.length > 0 ? prioritySelected : nextGoals;
-                    const goalDefs = sourceGoals
-                      .map((g) => getGoalDefinitionById(g.goalId))
-                      .filter((item): item is NonNullable<typeof item> => Boolean(item));
-                    const suggested = generatePersonalizedSchedule({
-                      goals: goalDefs,
-                      selectedProblemIds: nextProblems.map((p) => p.id),
-                      preferredSlots: prev.childProfile.preferredSlots,
-                      duration: prev.duration,
-                      favoriteNote: prev.childProfile.favoriteNote,
-                      childName: prev.childProfile.name,
-                    });
-                    const preserved = prev.tasks.filter((t) => t.completed || t.isCustom);
-                    const preservedIds = new Set(preserved.map((t) => t.id));
-                    return {
-                      ...prev,
-                      selectedGoals: nextGoals,
-                      selectedProblems: nextProblems,
-                      tasks: [...preserved, ...suggested.filter((t) => !preservedIds.has(t.id))],
-                    };
-                  })
-                }
-                onRegeneratePersonalizedSchedule={() =>
-                  setState((prev) => {
-                    const prioritySelected = prev.selectedGoals.filter((g) => g.isPriority);
-                    const sourceGoals =
-                      prioritySelected.length > 0 ? prioritySelected : prev.selectedGoals;
-                    const goalDefs = sourceGoals
-                      .map((g) => getGoalDefinitionById(g.goalId))
-                      .filter((item): item is NonNullable<typeof item> => Boolean(item));
-                    const suggested = generatePersonalizedSchedule({
-                      goals: goalDefs,
-                      selectedProblemIds: prev.selectedProblems.map((p) => p.id),
-                      preferredSlots: prev.childProfile.preferredSlots,
-                      duration: prev.duration,
-                      favoriteNote: prev.childProfile.favoriteNote,
-                      childName: prev.childProfile.name,
-                    });
-                    const preserved = prev.tasks.filter((t) => t.completed || t.isCustom);
-                    const preservedIds = new Set(preserved.map((t) => t.id));
-                    return {
-                      ...prev,
-                      tasks: [...preserved, ...suggested.filter((t) => !preservedIds.has(t.id))],
-                    };
-                  })
-                }
-                onReassess={handleStartReassessment}
-                onOpenNowNext={() => setNowNextModalOpen(true)}
-                isNowNextOpen={nowNextModalOpen}
-                onBack={() => setParentTab('materials')}
-                onNext={() => setParentTab('progress')}
-              />
+                      tasks: prev.tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
+                    }))
+                  }
+                  onOpenSurveySetup={() => setIsConfiguringTraining(true)}
+                  onBack={() => setParentTab('materials')}
+                  onNext={() => setParentTab('progress')}
+                />
+              )}
             </div>
           ) : null}
 
@@ -1464,6 +1312,7 @@ export function DemoShell() {
             <ProgressView
               roadmapStartDate={state.roadmapStartDate}
               selectedProblemIds={selectedProblemIds}
+              observedSymptoms={observedSymptoms}
               stars={state.stars}
               completedTasksCount={completedTasksCount}
               totalTasksCount={activeTasks.length}
@@ -1475,6 +1324,10 @@ export function DemoShell() {
               )}
               onAddBehaviorObservation={handleAddBehaviorObservation}
               onUpdateActivityLog={handleSaveActivityLog}
+              onOpenSurveySetup={() => {
+                setIsConfiguringTraining(true);
+                setParentTab('schedule');
+              }}
               onBack={() => setParentTab('schedule')}
               onReassess={handleStartReassessment}
               onResetDemo={handleResetFamilyData}
@@ -1590,18 +1443,6 @@ export function DemoShell() {
       </Modal>
 
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
-
-      <Modal
-        isOpen={nowNextModalOpen}
-        title="Chuyển hoạt động: Bây giờ → Tiếp theo"
-        onClose={() => setNowNextModalOpen(false)}
-      >
-        <NowNextParentManager
-          plan={state.nowNextPlan}
-          activities={ACTIVITIES}
-          onChangePlan={(nextPlan) => setState((prev) => ({ ...prev, nowNextPlan: nextPlan }))}
-        />
-      </Modal>
     </>
   );
 }

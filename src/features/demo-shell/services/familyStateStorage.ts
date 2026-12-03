@@ -53,7 +53,7 @@ function createDefaultChildProfile(): ChildProfile {
   return {
     name: '',
     companionName: 'Bố mẹ',
-    preferredSlots: [],
+    preferredSlots: ['morning'],
   };
 }
 
@@ -82,6 +82,8 @@ export function createInitialFamilyState(): FamilyState {
     behaviorObservations: [],
     selectedProblems: [],
     viewedMaterialIds: [],
+    completedVideoIds: [],
+    passedMaterialQuizIds: [],
     duration: '1m',
     roadmapStartDate: getRoadmapStartDate(),
     tasks: [],
@@ -109,8 +111,21 @@ function isValidAnchorDate(value: unknown): value is string {
   );
 }
 
+function normalizeStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return Array.from(new Set(value.filter((item): item is string => typeof item === 'string')));
+}
+
 function normalizeParentTab(value: unknown): ParentTab {
-  if (value === 'today' || value === 'materials' || value === 'schedule' || value === 'progress') {
+  if (
+    value === 'home' ||
+    value === 'today' ||
+    value === 'materials' ||
+    value === 'schedule' ||
+    value === 'progress'
+  ) {
     return value;
   }
   return 'today';
@@ -253,10 +268,12 @@ function normalizeToFamilyState(
       ? (source.behaviorObservations as BehaviorObservation[])
       : [],
     selectedProblems,
-    viewedMaterialIds: Array.isArray(source.viewedMaterialIds)
-      ? (source.viewedMaterialIds as string[])
-      : [],
+    viewedMaterialIds: normalizeStringList(source.viewedMaterialIds),
+    completedVideoIds: normalizeStringList(source.completedVideoIds),
+    passedMaterialQuizIds: normalizeStringList(source.passedMaterialQuizIds),
     duration,
+    selectedPresetId:
+      typeof source.selectedPresetId === 'string' ? source.selectedPresetId : undefined,
     roadmapStartDate,
     tasks,
     stars,

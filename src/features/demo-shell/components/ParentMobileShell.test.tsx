@@ -30,12 +30,19 @@ describe('Task 4 — ParentMobileShell & MVP cleanup', () => {
     expect(materialsBtn).toBeInTheDocument();
     expect(scheduleBtn).toBeInTheDocument();
     expect(progressBtn).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Trang chủ/i })).toBeInTheDocument();
 
     expect(
       screen.queryByRole('button', {
         name: /Đăng nhập|Đăng xuất|Hồ sơ Hiểu Con|Cho ông bà xem|Nhật ký ABC|Dữ liệu minh họa/i,
       })
     ).not.toBeInTheDocument();
+
+    // Clicking Trang chủ opens the 2D Home page smoothly
+    fireEvent.click(screen.getByRole('button', { name: /Trang chủ/i }));
+    expect(
+      screen.getByRole('heading', { name: /Đồng hành cùng con mỗi ngày/i })
+    ).toBeInTheDocument();
   });
 
   it('ignores legacy specialist/teacher auth session in localStorage and still keeps rewards and quick-need accessible', () => {

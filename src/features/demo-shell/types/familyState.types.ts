@@ -24,7 +24,7 @@ import type {
   OnboardingState,
 } from '@/types/care';
 
-export type ParentTab = 'today' | 'materials' | 'schedule' | 'progress';
+export type ParentTab = 'home' | 'today' | 'materials' | 'schedule' | 'progress';
 
 export interface FamilyState {
   schemaVersion: 4;
@@ -37,7 +37,10 @@ export interface FamilyState {
   behaviorObservations: BehaviorObservation[];
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
+  completedVideoIds: string[];
+  passedMaterialQuizIds: string[];
   duration: RoadmapDuration;
+  selectedPresetId?: string;
   roadmapStartDate: string;
   tasks: TimetableTask[];
   stars: number;

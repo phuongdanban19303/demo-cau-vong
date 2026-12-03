@@ -1,6 +1,18 @@
-export type ProblemId = 'communication' | 'repetitive' | 'sensory' | 'feeding-gi' | 'emotion-sleep';
+export type ProblemId =
+  | 'communication'
+  | 'repetitive'
+  | 'sensory'
+  | 'feeding-gi'
+  | 'emotion-sleep'
+  | 'loud-force'
+  | 'self-injury';
 
-export type TimeSlot = 'morning' | 'afternoon' | 'evening';
+export type TimeSlot = 'morning' | 'noon' | 'afternoon' | 'evening';
+
+export interface SlotTimeWindow {
+  start: string;
+  end: string;
+}
 
 export type AgeBand = 'toddler' | 'preschool' | 'school-age';
 
@@ -25,6 +37,7 @@ export interface ChildProfile {
   birthYear?: number;
   companionName: string;
   preferredSlots: TimeSlot[];
+  slotTimeWindows?: Partial<Record<TimeSlot, SlotTimeWindow>>;
   favoriteNote?: string;
 }
 

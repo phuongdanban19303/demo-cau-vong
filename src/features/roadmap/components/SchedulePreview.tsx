@@ -45,8 +45,7 @@ export function SchedulePreview({
           <Badge tone="info">Khung giờ ưu tiên: {slotLabelText}</Badge>
         </div>
         <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-          Bố mẹ có thể sửa ngày, buổi hoặc thời lượng trước khi áp dụng. Lịch hiện tại chỉ cập nhật
-          sau khi bấm Áp dụng lịch.
+          Chạm để đổi ngày, buổi trước khi bấm Áp dụng lịch.
         </p>
       </Card>
 
