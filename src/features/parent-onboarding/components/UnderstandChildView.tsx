@@ -33,6 +33,48 @@ const STATUS_BADGE: Record<
   completed: { label: 'Đã xác nhận', tone: 'success' },
 };
 
+interface StageBranchConfig {
+  tag: string;
+  branchLabel: string;
+  tone: 'info' | 'success' | 'neutral';
+  defaultSection: ProfileSection | null;
+  recommendedSection: ProfileSection | null;
+  steps: string[];
+}
+
+const STAGE_BRANCH_CONFIG: Record<ParentStage, StageBranchConfig> = {
+  exploring: {
+    tag: 'Nhánh 1',
+    branchLabel: 'Nhánh 1 · Quan sát & lọc học liệu',
+    tone: 'info',
+    defaultSection: 'concerns',
+    recommendedSection: 'concerns',
+    steps: [
+      'Ghi nhận biểu hiện con hay gặp ở Bước 2',
+      'Hệ thống lọc học liệu phù hợp, không chẩn đoán',
+    ],
+  },
+  assessed: {
+    tag: 'Nhánh 2',
+    branchLabel: 'Nhánh 2 · Nhập nhanh từ đánh giá',
+    tone: 'success',
+    defaultSection: 'goals',
+    recommendedSection: 'goals',
+    steps: ['Nhập tóm tắt từ chuyên gia ngay tại Bước 4', 'Chỉ bổ sung phần 1–3 còn thiếu nếu cần'],
+  },
+  unsure: {
+    tag: 'Nhánh 3',
+    branchLabel: 'Nhánh 3 · Khám phá nhẹ nhàng',
+    tone: 'neutral',
+    defaultSection: null,
+    recommendedSection: null,
+    steps: [
+      'Xem trước học liệu khởi đầu, chưa cần điền form',
+      'Có thể chọn Chưa rõ và cập nhật dần sau',
+    ],
+  },
+};
+
 export function UnderstandChildView({
   input,
   saveStatus = 'idle',
@@ -47,6 +89,7 @@ export function UnderstandChildView({
 
   const readiness = getJourneyReadiness(input);
   const currentStage = PARENT_STAGE_OPTIONS.find((opt) => opt.id === input.journey.stage);
+  const activeBranch = input.journey.stage ? STAGE_BRANCH_CONFIG[input.journey.stage] : null;
   const companionSummary = getCompanionSummaryFromCapabilities(input.onboarding.draftCapabilities);
 
   const confirmedCount = PROFILE_SECTION_ORDER.filter(
@@ -55,6 +98,7 @@ export function UnderstandChildView({
 
   const handleStageSelect = (stage: ParentStage) => {
     onChange(changeJourneyStage(input, stage));
+    setActiveSection(STAGE_BRANCH_CONFIG[stage].defaultSection);
   };
 
   const handleAfterConfirm = (confirmedSection: ProfileSection) => {
@@ -114,27 +158,86 @@ export function UnderstandChildView({
         <div className="understand-stage-grid">
           {PARENT_STAGE_OPTIONS.map((option) => {
             const active = input.journey.stage === option.id;
+            const branch = STAGE_BRANCH_CONFIG[option.id];
             return (
               <button
                 key={option.id}
                 type="button"
                 aria-pressed={active}
-                className={`understand-stage-option ${
+                className={`understand-stage-option understand-stage-option--${branch.tone} ${
                   active ? 'understand-stage-option--active' : ''
                 }`}
                 onClick={() => handleStageSelect(option.id)}
               >
+                <span className="understand-stage-option__tag">{branch.tag}</span>
                 <strong>{option.title}</strong>
                 <span>{option.shortDescription}</span>
               </button>
             );
           })}
         </div>
-        {currentStage ? (
-          <p className="understand-stage-note" role="note">
-            <Compass size={15} aria-hidden="true" />
-            <span>{currentStage.guidanceNote}</span>
-          </p>
+        {currentStage && activeBranch ? (
+          <div
+            className={`understand-stage-branch-panel understand-stage-branch-panel--${activeBranch.tone}`}
+            role="region"
+            aria-label="Hướng đi phù hợp theo lựa chọn"
+          >
+            <div className="understand-stage-branch-panel__head">
+              <Badge tone={activeBranch.tone}>{activeBranch.branchLabel}</Badge>
+            </div>
+            <p className="understand-stage-note" role="note">
+              <Compass size={15} aria-hidden="true" />
+              <span>{currentStage.guidanceNote}</span>
+            </p>
+            <ul className="understand-stage-branch-steps">
+              {activeBranch.steps.map((stepText) => (
+                <li key={stepText}>{stepText}</li>
+              ))}
+            </ul>
+            <div className="understand-stage-branch-actions">
+              {input.journey.stage === 'exploring' ? (
+                <>
+                  <Button onClick={() => setActiveSection('concerns')}>
+                    Mở Bước 2: Điều đang quan tâm
+                  </Button>
+                  {onExploreMaterials ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => onExploreMaterials(input.journey.concernIds)}
+                    >
+                      <BookOpen size={14} aria-hidden="true" />
+                      Xem học liệu gợi ý
+                    </Button>
+                  ) : null}
+                </>
+              ) : null}
+
+              {input.journey.stage === 'assessed' ? (
+                <>
+                  <Button onClick={() => setActiveSection('goals')}>
+                    Mở Bước 4: Nhập tóm tắt chuyên gia
+                  </Button>
+                  <Button variant="secondary" onClick={() => setActiveSection('about')}>
+                    Kiểm tra Bước 1–3
+                  </Button>
+                </>
+              ) : null}
+
+              {input.journey.stage === 'unsure' ? (
+                <>
+                  {onExploreMaterials ? (
+                    <Button onClick={() => onExploreMaterials(input.journey.concernIds)}>
+                      <BookOpen size={14} aria-hidden="true" />
+                      Xem học liệu khởi đầu ngay
+                    </Button>
+                  ) : null}
+                  <Button variant="secondary" onClick={() => setActiveSection('about')}>
+                    Thử điền Bước 1 (tùy chọn)
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </Card>
 
@@ -143,16 +246,24 @@ export function UnderstandChildView({
           const status = getProfileSectionStatus(meta.id, input);
           const badge = STATUS_BADGE[status];
           const isOpen = activeSection === meta.id;
+          const isRecommended = activeBranch?.recommendedSection === meta.id;
           return (
             <button
               key={meta.id}
               type="button"
               aria-expanded={isOpen}
-              className={`understand-section-pill ${isOpen ? 'understand-section-pill--open' : ''}`}
+              className={`understand-section-pill ${isOpen ? 'understand-section-pill--open' : ''} ${
+                isRecommended ? 'understand-section-pill--recommended' : ''
+              }`}
               onClick={() => setActiveSection((prev) => (prev === meta.id ? null : meta.id))}
             >
               <div className="understand-section-pill__head">
-                <span className="understand-section-step">{meta.stepNumber}</span>
+                <div className="understand-section-pill__step-group">
+                  <span className="understand-section-step">{meta.stepNumber}</span>
+                  {isRecommended ? (
+                    <span className="understand-section-recommended">Ưu tiên nhánh này</span>
+                  ) : null}
+                </div>
                 <Badge tone={badge.tone}>
                   {status === 'completed' ? <CheckCircle2 size={12} aria-hidden="true" /> : null}
                   {badge.label}
