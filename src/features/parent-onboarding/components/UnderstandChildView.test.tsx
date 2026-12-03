@@ -198,4 +198,30 @@ describe('UnderstandChildView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Thử lưu lại/i }));
     expect(onRetrySave).toHaveBeenCalledTimes(1);
   });
+
+  it('clearly differentiates exploring, assessed, and unsure stage branches and auto-focuses each path', () => {
+    const onExploreMaterials = vi.fn();
+    render(<Harness onExploreMaterials={onExploreMaterials} />);
+
+    // Nhánh 1: Đang tìm hiểu biểu hiện -> auto-opens Section 2 (Điều đang quan tâm)
+    fireEvent.click(screen.getByRole('button', { name: /Đang tìm hiểu biểu hiện/i }));
+    expect(screen.getByText(/Nhánh 1 · Quan sát & lọc học liệu/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Phần 2: Điều đang quan tâm/i })).toBeInTheDocument();
+
+    // Nhánh 2: Đã đưa con đi đánh giá -> auto-opens Section 4 (Mục tiêu & Tóm tắt đánh giá chuyên gia)
+    fireEvent.click(screen.getByRole('button', { name: /Đã đưa con đi đánh giá/i }));
+    expect(screen.getByText(/Nhánh 2 · Nhập nhanh từ đánh giá/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Phần 4: Mục tiêu ưu tiên/i })).toBeInTheDocument();
+    expect(screen.getByText(/Tóm tắt đánh giá từ chuyên gia/i)).toBeInTheDocument();
+
+    // Nhánh 3: Chưa rõ bắt đầu từ đâu -> collapses forms and lets parent explore starter materials directly
+    fireEvent.click(screen.getByRole('button', { name: /Chưa rõ bắt đầu từ đâu/i }));
+    expect(screen.getByText(/Nhánh 3 · Khám phá nhẹ nhàng/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: /Phần 4: Mục tiêu ưu tiên/i })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem học liệu khởi đầu ngay/i }));
+    expect(onExploreMaterials).toHaveBeenCalledTimes(1);
+  });
 });

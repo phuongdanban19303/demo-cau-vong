@@ -10236,16 +10236,126 @@ body {
   box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12);
 }
 
+.understand-stage-option__tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.understand-stage-option--info.understand-stage-option--active {
+  border-color: #38bdf8;
+  background: #f0f9ff;
+}
+
+.understand-stage-option--info.understand-stage-option--active .understand-stage-option__tag {
+  background: #bae6fd;
+  color: #0369a1;
+}
+
+.understand-stage-option--success.understand-stage-option--active {
+  border-color: #34d399;
+  background: #ecfdf5;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+}
+
+.understand-stage-option--success.understand-stage-option--active .understand-stage-option__tag {
+  background: #a7f3d0;
+  color: #047857;
+}
+
+.understand-stage-option--neutral.understand-stage-option--active {
+  border-color: #a78bfa;
+  background: #f5f3ff;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.12);
+}
+
+.understand-stage-option--neutral.understand-stage-option--active .understand-stage-option__tag {
+  background: #ddd6fe;
+  color: #5b21b6;
+}
+
+.understand-stage-branch-panel {
+  margin-top: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.95rem;
+  border: 1.5px solid #e0f2fe;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.understand-stage-branch-panel--info {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+}
+
+.understand-stage-branch-panel--success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+
+.understand-stage-branch-panel--neutral {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+}
+
+.understand-stage-branch-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .understand-stage-note {
-  margin-top: 0.6rem;
+  margin: 0;
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
   font-size: 0.84rem;
-  color: #0369a1;
-  background: #f0f9ff;
-  padding: 0.65rem 0.85rem;
-  border-radius: 0.85rem;
+  color: var(--text-primary);
+}
+
+.understand-stage-branch-steps {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.understand-stage-branch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.understand-section-pill__step-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.understand-section-recommended {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.understand-section-pill--recommended {
+  border-color: #fbbf24;
 }
 
 .understand-section-pill__head {
