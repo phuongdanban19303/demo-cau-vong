@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Compass,
   ExternalLink,
   HeartPulse,
   MessageCircleHeart,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
+import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
+import { Badge, Button, Card, Modal } from '@/components/ui';
+import { AutismGuideDialog } from '@/features/home/components/AutismGuideDialog';
+import styles from '@/features/home/components/HomePage.module.css';
 import type { ProblemId } from '@/types/care';
 import type { HomeGuidanceTrackingState, HomeTopicId } from '@/types/parentJourney';
 import {
@@ -19,12 +25,9 @@ import {
   WHY_CHOOSE_RAINBOW,
   type HomeTopicDetail,
 } from '../data/homeTopics.data';
-import {
-  getMissingHomeTopicIds,
-  shouldShowCompanionScrollPopup,
-  shouldShowMissingTopicsPopup,
-} from '../services/homePromptPolicy';
+import { getMissingHomeTopicIds, selectNextHomeBottomPopup } from '../services/homePromptPolicy';
 import { HomeGuidanceBanners } from './HomeGuidanceBanners';
+import { HomePopup3DScene } from './HomePopup3DScene';
 
 const TOPIC_ICON_MAP: Record<HomeTopicId, typeof Compass> = {
   behavior: Compass,
@@ -35,6 +38,7 @@ const TOPIC_ICON_MAP: Record<HomeTopicId, typeof Compass> = {
 export interface HomePageProps {
   childName?: string;
   hasCompletedProfile?: boolean;
+  remainingTodayCount?: number;
   homeGuidance?: HomeGuidanceTrackingState;
   onMarkTopicViewed?: (topicId: HomeTopicId) => void;
   onCompanionPopupShown?: () => void;
@@ -42,6 +46,7 @@ export interface HomePageProps {
   onDismissTopicsPopup?: () => void;
   onExploreMaterials: () => void;
   onOpenProfileEditor: () => void;
+  onOpenSchedule?: () => void;
   onSelectTopic?: (problemId: ProblemId) => void;
 }
 
@@ -52,9 +57,12 @@ const DEFAULT_HOME_GUIDANCE: HomeGuidanceTrackingState = {
   topicsPopupDismissed: false,
 };
 
+const [orientationIntro] = AUTISM_ORIENTATION_CARDS;
+
 export function HomePage({
   childName,
   hasCompletedProfile = false,
+  remainingTodayCount = 0,
   homeGuidance = DEFAULT_HOME_GUIDANCE,
   onMarkTopicViewed,
   onCompanionPopupShown,
@@ -62,15 +70,30 @@ export function HomePage({
   onDismissTopicsPopup,
   onExploreMaterials,
   onOpenProfileEditor,
+  onOpenSchedule,
 }: HomePageProps) {
   const [activeTopic, setActiveTopic] = useState<HomeTopicDetail | null>(null);
+  const [autismGuideOpen, setAutismGuideOpen] = useState(false);
   const [companionPopupOpen, setCompanionPopupOpen] = useState(false);
   const [topicsPopupOpen, setTopicsPopupOpen] = useState(false);
-  const shownCompanionThisVisitRef = useRef(false);
-  const shownTopicsThisVisitRef = useRef(false);
+  const shownBottomPopupThisVisitRef = useRef(false);
+  const hasScrolledDownRef = useRef(false);
   const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
+  const orientationSectionRef = useRef<HTMLElement | null>(null);
+  const companionSectionRef = useRef<HTMLElement | null>(null);
+  const sectionJumpScrollY = useRef<number | null>(null);
 
-  const hasAnyModalOpen = Boolean(activeTopic) || companionPopupOpen || topicsPopupOpen;
+  const hasAnyModalOpen =
+    Boolean(activeTopic) || autismGuideOpen || companionPopupOpen || topicsPopupOpen;
+
+  const goToHomeSection = (section: HTMLElement | null) => {
+    if (!section) {
+      return;
+    }
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    sectionJumpScrollY.current = window.scrollY;
+  };
 
   const openTopicModal = useCallback(
     (topicId: HomeTopicId) => {
@@ -87,29 +110,28 @@ export function HomePage({
   );
 
   const maybeTriggerBottomPrompts = useCallback(() => {
-    if (hasAnyModalOpen) {
+    if (
+      !hasScrolledDownRef.current ||
+      hasAnyModalOpen ||
+      sectionJumpScrollY.current === window.scrollY
+    ) {
       return;
     }
-    if (
-      shouldShowCompanionScrollPopup(homeGuidance, {
-        hasOpenModal: false,
-        shownThisVisit: shownCompanionThisVisitRef.current,
-      })
-    ) {
-      shownCompanionThisVisitRef.current = true;
+    const nextPopup = selectNextHomeBottomPopup(homeGuidance, {
+      hasOpenModal: false,
+      shownBottomPopupThisVisit: shownBottomPopupThisVisitRef.current,
+    });
+    if (!nextPopup) {
+      return;
+    }
+    shownBottomPopupThisVisitRef.current = true;
+    if (nextPopup === 'companion') {
       setCompanionPopupOpen(true);
       onCompanionPopupShown?.();
       return;
     }
-
-    if (
-      !shownTopicsThisVisitRef.current &&
-      shouldShowMissingTopicsPopup(homeGuidance, { hasOpenModal: false })
-    ) {
-      shownTopicsThisVisitRef.current = true;
-      setTopicsPopupOpen(true);
-      onTopicsPopupShown?.();
-    }
+    setTopicsPopupOpen(true);
+    onTopicsPopupShown?.();
   }, [hasAnyModalOpen, homeGuidance, onCompanionPopupShown, onTopicsPopupShown]);
 
   useEffect(() => {
@@ -131,9 +153,20 @@ export function HomePage({
       observer.observe(target);
     }
 
+    let lastScrollY = window.scrollY;
     const handleScroll = () => {
       const doc = document.documentElement;
-      const scrollBottom = (window.scrollY || doc.scrollTop) + window.innerHeight;
+      const scrollY = window.scrollY || doc.scrollTop;
+      const movedDown = scrollY > lastScrollY;
+      lastScrollY = scrollY;
+      if (sectionJumpScrollY.current === scrollY) {
+        return;
+      }
+      sectionJumpScrollY.current = null;
+      if (movedDown) {
+        hasScrolledDownRef.current = true;
+      }
+      const scrollBottom = scrollY + window.innerHeight;
       const docHeight = doc.scrollHeight;
       if (docHeight > 0 && scrollBottom >= docHeight - 48) {
         maybeTriggerBottomPrompts();
@@ -149,132 +182,200 @@ export function HomePage({
 
   const handleCloseCompanionPopup = () => {
     setCompanionPopupOpen(false);
-    if (
-      !shownTopicsThisVisitRef.current &&
-      shouldShowMissingTopicsPopup(homeGuidance, { hasOpenModal: false })
-    ) {
-      shownTopicsThisVisitRef.current = true;
-      setTopicsPopupOpen(true);
-      onTopicsPopupShown?.();
-    }
   };
 
   const missingTopicIds = getMissingHomeTopicIds(homeGuidance.viewedTopicIds);
   const missingTopics = HOME_TOPIC_DETAILS.filter((t) => missingTopicIds.includes(t.id));
+  const nextTopic = missingTopics[0];
+  const topicCount = HOME_TOPIC_DETAILS.length;
+  const viewedCount = topicCount - missingTopics.length;
   const trimmedName = childName?.trim();
+  const practice = hasCompletedProfile
+    ? {
+        title: 'Chọn hoạt động cho con',
+        summary: 'Tìm video hướng dẫn và bài tập để cùng con thực hành tại nhà.',
+        label: 'Mở Góc Học Tập',
+        onClick: onExploreMaterials,
+      }
+    : {
+        title: 'Tạo hồ sơ cho con',
+        summary: 'Trả lời 5 câu hỏi để mở học liệu phù hợp với con.',
+        label: 'Hoàn tất hồ sơ',
+        onClick: onOpenProfileEditor,
+      };
+
+  let nextStep = practice;
+  if (hasCompletedProfile && onOpenSchedule && remainingTodayCount > 0) {
+    nextStep = {
+      title: 'Cùng con tập hôm nay',
+      summary: `Còn ${remainingTodayCount} bài trong lịch hôm nay.`,
+      label: 'Xem bài hôm nay',
+      onClick: onOpenSchedule,
+    };
+  } else if (nextTopic) {
+    nextStep = {
+      title: viewedCount === 0 ? 'Hiểu con từng bước' : nextTopic.shortTitle,
+      summary:
+        viewedCount === 0
+          ? 'Bắt đầu bằng cách nhận ra khi con cần hỗ trợ.'
+          : `${nextTopic.shortSubtitle}.`,
+      label: viewedCount === 0 ? 'Bắt đầu tìm hiểu' : 'Tiếp tục tìm hiểu',
+      onClick: () => openTopicModal(nextTopic.id),
+    };
+  }
 
   return (
-    <section aria-label="Trang chủ App Cầu Vồng" className="home-2d home-v3">
-      {/* 1. Banner trượt ngang luân phiên chiếm tối đa ~1/3 màn hình */}
-      <HomeGuidanceBanners
-        onUnderstand={() => openTopicModal('behavior')}
-        onCommunication={() => openTopicModal('communication')}
-        onHealth={() => openTopicModal('health')}
-      />
+    <section aria-label="Trang chủ App Cầu Vồng" className={styles.home}>
+      <div className={styles.start}>
+        <section aria-label="Bước tiếp theo" className={styles.hero}>
+          <div className={styles.heroCopy}>
+            <span className={styles.heroLabel}>Bước tiếp theo</span>
+            <h2>{nextStep.title}</h2>
+            <p>{nextStep.summary}</p>
+            <Button className={styles.primaryAction} onClick={nextStep.onClick}>
+              {nextStep.label}
+              <ArrowRight size={17} aria-hidden="true" />
+            </Button>
+          </div>
+          <img src={HOME_ILLUSTRATIONS.hero} alt="" className={styles.heroArt} />
+        </section>
 
-      {/* 2. 3 Nút chủ đề cốt lõi bên dưới banner */}
-      <section aria-label="3 chủ đề cốt lõi cho bố mẹ" className="home-section">
-        <div className="home-section__head">
-          <h2>Kiến thức cốt lõi</h2>
-          <Badge tone="info">{homeGuidance.viewedTopicIds.length}/3 chủ đề đã xem</Badge>
-        </div>
+        <section aria-label="3 chủ đề cốt lõi cho bố mẹ" className={styles.path}>
+          <div className={styles.pathHeader}>
+            <h2>Hiểu con qua 3 chủ đề</h2>
+            <span>
+              {viewedCount}/{topicCount} đã xem
+            </span>
+          </div>
+          <progress
+            className={styles.pathProgress}
+            aria-label="Tiến độ xem chủ đề"
+            value={viewedCount}
+            max={topicCount}
+          />
+          <ul className={styles.topicList}>
+            {HOME_TOPIC_DETAILS.map((topic) => {
+              const Icon = TOPIC_ICON_MAP[topic.id];
+              const viewed = !missingTopicIds.includes(topic.id);
+              const suggested = topic.id === nextTopic?.id;
+              return (
+                <li key={topic.id}>
+                  <button
+                    type="button"
+                    className={styles.topic}
+                    data-suggested={suggested || undefined}
+                    onClick={() => openTopicModal(topic.id)}
+                  >
+                    <span className={styles.topicIcon} data-topic={topic.id}>
+                      <Icon size={19} aria-hidden="true" />
+                    </span>
+                    <span className={styles.topicCopy}>
+                      <strong>{topic.shortTitle}</strong>
+                      <span>{topic.shortSubtitle}</span>
+                    </span>
+                    {viewed ? (
+                      <span className={styles.topicDone}>
+                        <CheckCircle2 size={15} aria-hidden="true" />
+                        <span>Đã xem</span>
+                      </span>
+                    ) : (
+                      <span className={styles.topicArrow}>
+                        {suggested ? <span>Tiếp theo</span> : null}
+                        <ChevronRight size={17} aria-hidden="true" />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
 
-        <div className="home-core-topics-grid">
-          {HOME_TOPIC_DETAILS.map((topic) => {
-            const Icon = TOPIC_ICON_MAP[topic.id];
-            const viewed = homeGuidance.viewedTopicIds.includes(topic.id);
-            return (
-              <button
-                key={topic.id}
-                type="button"
-                className={`home-core-topic-btn home-core-topic-btn--${topic.id}`}
-                onClick={() => openTopicModal(topic.id)}
-              >
-                <div className="home-core-topic-btn__top">
-                  <span className="home-core-topic-btn__icon">
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                  {viewed ? (
-                    <Badge tone="success">
-                      <CheckCircle2 size={12} aria-hidden="true" />
-                      Đã xem
-                    </Badge>
-                  ) : (
-                    <Badge tone={topic.tone}>{topic.badgeText}</Badge>
-                  )}
-                </div>
-                <strong className="home-core-topic-btn__title">{topic.shortTitle}</strong>
-                <span className="home-core-topic-btn__sub">{topic.shortSubtitle}</span>
-              </button>
-            );
-          })}
-        </div>
+      <section aria-label="Khám phá thêm" className={styles.discovery}>
+        <h2>Khám phá thêm</h2>
+        <HomeGuidanceBanners
+          onUnderstand={() => openTopicModal('behavior')}
+          onCommunication={() => openTopicModal('communication')}
+          onHealth={() => openTopicModal('health')}
+          onOrientation={() => goToHomeSection(orientationSectionRef.current)}
+          onCompanion={() => goToHomeSection(companionSectionRef.current)}
+        />
       </section>
 
-      {/* 3. Orientation & Định hình lại kiến thức về phổ tự kỷ */}
-      <section aria-label="Định hình kiến thức phổ tự kỷ" className="home-section">
-        <div className="home-section__head">
+      <div className={styles.followup}>
+        <section
+          ref={orientationSectionRef}
+          aria-label="Định hình kiến thức phổ tự kỷ"
+          className={styles.orientation}
+          tabIndex={-1}
+        >
           <h2>Hiểu đúng về phổ tự kỷ</h2>
-          <Badge tone="neutral">Orientation</Badge>
-        </div>
+          <div className={styles.orientationIntro}>
+            <img src={HOME_ILLUSTRATIONS.observe} alt="" loading="lazy" />
+            <div>
+              <h3>{orientationIntro.title}</h3>
+              <p>{orientationIntro.summary}</p>
+            </div>
+          </div>
+          <Button
+            variant="secondary"
+            className={styles.orientationAction}
+            aria-haspopup="dialog"
+            onClick={() => setAutismGuideOpen(true)}
+          >
+            <BookOpen size={17} aria-hidden="true" />
+            Đọc cẩm nang
+            <ChevronRight size={17} aria-hidden="true" />
+          </Button>
+        </section>
 
-        <div className="home-orientation-grid">
-          {AUTISM_ORIENTATION_CARDS.map((item) => (
-            <Card
-              key={item.id}
-              className={`home-orientation-card home-orientation-card--${item.tone}`}
-            >
-              <h3>{item.title}</h3>
-              <p>{item.summary}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Lý do chọn App Cầu Vồng */}
-      <section aria-label="Tại sao chọn App Cầu Vồng" className="home-section">
-        <Card className="home-why-card">
-          <div className="home-why-card__head">
-            <Badge tone="info">
-              <PlayfulSticker name="rainbow" size={14} />
-              Vì sao chọn App Cầu Vồng?
-            </Badge>
+        <section
+          ref={companionSectionRef}
+          aria-label="Tại sao chọn App Cầu Vồng"
+          className={styles.practice}
+          tabIndex={-1}
+        >
+          <div className={styles.practiceIntro}>
             <h2>
               {trimmedName
                 ? `Đồng hành nhẹ nhàng cùng ${trimmedName}`
                 : 'Đồng hành cùng con mỗi ngày'}
             </h2>
+            <p>{practice.summary}</p>
           </div>
-
-          <div className="home-why-grid">
-            {WHY_CHOOSE_RAINBOW.map((pillar) => (
-              <div key={pillar.id} className="home-why-item">
-                <ShieldCheck size={17} color="#0284c7" aria-hidden="true" />
-                <div>
-                  <strong>{pillar.title}</strong>
-                  <p>{pillar.summary}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="home-why-card__actions">
-            {hasCompletedProfile ? (
-              <Button onClick={onExploreMaterials}>
-                <BookOpen size={15} aria-hidden="true" />
-                Mở Góc Học Tập
-                <ArrowRight size={15} aria-hidden="true" />
+          <div className={styles.practiceActions}>
+            <Button className={styles.primaryAction} onClick={practice.onClick}>
+              <BookOpen size={17} aria-hidden="true" />
+              {practice.label}
+            </Button>
+            {hasCompletedProfile && onOpenSchedule ? (
+              <Button
+                variant="secondary"
+                className={styles.scheduleAction}
+                onClick={onOpenSchedule}
+              >
+                <CalendarDays size={17} aria-hidden="true" />
+                Xem lịch học
               </Button>
-            ) : (
-              <Button onClick={onOpenProfileEditor}>
-                <Sparkles size={15} aria-hidden="true" />
-                Hoàn tất hồ sơ 5 câu hỏi
-                <ArrowRight size={15} aria-hidden="true" />
-              </Button>
-            )}
+            ) : null}
           </div>
-        </Card>
-      </section>
+          <details className={styles.details}>
+            <summary>
+              Cùng Con hỗ trợ gia đình thế nào?
+              <ChevronDown size={17} aria-hidden="true" />
+            </summary>
+            <ul>
+              {WHY_CHOOSE_RAINBOW.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}</strong>
+                  <p>{item.summary}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      </div>
 
       <div
         ref={bottomSentinelRef}
@@ -282,6 +383,8 @@ export function HomePage({
         className="home-bottom-sentinel"
         aria-hidden="true"
       />
+
+      <AutismGuideDialog isOpen={autismGuideOpen} onClose={() => setAutismGuideOpen(false)} />
 
       {/* Modal chi tiết cho 3 chủ đề */}
       <Modal
@@ -344,19 +447,37 @@ export function HomePage({
         ) : null}
       </Modal>
 
-      {/* Popup 1: Đồng Hành Cùng Con khi cuộn hết Trang chủ (tối đa 3 lần) */}
+      {/* Popup 1: Đồng Hành Cùng Con ở giữa màn hình với scene Three.js cầu vồng */}
       <Modal
         isOpen={companionPopupOpen}
-        variant="sheet"
+        variant="center"
+        className="home-center-popup-modal home-center-popup-modal--companion"
         title="Đồng Hành Cùng Con"
         onClose={handleCloseCompanionPopup}
       >
-        <div className="mobile-stack home-animated-popup">
-          <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)' }}>
-            Bố mẹ đã xem hết phần định hướng trang chủ! Sẵn sàng mở <strong>Góc Học Tập</strong> để
-            chọn bài tập ngắn 5–8 phút cho bé hôm nay nhé.
-          </p>
-          <div className="home-popup-actions">
+        <div className="home-center-popup-body">
+          <HomePopup3DScene variant="companion" />
+          <motion.div
+            className="home-center-popup-copy"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08, duration: 0.26 }}
+          >
+            <Badge tone="info" className="home-center-popup-pill">
+              <Sparkles size={13} aria-hidden="true" />
+              Sẵn sàng bắt đầu
+            </Badge>
+            <p className="home-center-popup-text">
+              Bố mẹ đã xem hết phần định hướng trang chủ! Sẵn sàng mở <strong>Góc Học Tập</strong>{' '}
+              để chọn bài tập ngắn 5–8 phút cho bé hôm nay nhé.
+            </p>
+          </motion.div>
+          <motion.div
+            className="home-center-popup-actions"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.14, duration: 0.26 }}
+          >
             <Button
               onClick={() => {
                 setCompanionPopupOpen(false);
@@ -369,38 +490,57 @@ export function HomePage({
             <Button variant="secondary" onClick={handleCloseCompanionPopup}>
               Để sau
             </Button>
-          </div>
+          </motion.div>
         </div>
       </Modal>
 
-      {/* Popup 2: Gợi ý xem nốt 3 chủ đề nếu chưa xem hết (tối đa 2 lần, từ chối là dừng) */}
+      {/* Popup 2: Gợi ý xem nốt 3 chủ đề ở giữa màn hình với scene Three.js khối ngọc tri thức */}
       <Modal
         isOpen={topicsPopupOpen}
-        variant="sheet"
+        variant="center"
+        className="home-center-popup-modal home-center-popup-modal--topics"
         title="Còn chủ đề hữu ích bố mẹ chưa xem"
         onClose={() => {
           setTopicsPopupOpen(false);
           onDismissTopicsPopup?.();
         }}
       >
-        <div className="mobile-stack home-animated-popup">
-          <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
-            Bố mẹ có thể chạm xem nhanh để hiểu rõ hành vi, giao tiếp y khoa và sức khỏe của con:
-          </p>
+        <div className="home-center-popup-body">
+          <HomePopup3DScene variant="topics" />
+          <motion.div
+            className="home-center-popup-copy"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08, duration: 0.26 }}
+          >
+            <Badge tone="warning" className="home-center-popup-pill">
+              <Compass size={13} aria-hidden="true" />
+              Gợi ý dành riêng cho bố mẹ
+            </Badge>
+            <p className="home-center-popup-text">
+              Bố mẹ có thể chạm xem nhanh để hiểu rõ hành vi, giao tiếp y khoa và sức khỏe của con:
+            </p>
+          </motion.div>
           <div className="home-popup-topic-list">
-            {missingTopics.map((topic) => (
-              <Button
+            {missingTopics.map((topic, index) => (
+              <motion.div
                 key={topic.id}
-                variant="secondary"
-                className="home-popup-topic-btn"
-                onClick={() => openTopicModal(topic.id)}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.12 + index * 0.05, duration: 0.24 }}
               >
-                <span>{topic.shortTitle}</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Button>
+                <Button
+                  variant="secondary"
+                  className="home-popup-topic-btn"
+                  onClick={() => openTopicModal(topic.id)}
+                >
+                  <span>{topic.shortTitle}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Button>
+              </motion.div>
             ))}
           </div>
-          <div className="home-popup-actions">
+          <div className="home-center-popup-actions home-center-popup-actions--single">
             <Button
               variant="secondary"
               onClick={() => {

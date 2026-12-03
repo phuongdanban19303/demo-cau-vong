@@ -72,7 +72,7 @@ describe('App Demo Flow', () => {
     expect(screen.getByRole('navigation', { name: /Menu điều hướng chính/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Lịch học$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
     expect(screen.getByText(/Đồng hành cùng Bé Kem/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Từ 4 đến dưới 6 tuổi/i).length).toBeGreaterThanOrEqual(1);
@@ -91,12 +91,12 @@ describe('App Demo Flow', () => {
     seedReturningParent();
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/App Cầu Vồng/i);
+    expect(screen.getByRole('heading', { level: 1, name: 'Cùng Con' })).toBeInTheDocument();
     const bottomNav = screen.getByRole('navigation', { name: /Menu điều hướng chính/i });
     expect(bottomNav).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Lịch học$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: /Bài hôm nay/i })).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe('App Demo Flow', () => {
     );
 
     // Góc Học Tập -> Lịch tập (Lịch tuần: Scheduled vs Flexible)
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     expect(screen.getByRole('region', { name: /Việc hẹn giờ cùng con/i })).toBeInTheDocument();
 
     // Pick Monday (day 0) and complete first task via [⋯] options menu
@@ -329,7 +329,7 @@ describe('App Demo Flow', () => {
 
     render(<App />);
     expect(screen.getAllByText(/4 sao/i).length).toBeGreaterThanOrEqual(1);
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     fireEvent.click(screen.getByRole('tab', { name: /^Tiến bộ$/i }));
     expect(screen.getByText(/^Chưa có buổi tập nào được đánh giá\.$/i)).toBeInTheDocument();
   });
@@ -614,31 +614,50 @@ describe('App Demo Flow', () => {
     seedReturningParent();
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     expect(screen.getByRole('region', { name: /Việc hẹn giờ cùng con/i })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /Việc linh hoạt trong ngày/i })).toBeInTheDocument();
 
-    // Switch to Child Mode -> see Sáng → Chiều → Tối visual schedule
+    // Switch to Child Mode -> see Lịch tập của con with Tuần/Bảng tuần and Sáng → Chiều → Tối visual schedule
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
+    const childScheduleSection = screen.getByRole('region', { name: /Lịch tập của con/i });
+    expect(within(childScheduleSection).getByLabelText(/Chọn tuần/i)).toBeInTheDocument();
+    expect(
+      within(childScheduleSection).getByRole('button', { name: /^Bảng tuần$/i })
+    ).toBeInTheDocument();
     const childSchedule = screen.getByRole('region', { name: /Lịch trình hôm nay của con/i });
     expect(within(childSchedule).getByText(/Buổi Sáng/i)).toBeInTheDocument();
     expect(within(childSchedule).getByText(/Buổi Chiều/i)).toBeInTheDocument();
     expect(within(childSchedule).getByText(/Buổi Tối/i)).toBeInTheDocument();
+
+    // Opening Bảng tuần in Child Mode renders Buổi × T2..CN without parent admin controls
+    fireEvent.click(within(childScheduleSection).getByRole('button', { name: /^Bảng tuần$/i }));
+    expect(
+      within(childScheduleSection).getByRole('columnheader', { name: /^Buổi$/i })
+    ).toBeInTheDocument();
+    expect(
+      within(childScheduleSection).queryByRole('button', { name: /Đổi lộ trình/i })
+    ).not.toBeInTheDocument();
+    expect(within(childScheduleSection).queryByText(/Xem & đánh giá/i)).not.toBeInTheDocument();
   });
 
   it('guides parent through 2-step Training Setup (symptoms + preset selection without clock-window lock-in) and separates meal tasks as flexible daily routines', () => {
     seedReturningParent();
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     fireEvent.click(screen.getByRole('button', { name: /Đổi lộ trình/i }));
 
-    // Step 1: Select symptoms across domains
-    fireEvent.click(screen.getByRole('button', { name: /Kén ăn theo màu\/vị/i }));
+    // Step 1..7 stepper: select symptoms across domains via stepper tabs then open Lộ trình step
+    const wizardStepper = screen.getByRole('tablist', {
+      name: /Các bước chọn dấu hiệu và lộ trình/i,
+    });
     fireEvent.click(screen.getByRole('button', { name: /Chậm nói \/ nhại lời/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo: Chọn lộ trình có sẵn/i }));
+    fireEvent.click(within(wizardStepper).getByRole('tab', { name: /Ăn uống/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Kén ăn theo màu\/vị/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Xem lộ trình gợi ý/i }));
 
-    // Step 2: Select existing preset roadmap directly (play/learn anytime)
+    // Final step: Select existing preset roadmap directly (play/learn anytime)
     fireEvent.click(screen.getAllByRole('button', { name: /Áp dụng lộ trình này/i })[0]!);
 
     const scheduledRegion = screen.getByRole('region', { name: /Việc hẹn giờ cùng con/i });
@@ -762,7 +781,7 @@ describe('App Demo Flow', () => {
     seedReturningParent();
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     fireEvent.click(screen.getByRole('button', { name: /^T2/i }));
 
     fireEvent.click(screen.getAllByRole('button', { name: /Đánh giá buổi tập/i })[0]!);
@@ -818,7 +837,7 @@ describe('App Demo Flow', () => {
     expect(screen.getByText(/Nối chuỗi món quen sang rau củ/i)).toBeInTheDocument();
 
     // Lịch tập places feeding routines in Flexible section (not forced into evening slot)
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     expect(screen.getByRole('region', { name: /Việc linh hoạt trong ngày/i })).toBeInTheDocument();
 
     // Tiến bộ analyzes selected symptoms directly
@@ -884,7 +903,7 @@ describe('App Demo Flow', () => {
     seedReturningParent();
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     expect(
       screen.queryByRole('button', {
         name: /Tùy chỉnh & thêm lịch|Thêm buổi tập|Tạo bài riêng|Cả tuần|Tháng/i,

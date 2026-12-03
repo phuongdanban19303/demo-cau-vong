@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { JourneyReadinessInput } from '@/types/parentJourney';
 import { createParentJourneyState } from '../services/journeyReadiness';
@@ -33,33 +33,71 @@ function createPrefilledInput(): JourneyReadinessInput {
 }
 
 describe('ChildProfileEditor', () => {
-  it('shows prefilled registration info, 5 concise questions, and saves completed profile to unlock learning corner', () => {
+  it('shows compact prefilled identity bar, renders one step at a time (1→5) to avoid long scrolling, and saves completed profile', () => {
     const onSave = vi.fn();
     render(
       <ChildProfileEditor initialInput={createPrefilledInput()} isEditing={false} onSave={onSave} />
     );
 
-    // Prefilled registration details visible
-    expect((screen.getByLabelText(/Tên gọi của bé/i) as HTMLInputElement).value).toBe('Bé Kem');
+    // Compact summary shows prefilled registration details without expanding 3 stacked inputs
+    expect(screen.getByText(/Bé Kem/)).toBeInTheDocument();
     expect(screen.getByText(/Từ 4 đến dưới 6 tuổi/i)).toBeInTheDocument();
-    expect((screen.getByLabelText(/Người đồng hành/i) as HTMLInputElement).value).toBe('Mẹ Thu Hà');
+    expect(screen.getByText(/Mẹ Thu Hà/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Tên gọi của bé/i)).not.toBeInTheDocument();
 
-    // Save button disabled until all 5 questions are answered
-    const saveBtn = screen.getByRole('button', { name: /Lưu hồ sơ & Mở Góc Học Tập/i });
-    expect(saveBtn).toBeDisabled();
+    // Tapping Chỉnh sửa opens a centered floating popup modal instead of expanding inline
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa thông tin bé/i }));
+    const editModal = screen.getByRole('dialog', { name: /Chỉnh sửa thông tin bé/i });
+    expect(editModal).toBeInTheDocument();
+    expect(editModal).toHaveClass('ui-modal-backdrop--center');
+    expect((within(editModal).getByLabelText(/Tên gọi của bé/i) as HTMLInputElement).value).toBe(
+      'Bé Kem'
+    );
+    expect((within(editModal).getByLabelText(/Người đồng hành/i) as HTMLInputElement).value).toBe(
+      'Mẹ Thu Hà'
+    );
+    fireEvent.change(within(editModal).getByLabelText(/Tên gọi của bé/i), {
+      target: { value: 'Bé Kem Mới' },
+    });
+    fireEvent.click(within(editModal).getByRole('button', { name: /Cập nhật/i }));
+    expect(
+      screen.queryByRole('dialog', { name: /Chỉnh sửa thông tin bé/i })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Bé Kem Mới/)).toBeInTheDocument();
 
-    // Q1: Autism support level
+    // Only Step 1 is rendered initially (no long vertical stack of Steps 2–5)
+    expect(screen.getByText('Câu 1/5')).toBeInTheDocument();
+    expect(screen.queryByText('Câu 2/5')).not.toBeInTheDocument();
+
+    // Step 1: Autism support level — checkmark status sits in dedicated top row (never below title)
     fireEvent.click(screen.getByRole('button', { name: /Mức 1 · Cần hỗ trợ nhẹ/i }));
-    // Q2: Concerns
+    expect(screen.getByText('Đã chọn')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+
+    // Step 2: Concerns
+    expect(screen.getByText('Câu 2/5')).toBeInTheDocument();
+    expect(screen.queryByText('Câu 1/5')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Giao tiếp & Xã hội/i }));
-    // Q3: Communication level
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+
+    // Step 3: Communication level
+    expect(screen.getByText('Câu 3/5')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Chỉ tay, cử chỉ hoặc dùng thẻ hình/i }));
-    // Q4: Visual & Adult support
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+
+    // Step 4: Visual & Adult support
+    expect(screen.getByText('Câu 4/5')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Chọn dễ nhất với 2 thẻ ảnh lớn/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Chỉ cần nhắc nhẹ bằng lời hoặc chỉ tay/i })
     );
-    // Q5: Priority goal & slot
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
+
+    // Step 5: Priority goal & slot + Save
+    expect(screen.getByText('Câu 5/5')).toBeInTheDocument();
+    const saveBtn = screen.getByRole('button', { name: /Lưu hồ sơ & Mở Góc Học Tập/i });
+    expect(saveBtn).toBeDisabled();
+
     fireEvent.click(
       screen.getByRole('button', { name: /Bày tỏ nhu cầu\/lựa chọn bằng thẻ hình/i })
     );

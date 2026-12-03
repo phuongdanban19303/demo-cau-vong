@@ -1,13 +1,29 @@
 import { useState } from 'react';
-import { ArrowLeft, Baby, CalendarCheck2, CheckCircle2, Sparkles } from 'lucide-react';
+import { MotionConfig, motion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Baby,
+  Calendar,
+  CalendarCheck2,
+  Check,
+  CheckCircle2,
+  Edit3,
+  Sparkles,
+  User,
+} from 'lucide-react';
 import {
   ADULT_SUPPORT_OPTIONS,
   COMMUNICATION_LEVEL_OPTIONS,
   PROBLEM_DOMAINS,
   VISUAL_SUPPORT_OPTIONS,
 } from '@/features/assessment';
-import { calculateChildAgeFromBirthDate, getAgeGroupLabel } from '@/features/auth';
-import { Badge, Button, Card, ImeInput } from '@/components/ui';
+import {
+  calculateChildAgeFromBirthDate,
+  formatIsoDateForDisplay,
+  getAgeGroupLabel,
+} from '@/features/auth';
+import { Badge, Button, Card, ImeInput, Modal, ProgressBar } from '@/components/ui';
 import type {
   AdultSupportPreference,
   AutismSupportLevel,
@@ -38,6 +54,16 @@ export interface ChildProfileEditorProps {
   onBack?: () => void;
 }
 
+type WizardStep = 1 | 2 | 3 | 4 | 5;
+
+const WIZARD_STEPS: ReadonlyArray<{ step: WizardStep; shortLabel: string }> = [
+  { step: 1, shortLabel: 'Mức hỗ trợ' },
+  { step: 2, shortLabel: 'Kỹ năng' },
+  { step: 3, shortLabel: 'Giao tiếp' },
+  { step: 4, shortLabel: 'Đồng hành' },
+  { step: 5, shortLabel: 'Mục tiêu' },
+];
+
 const AUTISM_SUPPORT_LEVEL_OPTIONS: ReadonlyArray<{
   id: AutismSupportLevel;
   title: string;
@@ -67,6 +93,30 @@ const SLOT_OPTIONS: ReadonlyArray<{ id: TimeSlot; label: string }> = [
   { id: 'evening', label: 'Tối' },
 ];
 
+function QuestionHeader({ step, title, done }: { step: WizardStep; title: string; done: boolean }) {
+  return (
+    <div className="profile-editor-q-head">
+      <div className="profile-editor-q-head__top">
+        <span className="profile-editor-q-step">Câu {step}/5</span>
+        <span
+          className={`profile-editor-q-status ${done ? 'is-done' : 'is-pending'}`}
+          aria-live="polite"
+        >
+          {done ? (
+            <>
+              <CheckCircle2 size={14} aria-hidden="true" />
+              <span>Đã chọn</span>
+            </>
+          ) : (
+            <span>Chưa chọn</span>
+          )}
+        </span>
+      </div>
+      <h3 className="profile-editor-q-title">{title}</h3>
+    </div>
+  );
+}
+
 export function ChildProfileEditor({
   initialInput,
   isEditing = false,
@@ -74,12 +124,24 @@ export function ChildProfileEditor({
   onBack,
 }: ChildProfileEditorProps) {
   const [draft, setDraft] = useState<JourneyReadinessInput>(initialInput);
+  const [activeStep, setActiveStep] = useState<WizardStep>(1);
+  const [identityModalOpen, setIdentityModalOpen] = useState(false);
+  const [identityDraft, setIdentityDraft] = useState({
+    name: initialInput.onboarding.profileDraft.name,
+    birthDate: initialInput.onboarding.profileDraft.birthDate ?? '',
+    companionName: initialInput.onboarding.profileDraft.companionName,
+  });
+  const [identityError, setIdentityError] = useState<string | null>(null);
 
   const profile = draft.onboarding.profileDraft;
   const { journey, onboarding } = draft;
 
   const ageSummary = profile.birthDate ? calculateChildAgeFromBirthDate(profile.birthDate) : null;
   const ageGroupLabel = getAgeGroupLabel(ageSummary?.ageGroup ?? profile.ageGroup);
+
+  const modalAgeSummary = identityDraft.birthDate
+    ? calculateChildAgeFromBirthDate(identityDraft.birthDate)
+    : null;
 
   const availableGoals = getAvailableSkillGoalsForConcerns(journey.concernIds);
   const goalCheck = validateGoalsSelection(onboarding.draftSelectedGoalIds, journey.concernIds);
@@ -95,8 +157,66 @@ export function ChildProfileEditor({
     onboarding.draftCapabilities.adultSupport !== 'unknown';
   const q5Done = goalCheck.valid && profile.preferredSlots.length > 0;
 
+  const stepCompletion: Record<WizardStep, boolean> = {
+    1: q1Done,
+    2: q2Done,
+    3: q3Done,
+    4: q4Done,
+    5: q5Done,
+  };
+
   const answeredCount = [q1Done, q2Done, q3Done, q4Done, q5Done].filter(Boolean).length;
   const canSave = hasValidIdentity && q1Done && q2Done && q3Done && q4Done && q5Done;
+  const canProceedCurrentStep = stepCompletion[activeStep] && hasValidIdentity;
+
+  const openIdentityModal = () => {
+    setIdentityDraft({
+      name: profile.name,
+      birthDate: profile.birthDate ?? '',
+      companionName: profile.companionName,
+    });
+    setIdentityError(null);
+    setIdentityModalOpen(true);
+  };
+
+  const handleSaveIdentityModal = () => {
+    const trimmedName = identityDraft.name.trim();
+    if (!trimmedName) {
+      setIdentityError('Vui lòng nhập tên gọi của bé.');
+      return;
+    }
+    const nextBirthDate = identityDraft.birthDate.trim();
+    if (nextBirthDate) {
+      const checked = calculateChildAgeFromBirthDate(nextBirthDate);
+      if (!checked.valid || !checked.isSupportedAge) {
+        setIdentityError(checked.error ?? 'Ngày sinh của bé cần nằm trong độ tuổi 2–8.');
+        return;
+      }
+      setDraft((prev) =>
+        updateProfileAboutDraft(prev, {
+          ...prev.onboarding.profileDraft,
+          name: trimmedName,
+          birthDate: nextBirthDate,
+          birthYear: checked.birthYear,
+          birthMonth: checked.birthMonth,
+          ageGroup: checked.ageGroup,
+          companionName: identityDraft.companionName.trim() || 'Bố mẹ',
+        })
+      );
+    } else if (isValidBirthYear(profile.birthYear)) {
+      setDraft((prev) =>
+        updateProfileAboutDraft(prev, {
+          ...prev.onboarding.profileDraft,
+          name: trimmedName,
+          companionName: identityDraft.companionName.trim() || 'Bố mẹ',
+        })
+      );
+    } else {
+      setIdentityError('Vui lòng chọn ngày sinh của bé.');
+      return;
+    }
+    setIdentityModalOpen(false);
+  };
 
   const selectSupportLevel = (level: AutismSupportLevel) => {
     setDraft((prev) => {
@@ -164,323 +284,431 @@ export function ChildProfileEditor({
   };
 
   return (
-    <section
-      className="mobile-stack profile-editor-page"
-      aria-label="Tạo và chỉnh sửa hồ sơ cho con"
-    >
-      <Card className="profile-editor-hero">
-        <div className="profile-editor-hero__top">
-          {onBack ? (
-            <Button variant="secondary" className="profile-editor-back-btn" onClick={onBack}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              Quay lại
-            </Button>
-          ) : null}
-          <Badge tone={canSave ? 'success' : 'info'}>
-            <Sparkles size={13} aria-hidden="true" />
-            {answeredCount}/5 câu hỏi
-          </Badge>
-        </div>
-        <h2>{isEditing ? 'Chỉnh sửa hồ sơ cho con' : 'Hoàn tất hồ sơ cho con'}</h2>
-        <p>
-          Thông tin đăng ký đã được điền sẵn. Trả lời nhanh 5 câu hỏi ngắn để mở{' '}
-          <strong>Góc Học Tập</strong> phù hợp nhất cho bé.
-        </p>
-      </Card>
-
-      {/* Thông tin đã cấu hình khi đăng ký */}
-      <Card className="profile-editor-card">
-        <div className="profile-editor-card__head">
-          <Baby size={18} color="#0284c7" aria-hidden="true" />
-          <h3>Thông tin bé & gia đình</h3>
-        </div>
-        <div className="settings-profile-grid">
-          <label className="activity-log-field">
-            <span className="activity-log-field__label">Tên gọi của bé</span>
-            <ImeInput
-              type="text"
-              className="activity-note-input"
-              value={profile.name}
-              onValueChange={(nextName) =>
-                setDraft((prev) =>
-                  updateProfileAboutDraft(prev, { ...prev.onboarding.profileDraft, name: nextName })
-                )
-              }
-            />
-          </label>
-
-          <label className="activity-log-field">
-            <span className="activity-log-field__label">Ngày sinh của bé</span>
-            <input
-              type="date"
-              className="activity-note-input"
-              value={profile.birthDate ?? ''}
-              onChange={(e) => {
-                const nextBirthDate = e.target.value;
-                const computed = nextBirthDate
-                  ? calculateChildAgeFromBirthDate(nextBirthDate)
-                  : null;
-                setDraft((prev) =>
-                  updateProfileAboutDraft(prev, {
-                    ...prev.onboarding.profileDraft,
-                    birthDate: nextBirthDate || undefined,
-                    birthYear: computed?.birthYear ?? prev.onboarding.profileDraft.birthYear,
-                    birthMonth: computed?.birthMonth ?? prev.onboarding.profileDraft.birthMonth,
-                    ageGroup: computed?.ageGroup ?? undefined,
-                  })
-                );
-              }}
-            />
-          </label>
-
-          <label className="activity-log-field">
-            <span className="activity-log-field__label">Người đồng hành</span>
-            <ImeInput
-              type="text"
-              className="activity-note-input"
-              value={profile.companionName}
-              onValueChange={(nextCompanion) =>
-                setDraft((prev) =>
-                  updateProfileAboutDraft(prev, {
-                    ...prev.onboarding.profileDraft,
-                    companionName: nextCompanion,
-                  })
-                )
-              }
-            />
-          </label>
-        </div>
-
-        {ageSummary?.valid || ageGroupLabel ? (
-          <div className="mobile-age-classification is-supported" role="status">
-            {ageSummary?.valid ? (
-              <div className="mobile-age-classification__row">
-                <span>Tuổi của bé:</span>
-                <strong>{ageSummary.ageLabel}</strong>
-              </div>
-            ) : null}
-            {ageGroupLabel ? (
-              <div className="mobile-age-classification__row">
-                <span>Nhóm phân loại:</span>
-                <Badge tone="info">{ageGroupLabel}</Badge>
-              </div>
-            ) : null}
+    <MotionConfig reducedMotion="user">
+      <section
+        className="mobile-stack profile-editor-page"
+        aria-label="Tạo và chỉnh sửa hồ sơ cho con"
+      >
+        {/* Header + thanh tiến độ 5 bước */}
+        <Card className="profile-editor-hero profile-editor-hero--compact">
+          <div className="profile-editor-hero__top">
+            {onBack ? (
+              <Button variant="secondary" className="profile-editor-back-btn" onClick={onBack}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                Quay lại
+              </Button>
+            ) : (
+              <span className="profile-editor-hero__kicker">Thiết lập nhanh</span>
+            )}
+            <Badge tone={canSave ? 'success' : 'info'}>
+              <Sparkles size={13} aria-hidden="true" />
+              {answeredCount}/5 câu hỏi
+            </Badge>
           </div>
-        ) : null}
-      </Card>
 
-      {/* Câu 1: Mức độ cần hỗ trợ hiện tại của con */}
-      <Card className="profile-editor-card">
-        <div className="profile-editor-q-head">
-          <span className="profile-editor-q-step">Câu 1/5</span>
-          <h3>Mức độ cần hỗ trợ hiện tại của con?</h3>
-          {q1Done ? <CheckCircle2 size={16} color="#10b981" aria-hidden="true" /> : null}
-        </div>
-        <div className="profile-editor-chip-grid">
-          {AUTISM_SUPPORT_LEVEL_OPTIONS.map((option) => {
-            const active = profile.autismSupportLevel === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active}
-                className={`profile-editor-option-card ${active ? 'is-selected' : ''}`}
-                onClick={() => selectSupportLevel(option.id)}
-              >
-                <strong>{option.title}</strong>
-                <span>{option.description}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* Câu 2: Điều bố mẹ muốn ưu tiên hỗ trợ nhất */}
-      <Card className="profile-editor-card">
-        <div className="profile-editor-q-head">
-          <span className="profile-editor-q-step">Câu 2/5</span>
-          <h3>Nhóm kỹ năng bố mẹ muốn ưu tiên hỗ trợ nhất?</h3>
-          {q2Done ? <CheckCircle2 size={16} color="#10b981" aria-hidden="true" /> : null}
-        </div>
-        <div className="profile-editor-pills">
-          {PROBLEM_DOMAINS.map((domain) => {
-            const active = journey.concernIds.includes(domain.id);
-            return (
-              <button
-                key={domain.id}
-                type="button"
-                aria-pressed={active}
-                className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                onClick={() => toggleConcern(domain.id)}
-              >
-                {domain.shortTitle}
-              </button>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* Câu 3: Mức độ giao tiếp */}
-      <Card className="profile-editor-card">
-        <div className="profile-editor-q-head">
-          <span className="profile-editor-q-step">Câu 3/5</span>
-          <h3>Cách con giao tiếp hiện nay?</h3>
-          {q3Done ? <CheckCircle2 size={16} color="#10b981" aria-hidden="true" /> : null}
-        </div>
-        <div className="profile-editor-pills">
-          {COMMUNICATION_LEVEL_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
-            const active = onboarding.draftCapabilities.communicationLevel === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={active}
-                className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                onClick={() =>
-                  setDraft((prev) =>
-                    updateCapabilitiesDraft(prev, {
-                      ...prev.onboarding.draftCapabilities,
-                      communicationLevel: opt.value as CommunicationLevel,
-                    })
-                  )
-                }
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* Câu 4: Mức hỗ trợ hình ảnh & đồng hành */}
-      <Card className="profile-editor-card">
-        <div className="profile-editor-q-head">
-          <span className="profile-editor-q-step">Câu 4/5</span>
-          <h3>Mức hỗ trợ hình ảnh & đồng hành phù hợp?</h3>
-          {q4Done ? <CheckCircle2 size={16} color="#10b981" aria-hidden="true" /> : null}
-        </div>
-        <p className="understand-hint">Hình ảnh phù hợp với con:</p>
-        <div className="profile-editor-pills">
-          {VISUAL_SUPPORT_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
-            const active = onboarding.draftCapabilities.visualSupport === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={active}
-                className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                onClick={() =>
-                  setDraft((prev) =>
-                    updateCapabilitiesDraft(prev, {
-                      ...prev.onboarding.draftCapabilities,
-                      visualSupport: opt.value as VisualSupportLevel,
-                    })
-                  )
-                }
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="understand-hint" style={{ marginTop: '0.4rem' }}>
-          Mức đồng hành của bố mẹ:
-        </p>
-        <div className="profile-editor-pills">
-          {ADULT_SUPPORT_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
-            const active = onboarding.draftCapabilities.adultSupport === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={active}
-                className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                onClick={() =>
-                  setDraft((prev) =>
-                    updateCapabilitiesDraft(prev, {
-                      ...prev.onboarding.draftCapabilities,
-                      adultSupport: opt.value as AdultSupportPreference,
-                    })
-                  )
-                }
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* Câu 5: Mục tiêu ưu tiên & khung giờ */}
-      <Card className="profile-editor-card">
-        <div className="profile-editor-q-head">
-          <span className="profile-editor-q-step">Câu 5/5</span>
-          <h3>Mục tiêu ưu tiên (1–2 mục) & khung giờ tập?</h3>
-          {q5Done ? <CheckCircle2 size={16} color="#10b981" aria-hidden="true" /> : null}
-        </div>
-
-        {availableGoals.length === 0 ? (
-          <p className="understand-hint">
-            Hãy chọn ít nhất 1 nhóm kỹ năng ở Câu 2 (như Giao tiếp, Hành vi lặp lại, Giác quan hoặc
-            Cảm xúc) để chọn mục tiêu luyện tập.
+          <h2>{isEditing ? 'Chỉnh sửa hồ sơ cho con' : 'Hoàn tất hồ sơ cho con'}</h2>
+          <p className="profile-editor-hero__sub">
+            Trả lời nhanh từng bước (1 phút) để mở <strong>Góc Học Tập</strong> phù hợp cho bé.
           </p>
-        ) : (
-          <div className="profile-editor-chip-grid">
-            {availableGoals.map((goal) => {
-              const active = onboarding.draftSelectedGoalIds.includes(goal.id);
+
+          <ProgressBar value={activeStep} max={5} label={`Bước ${activeStep} / 5`} />
+
+          <div className="profile-stepper-bar" role="tablist" aria-label="5 bước hồ sơ con">
+            {WIZARD_STEPS.map((item) => {
+              const isCurrent = activeStep === item.step;
+              const isDone = stepCompletion[item.step];
               return (
                 <button
-                  key={goal.id}
+                  key={item.step}
                   type="button"
-                  aria-pressed={active}
-                  className={`profile-editor-option-card ${active ? 'is-selected' : ''}`}
-                  onClick={() => toggleGoal(goal.id)}
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`profile-stepper-pill ${isCurrent ? 'is-active' : ''} ${
+                    isDone ? 'is-done' : ''
+                  }`}
+                  onClick={() => setActiveStep(item.step)}
                 >
-                  <strong>{goal.title}</strong>
-                  <span>{goal.difficultyLabel}</span>
+                  <span className="profile-stepper-pill__num">
+                    {isDone ? <Check size={12} aria-hidden="true" /> : item.step}
+                  </span>
+                  <span className="profile-stepper-pill__label">{item.shortLabel}</span>
                 </button>
               );
             })}
           </div>
-        )}
+        </Card>
 
-        <p className="understand-hint" style={{ marginTop: '0.45rem' }}>
-          Khung giờ thuận tiện trong ngày:
-        </p>
-        <div className="profile-editor-pills">
-          {SLOT_OPTIONS.map((slot) => {
-            const active = profile.preferredSlots.includes(slot.id);
-            return (
-              <button
-                key={slot.id}
-                type="button"
-                aria-pressed={active}
-                className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
-                onClick={() => toggleSlot(slot.id)}
+        {/* Dải thông tin bé gọn — bấm Chỉnh sửa mở modal popup bay lên */}
+        <Card className="profile-editor-card profile-identity-card">
+          <div className="profile-identity-compact">
+            <div className="profile-identity-compact__info">
+              <span className="profile-identity-compact__icon" aria-hidden="true">
+                <Baby size={18} />
+              </span>
+              <div className="profile-identity-compact__text">
+                <strong>
+                  {profile.name.trim() || 'Chưa có tên gọi của bé'}
+                  {ageSummary?.valid && ageSummary.ageLabel ? ` · ${ageSummary.ageLabel}` : ''}
+                </strong>
+                <span>
+                  {profile.birthDate ? `${formatIsoDateForDisplay(profile.birthDate)} · ` : ''}
+                  Đồng hành: {profile.companionName || 'Bố mẹ'}
+                </span>
+                {ageGroupLabel ? <Badge tone="info">{ageGroupLabel}</Badge> : null}
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              className="profile-identity-toggle-btn"
+              aria-label="Chỉnh sửa thông tin bé"
+              onClick={openIdentityModal}
+            >
+              <Edit3 size={14} aria-hidden="true" />
+              Chỉnh sửa
+            </Button>
+          </div>
+        </Card>
+
+        {/* Chỉ hiển thị 1 bước câu hỏi tại một thời điểm */}
+        <motion.div
+          key={activeStep}
+          initial={{ opacity: 0, x: 14 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+          {activeStep === 1 ? (
+            <Card className="profile-editor-card">
+              <QuestionHeader step={1} title="Mức độ cần hỗ trợ hiện tại của con?" done={q1Done} />
+              <div className="profile-editor-chip-grid">
+                {AUTISM_SUPPORT_LEVEL_OPTIONS.map((option) => {
+                  const active = profile.autismSupportLevel === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      className={`profile-editor-option-card ${active ? 'is-selected' : ''}`}
+                      onClick={() => selectSupportLevel(option.id)}
+                    >
+                      <strong>{option.title}</strong>
+                      <span>{option.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+
+          {activeStep === 2 ? (
+            <Card className="profile-editor-card">
+              <QuestionHeader
+                step={2}
+                title="Nhóm kỹ năng bố mẹ muốn ưu tiên hỗ trợ nhất?"
+                done={q2Done}
+              />
+              <div className="profile-editor-pills">
+                {PROBLEM_DOMAINS.map((domain) => {
+                  const active = journey.concernIds.includes(domain.id);
+                  return (
+                    <button
+                      key={domain.id}
+                      type="button"
+                      aria-pressed={active}
+                      className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                      onClick={() => toggleConcern(domain.id)}
+                    >
+                      {domain.shortTitle}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+
+          {activeStep === 3 ? (
+            <Card className="profile-editor-card">
+              <QuestionHeader step={3} title="Cách con giao tiếp hiện nay?" done={q3Done} />
+              <div className="profile-editor-pills">
+                {COMMUNICATION_LEVEL_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
+                  const active = onboarding.draftCapabilities.communicationLevel === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                      onClick={() =>
+                        setDraft((prev) =>
+                          updateCapabilitiesDraft(prev, {
+                            ...prev.onboarding.draftCapabilities,
+                            communicationLevel: opt.value as CommunicationLevel,
+                          })
+                        )
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+
+          {activeStep === 4 ? (
+            <Card className="profile-editor-card">
+              <QuestionHeader
+                step={4}
+                title="Mức hỗ trợ hình ảnh & đồng hành phù hợp?"
+                done={q4Done}
+              />
+              <p className="understand-hint">Hình ảnh phù hợp với con:</p>
+              <div className="profile-editor-pills">
+                {VISUAL_SUPPORT_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
+                  const active = onboarding.draftCapabilities.visualSupport === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                      onClick={() =>
+                        setDraft((prev) =>
+                          updateCapabilitiesDraft(prev, {
+                            ...prev.onboarding.draftCapabilities,
+                            visualSupport: opt.value as VisualSupportLevel,
+                          })
+                        )
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="understand-hint" style={{ marginTop: '0.35rem' }}>
+                Mức đồng hành của bố mẹ:
+              </p>
+              <div className="profile-editor-pills">
+                {ADULT_SUPPORT_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
+                  const active = onboarding.draftCapabilities.adultSupport === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                      onClick={() =>
+                        setDraft((prev) =>
+                          updateCapabilitiesDraft(prev, {
+                            ...prev.onboarding.draftCapabilities,
+                            adultSupport: opt.value as AdultSupportPreference,
+                          })
+                        )
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+
+          {activeStep === 5 ? (
+            <Card className="profile-editor-card">
+              <QuestionHeader
+                step={5}
+                title="Mục tiêu ưu tiên (1–2 mục) & khung giờ tập?"
+                done={q5Done}
+              />
+
+              {availableGoals.length === 0 ? (
+                <p className="understand-hint">
+                  Hãy quay lại Câu 2 chọn ít nhất 1 nhóm kỹ năng (Giao tiếp, Hành vi lặp lại, Giác
+                  quan hoặc Cảm xúc) để chọn mục tiêu luyện tập.
+                </p>
+              ) : (
+                <div className="profile-editor-chip-grid">
+                  {availableGoals.map((goal) => {
+                    const active = onboarding.draftSelectedGoalIds.includes(goal.id);
+                    return (
+                      <button
+                        key={goal.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`profile-editor-option-card ${active ? 'is-selected' : ''}`}
+                        onClick={() => toggleGoal(goal.id)}
+                      >
+                        <strong>{goal.title}</strong>
+                        <span>{goal.difficultyLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p className="understand-hint" style={{ marginTop: '0.35rem' }}>
+                Khung giờ thuận tiện trong ngày:
+              </p>
+              <div className="profile-editor-pills">
+                {SLOT_OPTIONS.map((slot) => {
+                  const active = profile.preferredSlots.includes(slot.id);
+                  return (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      aria-pressed={active}
+                      className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
+                      onClick={() => toggleSlot(slot.id)}
+                    >
+                      {slot.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+        </motion.div>
+
+        {/* Thanh điều hướng bước & nút Lưu */}
+        <Card className="profile-editor-save-bar">
+          {!hasValidIdentity ? (
+            <p className="understand-hint">
+              Bấm Chỉnh sửa ở thẻ thông tin bé phía trên để điền tên và ngày sinh (2–8 tuổi).
+            </p>
+          ) : activeStep < 5 && !stepCompletion[activeStep] ? (
+            <p className="understand-hint">Chọn câu trả lời bên trên để sang bước tiếp theo.</p>
+          ) : activeStep === 5 && !canSave ? (
+            <p className="understand-hint">
+              {!areCapabilitiesComplete(onboarding.draftCapabilities) || !q1Done || !q2Done
+                ? 'Hoàn tất đủ Câu 1–4 ở thanh bước phía trên trước khi lưu.'
+                : 'Chọn 1–2 mục tiêu kỹ năng và khung giờ tập ở Câu 5 để lưu hồ sơ.'}
+            </p>
+          ) : null}
+
+          <div className="profile-wizard-actions">
+            {activeStep > 1 ? (
+              <Button
+                variant="secondary"
+                onClick={() => setActiveStep((prev) => (prev - 1) as WizardStep)}
               >
-                {slot.label}
-              </button>
-            );
-          })}
-        </div>
-      </Card>
+                <ArrowLeft size={15} aria-hidden="true" />
+                Bước trước
+              </Button>
+            ) : null}
 
-      <Card className="profile-editor-save-bar">
-        {!canSave ? (
-          <p className="understand-hint">
-            {!hasValidIdentity
-              ? 'Kiểm tra lại tên và ngày sinh của bé (2–8 tuổi).'
-              : !areCapabilitiesComplete(onboarding.draftCapabilities) || !q1Done || !q2Done
-                ? 'Chọn đủ Câu 1–4 để tiếp tục.'
-                : 'Chọn 1–2 mục tiêu kỹ năng ở Câu 5 để lưu hồ sơ.'}
-          </p>
-        ) : null}
-        <Button disabled={!canSave} className="mobile-auth-submit-btn" onClick={handleSave}>
-          <CalendarCheck2 size={17} aria-hidden="true" />
-          {isEditing ? 'Lưu thay đổi hồ sơ' : 'Lưu hồ sơ & Mở Góc Học Tập'}
-        </Button>
-      </Card>
-    </section>
+            {activeStep < 5 ? (
+              <Button
+                disabled={!canProceedCurrentStep}
+                className="profile-wizard-next-btn"
+                onClick={() => setActiveStep((prev) => (prev + 1) as WizardStep)}
+              >
+                Tiếp theo
+                <ArrowRight size={15} aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button disabled={!canSave} className="profile-wizard-next-btn" onClick={handleSave}>
+                <CalendarCheck2 size={16} aria-hidden="true" />
+                {isEditing ? 'Lưu thay đổi hồ sơ' : 'Lưu hồ sơ & Mở Góc Học Tập'}
+              </Button>
+            )}
+          </div>
+
+          {isEditing && canSave && activeStep < 5 ? (
+            <Button variant="secondary" className="settings-card__cta" onClick={handleSave}>
+              <CalendarCheck2 size={15} aria-hidden="true" />
+              Lưu thay đổi hồ sơ
+            </Button>
+          ) : null}
+        </Card>
+
+        {/* Modal popup bay lên giữa màn hình để chỉnh sửa thông tin bé */}
+        <Modal
+          isOpen={identityModalOpen}
+          variant="center"
+          className="profile-identity-modal"
+          title="Chỉnh sửa thông tin bé"
+          onClose={() => setIdentityModalOpen(false)}
+        >
+          <div className="profile-identity-modal__body">
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">
+                <Baby size={14} aria-hidden="true" /> Tên gọi của bé
+              </span>
+              <ImeInput
+                type="text"
+                className="activity-note-input"
+                placeholder="Ví dụ: Bé Bí"
+                value={identityDraft.name}
+                onValueChange={(nextName) => {
+                  setIdentityError(null);
+                  setIdentityDraft((prev) => ({ ...prev, name: nextName }));
+                }}
+              />
+            </label>
+
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">
+                <Calendar size={14} aria-hidden="true" /> Ngày sinh của bé
+              </span>
+              <input
+                type="date"
+                className="activity-note-input"
+                value={identityDraft.birthDate}
+                onChange={(e) => {
+                  setIdentityError(null);
+                  setIdentityDraft((prev) => ({ ...prev, birthDate: e.target.value }));
+                }}
+              />
+            </label>
+
+            <label className="activity-log-field">
+              <span className="activity-log-field__label">
+                <User size={14} aria-hidden="true" /> Người đồng hành
+              </span>
+              <ImeInput
+                type="text"
+                className="activity-note-input"
+                placeholder="Ví dụ: Bố Trung"
+                value={identityDraft.companionName}
+                onValueChange={(nextCompanion) => {
+                  setIdentityError(null);
+                  setIdentityDraft((prev) => ({ ...prev, companionName: nextCompanion }));
+                }}
+              />
+            </label>
+
+            {modalAgeSummary?.valid ? (
+              <div className="mobile-age-classification is-supported" role="status">
+                <div className="mobile-age-classification__row">
+                  <span>Tuổi của bé:</span>
+                  <strong>{modalAgeSummary.ageLabel}</strong>
+                </div>
+                {modalAgeSummary.ageGroupLabel ? (
+                  <div className="mobile-age-classification__row">
+                    <span>Nhóm phân loại:</span>
+                    <Badge tone="info">{modalAgeSummary.ageGroupLabel}</Badge>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {identityError ? (
+              <p className="inline-field-error" role="alert">
+                {identityError}
+              </p>
+            ) : null}
+
+            <div className="settings-confirm-actions">
+              <Button variant="secondary" onClick={() => setIdentityModalOpen(false)}>
+                Hủy
+              </Button>
+              <Button onClick={handleSaveIdentityModal}>Cập nhật</Button>
+            </div>
+          </div>
+        </Modal>
+      </section>
+    </MotionConfig>
   );
 }

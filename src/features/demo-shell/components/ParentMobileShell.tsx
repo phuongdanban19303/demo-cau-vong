@@ -32,7 +32,7 @@ export interface ParentMobileShellProps {
 const MOBILE_NAV_TABS: Array<{ id: ParentNavTab; label: string; icon: typeof Home }> = [
   { id: 'home', label: 'Trang chủ', icon: Home },
   { id: 'materials', label: 'Góc Học Tập', icon: BookOpen },
-  { id: 'schedule', label: 'Lịch tập', icon: CalendarDays },
+  { id: 'schedule', label: 'Lịch học', icon: CalendarDays },
   { id: 'settings', label: 'Cài đặt', icon: Settings },
 ];
 
@@ -51,65 +51,56 @@ export function ParentMobileShell({
 }: ParentMobileShellProps) {
   const isDiscovery = navigationMode === 'discovery';
   const ageGroupText = getAgeGroupLabel(childAgeGroup);
-
-  const subtitle = childName?.trim()
-    ? `Đồng hành cùng ${childName.trim()}`
-    : 'Đồng hành cùng con mỗi ngày';
+  const showStars = !isDiscovery || hasCompletedProfile;
+  const trimmedChildName = childName?.trim();
 
   return (
     <main className="app-shell mobile-parent-shell">
-      <header
-        className={`app-header mobile-parent-header mobile-parent-header--compact ${
-          isDiscovery ? 'mobile-parent-header--discovery' : 'mobile-parent-header--active'
-        }`}
-      >
+      <header className="app-header mobile-parent-header mobile-parent-header--compact">
         <div className="mobile-header-top mobile-header-top--balanced">
           <div className="topbar__brand">
-            <img
-              src={APP_ILLUSTRATIONS.mascot}
-              alt="Linh vật App Cầu Vồng"
-              className="brand-mascot"
-            />
+            <img src={APP_ILLUSTRATIONS.mascot} alt="" className="brand-mascot" />
             <div className="topbar__title">
-              <h1>App Cầu Vồng</h1>
-              <p>{subtitle}</p>
+              <h1>Cùng Con</h1>
+              {trimmedChildName ? <p>Đồng hành cùng {trimmedChildName}</p> : null}
             </div>
           </div>
 
-          <div className="mobile-header-meta mobile-header-meta--right">
-            {ageGroupText ? (
-              <Badge tone="info" className="mobile-age-pill">
-                {ageGroupText}
-              </Badge>
-            ) : null}
+          {ageGroupText || showStars ? (
+            <div className="mobile-header-meta mobile-header-meta--status">
+              {ageGroupText ? (
+                <Badge tone="info" className="mobile-age-pill">
+                  {ageGroupText}
+                </Badge>
+              ) : null}
+              {showStars ? (
+                <Badge tone="warning" className="mobile-stars-badge">
+                  <PlayfulSticker name="star" size={14} />
+                  {stars} sao
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
 
-            {!isDiscovery || hasCompletedProfile ? (
-              <Badge tone="warning" className="mobile-stars-badge">
-                <PlayfulSticker name="star" size={14} />
-                {stars} sao
-              </Badge>
-            ) : null}
-
-            {onSwitchToChild ? (
-              <Button
-                variant="secondary"
-                className="mobile-child-switch-btn mobile-header-pill-btn"
-                onClick={onSwitchToChild}
-              >
-                <Smile size={15} aria-hidden="true" />
-                <span>{isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}</span>
-              </Button>
-            ) : onOpenProfileEditor ? (
-              <Button
-                variant="secondary"
-                className="mobile-header-pill-btn mobile-profile-pill-btn"
-                onClick={onOpenProfileEditor}
-              >
-                <Sparkles size={14} aria-hidden="true" />
-                <span>Hoàn tất hồ sơ</span>
-              </Button>
-            ) : null}
-          </div>
+          {onSwitchToChild ? (
+            <Button
+              variant="secondary"
+              className="mobile-child-switch-btn mobile-header-pill-btn"
+              onClick={onSwitchToChild}
+            >
+              <Smile size={15} aria-hidden="true" />
+              <span>{isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}</span>
+            </Button>
+          ) : onOpenProfileEditor ? (
+            <Button
+              variant="secondary"
+              className="mobile-header-pill-btn mobile-profile-pill-btn"
+              onClick={onOpenProfileEditor}
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              <span>Hoàn tất hồ sơ</span>
+            </Button>
+          ) : null}
         </div>
       </header>
 

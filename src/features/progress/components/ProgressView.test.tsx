@@ -77,10 +77,13 @@ describe('ProgressView (Symptom-driven + 3 levels)', () => {
       />
     );
 
-    // Complex academic sections are removed
+    // Complex academic sections and redundant footer buttons are removed
     expect(screen.queryByText(/Xem minh họa 4 tuần/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Mốc ban đầu tạm thời/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Kết quả theo mục tiêu kỹ năng/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Làm lại Demo từ đầu|Quay lại Lịch/i })
+    ).not.toBeInTheDocument();
 
     // 3 simple overview indicators + 3-level distribution + Week/Month filter
     expect(screen.getByRole('button', { name: /^Theo tuần$/i })).toBeInTheDocument();

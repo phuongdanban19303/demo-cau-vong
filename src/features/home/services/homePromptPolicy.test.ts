@@ -5,6 +5,7 @@ import {
   HOME_TOPICS_POPUP_MAX,
   getMissingHomeTopicIds,
   markHomeTopicViewed,
+  selectNextHomeBottomPopup,
   shouldShowCompanionScrollPopup,
   shouldShowMissingTopicsPopup,
 } from './homePromptPolicy';
@@ -75,5 +76,67 @@ describe('homePromptPolicy', () => {
     state = { ...state, viewedTopicIds: markHomeTopicViewed(state.viewedTopicIds, 'health') };
     expect(getMissingHomeTopicIds(state.viewedTopicIds)).toEqual([]);
     expect(shouldShowMissingTopicsPopup(state, { hasOpenModal: false })).toBe(false);
+  });
+
+  it('selects at most one bottom popup per visit and alternates without duplicating in a single scroll', () => {
+    const base: HomeGuidanceTrackingState = {
+      viewedTopicIds: ['behavior'],
+      companionPopupShownCount: 0,
+      topicsPopupShownCount: 0,
+      topicsPopupDismissed: false,
+    };
+
+    expect(
+      selectNextHomeBottomPopup(base, { hasOpenModal: false, shownBottomPopupThisVisit: true })
+    ).toBeNull();
+    expect(
+      selectNextHomeBottomPopup(base, { hasOpenModal: true, shownBottomPopupThisVisit: false })
+    ).toBeNull();
+
+    // Visit 1 -> companion
+    expect(
+      selectNextHomeBottomPopup(base, { hasOpenModal: false, shownBottomPopupThisVisit: false })
+    ).toBe('companion');
+
+    // Visit 2 -> topics (alternates so both never overlap or wait 4 visits)
+    expect(
+      selectNextHomeBottomPopup(
+        { ...base, companionPopupShownCount: 1, topicsPopupShownCount: 0 },
+        { hasOpenModal: false, shownBottomPopupThisVisit: false }
+      )
+    ).toBe('topics');
+
+    // Visit 3 -> companion
+    expect(
+      selectNextHomeBottomPopup(
+        { ...base, companionPopupShownCount: 1, topicsPopupShownCount: 1 },
+        { hasOpenModal: false, shownBottomPopupThisVisit: false }
+      )
+    ).toBe('companion');
+
+    // Dismissed topics -> only companion until max
+    expect(
+      selectNextHomeBottomPopup(
+        {
+          ...base,
+          companionPopupShownCount: 1,
+          topicsPopupShownCount: 0,
+          topicsPopupDismissed: true,
+        },
+        { hasOpenModal: false, shownBottomPopupThisVisit: false }
+      )
+    ).toBe('companion');
+
+    // Both reached max -> null
+    expect(
+      selectNextHomeBottomPopup(
+        {
+          ...base,
+          companionPopupShownCount: HOME_COMPANION_POPUP_MAX,
+          topicsPopupShownCount: HOME_TOPICS_POPUP_MAX,
+        },
+        { hasOpenModal: false, shownBottomPopupThisVisit: false }
+      )
+    ).toBeNull();
   });
 });

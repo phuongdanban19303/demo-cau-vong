@@ -1,13 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import behaviorImage from '@/assets/illustrations/home-guidance-v2/01-hieu-hanh-vi.png';
-import communicationImage from '@/assets/illustrations/home-guidance-v2/02-ho-tro-giao-tiep.png';
-import healthImage from '@/assets/illustrations/home-guidance-v2/03-cham-soc-suc-khoe.png';
+import behaviorImage from '@/assets/illustrations/home-guidance-v3/01-hieu-hanh-vi.webp';
+import communicationImage from '@/assets/illustrations/home-guidance-v3/02-ho-tro-giao-tiep.webp';
+import healthImage from '@/assets/illustrations/home-guidance-v3/03-cham-soc-suc-khoe.webp';
+import orientationImage from '@/assets/illustrations/home-guidance-v3/04-hieu-ve-pho-tu-ky.webp';
+import companionImage from '@/assets/illustrations/home-guidance-v3/05-dong-hanh-cung-con.webp';
 import styles from '@/features/home/components/HomeGuidanceBanners.module.css';
 
 interface HomeGuidanceBannersProps {
   onUnderstand: () => void;
   onCommunication: () => void;
   onHealth: () => void;
+  onOrientation: () => void;
+  onCompanion: () => void;
   autoRotate?: boolean;
 }
 
@@ -24,33 +28,42 @@ const BANNERS = [
   {
     title: 'Hiểu hành vi của con',
     src: behaviorImage,
-    alt: 'Hiểu hành vi của con. Yếu tố khởi phát, biểu hiện của trẻ, nhu cầu hỗ trợ. Mẹ giúp bé tìm không gian yên tĩnh.',
+    alt: 'Hiểu hành vi của con. Yếu tố khởi phát, biểu hiện và cách hỗ trợ. Mẹ lắng nghe con ở góc yên tĩnh.',
+    action: 'onUnderstand',
   },
   {
     title: 'Hỗ trợ giao tiếp',
     src: communicationImage,
-    alt: 'Hỗ trợ giao tiếp. Chơi tương tác, cử chỉ, thẻ hình AAC. Mẹ cùng bé dùng thẻ hình để bày tỏ lựa chọn.',
+    alt: 'Hỗ trợ giao tiếp. Chơi tương tác, cử chỉ và thẻ hình AAC. Mẹ và con cùng chơi với thẻ hình.',
+    action: 'onCommunication',
   },
   {
     title: 'Chăm sóc sức khỏe',
     src: healthImage,
-    alt: 'Chăm sóc sức khỏe. Giấc ngủ, dinh dưỡng, khám sức khỏe. Bác sĩ minh họa trò chuyện cùng mẹ và bé.',
+    alt: 'Chăm sóc sức khỏe. Giấc ngủ, dinh dưỡng và thăm khám. Bác sĩ trò chuyện với mẹ và bé.',
+    action: 'onHealth',
+  },
+  {
+    title: 'Hiểu về phổ tự kỷ',
+    src: orientationImage,
+    alt: 'Hiểu về phổ tự kỷ. Hiểu khác biệt, lắng nghe và đồng hành. Hai trẻ chơi theo cách riêng bên mẹ.',
+    action: 'onOrientation',
+  },
+  {
+    title: 'Đồng hành cùng con',
+    src: companionImage,
+    alt: 'Đồng hành cùng con. Học liệu theo độ tuổi và nhu cầu của con. Bố và con cùng xem sách tranh.',
+    action: 'onCompanion',
   },
 ] as const;
 
-export function HomeGuidanceBanners({
-  onUnderstand,
-  onCommunication,
-  onHealth,
-  autoRotate = true,
-}: HomeGuidanceBannersProps) {
+export function HomeGuidanceBanners({ autoRotate = true, ...actions }: HomeGuidanceBannersProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const descriptionId = useId();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const suppressPointerClickUntil = useRef(0);
   const banner = BANNERS[activeIndex]!;
-  const actions = [onUnderstand, onCommunication, onHealth];
 
   useEffect(() => {
     if (!autoRotate || isPaused || prefersReducedMotion()) {
@@ -80,7 +93,7 @@ export function HomeGuidanceBanners({
           if (event.detail > 0 && performance.now() < suppressPointerClickUntil.current) {
             return;
           }
-          actions[activeIndex]!();
+          actions[banner.action]();
         }}
         onTouchStart={(event) => {
           setIsPaused(true);

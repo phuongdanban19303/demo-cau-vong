@@ -157,7 +157,7 @@ export function ParentTodayView({
               className="today-schedule-link-btn"
               onClick={onOpenSchedule}
             >
-              Xem lịch tập
+              Xem lịch học
             </Button>
           </div>
 

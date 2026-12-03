@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '@/App';
 import { DEMO_SESSION_STORAGE_KEY, getFamilyWorkspaceKey } from '@/services/familyWorkspace';
@@ -21,13 +21,22 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
     fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
 
-    // 4 fixed menu tabs: Trang chủ, Góc Học Tập, Lịch tập, Cài đặt + 5-question profile editor open
+    // 4 fixed menu tabs: Trang chủ, Góc Học Tập, Lịch học, Cài đặt + 5-question profile editor open
     const bottomNav = await screen.findByRole('navigation', { name: /Menu điều hướng chính/i });
     expect(bottomNav).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Trang chủ$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Lịch học$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Trang chủ$/i }));
+    expect(
+      screen.queryByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })
+    ).not.toBeInTheDocument();
+    const header = screen.getByRole('heading', { level: 1, name: 'Cùng Con' }).closest('header');
+    expect(header).toBeInTheDocument();
+    fireEvent.click(within(header!).getByRole('button', { name: /^Hoàn tất hồ sơ$/i }));
     expect(screen.getByRole('heading', { name: /Hoàn tất hồ sơ cho con/i })).toBeInTheDocument();
 
     // Tapping Góc Học Tập before saving profile shows lock gate with button to edit profile
@@ -40,7 +49,7 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
     expect(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ/i })).toBeInTheDocument();
   });
 
-  it('keeps 4 fixed tabs (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) for active families and exposes Hôm nay / Lịch tuần / Tiến bộ inside Lịch tập', () => {
+  it('keeps 4 fixed tabs (Trang chủ / Góc Học Tập / Lịch học / Cài đặt) for active families and exposes Hôm nay / Lịch tuần / Tiến bộ inside Lịch học', () => {
     localStorage.setItem(
       DEMO_SESSION_STORAGE_KEY,
       JSON.stringify({ accountId: 'demo-parent-a', signedInAt: '2026-12-03T09:00:00Z' })
@@ -63,12 +72,12 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
       'page'
     );
     expect(screen.getByRole('button', { name: /^Góc Học Tập$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Lịch tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Lịch học$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cài đặt$/i })).toBeInTheDocument();
     expect(screen.getByText(/5 sao/i)).toBeInTheDocument();
 
-    // Lịch tập contains Hôm nay / Lịch tuần / Tiến bộ
-    fireEvent.click(screen.getByRole('button', { name: /^Lịch tập$/i }));
+    // Lịch học contains Hôm nay / Lịch tuần / Tiến bộ
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
     expect(screen.getByRole('tab', { name: /^Hôm nay$/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /^Lịch tuần$/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /^Tiến bộ$/i })).toBeInTheDocument();

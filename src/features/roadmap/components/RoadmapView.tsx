@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   BookOpen,
   CalendarClock,
-  CalendarDays,
   Check,
   ChevronDown,
   ChevronUp,
@@ -13,7 +10,6 @@ import {
   GripVertical,
   MoreHorizontal,
   Play,
-  RotateCcw,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -39,6 +35,7 @@ import type {
   TimetableTask,
 } from '../types/roadmap.types';
 import { findLatestTaskLog } from '../services/taskEvaluation';
+import { ScheduleFilterBar } from './ScheduleFilterBar';
 import { TaskEvaluationPanel, TaskEvaluationSummary } from './TaskEvaluationPanel';
 
 export interface RoadmapViewProps {
@@ -62,8 +59,8 @@ export interface RoadmapViewProps {
   onOpenSurveySetup?: () => void;
   onAdjustWeekPace?: (weekNumber: number, response: ChildResponse) => void;
   onMoveTask?: (taskId: string, targetDayIndex: number, targetSlot: TimeSlot) => void;
-  onBack: () => void;
-  onNext: () => void;
+  onBack?: () => void;
+  onNext?: () => void;
 }
 
 const SLOT_ORDER: Record<TimeSlot, number> = {
@@ -106,8 +103,6 @@ export function RoadmapView({
   onDeleteTask,
   onOpenSurveySetup,
   onMoveTask,
-  onBack,
-  onNext,
 }: RoadmapViewProps) {
   const todayDayIndex = getTodayDayIndex();
   const availableWeeks = Array.from(
@@ -383,12 +378,12 @@ export function RoadmapView({
   };
 
   return (
-    <section aria-label="Lịch tập rèn luyện" className="roadmap-view mobile-stack">
+    <section aria-label="Lịch học của bố mẹ với con" className="roadmap-view mobile-stack">
       <div className="roadmap-top-header">
         <div className="progress-header__title">
           <h2 className="roadmap-top-header__title">
             <CalendarClock size={19} color="#0284c7" aria-hidden="true" />
-            Lịch tập của {childDisplayName}
+            Lịch học của bố mẹ với {childDisplayName}
           </h2>
           {presetTitle ? (
             <p className="roadmap-header-sub">
@@ -405,80 +400,35 @@ export function RoadmapView({
         ) : null}
       </div>
 
-      <div className="roadmap-filter-panel">
-        <div className="roadmap-toolbar-row" role="group" aria-label="Bộ lọc thời gian lịch tập">
-          <select
-            aria-label="Chọn tuần"
-            className="roadmap-week-select"
-            value={selectedWeek}
-            onChange={(e) => setSelectedWeek(Number(e.target.value))}
-          >
-            {availableWeeks.map((wk) => (
-              <option key={wk} value={wk}>
-                Tuần {wk}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            aria-pressed={showWeekBoard}
-            className={`roadmap-compact-pill ${showWeekBoard ? 'roadmap-compact-pill--active' : ''}`}
-            onClick={() => setShowWeekBoard((prev) => !prev)}
-          >
-            <CalendarDays size={13} aria-hidden="true" />
-            Bảng tuần
-          </button>
-
-          {showTodayShortcut ? (
-            <button
-              type="button"
-              className="roadmap-compact-pill roadmap-today-jump"
-              onClick={() => {
-                setShowWeekBoard(false);
-                setSelectedWeek(defaultWeek);
-                setSelectedDayIndex(todayDayIndex);
-              }}
-            >
-              <RotateCcw size={12} aria-hidden="true" />
-              Hôm nay
-            </button>
-          ) : null}
-        </div>
-
-        {!showWeekBoard ? (
-          <div className="roadmap-day-strip" role="group" aria-label="Chọn ngày trong tuần">
-            {WEEKDAYS.map((day, idx) => {
-              const isSelected = selectedDayIndex === idx;
-              const isToday = idx === todayDayIndex;
-              const hasTasks = weekTasks.some((t) => t.dayIndex === idx);
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={`${WEEKDAY_SHORT_LABELS[idx]}${isToday ? ' • Hôm nay' : ''}`}
-                  className={`roadmap-day-pill ${isSelected ? 'roadmap-day-pill--active' : ''}`}
-                  onClick={() => setSelectedDayIndex(idx)}
-                >
-                  <span>{WEEKDAY_SHORT_LABELS[idx]}</span>
-                  {isToday ? (
-                    <small className="roadmap-day-pill__today">Nay</small>
-                  ) : hasTasks ? (
-                    <span className="roadmap-day-pill__dot" aria-hidden="true" />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
+      <ScheduleFilterBar
+        availableWeeks={availableWeeks}
+        selectedWeek={selectedWeek}
+        onSelectWeek={setSelectedWeek}
+        showWeekBoard={showWeekBoard}
+        onToggleWeekBoard={() => setShowWeekBoard((prev) => !prev)}
+        showTodayShortcut={showTodayShortcut}
+        onJumpToday={() => {
+          setShowWeekBoard(false);
+          setSelectedWeek(defaultWeek);
+          setSelectedDayIndex(todayDayIndex);
+        }}
+        selectedDayIndex={selectedDayIndex}
+        todayDayIndex={todayDayIndex}
+        onSelectDay={setSelectedDayIndex}
+        weekTasks={weekTasks}
+        toolbarAriaLabel="Bộ lọc thời gian lịch học"
+        weekSelectAriaLabel="Chọn tuần"
+        dayStripAriaLabel="Chọn ngày trong tuần"
+      />
 
       {showWeekBoard ? (
         <section aria-label="Thời khóa biểu bảng tuần" className="roadmap-week-board-wrap">
           <div className="roadmap-week-board-head">
             <h3>Thời khóa biểu Tuần {selectedWeek}</h3>
-            <span>Kéo thả bài để đổi thứ/buổi · Chạm ngày để mở chi tiết</span>
+            <span>
+              Lịch học cùng {childDisplayName} · Kéo thả bài để đổi thứ/buổi · Chạm ngày để mở chi
+              tiết
+            </span>
           </div>
 
           <div className="roadmap-matrix-scroll" ref={matrixScrollRef}>
@@ -780,17 +730,6 @@ export function RoadmapView({
           </section>
         </>
       )}
-
-      <div className="step-footer">
-        <Button variant="secondary" onClick={onBack}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          Về Học liệu
-        </Button>
-        <Button onClick={onNext}>
-          Xem Tiến bộ của bé
-          <ArrowRight size={15} aria-hidden="true" />
-        </Button>
-      </div>
 
       <Modal
         isOpen={Boolean(actionMenuTask)}

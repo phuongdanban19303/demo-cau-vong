@@ -15,8 +15,6 @@ export interface HomeTopicDetail {
   shortTitle: string;
   shortSubtitle: string;
   modalTitle: string;
-  badgeText: string;
-  tone: 'warning' | 'info' | 'success';
   leadSummary: string;
   steps: HomeTopicSectionItem[];
   researchLinks: HomeTopicResearchLink[];
@@ -27,10 +25,8 @@ export const HOME_TOPIC_DETAILS: readonly HomeTopicDetail[] = [
   {
     id: 'behavior',
     shortTitle: 'Hiểu hành vi của con',
-    shortSubtitle: 'Nguyên nhân → Hành vi → Hỗ trợ',
+    shortSubtitle: 'Nhận ra khi con cần hỗ trợ',
     modalTitle: 'Nguyên nhân & Hành vi khó khăn của trẻ',
-    badgeText: 'Hiểu hành vi',
-    tone: 'warning',
     leadSummary:
       'Hành vi khó khăn thường là tín hiệu khi con quá tải giác quan, mệt mỏi hoặc chưa có cách diễn đạt.',
     steps: [
@@ -65,11 +61,9 @@ export const HOME_TOPIC_DETAILS: readonly HomeTopicDetail[] = [
   },
   {
     id: 'communication',
-    shortTitle: 'Hỗ trợ giao tiếp chuẩn y khoa',
-    shortSubtitle: 'Chơi tương tác, cử chỉ & thẻ AAC',
+    shortTitle: 'Hỗ trợ giao tiếp',
+    shortSubtitle: 'Cùng chơi và giúp con bày tỏ',
     modalTitle: 'Phương pháp can thiệp giao tiếp chuẩn y khoa',
-    badgeText: 'Chuẩn y khoa',
-    tone: 'info',
     leadSummary:
       'Can thiệp giao tiếp tự nhiên qua chơi, cử chỉ và thẻ hình AAC giúp trẻ bày tỏ nhu cầu rõ ràng và giảm căng thẳng.',
     steps: [
@@ -109,10 +103,8 @@ export const HOME_TOPIC_DETAILS: readonly HomeTopicDetail[] = [
   {
     id: 'health',
     shortTitle: 'Chăm sóc sức khỏe cho con',
-    shortSubtitle: 'Giấc ngủ, dinh dưỡng & thăm khám',
+    shortSubtitle: 'Giấc ngủ, ăn uống và thăm khám',
     modalTitle: 'Phương pháp chăm sóc sức khỏe toàn diện',
-    badgeText: 'Sức khỏe',
-    tone: 'success',
     leadSummary:
       'Giấc ngủ ổn định, dinh dưỡng phù hợp giác quan và kiểm tra sức khỏe định kỳ là nền tảng để con học tốt.',
     steps: [
@@ -151,29 +143,25 @@ export interface OrientationPillar {
   id: string;
   title: string;
   summary: string;
-  tone: 'sky' | 'peach' | 'mint';
 }
 
-export const AUTISM_ORIENTATION_CARDS: readonly OrientationPillar[] = [
+export const AUTISM_ORIENTATION_CARDS = [
   {
     id: 'spectrum',
     title: 'Tự kỷ là phổ đa dạng',
     summary: 'Mỗi con có cách cảm nhận, điểm mạnh và nhịp tiến bộ riêng.',
-    tone: 'sky',
   },
   {
     id: 'communication-intent',
     title: 'Hành vi là lời nhắn của con',
     summary: 'Hiểu điều khiến con quá tải giúp bố mẹ hỗ trợ đúng lúc.',
-    tone: 'peach',
   },
   {
     id: 'daily-companion',
     title: 'Đồng hành ngắn mỗi ngày',
     summary: '5–8 phút chơi tương tác đều đặn hiệu quả hơn ép học dài.',
-    tone: 'mint',
   },
-];
+] as const satisfies readonly OrientationPillar[];
 
 export interface WhyRainbowItem {
   id: string;

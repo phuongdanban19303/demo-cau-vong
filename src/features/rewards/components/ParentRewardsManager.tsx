@@ -398,15 +398,20 @@ export function ParentRewardsManager({
 
   const renderCompactCard = () => (
     <section aria-label="Quản lý giờ giải trí" className="rewards-manager-compact">
-      <Card className="rewards-compact-card">
-        <div className="rewards-compact-card__header">
-          <div className="rewards-compact-card__title-wrap">
-            <h3 className="rewards-compact-card__title">Quản lý giờ giải trí</h3>
-            <p className="rewards-compact-card__subtitle">
-              {lockedCount}/3 hình thức đang khóa bằng sao
-            </p>
+      <Card className="settings-card settings-card--rewards">
+        <div className="settings-card__header">
+          <div className="settings-card__identity">
+            <span className="settings-card__icon settings-card__icon--amber" aria-hidden="true">
+              <Clock size={19} />
+            </span>
+            <div className="settings-card__title-group">
+              <h3 className="settings-card__title">Quản lý giờ giải trí</h3>
+              <p className="settings-card__subtitle">
+                {lockedCount}/3 hình thức đang khóa bằng sao
+              </p>
+            </div>
           </div>
-          <Badge tone="warning" className="rewards-compact-star-badge">
+          <Badge tone="warning" className="settings-card__badge">
             <PlayfulSticker name="star" size={14} />
             <span>{stars} sao</span>
           </Badge>
@@ -440,7 +445,7 @@ export function ParentRewardsManager({
 
         <Button
           onClick={handleOpenTrigger}
-          className="rewards-compact-trigger-btn"
+          className="settings-card__cta"
           aria-label="Cấu hình giờ giải trí"
         >
           <SlidersHorizontal size={16} aria-hidden="true" />
@@ -479,7 +484,7 @@ export function ParentRewardsManager({
 
   const renderConfigurator = () => (
     <section aria-label="Cấu hình chi tiết giờ giải trí" className="rewards-manager">
-      <div className="rewards-config-topbar">
+      <div className="settings-subpage-topbar">
         {onBackFromConfigurator ? (
           <Button variant="secondary" onClick={onBackFromConfigurator}>
             <ArrowLeft size={15} aria-hidden="true" />

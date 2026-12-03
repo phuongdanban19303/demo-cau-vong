@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Activity,
-  ArrowLeft,
   BarChart3,
   Check,
   CheckCircle2,
@@ -9,7 +8,6 @@ import {
   ChevronUp,
   ClipboardList,
   Edit3,
-  RotateCcw,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -50,8 +48,8 @@ export interface ProgressViewProps {
   onUpdateActivityLog?: (log: ActivitySessionLog) => void;
   onSeedMultiWeekDemo?: () => void;
   onOpenSurveySetup?: () => void;
-  onBack: () => void;
-  onResetDemo: () => void;
+  onBack?: () => void;
+  onResetDemo?: () => void;
   onReassess?: () => void;
   onOpenJournal?: () => void;
   onOpenProfile?: () => void;
@@ -76,8 +74,6 @@ export function ProgressView({
   activityLogs = [],
   onUpdateActivityLog,
   onOpenSurveySetup,
-  onBack,
-  onResetDemo,
 }: ProgressViewProps) {
   const [timeRange, setTimeRange] = useState<ProgressTimeRangeFilter>('all');
   const [showPendingSymptoms, setShowPendingSymptoms] = useState(false);
@@ -141,11 +137,11 @@ export function ProgressView({
         </div>
       </div>
 
-      <div className="pill-group" role="group" aria-label="Lọc tiến bộ theo tuần và tháng">
+      <div className="progress-range-bar" role="group" aria-label="Lọc tiến bộ theo tuần và tháng">
         <button
           type="button"
           aria-pressed={timeRange === 'all'}
-          className={`pill-btn pill-btn--sm ${timeRange === 'all' ? 'pill-btn--active' : ''}`}
+          className={`progress-range-btn ${timeRange === 'all' ? 'is-active' : ''}`}
           onClick={() => setTimeRange('all')}
         >
           Tất cả
@@ -153,7 +149,7 @@ export function ProgressView({
         <button
           type="button"
           aria-pressed={timeRange === 'week'}
-          className={`pill-btn pill-btn--sm ${timeRange === 'week' ? 'pill-btn--active' : ''}`}
+          className={`progress-range-btn ${timeRange === 'week' ? 'is-active' : ''}`}
           onClick={() => setTimeRange('week')}
         >
           Theo tuần
@@ -161,7 +157,7 @@ export function ProgressView({
         <button
           type="button"
           aria-pressed={timeRange === 'month'}
-          className={`pill-btn pill-btn--sm ${timeRange === 'month' ? 'pill-btn--active' : ''}`}
+          className={`progress-range-btn ${timeRange === 'month' ? 'is-active' : ''}`}
           onClick={() => setTimeRange('month')}
         >
           Theo tháng
@@ -296,7 +292,7 @@ export function ProgressView({
           {symptomSummaries.length === 0 ? (
             <div className="mobile-empty-box">
               <p className="progress-empty-note">
-                Chưa chọn biểu hiện cần theo dõi. Hãy chọn biểu hiện ở Lịch tập để xem phân tích.
+                Chưa chọn biểu hiện cần theo dõi. Hãy chọn biểu hiện ở Lịch học để xem phân tích.
               </p>
               {onOpenSurveySetup ? (
                 <Button variant="secondary" onClick={onOpenSurveySetup}>
@@ -403,31 +399,29 @@ export function ProgressView({
                 const summaryLine = log.summaryText?.trim();
                 return (
                   <article key={log.id} className="progress-simple-log">
-                    <div className="progress-stage-row__head">
-                      <div style={{ minWidth: 0 }}>
-                        <strong style={{ fontSize: '0.92rem' }}>{log.activityTitle}</strong>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                          {formatLogTimestamp(log.confirmedAt ?? log.completedAt)}
-                        </div>
+                    <div className="progress-simple-log__top">
+                      <div className="progress-simple-log__meta">
+                        <strong>{log.activityTitle}</strong>
+                        <span>{formatLogTimestamp(log.confirmedAt ?? log.completedAt)}</span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <Badge tone={meta.tone}>{meta.label}</Badge>
-                        {onUpdateActivityLog ? (
-                          <Button
-                            variant="secondary"
-                            className="roadmap-mini-btn"
-                            aria-label={`Sửa mức đánh giá: ${log.activityTitle}`}
-                            onClick={() => {
-                              setEditingLog(log);
-                              setEditLevel(log.supportLevel);
-                              setEditNote(log.note ?? '');
-                            }}
-                          >
-                            <Edit3 size={13} aria-hidden="true" />
-                            Sửa
-                          </Button>
-                        ) : null}
-                      </div>
+                      {onUpdateActivityLog ? (
+                        <Button
+                          variant="secondary"
+                          className="roadmap-mini-btn progress-log-edit-btn"
+                          aria-label={`Sửa mức đánh giá: ${log.activityTitle}`}
+                          onClick={() => {
+                            setEditingLog(log);
+                            setEditLevel(log.supportLevel);
+                            setEditNote(log.note ?? '');
+                          }}
+                        >
+                          <Edit3 size={13} aria-hidden="true" />
+                          Sửa
+                        </Button>
+                      ) : null}
+                    </div>
+                    <div className="progress-simple-log__badges">
+                      <Badge tone={meta.tone}>{meta.label}</Badge>
                     </div>
 
                     {summaryLine && summaryLine !== meta.label ? (
@@ -531,17 +525,6 @@ export function ProgressView({
           </div>
         ) : null}
       </Modal>
-
-      <div className="step-footer">
-        <Button variant="secondary" onClick={onBack}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          Quay lại Lịch tập
-        </Button>
-        <Button onClick={onResetDemo}>
-          <RotateCcw size={15} aria-hidden="true" />
-          Làm lại Demo từ đầu
-        </Button>
-      </div>
     </section>
   );
 }

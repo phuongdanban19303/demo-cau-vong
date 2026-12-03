@@ -41,7 +41,7 @@ it('updates preset schedule time from Lịch tập without creating custom tasks
     })
   );
   const view = renderDemoShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Lịch học' }));
   expect(screen.queryByRole('button', { name: /Tùy chỉnh & thêm lịch/i })).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: /Tùy chọn: Ú òa & chờ ánh mắt 3s/i }));
@@ -54,7 +54,7 @@ it('updates preset schedule time from Lịch tập without creating custom tasks
   expect(screen.getAllByText(/20:00–20:30/i).length).toBeGreaterThanOrEqual(1);
   view.unmount();
   renderDemoShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Lịch tập' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Lịch học' }));
   expect(screen.getAllByText(/20:00–20:30/i).length).toBeGreaterThanOrEqual(1);
 });
 

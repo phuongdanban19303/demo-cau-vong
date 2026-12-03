@@ -465,28 +465,18 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
 
   return (
     <div className="video-player">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '0.65rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="video-player__head">
+        <div className="video-player__title-wrap">
+          <div className="video-player__badges">
             <Badge tone="info">Bài minh họa • {domainLabel}</Badge>
             <Badge tone="warning">
               {formatSecondsMmSs(elapsedSeconds)} / {material.video.duration}
             </Badge>
           </div>
-          <div style={{ fontWeight: 800, fontSize: '1rem', marginTop: '0.35rem' }}>
-            {material.video.title}
-          </div>
+          <div className="video-player__title">{material.video.title}</div>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+        <div className="video-player__actions">
           <Button variant="secondary" onClick={handleToggleVoice}>
             {voiceEnabled ? (
               <Volume2 size={15} aria-hidden="true" />
@@ -537,7 +527,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
 
       <ProgressBar value={Math.max(4, progressPercent)} />
 
-      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#94a3b8' }}>
+      <div className="video-player__chapters-hint">
         Mốc thời gian video (bấm để tua nhanh từng phần):
       </div>
       <div className="video-chapters">

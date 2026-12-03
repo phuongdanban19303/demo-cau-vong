@@ -3,56 +3,72 @@ import { describe, expect, it, vi } from 'vitest';
 import { HomeGuidanceBanners } from '@/features/home/components/HomeGuidanceBanners';
 
 describe('HomeGuidanceBanners', () => {
-  it('lets parents select all three illustrated topics and opens the matching existing flow', () => {
-    const onUnderstand = vi.fn();
-    const onCommunication = vi.fn();
-    const onHealth = vi.fn();
-    render(
-      <HomeGuidanceBanners
-        onUnderstand={onUnderstand}
-        onCommunication={onCommunication}
-        onHealth={onHealth}
-      />
-    );
+  it('shows all five updated banners with matching descriptions and actions', () => {
+    const actions = {
+      onUnderstand: vi.fn(),
+      onCommunication: vi.fn(),
+      onHealth: vi.fn(),
+      onOrientation: vi.fn(),
+      onCompanion: vi.fn(),
+    };
+    render(<HomeGuidanceBanners {...actions} autoRotate={false} />);
 
     const region = screen.getByRole('region', { name: 'Chủ đề đồng hành' });
     expect(within(region).getAllByRole('img')).toHaveLength(1);
     expect(
-      screen.getByRole('button', { name: 'Tìm hiểu: Hiểu hành vi của con' })
-    ).toHaveAccessibleDescription(
-      'Hiểu hành vi của con. Yếu tố khởi phát, biểu hiện của trẻ, nhu cầu hỗ trợ. Mẹ giúp bé tìm không gian yên tĩnh.'
-    );
-    expect(screen.getByAltText(/^Hiểu hành vi của con/)).toHaveAttribute(
-      'src',
-      expect.stringContaining('01-hieu-hanh-vi.png')
-    );
-    expect(
       screen.getByRole('button', { name: 'Xem banner: Hiểu hành vi của con' })
     ).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu: Hiểu hành vi của con' }));
-    expect(onUnderstand).toHaveBeenCalledOnce();
+    const controls = within(screen.getByRole('group', { name: 'Chọn banner đồng hành' }));
+    expect(controls.getAllByRole('button')).toHaveLength(5);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Xem banner: Hỗ trợ giao tiếp' }));
-    expect(onCommunication).not.toHaveBeenCalled();
-    expect(screen.getByAltText(/^Hỗ trợ giao tiếp/)).toHaveAttribute(
-      'src',
-      expect.stringContaining('02-ho-tro-giao-tiep.png')
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu: Hỗ trợ giao tiếp' }));
-    expect(onCommunication).toHaveBeenCalledOnce();
+    const topics = [
+      [
+        'Hiểu hành vi của con',
+        'Yếu tố khởi phát, biểu hiện và cách hỗ trợ',
+        '01-hieu-hanh-vi',
+        actions.onUnderstand,
+      ],
+      [
+        'Hỗ trợ giao tiếp',
+        'Chơi tương tác, cử chỉ và thẻ hình AAC',
+        '02-ho-tro-giao-tiep',
+        actions.onCommunication,
+      ],
+      [
+        'Chăm sóc sức khỏe',
+        'Giấc ngủ, dinh dưỡng và thăm khám',
+        '03-cham-soc-suc-khoe',
+        actions.onHealth,
+      ],
+      [
+        'Hiểu về phổ tự kỷ',
+        'Hiểu khác biệt, lắng nghe và đồng hành',
+        '04-hieu-ve-pho-tu-ky',
+        actions.onOrientation,
+      ],
+      [
+        'Đồng hành cùng con',
+        'Học liệu theo độ tuổi và nhu cầu của con',
+        '05-dong-hanh-cung-con',
+        actions.onCompanion,
+      ],
+    ] as const;
 
-    fireEvent.click(screen.getByRole('button', { name: 'Xem banner: Chăm sóc sức khỏe' }));
-    expect(onHealth).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Xem banner: Chăm sóc sức khỏe' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(screen.getByAltText(/^Chăm sóc sức khỏe/)).toHaveAttribute(
-      'src',
-      expect.stringContaining('03-cham-soc-suc-khoe.png')
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu: Chăm sóc sức khỏe' }));
-    expect(onHealth).toHaveBeenCalledOnce();
+    for (const [title, summary, image, action] of topics) {
+      const dot = controls.getByRole('button', { name: `Xem banner: ${title}` });
+      fireEvent.click(dot);
+      expect(dot).toHaveAttribute('aria-pressed', 'true');
+      expect(action).not.toHaveBeenCalled();
+
+      const banner = screen.getByRole('button', { name: `Tìm hiểu: ${title}` });
+      expect(banner).toHaveAccessibleDescription(expect.stringContaining(`${title}. ${summary}.`));
+      expect(within(banner).getByRole('img')).toHaveAttribute(
+        'src',
+        expect.stringContaining(`home-guidance-v3/${image}.webp`)
+      );
+      fireEvent.click(banner);
+      expect(action).toHaveBeenCalledOnce();
+    }
   });
 
   it('changes topic on a horizontal swipe without opening content, and leaves vertical or cancelled gestures alone', () => {
@@ -64,6 +80,8 @@ describe('HomeGuidanceBanners', () => {
         onUnderstand={onUnderstand}
         onCommunication={onCommunication}
         onHealth={onHealth}
+        onOrientation={vi.fn()}
+        onCompanion={vi.fn()}
       />
     );
     const banner = screen.getByRole('button', { name: 'Tìm hiểu: Hiểu hành vi của con' });
@@ -79,7 +97,7 @@ describe('HomeGuidanceBanners', () => {
     fireEvent.click(banner, { detail: 1 });
     expect(onCommunication).toHaveBeenCalledOnce();
     expect(banner).toHaveAccessibleDescription(
-      'Hỗ trợ giao tiếp. Chơi tương tác, cử chỉ, thẻ hình AAC. Mẹ cùng bé dùng thẻ hình để bày tỏ lựa chọn.'
+      'Hỗ trợ giao tiếp. Chơi tương tác, cử chỉ và thẻ hình AAC. Mẹ và con cùng chơi với thẻ hình.'
     );
 
     fireEvent.touchStart(banner, { touches: [{ clientX: 220, clientY: 100 }] });

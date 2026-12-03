@@ -21,6 +21,7 @@ import {
 import {
   DemoAccountView,
   MobileWelcomeFlow,
+  calculateChildAgeFromBirthDate,
   findAccountById,
   getWorkspaceFromSession,
   readDemoSession,
@@ -53,6 +54,7 @@ import {
 import type { JourneyReadinessInput, MaterialFeedbackValue } from '@/types/parentJourney';
 import {
   buildTrainingPlanFromSurvey,
+  ChildPracticeSchedule,
   DAILY_FIXED_ROUTINES,
   deleteTaskInList,
   getRoadmapWeek,
@@ -101,7 +103,7 @@ import {
   markHomeTopicViewed,
 } from '@/features/home';
 import { ParentMobileShell } from './ParentMobileShell';
-import { ParentSettingsView } from './ParentSettingsView';
+import { ParentSettingsView, type SettingsSubPage } from './ParentSettingsView';
 import { ParentTodayView } from './ParentTodayView';
 import { useFamilyState } from '../hooks/useFamilyState';
 import {
@@ -202,6 +204,7 @@ export function DemoShell() {
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
   const [parentGateOpen, setParentGateOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
+  const [settingsSubPage, setSettingsSubPage] = useState<SettingsSubPage>('main');
   const [quickNeedOpen, setQuickNeedOpen] = useState(false);
   const [quickNeedPrintOpen, setQuickNeedPrintOpen] = useState(false);
   const [kidGamePaused, setKidGamePaused] = useState(false);
@@ -253,6 +256,7 @@ export function DemoShell() {
       setActiveKidGameId(null);
       setParentGateOpen(false);
       setSosOpen(false);
+      setSettingsSubPage('main');
       setQuickNeedOpen(false);
       setQuickNeedPrintOpen(false);
       setKidGamePaused(false);
@@ -899,12 +903,21 @@ export function DemoShell() {
 
   const handleResetFamilyData = () => {
     closeTransientOverlays();
+    const currentAccount = session ? findAccountById(session.accountId) : null;
+    const isDemoBuiltIn =
+      session?.accountId === 'demo-parent-a' || session?.accountId === 'demo-parent-b';
     void resetFamilyWorkspaceAtomically(workspace, {
       clearGuestLegacy: workspace.kind === 'guest',
-    }).then((res) => {
+    }).then(async (res) => {
       if (!res.ok) {
         setStorageFailed(true);
         return;
+      }
+      if (currentAccount) {
+        await initializeAccountWorkspace(currentAccount, {
+          isNewRegistration: !isDemoBuiltIn,
+          isDemo: isDemoBuiltIn,
+        });
       }
       setAccountSummaryNonce((n) => n + 1);
       refreshFromStorage();
@@ -1008,6 +1021,7 @@ export function DemoShell() {
   const setParentTab = (tab: ParentTab) => {
     setActiveOverlay(null);
     setIsPreviewingHome(false);
+    setSettingsSubPage('main');
     if (tab === 'schedule') {
       setScheduleSubTab('week');
     } else if (tab === 'today') {
@@ -1299,7 +1313,7 @@ export function DemoShell() {
   const parentGateModal = (
     <Modal isOpen={parentGateOpen} title="Mở Góc bố mẹ?" onClose={() => setParentGateOpen(false)}>
       <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)' }}>
-        Bạn muốn chuyển sang Góc bố mẹ để xem lịch tập, ghi nhận buổi chơi và tiến bộ?
+        Bạn muốn chuyển sang Góc bố mẹ để xem lịch học cùng con, ghi nhận buổi chơi và tiến bộ?
       </p>
       <div
         style={{ display: 'flex', gap: '0.65rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}
@@ -1561,6 +1575,17 @@ export function DemoShell() {
               }
             />
           }
+          childScheduleSection={
+            <ChildPracticeSchedule
+              childName={childProfileDisplayName}
+              currentWeek={currentWeek}
+              tasks={isSandboxMode ? [] : activeTasks}
+              todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
+              onStartActivity={(activityId, taskId) =>
+                startActivitySession(activityId, 'child-home', taskId, 'child')
+              }
+            />
+          }
           kidGamesSection={<KidGamesSection onStartGame={(gameId) => setActiveKidGameId(gameId)} />}
           rewardsSection={
             <ChildRewardsSection
@@ -1596,6 +1621,57 @@ export function DemoShell() {
 
   const accountRecord = session ? findAccountById(session.accountId) : null;
   const accountLabel = state.parentProfile?.name || accountRecord?.parent.name || 'Tài khoản';
+
+  const resolvedDraftName =
+    state.onboardingState.profileDraft.name.trim() ||
+    state.childProfile.name.trim() ||
+    accountRecord?.child.name ||
+    '';
+  const resolvedDraftFullName =
+    state.onboardingState.profileDraft.fullName?.trim() ||
+    state.childProfile.fullName?.trim() ||
+    accountRecord?.child.fullName;
+  const resolvedDraftBirthDate =
+    state.onboardingState.profileDraft.birthDate ||
+    state.childProfile.birthDate ||
+    accountRecord?.child.birthDate;
+  const resolvedAgeMeta = resolvedDraftBirthDate
+    ? calculateChildAgeFromBirthDate(resolvedDraftBirthDate)
+    : null;
+  const resolvedDraftCompanion =
+    (state.onboardingState.profileDraft.companionName.trim() &&
+    state.onboardingState.profileDraft.companionName.trim() !== 'Bố mẹ'
+      ? state.onboardingState.profileDraft.companionName.trim()
+      : '') ||
+    (state.childProfile.companionName.trim() && state.childProfile.companionName.trim() !== 'Bố mẹ'
+      ? state.childProfile.companionName.trim()
+      : '') ||
+    state.parentProfile?.name ||
+    accountRecord?.parent.name ||
+    'Bố mẹ';
+  const resolvedOnboardingState = {
+    ...state.onboardingState,
+    profileDraft: {
+      ...state.onboardingState.profileDraft,
+      name: resolvedDraftName,
+      fullName: resolvedDraftFullName,
+      birthDate: resolvedDraftBirthDate,
+      birthYear:
+        resolvedAgeMeta?.birthYear ??
+        state.onboardingState.profileDraft.birthYear ??
+        state.childProfile.birthYear,
+      birthMonth:
+        resolvedAgeMeta?.birthMonth ??
+        state.onboardingState.profileDraft.birthMonth ??
+        state.childProfile.birthMonth,
+      ageGroup:
+        resolvedAgeMeta?.ageGroup ??
+        state.onboardingState.profileDraft.ageGroup ??
+        state.childProfile.ageGroup ??
+        accountRecord?.child.ageGroup,
+      companionName: resolvedDraftCompanion,
+    },
+  };
 
   const currentSummaryRes = summarizeFamilyWorkspace(workspace);
   const currentSummary = currentSummaryRes.ok ? currentSummaryRes.summary : EMPTY_SUMMARY;
@@ -1718,9 +1794,10 @@ export function DemoShell() {
         >
           {activeOverlay === 'profile-editor' ? (
             <ChildProfileEditor
+              key={`${workspace.kind === 'guest' ? 'guest' : workspace.accountId}-${resolvedDraftName}-${resolvedDraftBirthDate ?? ''}-${state.profileSavedAt ?? 'unsaved'}`}
               initialInput={{
                 journey: state.parentJourney,
-                onboarding: state.onboardingState,
+                onboarding: resolvedOnboardingState,
               }}
               isEditing={hasSavedProfile}
               onSave={handleSaveChildProfile}
@@ -1773,6 +1850,8 @@ export function DemoShell() {
             <HomePage
               childName={childProfileDisplayName}
               hasCompletedProfile={hasSavedProfile}
+              remainingTodayCount={todayTasks.filter((task) => !task.completed).length}
+              onOpenSchedule={() => setParentTab('today')}
               homeGuidance={state.homeGuidance}
               onMarkTopicViewed={(topicId) =>
                 setState((prev) => ({
@@ -1834,10 +1913,20 @@ export function DemoShell() {
                 context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
                 selectedProblemIds={materialProblems}
                 observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+                selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
+                childAgeGroup={
+                  state.childProfile.ageGroup ?? state.onboardingState.profileDraft.ageGroup
+                }
+                autismSupportLevel={
+                  state.childProfile.autismSupportLevel ??
+                  state.onboardingState.profileDraft.autismSupportLevel
+                }
+                capabilities={state.onboardingState.draftCapabilities}
                 hasConfirmedCapabilities={
                   state.parentJourney.confirmedSections.includes('capabilities') &&
                   areCapabilitiesComplete(state.onboardingState.draftCapabilities)
                 }
+                hasCompletedTrainingSurvey={observedSymptoms.length > 0}
                 childName={childProfileDisplayName}
                 viewedMaterialIds={state.viewedMaterialIds}
                 completedVideoIds={state.completedVideoIds}
@@ -1884,7 +1973,7 @@ export function DemoShell() {
 
           {activeOverlay === null && effectiveParentTab === 'schedule' ? (
             <div className="mobile-stack">
-              <div className="schedule-subtabs" role="tablist" aria-label="Chế độ xem Lịch tập">
+              <div className="schedule-subtabs" role="tablist" aria-label="Chế độ xem Lịch học">
                 <button
                   type="button"
                   role="tab"
@@ -2034,6 +2123,8 @@ export function DemoShell() {
               quickNeedPriorityIds={state.quickNeedPriorityIds}
               quickNeedSoundEnabled={state.quickNeedSoundEnabled}
               canSignOut={Boolean(session)}
+              subPage={settingsSubPage}
+              onChangeSubPage={setSettingsSubPage}
               onEditProfile={() => setActiveOverlay('profile-editor')}
               onSignOut={() => void handleSignOut()}
               onSaveRewardConfig={handleSaveRewardConfig}

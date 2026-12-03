@@ -1,3 +1,8 @@
+export {
+  ChildPracticeSchedule,
+  type ChildPracticeScheduleProps,
+  type ChildScheduleSlotItem,
+} from './components/ChildPracticeSchedule';
 export { RoadmapView, type RoadmapViewProps } from './components/RoadmapView';
 export { SchedulePreview, type SchedulePreviewProps } from './components/SchedulePreview';
 export {

@@ -1,0 +1,104 @@
+.modal > :global(.ui-modal__body) {
+  overscroll-behavior-y: contain;
+}
+
+.guide {
+  --guide-ink: #302441;
+  --guide-accent: #593c7d;
+  --guide-border: #e8def0;
+  display: grid;
+  gap: 1rem;
+  color: var(--guide-ink);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.intro {
+  color: #655971;
+}
+
+.chapters {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.chapter {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--guide-border);
+  border-radius: 0.8rem;
+}
+
+.chapter button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.8rem;
+  color: var(--guide-accent);
+  font: inherit;
+  font-size: 0.91rem;
+  font-weight: 800;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+
+.chapter button:hover,
+.chapter button[aria-expanded='true'] {
+  background: #f5eef9;
+}
+
+.chapter button:focus-visible,
+.references a:focus-visible {
+  outline: 2px solid var(--guide-accent);
+  outline-offset: 2px;
+}
+
+.chapter button svg,
+.references a svg {
+  flex: none;
+}
+
+.chapter button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.chapterBody:not([hidden]) {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.8rem;
+}
+
+.example {
+  padding: 0.62rem 0.7rem;
+  background: #f1f6ed;
+  border: 1px solid #dfe9db;
+  border-radius: 0.7rem;
+}
+
+.example strong {
+  display: block;
+  margin-block-end: 0.15rem;
+  color: #345a4a;
+}
+
+.references {
+  display: grid;
+  gap: 0.35rem;
+  padding-block-start: 0.65rem;
+  border-top: 1px solid var(--guide-border);
+}
+
+.references a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  color: var(--guide-accent);
+  font-weight: 700;
+}
