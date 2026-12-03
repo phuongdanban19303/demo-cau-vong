@@ -249,4 +249,55 @@ describe('SolutionsView', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })[0]!);
     expect(onStartActivity).toHaveBeenCalled();
   });
+
+  it('shows clear status notes for Chưa phù hợp and Chưa rõ and moves not-relevant materials to the bottom', () => {
+    const onMaterialFeedback = vi.fn();
+
+    const { rerender } = render(
+      <SolutionsView
+        context="discovery"
+        selectedProblemIds={['communication']}
+        viewedMaterialIds={[]}
+        completedVideoIds={[]}
+        passedMaterialQuizIds={[]}
+        savedMaterialIds={[]}
+        materialFeedback={{ 'sol-comm-1': 'not-relevant' }}
+        onMarkViewed={vi.fn()}
+        onMarkVideoCompleted={vi.fn()}
+        onPassVideoQuiz={vi.fn()}
+        onToggleSaved={vi.fn()}
+        onMaterialFeedback={onMaterialFeedback}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    const titles = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+    expect(titles[titles.length - 1]).toMatch(/Chơi 3 lượt/i);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[titles.length - 1]!);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/đẩy xuống cuối danh sách/i)).toBeInTheDocument();
+
+    rerender(
+      <SolutionsView
+        context="discovery"
+        selectedProblemIds={['communication']}
+        viewedMaterialIds={[]}
+        completedVideoIds={[]}
+        passedMaterialQuizIds={[]}
+        savedMaterialIds={[]}
+        materialFeedback={{ 'sol-comm-1': 'unsure' }}
+        onMarkViewed={vi.fn()}
+        onMarkVideoCompleted={vi.fn()}
+        onPassVideoQuiz={vi.fn()}
+        onToggleSaved={vi.fn()}
+        onMaterialFeedback={onMaterialFeedback}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(within(screen.getByRole('dialog')).getByText(/giữ nguyên vị trí/i)).toBeInTheDocument();
+  });
 });
