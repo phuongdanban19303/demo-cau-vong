@@ -9,14 +9,15 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
     localStorage.clear();
   });
 
-  it('shows 4-slide welcome carousel on cold start, opens 5-question profile setup after sign-in, and locks Góc Học Tập until profile is saved', async () => {
+  it('shows the welcome story on cold start, opens profile setup after sign-in, and locks Góc Học Tập until profile is saved', async () => {
     render(<App />);
 
-    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Phổ tự kỷ là gì?' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 
     // Sign in via Demo 2 (incomplete profile)
-    fireEvent.click(screen.getByRole('button', { name: /Đã có tài khoản/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0987654321' } });
     fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));

@@ -30,16 +30,15 @@ describe('App Demo Flow', () => {
     localStorage.clear();
   });
 
-  it('shows 4-slide onboarding carousel on cold start, completes 3-step registration with age classification, and enters child profile creation (Hiểu con)', async () => {
+  it('shows the welcome story on cold start, completes 3-step registration with age classification, and enters child profile creation (Hiểu con)', async () => {
     const { unmount } = render(<App />);
 
-    // Cold start renders 4-slide onboarding carousel with no bottom nav
-    expect(screen.getByAltText(/Hiểu con từ hôm nay/i)).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.getByRole('heading', { name: 'Phổ tự kỷ là gì?' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 
-    // Tap "Bắt đầu ngay" -> 3-step registration
-    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ngay/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
     expect(screen.getByText(/Bước 1\/3/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0933445566' } });
     fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: 'matkhau123' } });
