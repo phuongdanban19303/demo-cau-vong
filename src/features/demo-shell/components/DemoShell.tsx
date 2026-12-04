@@ -96,7 +96,15 @@ import {
 } from '@/features/quick-need';
 import { NowNextChildCard, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
-import { Badge, Button, Card, Modal, PlayfulSticker } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  ChildGenderProvider,
+  MascotAvatar,
+  Modal,
+  PlayfulSticker,
+} from '@/components/ui';
 import {
   HOME_COMPANION_POPUP_MAX,
   HOME_TOPICS_POPUP_MAX,
@@ -1414,6 +1422,12 @@ export function DemoShell() {
     return <MobileWelcomeFlow onAuthenticated={(payload) => void handleAuthenticated(payload)} />;
   }
 
+  const accountRecord = session ? findAccountById(session.accountId) : null;
+  const resolvedChildGender =
+    state.childProfile.gender ??
+    state.onboardingState.profileDraft.gender ??
+    accountRecord?.child.gender;
+
   const isActiveChildView =
     canAccessChildMode &&
     (isSandboxMode || (navigationMode === 'active' && state.activeMode === 'child'));
@@ -1430,74 +1444,76 @@ export function DemoShell() {
     const grant = appConfig.locked ? childState.activeRewardGrants[activeRewardAppId] : undefined;
     const totalMs = (grant?.durationMinutes ?? appConfig.durationMinutes) * 60_000;
     return (
-      <main className="app-shell">
-        {sandboxBanner}
-        {rewardPaused ? (
-          <Card className="session-rest-card">
-            <h2>Con đang nghỉ một chút</h2>
-            <p>Âm thanh và hoạt động đã tạm dừng để con thở nhẹ và thư giãn.</p>
-            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              <Button onClick={() => setRewardPaused(false)}>Chơi tiếp</Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setRewardPaused(false);
-                  setActiveRewardAppId(null);
-                }}
-              >
-                Về Góc của con
-              </Button>
-            </div>
-          </Card>
-        ) : null}
-        <div style={{ display: rewardPaused ? 'none' : 'block' }}>
-          <EntertainmentAppView
-            appId={activeRewardAppId}
-            expiresAt={grant?.expiresAt}
-            totalDurationMs={totalMs}
-            warningMilestonesSeconds={
-              grant?.warningMilestonesSeconds ?? appConfig.warningMilestonesSeconds
-            }
-            warningMode={
-              childState.remindersMuted ? 'visual' : (grant?.warningMode ?? appConfig.warningMode)
-            }
-            nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
-            shownWarningMilestones={grant?.shownWarningMilestones ?? []}
-            key={grant?.redemptionId ?? activeRewardAppId}
-            savedDrawingDataUrl={
-              appConfig.locked ? grant?.savedDrawingDataUrl : childState.freeDrawing?.dataUrl
-            }
-            savedDrawingStrokes={
-              appConfig.locked ? grant?.savedDrawingStrokes : childState.freeDrawing?.strokes
-            }
-            finishedEarly={grant?.finishedEarly}
-            paused={rewardPaused}
-            isFreeMode={!appConfig.locked}
-            onMarkWarningShown={
-              grant &&
-              ((milestoneSec) =>
-                handleMarkRewardWarningShown(activeRewardAppId, grant.redemptionId, milestoneSec))
-            }
-            onSaveDrawing={(dataUrl, strokes) =>
-              handleSaveRewardDrawing(activeRewardAppId, grant?.redemptionId, dataUrl, strokes)
-            }
-            onFinishEarly={
-              grant && (() => handleFinishRewardEarly(activeRewardAppId, grant.redemptionId))
-            }
-            onPickActivity={() => {
-              setOpenChildExplorer(true);
-              setActiveRewardAppId(null);
-            }}
-            onBackToChildHome={() => {
-              setOpenChildExplorer(false);
-              setActiveRewardAppId(null);
-            }}
-            onRequestParentMode={() => setParentGateOpen(true)}
-          />
-        </div>
-        {childQuickNeedUi}
-        {parentGateModal}
-      </main>
+      <ChildGenderProvider gender={resolvedChildGender}>
+        <main className="app-shell" data-child-gender={resolvedChildGender}>
+          {sandboxBanner}
+          {rewardPaused ? (
+            <Card className="session-rest-card">
+              <h2>Con đang nghỉ một chút</h2>
+              <p>Âm thanh và hoạt động đã tạm dừng để con thở nhẹ và thư giãn.</p>
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <Button onClick={() => setRewardPaused(false)}>Chơi tiếp</Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setRewardPaused(false);
+                    setActiveRewardAppId(null);
+                  }}
+                >
+                  Về Góc của con
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+          <div style={{ display: rewardPaused ? 'none' : 'block' }}>
+            <EntertainmentAppView
+              appId={activeRewardAppId}
+              expiresAt={grant?.expiresAt}
+              totalDurationMs={totalMs}
+              warningMilestonesSeconds={
+                grant?.warningMilestonesSeconds ?? appConfig.warningMilestonesSeconds
+              }
+              warningMode={
+                childState.remindersMuted ? 'visual' : (grant?.warningMode ?? appConfig.warningMode)
+              }
+              nextActivity={grant?.nextActivity ?? appConfig.nextActivity}
+              shownWarningMilestones={grant?.shownWarningMilestones ?? []}
+              key={grant?.redemptionId ?? activeRewardAppId}
+              savedDrawingDataUrl={
+                appConfig.locked ? grant?.savedDrawingDataUrl : childState.freeDrawing?.dataUrl
+              }
+              savedDrawingStrokes={
+                appConfig.locked ? grant?.savedDrawingStrokes : childState.freeDrawing?.strokes
+              }
+              finishedEarly={grant?.finishedEarly}
+              paused={rewardPaused}
+              isFreeMode={!appConfig.locked}
+              onMarkWarningShown={
+                grant &&
+                ((milestoneSec) =>
+                  handleMarkRewardWarningShown(activeRewardAppId, grant.redemptionId, milestoneSec))
+              }
+              onSaveDrawing={(dataUrl, strokes) =>
+                handleSaveRewardDrawing(activeRewardAppId, grant?.redemptionId, dataUrl, strokes)
+              }
+              onFinishEarly={
+                grant && (() => handleFinishRewardEarly(activeRewardAppId, grant.redemptionId))
+              }
+              onPickActivity={() => {
+                setOpenChildExplorer(true);
+                setActiveRewardAppId(null);
+              }}
+              onBackToChildHome={() => {
+                setOpenChildExplorer(false);
+                setActiveRewardAppId(null);
+              }}
+              onRequestParentMode={() => setParentGateOpen(true)}
+            />
+          </div>
+          {childQuickNeedUi}
+          {parentGateModal}
+        </main>
+      </ChildGenderProvider>
     );
   }
 
@@ -1506,80 +1522,94 @@ export function DemoShell() {
       ? getGoalDefinitionById(activeSession.goalId)
       : undefined;
     return (
-      <main className="app-shell">
-        {activeSession.mode === 'child' ? sandboxBanner : null}
-        {activeSession.mode === 'parent' ? (
-          <header className="app-header">
-            <div className="topbar__brand">
-              <img
-                src={APP_ILLUSTRATIONS.mascot}
-                alt="Linh vật App Cầu Vồng"
-                className="brand-mascot"
-              />
-              <div className="topbar__title">
-                <h1>App Cầu Vồng</h1>
-                <p>Cùng bé khôn lớn mỗi ngày</p>
+      <ChildGenderProvider gender={resolvedChildGender}>
+        <main className="app-shell" data-child-gender={resolvedChildGender}>
+          {activeSession.mode === 'child' ? sandboxBanner : null}
+          {activeSession.mode === 'parent' ? (
+            <header className="app-header">
+              <div className="topbar__brand">
+                {resolvedChildGender ? (
+                  <MascotAvatar
+                    gender={resolvedChildGender}
+                    size={38}
+                    className="brand-mascot-3d"
+                  />
+                ) : (
+                  <img
+                    src={APP_ILLUSTRATIONS.mascot}
+                    alt="Linh vật App Cầu Vồng"
+                    className="brand-mascot"
+                  />
+                )}
+                <div className="topbar__title">
+                  <h1>App Cầu Vồng</h1>
+                  <p>Cùng bé khôn lớn mỗi ngày</p>
+                </div>
               </div>
-            </div>
-            <div className="topbar__actions">
-              <Button variant="danger" className="sos-header-btn" onClick={() => setSosOpen(true)}>
-                <ShieldAlert size={15} aria-hidden="true" />
-                SOS khẩn cấp
-              </Button>
-              <Badge tone="warning">
-                <PlayfulSticker name="star" size={16} />
-                {state.stars} sao
-              </Badge>
-            </div>
-          </header>
-        ) : null}
+              <div className="topbar__actions">
+                <Button
+                  variant="danger"
+                  className="sos-header-btn"
+                  onClick={() => setSosOpen(true)}
+                >
+                  <ShieldAlert size={15} aria-hidden="true" />
+                  SOS khẩn cấp
+                </Button>
+                <Badge tone="warning">
+                  <PlayfulSticker name="star" size={16} />
+                  {state.stars} sao
+                </Badge>
+              </div>
+            </header>
+          ) : null}
 
-        <ActivitySession
-          key={activeSession.sessionId}
-          activity={currentActivity}
-          sessionId={activeSession.sessionId}
-          source={activeSession.source}
-          mode={activeSession.mode}
-          taskId={activeSession.taskId}
-          goalId={activeSession.goalId}
-          goalVersion={activeSession.goalVersion}
-          practiceAgeGroup={activeSession.practiceAgeGroup}
-          practiceInstruction={
-            activeSession.practiceAgeGroup
-              ? getActivityPracticeInstruction(
-                  activeSession.activityId,
-                  activeSession.practiceAgeGroup
-                )
-              : undefined
-          }
-          difficultyLabel={activeGoalDef?.difficultyLabel}
-          usualSupportCondition={activeGoalDef?.usualSupportCondition}
-          initialSnapshot={activeSession.initialSnapshot}
-          externalQuickCommand={activeSession.mode === 'child' ? activityQuickCommand : null}
-          onSnapshotChange={activeSession.mode === 'child' ? handleSnapshotChange : undefined}
-          onFinishChildSession={handleFinishChildSession}
-          onRequestParentMode={() => setParentGateOpen(true)}
-          onSaveLog={handleSaveActivityLog}
-          onExit={() => {
-            latestSnapshotRef.current = null;
-            setActiveSession(null);
-          }}
-          onOpenProgress={() => {
-            latestSnapshotRef.current = null;
-            setActiveSession(null);
-            setScheduleSubTab('progress');
-            setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
-          }}
-        />
-        {activeSession.mode === 'parent' &&
-        showPracticeNotice &&
-        state.activityLogs.some((log) => log.id === activeSession.sessionId)
-          ? practiceFeedback
-          : null}
-        {activeSession.mode === 'child' ? childQuickNeedUi : null}
-        <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
-        {parentGateModal}
-      </main>
+          <ActivitySession
+            key={activeSession.sessionId}
+            activity={currentActivity}
+            sessionId={activeSession.sessionId}
+            source={activeSession.source}
+            mode={activeSession.mode}
+            taskId={activeSession.taskId}
+            goalId={activeSession.goalId}
+            goalVersion={activeSession.goalVersion}
+            practiceAgeGroup={activeSession.practiceAgeGroup}
+            practiceInstruction={
+              activeSession.practiceAgeGroup
+                ? getActivityPracticeInstruction(
+                    activeSession.activityId,
+                    activeSession.practiceAgeGroup
+                  )
+                : undefined
+            }
+            difficultyLabel={activeGoalDef?.difficultyLabel}
+            usualSupportCondition={activeGoalDef?.usualSupportCondition}
+            initialSnapshot={activeSession.initialSnapshot}
+            externalQuickCommand={activeSession.mode === 'child' ? activityQuickCommand : null}
+            onSnapshotChange={activeSession.mode === 'child' ? handleSnapshotChange : undefined}
+            onFinishChildSession={handleFinishChildSession}
+            onRequestParentMode={() => setParentGateOpen(true)}
+            onSaveLog={handleSaveActivityLog}
+            onExit={() => {
+              latestSnapshotRef.current = null;
+              setActiveSession(null);
+            }}
+            onOpenProgress={() => {
+              latestSnapshotRef.current = null;
+              setActiveSession(null);
+              setScheduleSubTab('progress');
+              setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
+            }}
+          />
+          {activeSession.mode === 'parent' &&
+          showPracticeNotice &&
+          state.activityLogs.some((log) => log.id === activeSession.sessionId)
+            ? practiceFeedback
+            : null}
+          {activeSession.mode === 'child' ? childQuickNeedUi : null}
+          <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
+          {parentGateModal}
+        </main>
+      </ChildGenderProvider>
     );
   }
 
@@ -1587,116 +1617,130 @@ export function DemoShell() {
     const activeKidGame = getKidGameById(activeKidGameId);
     if (activeKidGame) {
       return (
-        <main className="app-shell">
-          {sandboxBanner}
-          {kidGamePaused ? (
-            <Card className="session-rest-card">
-              <h2>Con đang nghỉ một chút</h2>
-              <p>Trò chơi đã tạm dừng để con nghỉ ngơi. Sao con kiếm được vẫn được giữ nguyên.</p>
-              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-                <Button onClick={() => setKidGamePaused(false)}>Chơi tiếp</Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setKidGamePaused(false);
-                    setActiveKidGameId(null);
-                  }}
-                >
-                  Kết thúc trò chơi
-                </Button>
-              </div>
-            </Card>
-          ) : null}
-          <div style={{ display: kidGamePaused ? 'none' : 'block' }}>
-            <KidGameSession
-              key={activeKidGame.id}
-              game={activeKidGame}
-              stars={childState.stars}
-              onEarnStar={handleEarnKidGameStar}
-              onExit={() => {
-                setKidGamePaused(false);
-                setActiveKidGameId(null);
-              }}
-            />
-          </div>
-          {childQuickNeedUi}
-          {parentGateModal}
-        </main>
+        <ChildGenderProvider gender={resolvedChildGender}>
+          <main className="app-shell" data-child-gender={resolvedChildGender}>
+            {sandboxBanner}
+            {kidGamePaused ? (
+              <Card className="session-rest-card">
+                <h2>Con đang nghỉ một chút</h2>
+                <p>Trò chơi đã tạm dừng để con nghỉ ngơi. Sao con kiếm được vẫn được giữ nguyên.</p>
+                <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <Button onClick={() => setKidGamePaused(false)}>Chơi tiếp</Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setKidGamePaused(false);
+                      setActiveKidGameId(null);
+                    }}
+                  >
+                    Kết thúc trò chơi
+                  </Button>
+                </div>
+              </Card>
+            ) : null}
+            <div style={{ display: kidGamePaused ? 'none' : 'block' }}>
+              <KidGameSession
+                key={activeKidGame.id}
+                game={activeKidGame}
+                stars={childState.stars}
+                onEarnStar={handleEarnKidGameStar}
+                onExit={() => {
+                  setKidGamePaused(false);
+                  setActiveKidGameId(null);
+                }}
+              />
+            </div>
+            {childQuickNeedUi}
+            {parentGateModal}
+          </main>
+        </ChildGenderProvider>
       );
     }
   }
 
   if (isActiveChildView) {
     return (
-      <main className="app-shell">
-        {sandboxBanner}
-        <ChildHomeView
-          initiallyExplore={openChildExplorer}
-          onCloseExplorer={() => setOpenChildExplorer(false)}
-          todayActivities={isSandboxMode ? [] : childHomeActivities}
-          todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
-          isFallbackSuggestions={isSandboxMode ? false : isFallbackSuggestions}
-          pausedSession={childState.pausedChildSession}
-          recommendedActivityIds={isSandboxMode ? [] : recommendedActivityIds}
-          stars={childState.stars}
-          nowNextSection={
-            <NowNextChildCard
-              muted={childState.remindersMuted}
-              plan={childState.nowNextPlan}
-              onUpdatePlan={(nextPlan) =>
-                setChildState((prev) => ({
-                  ...prev,
-                  nowNextPlan: nextPlan,
-                }))
-              }
-            />
-          }
-          agePracticeSection={
-            practiceLevel ? (
-              <AgePracticeCatalog
-                level={practiceLevel}
-                onStartActivity={(activityId) =>
-                  startActivitySession(activityId, 'child-home', undefined, 'child', practiceLevel)
+      <ChildGenderProvider gender={resolvedChildGender}>
+        <main className="app-shell" data-child-gender={resolvedChildGender}>
+          {sandboxBanner}
+          <ChildHomeView
+            childName={childProfileDisplayName}
+            childGender={resolvedChildGender}
+            initiallyExplore={openChildExplorer}
+            onCloseExplorer={() => setOpenChildExplorer(false)}
+            todayActivities={isSandboxMode ? [] : childHomeActivities}
+            todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
+            isFallbackSuggestions={isSandboxMode ? false : isFallbackSuggestions}
+            pausedSession={childState.pausedChildSession}
+            recommendedActivityIds={isSandboxMode ? [] : recommendedActivityIds}
+            stars={childState.stars}
+            nowNextSection={
+              <NowNextChildCard
+                muted={childState.remindersMuted}
+                plan={childState.nowNextPlan}
+                onUpdatePlan={(nextPlan) =>
+                  setChildState((prev) => ({
+                    ...prev,
+                    nowNextPlan: nextPlan,
+                  }))
                 }
               />
-            ) : null
-          }
-          childScheduleSection={
-            <ChildPracticeSchedule
-              childName={childProfileDisplayName}
-              currentWeek={currentWeek}
-              practiceLevel={isSandboxMode ? undefined : practiceLevel}
-              tasks={isSandboxMode ? [] : activeTasks}
-              todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
-              onStartActivity={(activityId, taskId) =>
-                startActivitySession(activityId, 'child-home', taskId, 'child')
-              }
-            />
-          }
-          kidGamesSection={<KidGamesSection onStartGame={(gameId) => setActiveKidGameId(gameId)} />}
-          rewardsSection={
-            <ChildRewardsSection
-              stars={childState.stars}
-              configs={childState.rewardConfigs}
-              activeGrants={childState.activeRewardGrants}
-              onOpenApp={(appId) => {
-                unlockSpeechAudio();
-                setActiveKidGameId(null);
-                setActiveRewardAppId(appId);
-              }}
-              onRedeemApp={handleRedeemRewardApp}
-              onOpenQuickNeed={() => setQuickNeedOpen(true)}
-            />
-          }
-          onStartActivity={(activityId, taskId) =>
-            startActivitySession(activityId, 'child-home', taskId, 'child')
-          }
-          onResumePausedSession={handleResumePausedSession}
-          onRequestParentMode={() => setParentGateOpen(true)}
-        />
-        {childQuickNeedUi}
-        {parentGateModal}
-      </main>
+            }
+            agePracticeSection={
+              practiceLevel ? (
+                <AgePracticeCatalog
+                  level={practiceLevel}
+                  onStartActivity={(activityId) =>
+                    startActivitySession(
+                      activityId,
+                      'child-home',
+                      undefined,
+                      'child',
+                      practiceLevel
+                    )
+                  }
+                />
+              ) : null
+            }
+            childScheduleSection={
+              <ChildPracticeSchedule
+                childName={childProfileDisplayName}
+                currentWeek={currentWeek}
+                practiceLevel={isSandboxMode ? undefined : practiceLevel}
+                tasks={isSandboxMode ? [] : activeTasks}
+                todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
+                onStartActivity={(activityId, taskId) =>
+                  startActivitySession(activityId, 'child-home', taskId, 'child')
+                }
+              />
+            }
+            kidGamesSection={
+              <KidGamesSection onStartGame={(gameId) => setActiveKidGameId(gameId)} />
+            }
+            rewardsSection={
+              <ChildRewardsSection
+                stars={childState.stars}
+                configs={childState.rewardConfigs}
+                activeGrants={childState.activeRewardGrants}
+                onOpenApp={(appId) => {
+                  unlockSpeechAudio();
+                  setActiveKidGameId(null);
+                  setActiveRewardAppId(appId);
+                }}
+                onRedeemApp={handleRedeemRewardApp}
+                onOpenQuickNeed={() => setQuickNeedOpen(true)}
+              />
+            }
+            onStartActivity={(activityId, taskId) =>
+              startActivitySession(activityId, 'child-home', taskId, 'child')
+            }
+            onResumePausedSession={handleResumePausedSession}
+            onRequestParentMode={() => setParentGateOpen(true)}
+          />
+          {childQuickNeedUi}
+          {parentGateModal}
+        </main>
+      </ChildGenderProvider>
     );
   }
 
@@ -1706,7 +1750,6 @@ export function DemoShell() {
       ? latestSnapshot.observedSymptoms
       : state.onboardingState.draftObservedSymptoms;
 
-  const accountRecord = session ? findAccountById(session.accountId) : null;
   const accountLabel = state.parentProfile?.name || accountRecord?.parent.name || 'Tài khoản';
 
   const resolvedDraftName =
@@ -1742,6 +1785,7 @@ export function DemoShell() {
       ...state.onboardingState.profileDraft,
       name: resolvedDraftName,
       fullName: resolvedDraftFullName,
+      gender: resolvedChildGender,
       birthDate: resolvedDraftBirthDate,
       birthYear:
         resolvedAgeMeta?.birthYear ??
@@ -1789,6 +1833,7 @@ export function DemoShell() {
       currentSummary={currentSummary}
       parentProfile={state.parentProfile ?? accountRecord?.parent}
       childName={childProfileDisplayName || accountRecord?.child.name}
+      childGender={resolvedChildGender}
       childBirthDate={
         state.childProfile.birthDate ||
         state.onboardingState.profileDraft.birthDate ||
@@ -1862,11 +1907,12 @@ export function DemoShell() {
     state.selectedProblems.length > 0 ? selectedProblemIds : state.parentJourney.concernIds;
 
   return (
-    <>
+    <ChildGenderProvider gender={resolvedChildGender}>
       {!quickNeedPrintOpen ? (
         <ParentMobileShell
           stars={state.stars}
           childName={childProfileDisplayName}
+          childGender={resolvedChildGender}
           childAgeGroup={state.childProfile.ageGroup ?? state.onboardingState.profileDraft.ageGroup}
           hasCompletedProfile={hasSavedProfile}
           activeTab={effectiveParentTab}
@@ -2300,6 +2346,6 @@ export function DemoShell() {
       </Modal>
 
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
-    </>
+    </ChildGenderProvider>
   );
 }

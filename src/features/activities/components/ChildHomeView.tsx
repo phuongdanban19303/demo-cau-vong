@@ -2,7 +2,16 @@ import { useState, type ReactNode } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, Lock, Play, Shapes, Sparkles } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
-import { AnimatedSceneBanner, Badge, Button, Card, PlayfulSticker } from '@/components/ui';
+import {
+  AnimatedSceneBanner,
+  Badge,
+  Button,
+  Card,
+  MascotAvatar,
+  PlayfulSticker,
+  useChildGender,
+} from '@/components/ui';
+import type { ChildGender } from '@/types/care';
 import { getActivityById, SKILL_GROUPS } from '../data/activities.data';
 import type {
   ActivityDefinition,
@@ -20,6 +29,8 @@ export interface ChildTodaySlotItem {
 }
 
 export interface ChildHomeViewProps {
+  childName?: string;
+  childGender?: ChildGender;
   initiallyExplore?: boolean;
   onCloseExplorer?: () => void;
   todayActivities: Array<{ activity: ActivityDefinition; taskId?: string }>;
@@ -39,6 +50,8 @@ export interface ChildHomeViewProps {
 }
 
 export function ChildHomeView({
+  childName,
+  childGender,
   initiallyExplore = false,
   onCloseExplorer,
   todayActivities,
@@ -56,8 +69,16 @@ export function ChildHomeView({
   onResumePausedSession,
   onRequestParentMode,
 }: ChildHomeViewProps) {
+  const activeGender = useChildGender(childGender);
   const [showExplorer, setShowExplorer] = useState(initiallyExplore);
   const [expandedGroupId, setExpandedGroupId] = useState<SkillGroupId | null>(null);
+  const trimmedName = childName?.trim();
+  const topbarSubtitle =
+    activeGender === 'boy'
+      ? `Chơi vui cùng Siêu nhân & Mèo máy${trimmedName ? ` · ${trimmedName}` : ''}`
+      : activeGender === 'girl'
+        ? `Chơi vui cùng Công chúa Băng giá${trimmedName ? ` · ${trimmedName}` : ''}`
+        : 'Chơi vui cùng Cầu Vồng';
 
   const pausedActivity = pausedSession ? getActivityById(pausedSession.activityId) : undefined;
   const visibleCards = todayActivities.slice(0, 3);
@@ -85,17 +106,21 @@ export function ChildHomeView({
 
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-label="Góc của con" className="child-home">
+      <section aria-label="Góc của con" className="child-home" data-child-gender={activeGender}>
         <header className="child-home__topbar">
           <div className="topbar__brand">
-            <img
-              src={APP_ILLUSTRATIONS.mascot}
-              alt="Linh vật App Cầu Vồng"
-              className="brand-mascot"
-            />
+            {activeGender ? (
+              <MascotAvatar gender={activeGender} size={42} className="brand-mascot-3d" />
+            ) : (
+              <img
+                src={APP_ILLUSTRATIONS.mascot}
+                alt="Linh vật App Cầu Vồng"
+                className="brand-mascot"
+              />
+            )}
             <div className="topbar__title">
               <h1>Góc của con</h1>
-              <p>Chơi vui cùng Cầu Vồng</p>
+              <p>{topbarSubtitle}</p>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -227,8 +252,14 @@ export function ChildHomeView({
             {nowNextSection}
 
             <div className="child-home__hero">
-              <AnimatedSceneBanner scene="child-home" />
-              <h2 className="child-home__prompt">Hôm nay con muốn chơi gì?</h2>
+              <AnimatedSceneBanner scene="child-home" gender={activeGender} />
+              <h2 className="child-home__prompt">
+                {activeGender === 'boy'
+                  ? 'Hôm nay siêu nhân nhí muốn chơi gì?'
+                  : activeGender === 'girl'
+                    ? 'Hôm nay công chúa nhỏ muốn chơi gì?'
+                    : 'Hôm nay con muốn chơi gì?'}
+              </h2>
               {isFallbackSuggestions && visibleCards.length > 0 ? (
                 <p className="child-home__hint">
                   <Sparkles size={15} aria-hidden="true" />

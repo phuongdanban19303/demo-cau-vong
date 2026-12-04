@@ -23,8 +23,7 @@ export interface AutismFlipBookDialogProps {
 
 const TOTAL_PAGES = AUTISM_GUIDE_CHAPTERS.length;
 
-function getReferenceTone(badge: 'Ebook' | 'PDF' | 'Khoa học') {
-  if (badge === 'Ebook') return 'warning' as const;
+function getReferenceTone(badge: 'PDF' | 'Khoa học') {
   if (badge === 'PDF') return 'info' as const;
   return 'success' as const;
 }
@@ -366,13 +365,13 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
             </Button>
           </div>
 
-          <section className={styles.references} aria-label="Sách & tài liệu khoa học chứng minh">
+          <section className={styles.references} aria-label="Tài liệu khoa học chứng minh">
             <div className={styles.referencesHeader}>
               <h3 className={styles.referencesTitle}>
-                <FileText size={15} aria-hidden="true" /> Sách Ebook &amp; tài liệu PDF khoa học
+                <FileText size={15} aria-hidden="true" /> Tài liệu PDF &amp; nghiên cứu khoa học
               </h3>
               <p className={styles.referencesSubtitle}>
-                Bố mẹ có thể đọc sâu hơn qua sách minh họa và tài liệu nghiên cứu gốc.
+                Bố mẹ có thể đọc sâu hơn qua tài liệu nghiên cứu gốc.
               </p>
             </div>
             <ul className={styles.referenceList}>

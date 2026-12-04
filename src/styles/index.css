@@ -13289,3 +13289,415 @@ body {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Child Gender Themes (Boy: Superhero / Robot-Cat | Girl: Ice Queen / Princess),
+   3D Zdog & Clay Icon Styling, and Global Overflow / Wrapping Protection
+   ========================================================================== */
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.mobile-welcome-shell,
+.mobile-auth-screen,
+.ui-card,
+.ui-modal {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.btn {
+  max-width: 100%;
+  line-height: 1.25;
+}
+
+.btn svg,
+.ui-badge svg,
+.pill-btn svg {
+  flex-shrink: 0;
+}
+
+.ui-badge {
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.child-activity-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.home-research-link {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.home-research-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mobile-header-top--balanced {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mobile-parent-shell .mobile-header-pill-btn {
+  white-space: nowrap;
+  font-size: clamp(0.72rem, 2.9vw, 0.8125rem);
+  padding: 0.3rem 0.6rem;
+}
+
+.mobile-parent-shell .bottom-nav__item {
+  font-size: clamp(0.65rem, 2.75vw, 0.76rem);
+  padding: 0.38rem 0.12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.schedule-subtab-btn {
+  white-space: nowrap;
+  padding: 0.25rem 0.35rem;
+  font-size: clamp(0.75rem, 3vw, 0.85rem);
+  min-width: 0;
+}
+
+.mobile-demo-account-item {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 420px) {
+  .mobile-demo-account-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mobile-demo-fill-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.child-home__topbar .topbar__brand {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.child-home__topbar .topbar__title {
+  min-width: 0;
+}
+
+.child-home__topbar .topbar__title p {
+  overflow-wrap: anywhere;
+}
+
+.child-parent-switch-btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .child-cards-grid,
+  .child-groups-grid,
+  .kid-games-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 3D Icon & Mascot Styling */
+.zdog-icon-3d {
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 5px 8px rgba(15, 23, 42, 0.14));
+}
+
+.zdog-icon-3d--interactive {
+  cursor: grab;
+  touch-action: none;
+}
+
+.zdog-icon-3d--interactive:active {
+  cursor: grabbing;
+}
+
+.playful-sticker-3d {
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.12));
+  flex-shrink: 0;
+}
+
+.mascot-avatar-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 100%);
+  border: 2px solid #bae6fd;
+  box-shadow:
+    0 4px 10px rgba(14, 165, 233, 0.16),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+.mascot-avatar-3d--boy {
+  background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #60a5fa;
+  box-shadow:
+    0 4px 12px rgba(37, 99, 235, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.92);
+}
+
+.mascot-avatar-3d--girl {
+  background: linear-gradient(145deg, #fdf2f8 0%, #f3e8ff 100%);
+  border-color: #f472b6;
+  box-shadow:
+    0 4px 12px rgba(219, 39, 119, 0.16),
+    inset 0 2px 3px rgba(255, 255, 255, 0.92);
+}
+
+.child-home-3d-trio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 1.45rem;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+[data-child-gender='boy'] .child-home-3d-trio {
+  background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+  border-color: #93c5fd;
+}
+
+[data-child-gender='girl'] .child-home-3d-trio {
+  background: linear-gradient(135deg, #fdf2f8 0%, #ecfeff 50%, #f5f3ff 100%);
+  border-color: #f9a8d4;
+}
+
+/* Gender Selector Component */
+.child-gender-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.child-gender-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.58rem 0.65rem;
+  border-radius: 1rem;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.child-gender-selector--compact .child-gender-option {
+  padding: 0.42rem 0.55rem;
+  border-radius: 0.85rem;
+}
+
+.child-gender-option:hover {
+  transform: translateY(-1px);
+}
+
+.child-gender-option__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.child-gender-option__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.child-gender-option__copy strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.child-gender-option__copy small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+.child-gender-option--boy.is-selected {
+  background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+  border-color: #0284c7;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+}
+
+.child-gender-option--boy.is-selected strong {
+  color: #0369a1;
+}
+
+.child-gender-option--girl.is-selected {
+  background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+  border-color: #db2777;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.16);
+}
+
+.child-gender-option--girl.is-selected strong {
+  color: #be185d;
+}
+
+.profile-identity-compact__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.12rem;
+}
+
+.settings-gender-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.25rem;
+}
+
+.settings-gender-switcher__label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Distinct Pastel Gender UI Themes (Boy vs Girl)
+   ========================================================================== */
+
+[data-child-gender='boy'] {
+  --accent-primary: #0284c7;
+  --accent-primary-soft: #e0f2fe;
+}
+
+[data-child-gender='boy'].mobile-parent-shell--vivid {
+  background: linear-gradient(180deg, #eff6ff 0%, #fffdf7 50%, #e0f2fe 100%);
+}
+
+[data-child-gender='boy'] .mobile-shell-blob--sky {
+  background: #93c5fd;
+}
+
+[data-child-gender='boy'] .mobile-shell-blob--mint {
+  background: #fde68a;
+}
+
+[data-child-gender='boy'] .mobile-parent-header--compact {
+  background: linear-gradient(110deg, #ffffff 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+}
+
+[data-child-gender='boy'] .bottom-nav__item--active {
+  background: linear-gradient(180deg, #dbeafe 0%, #bae6fd 100%);
+  color: #0369a1;
+}
+
+[data-child-gender='boy'].child-home .child-home__topbar {
+  background: linear-gradient(115deg, #ffffff 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+}
+
+[data-child-gender='boy'].child-home .child-activity-card {
+  border-color: #bfdbfe;
+}
+
+[data-child-gender='boy'].child-home .child-activity-card:hover {
+  border-color: #0284c7;
+}
+
+[data-child-gender='boy'].child-home .kid-games-section {
+  background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+  border-color: #93c5fd;
+}
+
+[data-child-gender='boy'].child-home .child-visual-schedule {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+[data-child-gender='girl'] {
+  --accent-primary: #db2777;
+  --accent-primary-soft: #fce7f3;
+}
+
+[data-child-gender='girl'].mobile-parent-shell--vivid {
+  background: linear-gradient(180deg, #fdf2f8 0%, #f8fbff 52%, #f5f3ff 100%);
+}
+
+[data-child-gender='girl'] .mobile-shell-blob--sky {
+  background: #fbcfe8;
+}
+
+[data-child-gender='girl'] .mobile-shell-blob--mint {
+  background: #a5f3fc;
+}
+
+[data-child-gender='girl'] .mobile-parent-header--compact {
+  background: linear-gradient(110deg, #ffffff 0%, #fdf2f8 100%);
+  border-color: #f9a8d4;
+}
+
+[data-child-gender='girl'] .bottom-nav__item--active {
+  background: linear-gradient(180deg, #fce7f3 0%, #f3e8ff 100%);
+  color: #be185d;
+}
+
+[data-child-gender='girl'] .mobile-profile-pill-btn {
+  background: #fce7f3;
+  border-color: #f9a8d4;
+  color: #9d174d;
+}
+
+[data-child-gender='girl'].child-home .child-home__topbar {
+  background: linear-gradient(115deg, #ffffff 0%, #fdf2f8 60%, #ecfeff 100%);
+  border-color: #f9a8d4;
+}
+
+[data-child-gender='girl'].child-home .child-activity-card {
+  border-color: #fbcfe8;
+}
+
+[data-child-gender='girl'].child-home .child-activity-card:hover {
+  border-color: #db2777;
+}
+
+[data-child-gender='girl'].child-home .kid-games-section {
+  background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 55%, #ecfeff 100%);
+  border-color: #f9a8d4;
+}
+
+[data-child-gender='girl'].child-home .child-visual-schedule {
+  background: #fdf2f8;
+  border-color: #f9a8d4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .child-gender-option {
+    transition: none;
+  }
+}

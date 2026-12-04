@@ -188,11 +188,8 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     fireEvent.click(guide.getByRole('button', { name: /Trang trước/i }));
     expect(guide.getByText(/Trang 1\/5/i)).toBeInTheDocument();
 
-    // Attaches hungvuongkids interactive ebook + multiple scientific PDF references
-    expect(guide.getByRole('link', { name: /Hùng Vương Kids/i })).toHaveAttribute(
-      'href',
-      'https://hungvuongkids.vn/ebook/971515f0-27c8-4c8c-9b70-9a27a5efdc4d'
-    );
+    // Attaches scientific PDF & WHO references without external commercial ebook link
+    expect(guide.queryByRole('link', { name: /Hùng Vương Kids/i })).not.toBeInTheDocument();
     expect(guide.getByRole('link', { name: /Bộ Y tế \(QĐ 1862\/QĐ-BYT\)/i })).toHaveAttribute(
       'href',
       'https://file.medinet.gov.vn/%2Fdata%2Fsoytehcm%5Ctrungtamytehocmon%5Cattachments%2F2022_7%2Fquyet-dinh-1862-qd-byt-2022-huong-dan-chan-doan-va-can-thiep-tre-co-roi-loan-ph_187202210.pdf'

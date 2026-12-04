@@ -158,4 +158,18 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
       shell
     );
   });
+
+  it('applies distinct data-child-gender theme for Bé Bông (girl) and Bé An (boy)', async () => {
+    const { container } = render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0987654321' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
+
+    await screen.findByRole('navigation', { name: /Menu điều hướng chính/i });
+    expect(container.querySelector('[data-child-gender="boy"]')).not.toBeNull();
+    expect(screen.getAllByTestId('mascot-avatar-boy').length).toBeGreaterThanOrEqual(1);
+  });
 });

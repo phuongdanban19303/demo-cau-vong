@@ -14,7 +14,15 @@ import {
   User,
 } from 'lucide-react';
 import { MotionConfig, motion } from 'framer-motion';
-import { Badge, Button, Card, DateDdMmYyyyInput, ImeInput } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  ChildGenderSelector,
+  DateDdMmYyyyInput,
+  ImeInput,
+} from '@/components/ui';
+import type { ChildGender } from '@/types/care';
 import {
   findAccountByPhone,
   isValidEmail,
@@ -55,6 +63,7 @@ export function RegisterFlow({
   const [parentEmail, setParentEmail] = useState('');
   const [childName, setChildName] = useState('');
   const [childFullName, setChildFullName] = useState('');
+  const [childGender, setChildGender] = useState<ChildGender>('boy');
   const [childBirthDate, setChildBirthDate] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -128,6 +137,7 @@ export function RegisterFlow({
       parentEmail,
       childName,
       childFullName,
+      childGender,
       childBirthDate,
     });
     setSubmitting(false);
@@ -147,6 +157,7 @@ export function RegisterFlow({
     <MotionConfig reducedMotion="user">
       <section
         className="mobile-auth-screen mobile-auth-screen--vivid"
+        data-child-gender={step === 3 ? childGender : undefined}
         aria-label="Đăng ký tài khoản Cầu Vồng"
       >
         <div className="mobile-auth-ambient" aria-hidden="true">
@@ -366,6 +377,13 @@ export function RegisterFlow({
                       onValueChange={setChildName}
                     />
                   </label>
+
+                  <div className="activity-log-field">
+                    <span className="activity-log-field__label">
+                      <Sparkles size={15} aria-hidden="true" /> Giới tính của bé
+                    </span>
+                    <ChildGenderSelector compact value={childGender} onChange={setChildGender} />
+                  </div>
 
                   <label className="activity-log-field">
                     <span className="activity-log-field__label">

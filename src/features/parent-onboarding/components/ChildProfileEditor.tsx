@@ -28,14 +28,18 @@ import {
   Badge,
   Button,
   Card,
+  ChildGenderSelector,
   DateDdMmYyyyInput,
   ImeInput,
+  MascotAvatar,
   Modal,
   ProgressBar,
+  getChildGenderLabel,
 } from '@/components/ui';
 import type {
   AdultSupportPreference,
   AutismSupportLevel,
+  ChildGender,
   CommunicationLevel,
   ProblemId,
   TimeSlot,
@@ -135,10 +139,16 @@ export function ChildProfileEditor({
   const [draft, setDraft] = useState<JourneyReadinessInput>(initialInput);
   const [activeStep, setActiveStep] = useState<WizardStep>(1);
   const [identityModalOpen, setIdentityModalOpen] = useState(false);
-  const [identityDraft, setIdentityDraft] = useState({
+  const [identityDraft, setIdentityDraft] = useState<{
+    name: string;
+    birthDate: string;
+    companionName: string;
+    gender?: ChildGender;
+  }>({
     name: initialInput.onboarding.profileDraft.name,
     birthDate: initialInput.onboarding.profileDraft.birthDate ?? '',
     companionName: initialInput.onboarding.profileDraft.companionName,
+    gender: initialInput.onboarding.profileDraft.gender,
   });
   const [identityError, setIdentityError] = useState<string | null>(null);
 
@@ -147,6 +157,7 @@ export function ChildProfileEditor({
 
   const ageSummary = profile.birthDate ? calculateChildAgeFromBirthDate(profile.birthDate) : null;
   const ageGroupLabel = getAgeGroupLabel(ageSummary?.ageGroup ?? profile.ageGroup);
+  const genderLabel = getChildGenderLabel(profile.gender);
 
   const modalAgeSummary = identityDraft.birthDate
     ? calculateChildAgeFromBirthDate(identityDraft.birthDate)
@@ -183,6 +194,7 @@ export function ChildProfileEditor({
       name: profile.name,
       birthDate: profile.birthDate ?? '',
       companionName: profile.companionName,
+      gender: profile.gender,
     });
     setIdentityError(null);
     setIdentityModalOpen(true);
@@ -205,6 +217,7 @@ export function ChildProfileEditor({
         updateProfileAboutDraft(prev, {
           ...prev.onboarding.profileDraft,
           name: trimmedName,
+          gender: identityDraft.gender,
           birthDate: nextBirthDate,
           birthYear: checked.birthYear,
           birthMonth: checked.birthMonth,
@@ -217,6 +230,7 @@ export function ChildProfileEditor({
         updateProfileAboutDraft(prev, {
           ...prev.onboarding.profileDraft,
           name: trimmedName,
+          gender: identityDraft.gender,
           companionName: identityDraft.companionName.trim() || 'Bố mẹ',
         })
       );
@@ -357,7 +371,11 @@ export function ChildProfileEditor({
           <div className="profile-identity-compact">
             <div className="profile-identity-compact__info">
               <span className="profile-identity-compact__icon" aria-hidden="true">
-                <Baby size={18} />
+                {profile.gender ? (
+                  <MascotAvatar gender={profile.gender} size={34} />
+                ) : (
+                  <Baby size={18} />
+                )}
               </span>
               <div className="profile-identity-compact__text">
                 <strong>
@@ -368,7 +386,10 @@ export function ChildProfileEditor({
                   {profile.birthDate ? `${formatIsoDateForDisplay(profile.birthDate)} · ` : ''}
                   Đồng hành: {profile.companionName || 'Bố mẹ'}
                 </span>
-                {ageGroupLabel ? <Badge tone="info">{ageGroupLabel}</Badge> : null}
+                <div className="profile-identity-compact__badges">
+                  {genderLabel ? <Badge tone="neutral">{genderLabel}</Badge> : null}
+                  {ageGroupLabel ? <Badge tone="info">{ageGroupLabel}</Badge> : null}
+                </div>
               </div>
             </div>
             <Button
@@ -661,6 +682,20 @@ export function ChildProfileEditor({
                 }}
               />
             </label>
+
+            <div className="activity-log-field">
+              <span className="activity-log-field__label">
+                <Sparkles size={14} aria-hidden="true" /> Giới tính của bé
+              </span>
+              <ChildGenderSelector
+                compact
+                value={identityDraft.gender}
+                onChange={(nextGender) => {
+                  setIdentityError(null);
+                  setIdentityDraft((prev) => ({ ...prev, gender: nextGender }));
+                }}
+              />
+            </div>
 
             <label className="activity-log-field">
               <span className="activity-log-field__label">

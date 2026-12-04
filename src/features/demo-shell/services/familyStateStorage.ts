@@ -27,6 +27,7 @@ import type {
   BehaviorObservation,
   ChildAgeGroup,
   ChildCapabilities,
+  ChildGender,
   ChildProfile,
   GoalSelection,
   OnboardingState,
@@ -316,6 +317,13 @@ function normalizeAgeGroup(value: unknown): ChildAgeGroup | undefined {
   return undefined;
 }
 
+function normalizeChildGender(value: unknown): ChildGender | undefined {
+  if (value === 'boy' || value === 'girl') {
+    return value;
+  }
+  return undefined;
+}
+
 function normalizeAutismSupportLevel(value: unknown): AutismSupportLevel | undefined {
   if (value === 'level-1' || value === 'level-2' || value === 'level-3') {
     return value;
@@ -370,6 +378,7 @@ function normalizeOnboardingState(
             name: typeof obj.profileDraft.name === 'string' ? obj.profileDraft.name : '',
             fullName:
               typeof obj.profileDraft.fullName === 'string' ? obj.profileDraft.fullName : undefined,
+            gender: normalizeChildGender(obj.profileDraft.gender),
             birthDate:
               typeof obj.profileDraft.birthDate === 'string'
                 ? obj.profileDraft.birthDate
@@ -498,6 +507,7 @@ export function normalizeToFamilyState(
             typeof (source.childProfile as Partial<ChildProfile>).fullName === 'string'
               ? (source.childProfile as Partial<ChildProfile>).fullName
               : undefined,
+          gender: normalizeChildGender((source.childProfile as Partial<ChildProfile>).gender),
           birthDate:
             typeof (source.childProfile as Partial<ChildProfile>).birthDate === 'string'
               ? (source.childProfile as Partial<ChildProfile>).birthDate

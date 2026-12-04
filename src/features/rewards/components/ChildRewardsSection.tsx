@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Lock, Play, Sparkles, Unlock } from 'lucide-react';
-import { Badge, Button, Modal, PlayfulSticker } from '@/components/ui';
+import { Badge, Button, Modal, PlayfulSticker, ZdogIcon3D, useChildGender } from '@/components/ui';
 import { REWARD_APPS, getRewardAppById } from '../data/rewards.data';
 import { formatCountdownMmSs } from '../services/rewardRedemption';
 import type { ActiveRewardGrant, RewardAppConfig, RewardAppId } from '../types/reward.types';
@@ -27,6 +27,7 @@ export function ChildRewardsSection({
   onReturnToActivities,
   onOpenQuickNeed,
 }: ChildRewardsSectionProps) {
+  const activeGender = useChildGender();
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [pendingAppId, setPendingAppId] = useState<RewardAppId | null>(null);
   const [neededStarsError, setNeededStarsError] = useState<number | null>(null);
@@ -89,7 +90,14 @@ export function ChildRewardsSection({
     <section aria-label="Giờ giải trí" className="child-rewards-section">
       <div className="child-rewards-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-          <Sparkles size={20} color="#d97706" aria-hidden="true" />
+          {activeGender ? (
+            <ZdogIcon3D
+              name={activeGender === 'boy' ? 'boy-superhero' : 'girl-princess'}
+              size={30}
+            />
+          ) : (
+            <Sparkles size={20} color="#d97706" aria-hidden="true" />
+          )}
           <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Giờ giải trí</h3>
         </div>
         <Badge tone="warning">

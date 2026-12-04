@@ -18,6 +18,8 @@ export type AgeBand = 'toddler' | 'preschool' | 'school-age';
 
 export type ChildAgeGroup = '2-4' | '4-6' | '6-8';
 
+export type ChildGender = 'boy' | 'girl';
+
 export type AutismSupportLevel = 'level-1' | 'level-2' | 'level-3';
 
 export type CommunicationLevel =
@@ -38,6 +40,7 @@ export interface ChildCapabilities {
 export interface ChildProfile {
   name: string;
   fullName?: string;
+  gender?: ChildGender;
   birthDate?: string;
   birthMonth?: number;
   birthYear?: number;

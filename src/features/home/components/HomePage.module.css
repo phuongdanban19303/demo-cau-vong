@@ -218,12 +218,14 @@
 .topicCopy {
   display: grid;
   gap: 0.12rem;
+  min-width: 0;
   line-height: 1.24;
 }
 
 .topicCopy strong {
   font-size: 0.89rem;
   font-weight: 850;
+  overflow-wrap: anywhere;
 }
 
 .topicCopy > span {
@@ -239,6 +241,8 @@
   color: var(--home-purple);
   font-size: 0.7rem;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .topicDone {

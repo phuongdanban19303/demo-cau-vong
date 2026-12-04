@@ -16,7 +16,7 @@ export interface AutismGuideChapter {
 
 export interface AutismGuideReference {
   id: string;
-  badge: 'Ebook' | 'PDF' | 'Khoa học';
+  badge: 'PDF' | 'Khoa học';
   label: string;
   description: string;
   url: string;
@@ -108,13 +108,6 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
 ] as const;
 
 export const AUTISM_GUIDE_REFERENCES: readonly AutismGuideReference[] = [
-  {
-    id: 'hungvuong-ebook',
-    badge: 'Ebook',
-    label: 'Hùng Vương Kids — Ebook đồng hành cùng trẻ tự kỷ',
-    description: 'Sách lật trang trực quan, minh họa dễ hiểu dành cho gia đình.',
-    url: 'https://hungvuongkids.vn/ebook/971515f0-27c8-4c8c-9b70-9a27a5efdc4d',
-  },
   {
     id: 'moh-1862-pdf',
     badge: 'PDF',

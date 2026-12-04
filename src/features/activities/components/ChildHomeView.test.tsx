@@ -52,4 +52,34 @@ describe('Task 6 — ChildHomeView registry filtering & clean child layout', () 
     fireEvent.click(screen.getByRole('button', { name: /Chọn trò khác/i }));
     expect(screen.getByText(/Chưa có bài tương tác phù hợp/i)).toBeInTheDocument();
   });
+
+  it('renders boy superhero/robot-cat 3D theme vs girl princess/elsa 3D theme', () => {
+    const { container, rerender } = render(
+      <ChildHomeView
+        childGender="boy"
+        todayActivities={[]}
+        isFallbackSuggestions={false}
+        pausedSession={null}
+        onStartActivity={vi.fn()}
+        onResumePausedSession={vi.fn()}
+        onRequestParentMode={vi.fn()}
+      />
+    );
+    expect(container.querySelector('[data-child-gender="boy"]')).not.toBeNull();
+    expect(screen.getByTestId('mascot-avatar-boy')).toBeInTheDocument();
+
+    rerender(
+      <ChildHomeView
+        childGender="girl"
+        todayActivities={[]}
+        isFallbackSuggestions={false}
+        pausedSession={null}
+        onStartActivity={vi.fn()}
+        onResumePausedSession={vi.fn()}
+        onRequestParentMode={vi.fn()}
+      />
+    );
+    expect(container.querySelector('[data-child-gender="girl"]')).not.toBeNull();
+    expect(screen.getByTestId('mascot-avatar-girl')).toBeInTheDocument();
+  });
 });
