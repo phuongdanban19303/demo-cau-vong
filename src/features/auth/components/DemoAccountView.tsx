@@ -10,8 +10,8 @@ import {
   Trash2,
   UserCircle2,
 } from 'lucide-react';
-import { Badge, Button, Card, MascotAvatar, getChildGenderLabel } from '@/components/ui';
-import type { ChildAgeGroup, ChildGender, ParentAccountProfile } from '@/types/care';
+import { Badge, Button, Card } from '@/components/ui';
+import type { ChildAgeGroup, ParentAccountProfile } from '@/types/care';
 import type { DemoAccountId } from '@/types/parentJourney';
 import { findAccountById } from '../services/accountRegistry';
 import {
@@ -32,7 +32,6 @@ export interface DemoAccountViewProps {
   currentSummary?: WorkspaceTransferSummary;
   parentProfile?: ParentAccountProfile;
   childName?: string;
-  childGender?: ChildGender;
   childBirthDate?: string;
   childAgeGroup?: ChildAgeGroup;
   promptDisabled?: boolean;
@@ -79,7 +78,6 @@ export function DemoAccountView({
   currentSummary,
   parentProfile,
   childName,
-  childGender,
   childBirthDate,
   childAgeGroup,
   busy = false,
@@ -96,8 +94,6 @@ export function DemoAccountView({
     parentProfile ?? registryRecord?.parent ?? null;
   const resolvedChildName =
     childName?.trim() || registryRecord?.child.name || currentSummary?.childName;
-  const resolvedChildGender = childGender ?? registryRecord?.child.gender;
-  const resolvedGenderLabel = getChildGenderLabel(resolvedChildGender);
   const resolvedBirthDate = childBirthDate || registryRecord?.child.birthDate;
   const ageInfo = resolvedBirthDate ? calculateChildAgeFromBirthDate(resolvedBirthDate) : null;
   const resolvedAgeGroup = childAgeGroup ?? ageInfo?.ageGroup ?? registryRecord?.child.ageGroup;
@@ -153,14 +149,9 @@ export function DemoAccountView({
         {resolvedChildName || resolvedBirthDate || resolvedAgeGroupLabel ? (
           <div className="mobile-account-child-box">
             <div className="mobile-account-detail-row">
-              {resolvedChildGender ? (
-                <MascotAvatar gender={resolvedChildGender} size={28} />
-              ) : (
-                <Baby size={16} aria-hidden="true" />
-              )}
+              <Baby size={16} aria-hidden="true" />
               <span>Bé đồng hành:</span>
               <strong>{resolvedChildName || 'Chưa đặt tên'}</strong>
-              {resolvedGenderLabel ? <Badge tone="info">{resolvedGenderLabel}</Badge> : null}
             </div>
             {resolvedBirthDate ? (
               <div className="mobile-account-detail-row">

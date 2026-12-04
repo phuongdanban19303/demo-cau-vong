@@ -30,7 +30,6 @@ import {
   Badge,
   Button,
   Card,
-  MascotAvatar,
   Modal,
   getChildGenderLabel,
 } from '@/components/ui';
@@ -153,11 +152,7 @@ export function ParentSettingsView({
         <div className="settings-card__header">
           <div className="settings-card__identity">
             <span className="settings-card__icon settings-card__icon--sky" aria-hidden="true">
-              {childProfile.gender ? (
-                <MascotAvatar gender={childProfile.gender} size={36} />
-              ) : (
-                <Baby size={19} />
-              )}
+              <Baby size={19} />
             </span>
             <div className="settings-card__title-group">
               <h2 className="settings-card__title">Hồ sơ của {childProfile.name.trim() || 'bé'}</h2>

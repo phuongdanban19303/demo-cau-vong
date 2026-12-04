@@ -96,15 +96,7 @@ import {
 } from '@/features/quick-need';
 import { NowNextChildCard, NowNextReminder } from '@/features/now-next';
 import { stopVietnameseSpeech, unlockSpeechAudio } from '@/utils/vietnameseSpeech';
-import {
-  Badge,
-  Button,
-  Card,
-  ChildGenderProvider,
-  MascotAvatar,
-  Modal,
-  PlayfulSticker,
-} from '@/components/ui';
+import { Badge, Button, Card, ChildGenderProvider, Modal, PlayfulSticker } from '@/components/ui';
 import {
   HOME_COMPANION_POPUP_MAX,
   HOME_TOPICS_POPUP_MAX,
@@ -1445,7 +1437,7 @@ export function DemoShell() {
     const totalMs = (grant?.durationMinutes ?? appConfig.durationMinutes) * 60_000;
     return (
       <ChildGenderProvider gender={resolvedChildGender}>
-        <main className="app-shell" data-child-gender={resolvedChildGender}>
+        <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
           {sandboxBanner}
           {rewardPaused ? (
             <Card className="session-rest-card">
@@ -1521,95 +1513,91 @@ export function DemoShell() {
     const activeGoalDef = activeSession.goalId
       ? getGoalDefinitionById(activeSession.goalId)
       : undefined;
-    return (
-      <ChildGenderProvider gender={resolvedChildGender}>
-        <main className="app-shell" data-child-gender={resolvedChildGender}>
-          {activeSession.mode === 'child' ? sandboxBanner : null}
-          {activeSession.mode === 'parent' ? (
-            <header className="app-header">
-              <div className="topbar__brand">
-                {resolvedChildGender ? (
-                  <MascotAvatar
-                    gender={resolvedChildGender}
-                    size={38}
-                    className="brand-mascot-3d"
-                  />
-                ) : (
-                  <img
-                    src={APP_ILLUSTRATIONS.mascot}
-                    alt="Linh vật App Cầu Vồng"
-                    className="brand-mascot"
-                  />
-                )}
-                <div className="topbar__title">
-                  <h1>App Cầu Vồng</h1>
-                  <p>Cùng bé khôn lớn mỗi ngày</p>
-                </div>
+    const isChildSession = activeSession.mode === 'child';
+    const sessionContent = (
+      <main
+        className={isChildSession ? 'app-shell child-mode-shell' : 'app-shell'}
+        data-child-gender={isChildSession ? resolvedChildGender : undefined}
+      >
+        {isChildSession ? sandboxBanner : null}
+        {activeSession.mode === 'parent' ? (
+          <header className="app-header">
+            <div className="topbar__brand">
+              <img
+                src={APP_ILLUSTRATIONS.mascot}
+                alt="Linh vật App Cầu Vồng"
+                className="brand-mascot"
+              />
+              <div className="topbar__title">
+                <h1>App Cầu Vồng</h1>
+                <p>Cùng bé khôn lớn mỗi ngày</p>
               </div>
-              <div className="topbar__actions">
-                <Button
-                  variant="danger"
-                  className="sos-header-btn"
-                  onClick={() => setSosOpen(true)}
-                >
-                  <ShieldAlert size={15} aria-hidden="true" />
-                  SOS khẩn cấp
-                </Button>
-                <Badge tone="warning">
-                  <PlayfulSticker name="star" size={16} />
-                  {state.stars} sao
-                </Badge>
-              </div>
-            </header>
-          ) : null}
+            </div>
+            <div className="topbar__actions">
+              <Button variant="danger" className="sos-header-btn" onClick={() => setSosOpen(true)}>
+                <ShieldAlert size={15} aria-hidden="true" />
+                SOS khẩn cấp
+              </Button>
+              <Badge tone="warning">
+                <PlayfulSticker name="star" size={16} />
+                {state.stars} sao
+              </Badge>
+            </div>
+          </header>
+        ) : null}
 
-          <ActivitySession
-            key={activeSession.sessionId}
-            activity={currentActivity}
-            sessionId={activeSession.sessionId}
-            source={activeSession.source}
-            mode={activeSession.mode}
-            taskId={activeSession.taskId}
-            goalId={activeSession.goalId}
-            goalVersion={activeSession.goalVersion}
-            practiceAgeGroup={activeSession.practiceAgeGroup}
-            practiceInstruction={
-              activeSession.practiceAgeGroup
-                ? getActivityPracticeInstruction(
-                    activeSession.activityId,
-                    activeSession.practiceAgeGroup
-                  )
-                : undefined
-            }
-            difficultyLabel={activeGoalDef?.difficultyLabel}
-            usualSupportCondition={activeGoalDef?.usualSupportCondition}
-            initialSnapshot={activeSession.initialSnapshot}
-            externalQuickCommand={activeSession.mode === 'child' ? activityQuickCommand : null}
-            onSnapshotChange={activeSession.mode === 'child' ? handleSnapshotChange : undefined}
-            onFinishChildSession={handleFinishChildSession}
-            onRequestParentMode={() => setParentGateOpen(true)}
-            onSaveLog={handleSaveActivityLog}
-            onExit={() => {
-              latestSnapshotRef.current = null;
-              setActiveSession(null);
-            }}
-            onOpenProgress={() => {
-              latestSnapshotRef.current = null;
-              setActiveSession(null);
-              setScheduleSubTab('progress');
-              setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
-            }}
-          />
-          {activeSession.mode === 'parent' &&
-          showPracticeNotice &&
-          state.activityLogs.some((log) => log.id === activeSession.sessionId)
-            ? practiceFeedback
-            : null}
-          {activeSession.mode === 'child' ? childQuickNeedUi : null}
-          <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
-          {parentGateModal}
-        </main>
-      </ChildGenderProvider>
+        <ActivitySession
+          key={activeSession.sessionId}
+          activity={currentActivity}
+          sessionId={activeSession.sessionId}
+          source={activeSession.source}
+          mode={activeSession.mode}
+          taskId={activeSession.taskId}
+          goalId={activeSession.goalId}
+          goalVersion={activeSession.goalVersion}
+          practiceAgeGroup={activeSession.practiceAgeGroup}
+          practiceInstruction={
+            activeSession.practiceAgeGroup
+              ? getActivityPracticeInstruction(
+                  activeSession.activityId,
+                  activeSession.practiceAgeGroup
+                )
+              : undefined
+          }
+          difficultyLabel={activeGoalDef?.difficultyLabel}
+          usualSupportCondition={activeGoalDef?.usualSupportCondition}
+          initialSnapshot={activeSession.initialSnapshot}
+          externalQuickCommand={activeSession.mode === 'child' ? activityQuickCommand : null}
+          onSnapshotChange={activeSession.mode === 'child' ? handleSnapshotChange : undefined}
+          onFinishChildSession={handleFinishChildSession}
+          onRequestParentMode={() => setParentGateOpen(true)}
+          onSaveLog={handleSaveActivityLog}
+          onExit={() => {
+            latestSnapshotRef.current = null;
+            setActiveSession(null);
+          }}
+          onOpenProgress={() => {
+            latestSnapshotRef.current = null;
+            setActiveSession(null);
+            setScheduleSubTab('progress');
+            setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
+          }}
+        />
+        {activeSession.mode === 'parent' &&
+        showPracticeNotice &&
+        state.activityLogs.some((log) => log.id === activeSession.sessionId)
+          ? practiceFeedback
+          : null}
+        {activeSession.mode === 'child' ? childQuickNeedUi : null}
+        <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
+        {parentGateModal}
+      </main>
+    );
+
+    return isChildSession ? (
+      <ChildGenderProvider gender={resolvedChildGender}>{sessionContent}</ChildGenderProvider>
+    ) : (
+      sessionContent
     );
   }
 
@@ -1618,7 +1606,7 @@ export function DemoShell() {
     if (activeKidGame) {
       return (
         <ChildGenderProvider gender={resolvedChildGender}>
-          <main className="app-shell" data-child-gender={resolvedChildGender}>
+          <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
             {sandboxBanner}
             {kidGamePaused ? (
               <Card className="session-rest-card">
@@ -1661,7 +1649,7 @@ export function DemoShell() {
   if (isActiveChildView) {
     return (
       <ChildGenderProvider gender={resolvedChildGender}>
-        <main className="app-shell" data-child-gender={resolvedChildGender}>
+        <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
           {sandboxBanner}
           <ChildHomeView
             childName={childProfileDisplayName}
@@ -1833,7 +1821,6 @@ export function DemoShell() {
       currentSummary={currentSummary}
       parentProfile={state.parentProfile ?? accountRecord?.parent}
       childName={childProfileDisplayName || accountRecord?.child.name}
-      childGender={resolvedChildGender}
       childBirthDate={
         state.childProfile.birthDate ||
         state.onboardingState.profileDraft.birthDate ||
@@ -1907,12 +1894,11 @@ export function DemoShell() {
     state.selectedProblems.length > 0 ? selectedProblemIds : state.parentJourney.concernIds;
 
   return (
-    <ChildGenderProvider gender={resolvedChildGender}>
+    <>
       {!quickNeedPrintOpen ? (
         <ParentMobileShell
           stars={state.stars}
           childName={childProfileDisplayName}
-          childGender={resolvedChildGender}
           childAgeGroup={state.childProfile.ageGroup ?? state.onboardingState.profileDraft.ageGroup}
           hasCompletedProfile={hasSavedProfile}
           activeTab={effectiveParentTab}
@@ -2341,6 +2327,6 @@ export function DemoShell() {
       </Modal>
 
       <QuickNeedPrintModal open={quickNeedPrintOpen} onClose={() => setQuickNeedPrintOpen(false)} />
-    </ChildGenderProvider>
+    </>
   );
 }

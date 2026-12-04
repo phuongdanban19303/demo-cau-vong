@@ -13610,34 +13610,17 @@ body,
 }
 
 /* ==========================================================================
-   Distinct Pastel Gender UI Themes (Boy vs Girl)
+   Distinct Pastel Gender UI Themes (Child Mode / Góc của con Only)
    ========================================================================== */
 
-[data-child-gender='boy'] {
+.child-mode-shell[data-child-gender='boy'],
+.child-home[data-child-gender='boy'] {
   --accent-primary: #0284c7;
   --accent-primary-soft: #e0f2fe;
 }
 
-[data-child-gender='boy'].mobile-parent-shell--vivid {
-  background: linear-gradient(180deg, #eff6ff 0%, #fffdf7 50%, #e0f2fe 100%);
-}
-
-[data-child-gender='boy'] .mobile-shell-blob--sky {
-  background: #93c5fd;
-}
-
-[data-child-gender='boy'] .mobile-shell-blob--mint {
-  background: #fde68a;
-}
-
-[data-child-gender='boy'] .mobile-parent-header--compact {
-  background: linear-gradient(110deg, #ffffff 0%, #eff6ff 100%);
-  border-color: #93c5fd;
-}
-
-[data-child-gender='boy'] .bottom-nav__item--active {
-  background: linear-gradient(180deg, #dbeafe 0%, #bae6fd 100%);
-  color: #0369a1;
+.child-mode-shell[data-child-gender='boy'] {
+  background: linear-gradient(180deg, #eff6ff 0%, #fffdf7 55%, #e0f2fe 100%);
 }
 
 [data-child-gender='boy'].child-home .child-home__topbar {
@@ -13663,37 +13646,29 @@ body,
   border-color: #93c5fd;
 }
 
-[data-child-gender='girl'] {
+.child-mode-shell[data-child-gender='boy'] .btn-primary {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+}
+
+.child-mode-shell[data-child-gender='boy'] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+}
+
+.child-mode-shell[data-child-gender='boy'] .pill-btn--active {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.child-mode-shell[data-child-gender='girl'],
+.child-home[data-child-gender='girl'] {
   --accent-primary: #d96b98;
   --accent-primary-soft: #fdeef5;
 }
 
-[data-child-gender='girl'].mobile-parent-shell--vivid {
-  background: linear-gradient(180deg, #fff9fc 0%, #f9fcff 52%, #fcfaff 100%);
-}
-
-[data-child-gender='girl'] .mobile-shell-blob--sky {
-  background: #fde2ee;
-}
-
-[data-child-gender='girl'] .mobile-shell-blob--mint {
-  background: #cef5fc;
-}
-
-[data-child-gender='girl'] .mobile-parent-header--compact {
-  background: linear-gradient(110deg, rgba(255, 255, 255, 0.96) 0%, #fff7fb 100%);
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'] .bottom-nav__item--active {
-  background: linear-gradient(180deg, #fdeef5 0%, #f7f1ff 100%);
-  color: #a84470;
-}
-
-[data-child-gender='girl'] .mobile-profile-pill-btn {
-  background: #fff4f9;
-  border-color: #f6c4d9;
-  color: #9b3d66;
+.child-mode-shell[data-child-gender='girl'] {
+  background: linear-gradient(180deg, #fff9fc 0%, #f9fcff 54%, #fcfaff 100%);
 }
 
 [data-child-gender='girl'].child-home .child-home__topbar {
@@ -13719,17 +13694,22 @@ body,
   border-color: #f8d4e3;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .child-gender-option {
-    transition: none;
-  }
+.child-mode-shell[data-child-gender='girl'] .btn-primary {
+  background: linear-gradient(180deg, #f6a4c5 0%, #e07aa5 100%);
+  box-shadow: 0 4px 12px rgba(224, 122, 165, 0.2);
 }
 
-/* ==========================================================================
-   Enhanced Parent Mode Gender Styling (Boy vs Girl Icons & Inner Surfaces)
-   ========================================================================== */
+.child-mode-shell[data-child-gender='girl'] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f292b9 0%, #d46995 100%);
+}
 
-.parent-scene-3d-badge {
+.child-mode-shell[data-child-gender='girl'] .pill-btn--active {
+  background: linear-gradient(180deg, #f294ba 0%, #dc6f9c 100%);
+  border-color: #dc6f9c;
+  color: #ffffff;
+}
+
+.child-scene-3d-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13743,176 +13723,30 @@ body,
   box-shadow: 0 5px 12px rgba(15, 23, 42, 0.06);
 }
 
+.child-scene-3d-badge--boy {
+  background: linear-gradient(145deg, #eff6ff 0%, #fefce8 100%);
+  border-color: #7dd3fc;
+}
+
+.child-scene-3d-badge--girl {
+  background: linear-gradient(145deg, #fff6fa 0%, #f3fcff 52%, #faf6ff 100%);
+  border-color: #f6c4d9;
+}
+
 @media (max-width: 480px) {
-  .parent-scene-3d-badge {
+  .child-scene-3d-badge {
     padding: 0.16rem;
     border-radius: 0.95rem;
   }
 
-  .animated-scene--compact .parent-scene-3d-badge .zdog-icon-canvas {
+  .animated-scene--compact .child-scene-3d-badge .zdog-icon-canvas {
     width: 46px !important;
     height: 46px !important;
   }
 }
 
-.parent-scene-3d-badge--boy {
-  background: linear-gradient(145deg, #eff6ff 0%, #fefce8 100%);
-  border-color: #7dd3fc;
-}
-
-.parent-scene-3d-badge--girl {
-  background: linear-gradient(145deg, #fff6fa 0%, #f3fcff 52%, #faf6ff 100%);
-  border-color: #f6c4d9;
-}
-
-.gender-nav-icon {
-  display: block;
-  transition: transform 0.16s ease;
-}
-
-.gender-nav-icon.is-active {
-  transform: translateY(-1px) scale(1.06);
-}
-
-[data-child-gender='boy'] .btn-primary {
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.26);
-}
-
-[data-child-gender='boy'] .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
-}
-
-[data-child-gender='boy'] .mobile-child-switch-btn {
-  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-  border-color: #60a5fa;
-  color: #1d4ed8;
-}
-
-[data-child-gender='boy'] .pill-btn--active,
-[data-child-gender='boy'] .solutions-filter-pill--suitable.pill-btn--active {
-  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-  border-color: #0284c7;
-  color: #ffffff;
-}
-
-[data-child-gender='boy'] .schedule-subtabs {
-  background: #e0f2fe;
-}
-
-[data-child-gender='boy'] .schedule-subtab-btn.is-active {
-  color: #0369a1;
-}
-
-[data-child-gender='boy'] .solutions-hero-card,
-[data-child-gender='boy'] .today-hero-banner,
-[data-child-gender='boy'] .settings-card--sky,
-[data-child-gender='boy'] .profile-identity-card,
-[data-child-gender='boy'] .profile-editor-hero--compact {
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 78%);
-  border-color: #93c5fd;
-}
-
-[data-child-gender='boy'] .profile-stepper-pill.is-active {
-  background: #dbeafe;
-  border-color: #0284c7;
-  color: #0369a1;
-}
-
-[data-child-gender='boy'] .roadmap-timeline-bubble {
-  background: #eff6ff;
-  border-color: #93c5fd;
-}
-
-[data-child-gender='girl'] .btn-primary {
-  background: linear-gradient(180deg, #f6a4c5 0%, #e07aa5 100%);
-  box-shadow: 0 4px 12px rgba(224, 122, 165, 0.2);
-}
-
-[data-child-gender='girl'] .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #f292b9 0%, #d46995 100%);
-}
-
-[data-child-gender='girl'] .mobile-child-switch-btn {
-  background: linear-gradient(180deg, #fff9fc 0%, #fdeef5 100%);
-  border-color: #f4b6d0;
-  color: #a84470;
-}
-
-[data-child-gender='girl'] .mobile-child-switch-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fdeef5 0%, #fadbe8 100%);
-  border-color: #e88cb3;
-}
-
-[data-child-gender='girl'] .pill-btn--active,
-[data-child-gender='girl'] .solutions-filter-pill--suitable.pill-btn--active {
-  background: linear-gradient(180deg, #f294ba 0%, #dc6f9c 100%);
-  border-color: #dc6f9c;
-  color: #ffffff;
-}
-
-[data-child-gender='girl'] .solutions-filter-pill--suitable {
-  border-color: #f6c4d9;
-  background: #fff7fa;
-  color: #a84470;
-}
-
-[data-child-gender='girl'] .schedule-subtabs {
-  background: #fdeef5;
-}
-
-[data-child-gender='girl'] .schedule-subtab-btn.is-active {
-  color: #a84470;
-}
-
-[data-child-gender='girl'] .solutions-hero-card,
-[data-child-gender='girl'] .today-hero-banner,
-[data-child-gender='girl'] .progress-hero-banner,
-[data-child-gender='girl'] .settings-hero-banner,
-[data-child-gender='girl'] .settings-card--sky,
-[data-child-gender='girl'] .profile-identity-card,
-[data-child-gender='girl'] .profile-editor-hero--compact {
-  background: linear-gradient(135deg, #fff7fb 0%, #f8fcff 56%, #faf6ff 100%);
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'] .profile-stepper-pill.is-active {
-  background: #fdeef5;
-  border-color: #e27ca7;
-  color: #a84470;
-  box-shadow: 0 2px 8px rgba(217, 107, 152, 0.14);
-}
-
-[data-child-gender='girl'] .profile-editor-option-card.is-selected {
-  border-color: #e27ca7;
-  background: #fff7fa;
-}
-
-[data-child-gender='girl'] .roadmap-timeline-bubble {
-  background: #fff7fa;
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'] .roadmap-flat-card--scheduled {
-  background: linear-gradient(135deg, #ffffff 0%, #fff7fb 100%);
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'] .roadmap-week-select {
-  border-color: #f4b6d0;
-  background: #fff7fa;
-  color: #a84470;
-}
-
-[data-child-gender='girl'] .roadmap-compact-pill--active {
-  border-color: #e27ca7;
-  background: #fff7fa;
-  color: #a84470;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .child-gender-option,
-  .gender-nav-icon {
+  .child-gender-option {
     transition: none;
   }
 }

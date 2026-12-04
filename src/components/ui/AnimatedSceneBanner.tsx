@@ -21,47 +21,10 @@ export interface AnimatedSceneBannerProps {
   gender?: ChildGender;
 }
 
-function getParentGenderSceneIcon(
-  scene: Exclude<AnimatedSceneName, 'child-home'>,
-  gender: ChildGender
-): ZdogIconName {
-  if (gender === 'boy') {
-    switch (scene) {
-      case 'library':
-        return 'boy-rocket';
-      case 'today':
-      case 'wizard':
-        return 'boy-superhero';
-      case 'schedule':
-      case 'child-schedule':
-        return 'boy-dino';
-      case 'progress':
-        return 'boy-superhero';
-      case 'settings':
-      case 'profile':
-        return 'boy-robot-cat';
-    }
-  }
-  switch (scene) {
-    case 'library':
-      return 'girl-princess';
-    case 'today':
-    case 'wizard':
-      return 'girl-elsa';
-    case 'schedule':
-    case 'child-schedule':
-      return 'girl-unicorn';
-    case 'progress':
-      return 'girl-butterfly';
-    case 'settings':
-    case 'profile':
-      return 'girl-elsa';
-  }
-}
-
 /**
- * Calm, sensory-friendly animated 2D/3D pastel scenes used across inner screens
- * so every tab feels lively, gender-tailored, and warm while respecting prefers-reduced-motion.
+ * Calm, sensory-friendly animated 2D pastel SVG scenes for parent tabs, and
+ * 3D boy/girl character scenes tailored for Child Mode (Góc của con),
+ * while respecting prefers-reduced-motion.
  */
 export function AnimatedSceneBanner({
   scene,
@@ -70,9 +33,10 @@ export function AnimatedSceneBanner({
   gender,
 }: AnimatedSceneBannerProps) {
   const activeGender = useChildGender(gender);
+  const isChildScene = scene === 'child-home' || scene === 'child-schedule';
 
-  if (scene !== 'child-home' && activeGender) {
-    const iconName = getParentGenderSceneIcon(scene, activeGender);
+  if (scene === 'child-schedule' && activeGender) {
+    const iconName: ZdogIconName = activeGender === 'boy' ? 'boy-dino' : 'girl-unicorn';
     return (
       <MotionConfig reducedMotion="user">
         <div
@@ -82,7 +46,7 @@ export function AnimatedSceneBanner({
           } ${className}`.trim()}
           aria-hidden="true"
         >
-          <span className={`parent-scene-3d-badge parent-scene-3d-badge--${activeGender}`}>
+          <span className={`child-scene-3d-badge child-scene-3d-badge--${activeGender}`}>
             <ZdogIcon3D name={iconName} size={compact ? 54 : 74} />
           </span>
         </div>
@@ -95,7 +59,7 @@ export function AnimatedSceneBanner({
       <div
         data-testid={`animated-scene-${scene}`}
         className={`animated-scene animated-scene--${scene} ${
-          activeGender ? `animated-scene--${activeGender}` : ''
+          isChildScene && activeGender ? `animated-scene--${activeGender}` : ''
         } ${compact ? 'animated-scene--compact' : ''} ${className}`.trim()}
         aria-hidden="true"
       >

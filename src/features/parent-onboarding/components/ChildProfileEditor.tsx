@@ -31,7 +31,6 @@ import {
   ChildGenderSelector,
   DateDdMmYyyyInput,
   ImeInput,
-  MascotAvatar,
   Modal,
   ProgressBar,
   getChildGenderLabel,
@@ -371,11 +370,7 @@ export function ChildProfileEditor({
           <div className="profile-identity-compact">
             <div className="profile-identity-compact__info">
               <span className="profile-identity-compact__icon" aria-hidden="true">
-                {profile.gender ? (
-                  <MascotAvatar gender={profile.gender} size={34} />
-                ) : (
-                  <Baby size={18} />
-                )}
+                <Baby size={18} />
               </span>
               <div className="profile-identity-compact__text">
                 <strong>

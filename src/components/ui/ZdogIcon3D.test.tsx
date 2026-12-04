@@ -1,8 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { CategoryIcon } from './CategoryIcon';
 import { ChildGenderProvider } from './ChildGenderContext';
-import { GenderParentNavIcon } from './GenderParentIcons';
 import { MascotAvatar } from './MascotAvatar';
 import { ZdogIcon3D } from './ZdogIcon3D';
 
@@ -33,24 +31,5 @@ describe('ZdogIcon3D & ChildGender theme icons', () => {
       </ChildGenderProvider>
     );
     expect(screen.getByTestId('mascot-avatar-girl')).toBeInTheDocument();
-  });
-
-  it('switches parent nav & category icons between boy and girl palettes', () => {
-    const { container, rerender } = render(
-      <ChildGenderProvider gender="boy">
-        <GenderParentNavIcon id="home" gender="boy" active />
-        <CategoryIcon name="communication" />
-      </ChildGenderProvider>
-    );
-    expect(container.querySelector('.gender-nav-icon.is-active')).not.toBeNull();
-    expect(container.innerHTML).toContain('#0284c7');
-
-    rerender(
-      <ChildGenderProvider gender="girl">
-        <GenderParentNavIcon id="home" gender="girl" active />
-        <CategoryIcon name="communication" />
-      </ChildGenderProvider>
-    );
-    expect(container.innerHTML).toContain('#d96b98');
   });
 });
