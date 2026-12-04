@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   BookOpen,
   CalendarClock,
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   ClipboardCheck,
   Clock,
@@ -72,6 +74,9 @@ export interface RoadmapViewProps {
   onNext?: () => void;
 }
 
+type TaskSheetView = 'menu' | 'edit-time' | 'guide' | 'eval' | 'confirm-delete';
+type TaskSheetOrigin = 'menu' | 'direct';
+
 const SLOT_ORDER: Record<TimeSlot, number> = {
   morning: 0,
   noon: 1,
@@ -124,11 +129,12 @@ export function RoadmapView({
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
   const [flexibleExpanded, setFlexibleExpanded] = useState(true);
 
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-  const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
-  const [actionMenuTaskId, setActionMenuTaskId] = useState<string | null>(null);
+  const [sheetTaskId, setSheetTaskId] = useState<string | null>(null);
+  const [sheetView, setSheetView] = useState<TaskSheetView>('menu');
+  const [sheetOrigin, setSheetOrigin] = useState<TaskSheetOrigin>('menu');
+  const [sheetDirection, setSheetDirection] = useState<1 | -1>(1);
+  const [sheetNotice, setSheetNotice] = useState<string | null>(null);
 
-  const [editingTimeTask, setEditingTimeTask] = useState<TimetableTask | null>(null);
   const [editWeek, setEditWeek] = useState<number>(1);
   const [editWindow, setEditWindow] = useState<SlotTimeWindow>({
     ...DEFAULT_SLOT_TIME_WINDOWS.evening,
@@ -166,33 +172,84 @@ export function RoadmapView({
     .filter((t) => inferTaskTimingMeta(t).timingMode === 'flexible')
     .sort(sortTasksChronologically);
 
-  const selectedTask = tasks.find((t) => t.id === selectedTaskId) ?? null;
-  const practiceInstruction = selectedTask?.practiceAgeGroup
-    ? getTaskPracticeInstruction(selectedTask, selectedTask.practiceAgeGroup)
+  const sheetTask = tasks.find((t) => t.id === sheetTaskId) ?? null;
+  const practiceInstruction = sheetTask?.practiceAgeGroup
+    ? getTaskPracticeInstruction(sheetTask, sheetTask.practiceAgeGroup)
     : undefined;
-  const selectedTaskMaterial = selectedTask
-    ? (LEARNING_MATERIALS.find((m) => m.id === selectedTask.materialId) ?? null)
+  const selectedTaskMaterial = sheetTask
+    ? (LEARNING_MATERIALS.find((m) => m.id === sheetTask.materialId) ?? null)
     : null;
-
-  const evaluatingTask = tasks.find((t) => t.id === evaluatingTaskId) ?? null;
-  const evaluatingTaskLog = evaluatingTask
-    ? findLatestTaskLog(activityLogs, evaluatingTask.id)
-    : undefined;
-
-  const actionMenuTask = tasks.find((t) => t.id === actionMenuTaskId) ?? null;
+  const sheetTaskLog = sheetTask ? findLatestTaskLog(activityLogs, sheetTask.id) : undefined;
 
   const childDisplayName = childProfile?.name?.trim() || 'bé';
   const showTodayShortcut =
     showWeekBoard || selectedWeek !== defaultWeek || selectedDayIndex !== todayDayIndex;
 
-  const openEditTimeModal = (task: TimetableTask) => {
-    setEditingTimeTask(task);
+  const prepareEditTimeState = (task: TimetableTask) => {
     setEditWeek(task.weekNumber);
     setEditWindow(
       task.timeWindow ??
         childProfile?.slotTimeWindows?.[task.slot] ?? { ...DEFAULT_SLOT_TIME_WINDOWS[task.slot] }
     );
     setTimeError('');
+  };
+
+  const openTaskMenuSheet = (taskId: string) => {
+    setSheetTaskId(taskId);
+    setSheetOrigin('menu');
+    setSheetView('menu');
+    setSheetDirection(1);
+    setSheetNotice(null);
+    setTimeError('');
+  };
+
+  const openTaskDirectSheet = (taskId: string, view: 'guide' | 'eval') => {
+    setSheetTaskId(taskId);
+    setSheetOrigin('direct');
+    setSheetView(view);
+    setSheetDirection(1);
+    setSheetNotice(null);
+    setTimeError('');
+  };
+
+  const navigateSheetView = (nextView: TaskSheetView, targetTask?: TimetableTask) => {
+    if (nextView === 'edit-time' && targetTask) {
+      prepareEditTimeState(targetTask);
+    }
+    setSheetDirection(nextView === 'menu' ? -1 : 1);
+    setSheetNotice(null);
+    setSheetView(nextView);
+  };
+
+  const closeEntireSheet = () => {
+    setSheetTaskId(null);
+    setSheetView('menu');
+    setTimeError('');
+    setSheetNotice(null);
+  };
+
+  const handleSheetClose = () => {
+    if (sheetOrigin === 'menu' && sheetView !== 'menu') {
+      navigateSheetView('menu');
+      return;
+    }
+    closeEntireSheet();
+  };
+
+  const getSheetTitle = (): string => {
+    if (!sheetTask) {
+      return 'Tùy chọn bài tập';
+    }
+    if (sheetView === 'edit-time') {
+      return 'Chỉnh thời gian tập';
+    }
+    if (sheetView === 'eval') {
+      return `Đánh giá: ${sheetTask.title}`;
+    }
+    if (sheetView === 'confirm-delete') {
+      return 'Xóa buổi tập khỏi lịch?';
+    }
+    return sheetTask.title;
   };
 
   const canDragTasks = Boolean(onMoveTask || onUpdateTask);
@@ -333,7 +390,7 @@ export function RoadmapView({
           <Button
             variant="secondary"
             className="roadmap-card__eval-btn"
-            onClick={() => setEvaluatingTaskId(task.id)}
+            onClick={() => openTaskDirectSheet(task.id, 'eval')}
           >
             <ClipboardCheck size={14} aria-hidden="true" />
             {taskLog ? 'Sửa đánh giá' : 'Đánh giá buổi tập'}
@@ -375,7 +432,7 @@ export function RoadmapView({
             type="button"
             className="roadmap-more-btn"
             aria-label={`Tùy chọn: ${task.title}`}
-            onClick={() => setActionMenuTaskId(task.id)}
+            onClick={() => openTaskMenuSheet(task.id)}
           >
             <MoreHorizontal size={17} aria-hidden="true" />
           </button>
@@ -600,7 +657,7 @@ export function RoadmapView({
                                       type="button"
                                       className="roadmap-matrix-card__link"
                                       aria-label={`Tùy chọn: ${task.title}`}
-                                      onClick={() => setActionMenuTaskId(task.id)}
+                                      onClick={() => openTaskMenuSheet(task.id)}
                                     >
                                       Xem &amp; đánh giá
                                     </button>
@@ -746,217 +803,399 @@ export function RoadmapView({
       )}
 
       <Modal
-        isOpen={Boolean(actionMenuTask)}
+        isOpen={Boolean(sheetTask)}
         variant="sheet"
-        title={actionMenuTask?.title ?? 'Tùy chọn bài tập'}
-        onClose={() => setActionMenuTaskId(null)}
+        title={getSheetTitle()}
+        onBack={
+          sheetOrigin === 'menu' && sheetView !== 'menu'
+            ? () => navigateSheetView('menu')
+            : undefined
+        }
+        onClose={handleSheetClose}
+        onBackdropClose={closeEntireSheet}
       >
-        {actionMenuTask ? (
-          <div className="mobile-stack">
-            {onUpdateTask ? (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  const target = actionMenuTask;
-                  setActionMenuTaskId(null);
-                  openEditTimeModal(target);
-                }}
-              >
-                <Clock size={15} aria-hidden="true" />
-                Chỉnh giờ tập
-              </Button>
-            ) : null}
-            <Button
-              variant="secondary"
-              onClick={() => {
-                const targetId = actionMenuTask.id;
-                setActionMenuTaskId(null);
-                setSelectedTaskId(targetId);
-              }}
+        {sheetTask ? (
+          <MotionConfig reducedMotion="user">
+            <motion.div
+              key={`${sheetTask.id}-${sheetView}`}
+              className="mobile-stack roadmap-sheet-panel"
+              initial={{ opacity: 0, x: sheetDirection > 0 ? 22 : -22 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
-              <BookOpen size={15} aria-hidden="true" />
-              Xem cách làm
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                onToggleTask(actionMenuTask.id);
-                setActionMenuTaskId(null);
-              }}
-            >
-              <Check size={15} aria-hidden="true" />
-              {actionMenuTask.completed ? 'Bỏ đánh dấu xong' : 'Đánh dấu hoàn thành'}
-            </Button>
-            {onSaveTaskEvaluation ? (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  const targetId = actionMenuTask.id;
-                  setActionMenuTaskId(null);
-                  setEvaluatingTaskId(targetId);
-                }}
-              >
-                <ClipboardCheck size={15} aria-hidden="true" />
-                Đánh giá buổi tập
-              </Button>
-            ) : null}
-            {onDeleteTask ? (
-              <Button
-                variant="danger"
-                onClick={() => {
-                  onDeleteTask(actionMenuTask.id);
-                  setActionMenuTaskId(null);
-                }}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                Xóa khỏi lịch
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-      </Modal>
+              {sheetView === 'menu' ? (
+                <div className="mobile-stack roadmap-sheet-body">
+                  <div className="roadmap-sheet-summary">
+                    <span className="roadmap-sheet-summary__meta">
+                      <CalendarClock size={15} aria-hidden="true" />
+                      <span>
+                        Tuần {sheetTask.weekNumber} •{' '}
+                        {formatSlotWindowLabel(sheetTask.slot, sheetTask.timeWindow)}
+                      </span>
+                    </span>
+                    <Badge tone={sheetTask.completed ? 'success' : 'neutral'}>
+                      {sheetTask.completed ? 'Đã xong' : 'Chờ tập'}
+                    </Badge>
+                  </div>
 
-      <Modal
-        isOpen={Boolean(editingTimeTask && onUpdateTask)}
-        variant="sheet"
-        title="Chỉnh thời gian tập"
-        onClose={() => {
-          setEditingTimeTask(null);
-          setTimeError('');
-        }}
-      >
-        {editingTimeTask && onUpdateTask ? (
-          <div className="mobile-stack">
-            <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {editingTimeTask.title}
-            </p>
+                  {sheetNotice ? (
+                    <motion.div
+                      className="roadmap-sheet-notice"
+                      role="status"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Check size={14} aria-hidden="true" />
+                      <span>{sheetNotice}</span>
+                    </motion.div>
+                  ) : null}
 
-            <div className="pill-group" role="group" aria-label="Chọn tuần tập">
-              {availableWeeks.map((wk) => (
-                <button
-                  key={wk}
-                  type="button"
-                  aria-pressed={editWeek === wk}
-                  className={`pill-btn pill-btn--sm ${editWeek === wk ? 'pill-btn--active' : ''}`}
-                  onClick={() => setEditWeek(wk)}
-                >
-                  Tuần {wk}
-                </button>
-              ))}
-            </div>
+                  <div className="roadmap-sheet-actions">
+                    {onUpdateTask ? (
+                      <motion.button
+                        type="button"
+                        aria-label="Chỉnh giờ tập"
+                        className="roadmap-sheet-action"
+                        data-tone="sky"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, delay: 0.02 }}
+                        whileTap={{ scale: 0.985 }}
+                        onClick={() => navigateSheetView('edit-time', sheetTask)}
+                      >
+                        <span className="roadmap-sheet-action__icon" aria-hidden="true">
+                          <Clock size={17} />
+                        </span>
+                        <span className="roadmap-sheet-action__text">
+                          <strong>Chỉnh giờ tập</strong>
+                          <small>Đổi tuần hoặc khung giờ phù hợp hơn</small>
+                        </span>
+                        <ChevronRight
+                          size={16}
+                          className="roadmap-sheet-action__arrow"
+                          aria-hidden="true"
+                        />
+                      </motion.button>
+                    ) : null}
 
-            <div className="training-time-range">
-              <label className="training-time-field">
-                <span>Giờ bắt đầu</span>
-                <input
-                  type="time"
-                  aria-label="Giờ bắt đầu"
-                  value={editWindow.start}
-                  onChange={(e) => {
-                    setTimeError('');
-                    setEditWindow((prev) => ({ ...prev, start: e.target.value }));
+                    <motion.button
+                      type="button"
+                      aria-label="Xem cách làm"
+                      className="roadmap-sheet-action"
+                      data-tone="violet"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, delay: 0.05 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => navigateSheetView('guide')}
+                    >
+                      <span className="roadmap-sheet-action__icon" aria-hidden="true">
+                        <BookOpen size={17} />
+                      </span>
+                      <span className="roadmap-sheet-action__text">
+                        <strong>Xem cách làm</strong>
+                        <small>Mục tiêu & gợi ý thực hành từng bước</small>
+                      </span>
+                      <ChevronRight
+                        size={16}
+                        className="roadmap-sheet-action__arrow"
+                        aria-hidden="true"
+                      />
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      aria-label={sheetTask.completed ? 'Bỏ đánh dấu xong' : 'Đánh dấu hoàn thành'}
+                      className="roadmap-sheet-action"
+                      data-tone="emerald"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, delay: 0.08 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => {
+                        const willComplete = !sheetTask.completed;
+                        onToggleTask(sheetTask.id);
+                        setSheetNotice(
+                          willComplete
+                            ? 'Đã đánh dấu hoàn thành buổi tập.'
+                            : 'Đã chuyển về trạng thái chờ tập.'
+                        );
+                      }}
+                    >
+                      <span className="roadmap-sheet-action__icon" aria-hidden="true">
+                        <Check size={17} />
+                      </span>
+                      <span className="roadmap-sheet-action__text">
+                        <strong>
+                          {sheetTask.completed ? 'Bỏ đánh dấu xong' : 'Đánh dấu hoàn thành'}
+                        </strong>
+                        <small>
+                          {sheetTask.completed
+                            ? 'Đưa buổi tập về trạng thái chờ tập'
+                            : 'Ghi nhận hoàn thành buổi tập hôm nay'}
+                        </small>
+                      </span>
+                      <ChevronRight
+                        size={16}
+                        className="roadmap-sheet-action__arrow"
+                        aria-hidden="true"
+                      />
+                    </motion.button>
+
+                    {onSaveTaskEvaluation ? (
+                      <motion.button
+                        type="button"
+                        aria-label="Đánh giá buổi tập"
+                        className="roadmap-sheet-action"
+                        data-tone="amber"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, delay: 0.11 }}
+                        whileTap={{ scale: 0.985 }}
+                        onClick={() => navigateSheetView('eval')}
+                      >
+                        <span className="roadmap-sheet-action__icon" aria-hidden="true">
+                          <ClipboardCheck size={17} />
+                        </span>
+                        <span className="roadmap-sheet-action__text">
+                          <strong>Đánh giá buổi tập</strong>
+                          <small>Chọn mức độ hợp tác & ghi chú nhanh</small>
+                        </span>
+                        <ChevronRight
+                          size={16}
+                          className="roadmap-sheet-action__arrow"
+                          aria-hidden="true"
+                        />
+                      </motion.button>
+                    ) : null}
+                  </div>
+
+                  {onDeleteTask ? (
+                    <div className="roadmap-sheet-danger-wrap">
+                      <motion.button
+                        type="button"
+                        className="roadmap-sheet-danger"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, delay: 0.14 }}
+                        whileTap={{ scale: 0.985 }}
+                        onClick={() => navigateSheetView('confirm-delete')}
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                        <span>Xóa khỏi lịch</span>
+                      </motion.button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {sheetView === 'edit-time' && onUpdateTask ? (
+                <div className="mobile-stack roadmap-edit-time-body">
+                  <div className="roadmap-edit-time-card">
+                    <span className="roadmap-edit-time-card__icon" aria-hidden="true">
+                      <Clock size={17} />
+                    </span>
+                    <div>
+                      <strong>{sheetTask.title}</strong>
+                      <small>
+                        Hiện tại: Tuần {sheetTask.weekNumber} •{' '}
+                        {formatSlotWindowLabel(sheetTask.slot, sheetTask.timeWindow)}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div className="activity-log-field">
+                    <span className="activity-log-field__label">Chọn tuần áp dụng</span>
+                    <div className="pill-group" role="group" aria-label="Chọn tuần tập">
+                      {availableWeeks.map((wk) => (
+                        <button
+                          key={wk}
+                          type="button"
+                          aria-pressed={editWeek === wk}
+                          className={`pill-btn pill-btn--sm ${editWeek === wk ? 'pill-btn--active' : ''}`}
+                          onClick={() => setEditWeek(wk)}
+                        >
+                          Tuần {wk}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="training-time-range roadmap-time-range-3d">
+                    <label className="training-time-field">
+                      <span>Giờ bắt đầu</span>
+                      <input
+                        type="time"
+                        aria-label="Giờ bắt đầu"
+                        value={editWindow.start}
+                        onChange={(e) => {
+                          setTimeError('');
+                          setEditWindow((prev) => ({ ...prev, start: e.target.value }));
+                        }}
+                      />
+                    </label>
+                    <label className="training-time-field">
+                      <span>Giờ kết thúc</span>
+                      <input
+                        type="time"
+                        aria-label="Giờ kết thúc"
+                        value={editWindow.end}
+                        onChange={(e) => {
+                          setTimeError('');
+                          setEditWindow((prev) => ({ ...prev, end: e.target.value }));
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  {timeError ? (
+                    <p className="error-text" role="alert">
+                      {timeError}
+                    </p>
+                  ) : null}
+
+                  <div className="obs-form-actions eval-form-actions">
+                    <Button
+                      variant="secondary"
+                      className="eval-cancel-btn"
+                      onClick={() => navigateSheetView('menu')}
+                    >
+                      Quay lại
+                    </Button>
+                    <Button
+                      className="obs-form-submit-btn eval-submit-btn"
+                      onClick={() => {
+                        if (
+                          !editWindow.start ||
+                          !editWindow.end ||
+                          editWindow.start >= editWindow.end
+                        ) {
+                          setTimeError('Giờ kết thúc phải muộn hơn giờ bắt đầu.');
+                          return;
+                        }
+                        onUpdateTask({
+                          ...sheetTask,
+                          weekNumber: editWeek,
+                          timeWindow: { ...editWindow },
+                        });
+                        setSelectedWeek(editWeek);
+                        closeEntireSheet();
+                      }}
+                    >
+                      <Check size={15} aria-hidden="true" />
+                      Lưu thời gian
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+
+              {sheetView === 'guide' ? (
+                <div className="mobile-stack roadmap-detail-body">
+                  <div className="roadmap-detail-goal-card">
+                    <span className="roadmap-detail-goal-card__icon" aria-hidden="true">
+                      <Sparkles size={16} />
+                    </span>
+                    <p>
+                      <strong>Mục tiêu:</strong> {sheetTask.goal}
+                    </p>
+                  </div>
+
+                  {practiceInstruction ? (
+                    <p className="activity-instruction-box roadmap-detail-guide-box">
+                      <strong>Cách tập gợi ý:</strong> {practiceInstruction}
+                    </p>
+                  ) : null}
+
+                  {selectedTaskMaterial ? (
+                    <LearningMaterialDetail
+                      key={selectedTaskMaterial.id}
+                      material={selectedTaskMaterial}
+                    />
+                  ) : null}
+
+                  <div className="obs-form-actions eval-form-actions">
+                    {sheetOrigin === 'menu' ? (
+                      <Button
+                        variant="secondary"
+                        className="eval-cancel-btn"
+                        onClick={() => navigateSheetView('menu')}
+                      >
+                        Quay lại
+                      </Button>
+                    ) : null}
+                    <Button
+                      className="obs-form-submit-btn roadmap-detail-complete-btn"
+                      onClick={() => {
+                        onToggleTask(sheetTask.id);
+                        closeEntireSheet();
+                      }}
+                    >
+                      <Check size={16} aria-hidden="true" />
+                      Đánh dấu hoàn thành buổi này
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+
+              {sheetView === 'eval' && onSaveTaskEvaluation ? (
+                <TaskEvaluationPanel
+                  key={sheetTask.id}
+                  embedded
+                  cancelLabel={sheetOrigin === 'menu' ? 'Quay lại' : 'Đóng'}
+                  task={sheetTask}
+                  existingLog={sheetTaskLog}
+                  onSave={(log) => {
+                    onSaveTaskEvaluation(log);
+                    closeEntireSheet();
                   }}
+                  onCancel={handleSheetClose}
                 />
-              </label>
-              <label className="training-time-field">
-                <span>Giờ kết thúc</span>
-                <input
-                  type="time"
-                  aria-label="Giờ kết thúc"
-                  value={editWindow.end}
-                  onChange={(e) => {
-                    setTimeError('');
-                    setEditWindow((prev) => ({ ...prev, end: e.target.value }));
-                  }}
-                />
-              </label>
-            </div>
+              ) : null}
 
-            {timeError ? (
-              <p className="error-text" role="alert">
-                {timeError}
-              </p>
-            ) : null}
+              {sheetView === 'confirm-delete' && onDeleteTask ? (
+                <div className="roadmap-confirm-delete">
+                  <motion.div
+                    className="roadmap-confirm-delete__orb"
+                    animate={{ y: [0, -3, 0] }}
+                    transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                    aria-hidden="true"
+                  >
+                    <Trash2 size={22} />
+                  </motion.div>
 
-            <div className="obs-form-actions">
-              <Button variant="secondary" onClick={() => setEditingTimeTask(null)}>
-                Đóng
-              </Button>
-              <Button
-                onClick={() => {
-                  if (!editWindow.start || !editWindow.end || editWindow.start >= editWindow.end) {
-                    setTimeError('Giờ kết thúc phải muộn hơn giờ bắt đầu.');
-                    return;
-                  }
-                  onUpdateTask({
-                    ...editingTimeTask,
-                    weekNumber: editWeek,
-                    timeWindow: { ...editWindow },
-                  });
-                  setSelectedWeek(editWeek);
-                  setEditingTimeTask(null);
-                }}
-              >
-                <Check size={15} aria-hidden="true" />
-                Lưu thời gian
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
+                  <div className="roadmap-confirm-delete__card">
+                    <strong>{sheetTask.title}</strong>
+                    <span>
+                      Tuần {sheetTask.weekNumber} •{' '}
+                      {formatSlotWindowLabel(sheetTask.slot, sheetTask.timeWindow)}
+                    </span>
+                  </div>
 
-      <Modal
-        isOpen={Boolean(selectedTask)}
-        title={selectedTask?.title ?? ''}
-        onClose={() => setSelectedTaskId(null)}
-      >
-        {selectedTask ? (
-          <div className="mobile-stack">
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-              <strong>Mục tiêu:</strong> {selectedTask.goal}
-            </p>
-            {practiceInstruction ? (
-              <p className="activity-instruction-box">
-                <strong>Cách tập gợi ý:</strong> {practiceInstruction}
-              </p>
-            ) : null}
-            {selectedTaskMaterial ? (
-              <LearningMaterialDetail
-                key={selectedTaskMaterial.id}
-                material={selectedTaskMaterial}
-              />
-            ) : null}
-            <Button
-              onClick={() => {
-                onToggleTask(selectedTask.id);
-                setSelectedTaskId(null);
-              }}
-            >
-              <Check size={16} aria-hidden="true" />
-              Đánh dấu hoàn thành buổi này
-            </Button>
-          </div>
-        ) : null}
-      </Modal>
+                  <p className="roadmap-confirm-delete__note">
+                    Buổi tập này sẽ được gỡ khỏi thời khóa biểu của bé. Bố mẹ có thể thêm lại bất cứ
+                    lúc nào.
+                  </p>
 
-      <Modal
-        isOpen={Boolean(evaluatingTask && onSaveTaskEvaluation)}
-        variant="sheet"
-        title={evaluatingTask ? `Đánh giá: ${evaluatingTask.title}` : 'Đánh giá buổi tập'}
-        onClose={() => setEvaluatingTaskId(null)}
-      >
-        {evaluatingTask && onSaveTaskEvaluation ? (
-          <TaskEvaluationPanel
-            key={evaluatingTask.id}
-            embedded
-            task={evaluatingTask}
-            existingLog={evaluatingTaskLog}
-            onSave={(log) => {
-              onSaveTaskEvaluation(log);
-              setEvaluatingTaskId(null);
-            }}
-            onCancel={() => setEvaluatingTaskId(null)}
-          />
+                  <div className="roadmap-confirm-delete__actions">
+                    <Button variant="secondary" onClick={() => navigateSheetView('menu')}>
+                      Giữ lại
+                    </Button>
+                    <Button
+                      variant="danger"
+                      onClick={() => {
+                        onDeleteTask(sheetTask.id);
+                        closeEntireSheet();
+                      }}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                      Xác nhận xóa
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+            </motion.div>
+          </MotionConfig>
         ) : null}
       </Modal>
     </section>

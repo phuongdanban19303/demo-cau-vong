@@ -930,8 +930,21 @@ describe('App Demo Flow', () => {
 
     const beforeDeleteCount = screen.getAllByRole('button', { name: /Tùy chọn:/i }).length;
     fireEvent.click(screen.getAllByRole('button', { name: /Tùy chọn:/i })[0]!);
+    const menuSheet = screen.getByRole('dialog');
+    fireEvent.click(within(menuSheet).getByRole('button', { name: /Đánh dấu hoàn thành/i }));
+    expect(within(menuSheet).getByText('Đã xong')).toBeInTheDocument();
+    fireEvent.click(within(menuSheet).getByRole('button', { name: /Bỏ đánh dấu xong/i }));
+    expect(within(menuSheet).getByText('Chờ tập')).toBeInTheDocument();
+    expect(within(menuSheet).getByText(/Đã chuyển về trạng thái chờ tập\./i)).toBeInTheDocument();
+    expect(
+      within(menuSheet).getByRole('button', { name: /Đánh dấu hoàn thành/i })
+    ).toBeInTheDocument();
+    fireEvent.click(within(menuSheet).getByRole('button', { name: /Xóa khỏi lịch/i }));
     fireEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: /Xóa khỏi lịch/i })
+      within(screen.getByRole('dialog', { name: /Xóa buổi tập khỏi lịch\?/i })).getByRole(
+        'button',
+        { name: /Xác nhận xóa/i }
+      )
     );
     expect(screen.getAllByRole('button', { name: /Tùy chọn:/i })).toHaveLength(
       beforeDeleteCount - 1

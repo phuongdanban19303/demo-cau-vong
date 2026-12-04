@@ -8,12 +8,15 @@ import {
   type TouchEvent as ReactTouchEvent,
 } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from './Button';
 
 export interface ModalProps extends PropsWithChildren {
   isOpen: boolean;
   title: string;
   onClose: () => void;
+  onBack?: () => void;
+  onBackdropClose?: () => void;
   variant?: 'center' | 'sheet';
   className?: string;
 }
@@ -52,6 +55,8 @@ export function Modal({
   isOpen,
   title,
   onClose,
+  onBack,
+  onBackdropClose,
   variant = 'center',
   className = '',
   children,
@@ -65,6 +70,8 @@ export function Modal({
   const wasOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const onDismissRef = useRef(onBackdropClose ?? onClose);
+  onDismissRef.current = onBackdropClose ?? onClose;
 
   useEffect(() => {
     if (!isOpen) {
@@ -165,7 +172,7 @@ export function Modal({
       setIsDragging(false);
       setDragOffset(0);
       if (finalOffset >= SHEET_DISMISS_THRESHOLD_PX) {
-        onCloseRef.current();
+        onDismissRef.current();
       }
     };
 
@@ -230,7 +237,7 @@ export function Modal({
         transition={{ duration: 0.2, ease: 'easeOut' }}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
-            onClose();
+            (onBackdropClose ?? onClose)();
           }
         }}
       >
@@ -270,6 +277,16 @@ export function Modal({
             onMouseDown={isSheet ? beginSheetDrag : undefined}
             onTouchStart={isSheet ? beginSheetDrag : undefined}
           >
+            {onBack ? (
+              <button
+                type="button"
+                className="ui-modal__back-btn"
+                onClick={onBack}
+                aria-label="Quay lại"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+              </button>
+            ) : null}
             <h2>{title}</h2>
             <Button variant="secondary" onClick={onClose} aria-label="Đóng">
               Đóng

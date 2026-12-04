@@ -787,22 +787,28 @@ export function DemoShell() {
     setState((prev) => {
       let earnedStar = 0;
       let taskTitle = '';
+      const taskTxId = `tx-task-${taskId}`;
       const nextTasks = prev.tasks.map((task) => {
         if (task.id !== taskId) {
           return task;
         }
         if (!task.completed) {
-          earnedStar = 1;
-          taskTitle = task.title;
+          const alreadyRewarded = prev.starTransactions.some(
+            (tx) => tx.id === taskTxId || tx.label === `Hoàn thành lịch: ${task.title}`
+          );
+          if (!alreadyRewarded) {
+            earnedStar = 1;
+            taskTitle = task.title;
+          }
           return { ...task, completed: true };
         }
-        return task;
+        return { ...task, completed: false };
       });
       const nextTx =
         earnedStar > 0
           ? [
               {
-                id: `tx-task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                id: taskTxId,
                 kind: 'activity' as const,
                 delta: earnedStar,
                 label: `Hoàn thành lịch: ${taskTitle}`,

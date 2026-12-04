@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
+  Baby,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   HeartPulse,
   MessageCircleHeart,
   Scissors,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
@@ -35,6 +37,16 @@ const TOPIC_ICON_MAP: Record<HomeTopicId, typeof Compass> = {
   behavior: Compass,
   communication: MessageCircleHeart,
   health: HeartPulse,
+};
+
+const SUPPORT_PILLAR_VISUALS: Record<
+  string,
+  { icon: typeof Compass; tone: 'sky' | 'rose' | 'emerald' | 'violet' }
+> = {
+  'age-fit': { icon: Baby, tone: 'sky' },
+  'sensory-safe': { icon: Sparkles, tone: 'rose' },
+  'dual-space': { icon: ShieldCheck, tone: 'emerald' },
+  'evidence-based': { icon: HeartPulse, tone: 'violet' },
 };
 
 export interface HomePageProps {
@@ -79,6 +91,7 @@ export function HomePage({
   const [craftBookOpen, setCraftBookOpen] = useState(false);
   const [companionPopupOpen, setCompanionPopupOpen] = useState(false);
   const [topicsPopupOpen, setTopicsPopupOpen] = useState(false);
+  const [supportExpanded, setSupportExpanded] = useState(false);
   const shownBottomPopupThisVisitRef = useRef(false);
   const hasScrolledDownRef = useRef(false);
   const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -376,20 +389,98 @@ export function HomePage({
               Dụng cụ học tập
             </Button>
           </div>
-          <details className={styles.details}>
-            <summary>
-              Cùng Con hỗ trợ gia đình thế nào?
-              <ChevronDown size={17} aria-hidden="true" />
-            </summary>
-            <ul>
-              {WHY_CHOOSE_RAINBOW.map((item) => (
-                <li key={item.id}>
-                  <strong>{item.title}</strong>
-                  <p>{item.summary}</p>
-                </li>
-              ))}
-            </ul>
-          </details>
+          <MotionConfig reducedMotion="user">
+            <div className={styles.details}>
+              <button
+                type="button"
+                className={styles.supportToggle}
+                aria-expanded={supportExpanded}
+                aria-controls="home-support-pillars"
+                onClick={() => setSupportExpanded((prev) => !prev)}
+              >
+                <span className={styles.supportToggleLead}>
+                  <span className={styles.supportDots} aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <span>Cùng Con hỗ trợ gia đình thế nào?</span>
+                </span>
+                <span className={styles.supportToggleRight}>
+                  <span className={styles.supportPillBadge}>4 điểm</span>
+                  <motion.span
+                    className={styles.supportChevronWrap}
+                    animate={{ rotate: supportExpanded ? 180 : 0 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    aria-hidden="true"
+                  >
+                    <ChevronDown size={16} />
+                  </motion.span>
+                </span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {supportExpanded ? (
+                  <motion.div
+                    id="home-support-pillars"
+                    className={styles.supportPanel}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <span className={styles.supportShimmerBar} aria-hidden="true" />
+                    <ul className={styles.supportList}>
+                      {WHY_CHOOSE_RAINBOW.map((item, idx) => {
+                        const visual = SUPPORT_PILLAR_VISUALS[item.id] ?? {
+                          icon: Sparkles,
+                          tone: 'sky' as const,
+                        };
+                        const PillarIcon = visual.icon;
+                        return (
+                          <motion.li
+                            key={item.id}
+                            className={styles.supportCard}
+                            data-tone={visual.tone}
+                            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{
+                              duration: 0.34,
+                              delay: idx * 0.06,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.99 }}
+                          >
+                            <motion.span
+                              className={styles.supportCardOrb}
+                              animate={{ y: [0, -2.8, 0] }}
+                              transition={{
+                                duration: 3.4 + idx * 0.45,
+                                repeat: Infinity,
+                                ease: 'easeInOut',
+                              }}
+                              aria-hidden="true"
+                            >
+                              <PillarIcon size={18} />
+                            </motion.span>
+                            <div className={styles.supportCardBody}>
+                              <div className={styles.supportCardHead}>
+                                <strong>{item.title}</strong>
+                                <span className={styles.supportCardIndex}>0{idx + 1}</span>
+                              </div>
+                              <p>{item.summary}</p>
+                            </div>
+                          </motion.li>
+                        );
+                      })}
+                    </ul>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          </MotionConfig>
         </section>
       </div>
 
@@ -411,56 +502,107 @@ export function HomePage({
         onClose={() => setActiveTopic(null)}
       >
         {activeTopic ? (
-          <div className="mobile-stack home-topic-modal-body">
-            <p className="home-topic-modal-lead">{activeTopic.leadSummary}</p>
-
-            <div className="home-topic-steps">
-              {activeTopic.steps.map((step) => (
-                <Card key={step.title} className="home-topic-step-card">
-                  <h4>{step.title}</h4>
-                  <p>{step.description}</p>
-                </Card>
-              ))}
-            </div>
-
-            {activeTopic.researchLinks.length > 0 ? (
-              <div
-                className="home-topic-links"
-                role="region"
-                aria-label="Nguồn tham khảo & nghiên cứu"
-              >
-                <strong>Tài liệu & nghiên cứu tham khảo</strong>
-                <div className="home-topic-links__list">
-                  {activeTopic.researchLinks.map((link) => (
-                    <a
-                      key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="home-research-link"
+          <MotionConfig reducedMotion="user">
+            {(() => {
+              const TopicIcon = TOPIC_ICON_MAP[activeTopic.id];
+              return (
+                <div className="mobile-stack home-topic-modal-body" data-topic={activeTopic.id}>
+                  <motion.div
+                    className="home-topic-lead-card"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <motion.span
+                      className="home-topic-lead-card__orb"
+                      animate={{ y: [0, -2.5, 0] }}
+                      transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                      aria-hidden="true"
                     >
-                      <span>{link.label}</span>
-                      <ExternalLink size={14} aria-hidden="true" />
-                    </a>
-                  ))}
+                      <TopicIcon size={20} />
+                    </motion.span>
+                    <div className="home-topic-lead-card__copy">
+                      <span className="home-topic-lead-card__tag">{activeTopic.shortTitle}</span>
+                      <p className="home-topic-modal-lead">{activeTopic.leadSummary}</p>
+                    </div>
+                  </motion.div>
+
+                  <div className="home-topic-steps">
+                    {activeTopic.steps.map((step, idx) => (
+                      <motion.div
+                        key={step.title}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.34,
+                          delay: 0.06 + idx * 0.08,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        whileHover={{ y: -1.5 }}
+                      >
+                        <Card className="home-topic-step-card">
+                          <span className="home-topic-step-card__num" aria-hidden="true">
+                            0{idx + 1}
+                          </span>
+                          <div className="home-topic-step-card__body">
+                            <h4>{step.title}</h4>
+                            <p>{step.description}</p>
+                          </div>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {activeTopic.researchLinks.length > 0 ? (
+                    <motion.div
+                      className="home-topic-links"
+                      role="region"
+                      aria-label="Nguồn tham khảo & nghiên cứu"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.34, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <strong className="home-topic-links__title">
+                        <Sparkles size={14} aria-hidden="true" />
+                        Tài liệu & nghiên cứu tham khảo
+                      </strong>
+                      <div className="home-topic-links__list">
+                        {activeTopic.researchLinks.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="home-research-link"
+                          >
+                            <span>{link.label}</span>
+                            <span className="home-research-link__icon" aria-hidden="true">
+                              <ExternalLink size={14} />
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    </motion.div>
+                  ) : null}
+
+                  <p className="home-topic-disclaimer">{activeTopic.disclaimer}</p>
+
+                  <div className="home-topic-modal-actions">
+                    <Button
+                      className="home-topic-cta-btn"
+                      onClick={() => {
+                        setActiveTopic(null);
+                        onExploreMaterials();
+                      }}
+                    >
+                      <BookOpen size={16} aria-hidden="true" />
+                      Sang Góc Học Tập
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            ) : null}
-
-            <p className="home-topic-disclaimer">{activeTopic.disclaimer}</p>
-
-            <div className="home-topic-modal-actions">
-              <Button
-                onClick={() => {
-                  setActiveTopic(null);
-                  onExploreMaterials();
-                }}
-              >
-                <BookOpen size={15} aria-hidden="true" />
-                Sang Góc Học Tập
-              </Button>
-            </div>
-          </div>
+              );
+            })()}
+          </MotionConfig>
         ) : null}
       </Modal>
 
