@@ -30,30 +30,35 @@ const BANNERS = [
     src: behaviorImage,
     alt: 'Hiểu hành vi của con. Yếu tố khởi phát, biểu hiện và cách hỗ trợ. Mẹ lắng nghe con ở góc yên tĩnh.',
     action: 'onUnderstand',
+    tone: 'lavender',
   },
   {
     title: 'Hỗ trợ giao tiếp',
     src: communicationImage,
     alt: 'Hỗ trợ giao tiếp. Chơi tương tác, cử chỉ và thẻ hình AAC. Mẹ và con cùng chơi với thẻ hình.',
     action: 'onCommunication',
+    tone: 'sky',
   },
   {
     title: 'Chăm sóc sức khỏe',
     src: healthImage,
     alt: 'Chăm sóc sức khỏe. Giấc ngủ, dinh dưỡng và thăm khám. Bác sĩ trò chuyện với mẹ và bé.',
     action: 'onHealth',
+    tone: 'mint',
   },
   {
     title: 'Hiểu về phổ tự kỷ',
     src: orientationImage,
     alt: 'Hiểu về phổ tự kỷ. Hiểu khác biệt, lắng nghe và đồng hành. Hai trẻ chơi theo cách riêng bên mẹ.',
     action: 'onOrientation',
+    tone: 'peach',
   },
   {
     title: 'Đồng hành cùng con',
     src: companionImage,
     alt: 'Đồng hành cùng con. Học liệu theo độ tuổi và nhu cầu của con. Bố và con cùng xem sách tranh.',
     action: 'onCompanion',
+    tone: 'rose',
   },
 ] as const;
 
@@ -87,6 +92,7 @@ export function HomeGuidanceBanners({ autoRotate = true, ...actions }: HomeGuida
       <button
         type="button"
         className={styles.banner}
+        data-tone={banner.tone}
         aria-label={`Tìm hiểu: ${banner.title}`}
         aria-describedby={descriptionId}
         onClick={(event) => {
