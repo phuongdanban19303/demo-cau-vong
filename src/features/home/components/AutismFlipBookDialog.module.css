@@ -423,6 +423,28 @@
   color: #1e293b;
 }
 
+.milestoneList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestoneList li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #ecfdf5;
+}
+
+.milestoneList strong {
+  color: #065f46;
+}
+
 .example {
   margin: 2px 0 0;
   padding: 8px 11px;

@@ -6,7 +6,10 @@ import {
   GUEST_WORKSPACE,
   getFamilyWorkspaceKey,
 } from '@/services/familyWorkspace';
-import type { FamilyTransferJournal } from '@/services/familyWriteCoordinator';
+import {
+  withFamilyWriteTransaction,
+  type FamilyTransferJournal,
+} from '@/services/familyWriteCoordinator';
 import type { FamilyWorkspace } from '@/types/parentJourney';
 import { useFamilyState } from './useFamilyState';
 import { createInitialFamilyState } from '../services/familyStateStorage';
@@ -18,6 +21,41 @@ describe('useFamilyState', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  it('lets an explicit form retry a failed write without triggering recovery', async () => {
+    const { result } = renderHook(() => useFamilyState(GUEST_WORKSPACE));
+    await act(async () => {
+      await withFamilyWriteTransaction(() => undefined);
+    });
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('Storage is full');
+    });
+    const change = (previous: ReturnType<typeof createInitialFamilyState>) => ({
+      ...previous,
+      stars: 5,
+    });
+
+    await act(async () => {
+      const saved = await result.current.commitState(change, undefined, {
+        keepOpenOnWriteFailure: true,
+      });
+      expect(saved).toEqual({ ok: false, reason: 'write-failed' });
+    });
+
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(result.current.storageFailed).toBe(false);
+    expect(result.current.state.stars).toBe(0);
+
+    await act(async () => {
+      const saved = await result.current.commitState(change, undefined, {
+        keepOpenOnWriteFailure: true,
+      });
+      expect(saved.ok).toBe(true);
+    });
+
+    expect(result.current.state.stars).toBe(5);
+    expect(result.current.saveStatus).toBe('saved');
   });
 
   it('keeps optimistic IME/controlled updates without reverting while persisting asynchronously', async () => {

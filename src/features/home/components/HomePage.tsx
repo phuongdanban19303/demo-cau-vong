@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card, Modal } from '@/components/ui';
+import { DailyCheckInCard, type DailyCheckInCardProps } from '@/features/family-records';
 import { AutismFlipBookDialog } from '@/features/home/components/AutismFlipBookDialog';
 import { CraftToolsFlipBookDialog } from '@/features/home/components/CraftToolsFlipBookDialog';
 import styles from '@/features/home/components/HomePage.module.css';
@@ -54,6 +55,7 @@ export interface HomePageProps {
   hasCompletedProfile?: boolean;
   remainingTodayCount?: number;
   homeGuidance?: HomeGuidanceTrackingState;
+  dailyCheckIn?: Omit<DailyCheckInCardProps, 'onDialogChange'>;
   onMarkTopicViewed?: (topicId: HomeTopicId) => void;
   onCompanionPopupShown?: () => void;
   onTopicsPopupShown?: () => void;
@@ -78,6 +80,7 @@ export function HomePage({
   hasCompletedProfile = false,
   remainingTodayCount = 0,
   homeGuidance = DEFAULT_HOME_GUIDANCE,
+  dailyCheckIn,
   onMarkTopicViewed,
   onCompanionPopupShown,
   onTopicsPopupShown,
@@ -89,6 +92,7 @@ export function HomePage({
   const [activeTopic, setActiveTopic] = useState<HomeTopicDetail | null>(null);
   const [autismGuideOpen, setAutismGuideOpen] = useState(false);
   const [craftBookOpen, setCraftBookOpen] = useState(false);
+  const [dailyCheckInOpen, setDailyCheckInOpen] = useState(false);
   const [companionPopupOpen, setCompanionPopupOpen] = useState(false);
   const [topicsPopupOpen, setTopicsPopupOpen] = useState(false);
   const [supportExpanded, setSupportExpanded] = useState(false);
@@ -103,6 +107,7 @@ export function HomePage({
     Boolean(activeTopic) ||
     autismGuideOpen ||
     craftBookOpen ||
+    dailyCheckInOpen ||
     companionPopupOpen ||
     topicsPopupOpen;
 
@@ -311,6 +316,8 @@ export function HomePage({
           </ul>
         </section>
       </div>
+
+      {dailyCheckIn && <DailyCheckInCard {...dailyCheckIn} onDialogChange={setDailyCheckInOpen} />}
 
       <section aria-label="Khám phá thêm" className={styles.discovery}>
         <h2>Khám phá thêm</h2>

@@ -49,3 +49,13 @@ export interface ProfilePromotionDraft {
   text: string;
   shareWithGrandparents: boolean;
 }
+
+export type DailyCheckInCategory = 'food' | 'sleep' | 'bowel' | 'mood';
+
+export interface DailyCheckIn {
+  id: string;
+  category: DailyCheckInCategory;
+  observation: string;
+  note: string;
+  recordedAt: string;
+}

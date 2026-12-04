@@ -26,6 +26,45 @@ describe('familyStateStorage & schema 5 workspaces', () => {
     vi.restoreAllMocks();
   });
 
+  it('loads an older workspace without daily check-ins and keeps daily check-ins scoped to their workspace', async () => {
+    const checkIn = {
+      id: 'sleep-1',
+      category: 'sleep',
+      observation: 'Ngủ dễ',
+      note: '',
+      recordedAt: '2026-12-04T05:00:00.000Z',
+    } as const;
+    localStorage.setItem(
+      getFamilyWorkspaceKey(ACCOUNT_A),
+      JSON.stringify({ schemaVersion: 5, roadmapStartDate: '2026-11-23' })
+    );
+    expect(loadAndMigrateFamilyState(ACCOUNT_A)).toMatchObject({
+      ok: true,
+      state: { dailyCheckIns: [] },
+    });
+    expect(hasMeaningfulFamilyData(createInitialFamilyState())).toBe(false);
+
+    const result = await updateFamilyStateAtomically(ACCOUNT_A, (state) => ({
+      ...state,
+      dailyCheckIns: [checkIn],
+    }));
+    expect(result.ok && hasMeaningfulFamilyData(result.state)).toBe(true);
+    expect(loadAndMigrateFamilyState(ACCOUNT_A)).toMatchObject({
+      ok: true,
+      state: { dailyCheckIns: [checkIn] },
+    });
+    expect(loadAndMigrateFamilyState(ACCOUNT_B)).toMatchObject({
+      ok: true,
+      state: { dailyCheckIns: [] },
+    });
+
+    expect(await resetFamilyWorkspaceAtomically(ACCOUNT_A)).toEqual({ ok: true });
+    expect(loadAndMigrateFamilyState(ACCOUNT_A)).toMatchObject({
+      ok: true,
+      state: { dailyCheckIns: [] },
+    });
+  });
+
   it('migrates v3 state to guest schema 5, creates one-time backup, marks legacyActivated when tasks/logs exist, and never infers assessed', () => {
     const v3Raw = JSON.stringify({
       activeMode: 'child',

@@ -2,6 +2,8 @@ export {
   AbcAndVocalJournalSection,
   type AbcAndVocalJournalSectionProps,
 } from './components/AbcAndVocalJournalSection';
+export { DailyCheckInCard, type DailyCheckInCardProps } from './components/DailyCheckInCard';
+export { normalizeDailyCheckIns } from './services/dailyCheckIns';
 export {
   ABC_OBSERVATION_OPTIONS,
   CAREGIVER_VOCAL_TAGS,
@@ -18,6 +20,7 @@ export type {
   AbcPhysicalObservation,
   CaregiverVocalTag,
   ChildReactionOutcome,
+  DailyCheckIn,
   ProfilePromotionDraft,
   ProfilePromotionSection,
   VocalNoteKind,

@@ -224,7 +224,8 @@ export function useFamilyState(
   const commitState = useCallback(
     (
       updater: (previous: FamilyState) => FamilyState,
-      onCommitted?: (result: UpdateFamilyStateResult) => void
+      onCommitted?: (result: UpdateFamilyStateResult) => void,
+      options?: { keepOpenOnWriteFailure?: boolean }
     ): Promise<UpdateFamilyStateResult> => {
       const expectedScopeVersion = scopeRef.current.scopeVersion;
       const targetWorkspace = scopeRef.current.workspace;
@@ -253,7 +254,9 @@ export function useFamilyState(
           }
           if (!result.ok) {
             setSaveStatus('error');
-            setStorageFailed(true);
+            if (result.reason !== 'write-failed' || !options?.keepOpenOnWriteFailure) {
+              setStorageFailed(true);
+            }
             if (result.reason === 'recovery-failed') {
               setRecoveryBlocked(true);
             }
@@ -273,7 +276,9 @@ export function useFamilyState(
         const failure: UpdateFamilyStateResult = { ok: false, reason: 'write-failed' };
         if (scopeRef.current.scopeVersion === expectedScopeVersion) {
           setSaveStatus('error');
-          setStorageFailed(true);
+          if (!options?.keepOpenOnWriteFailure) {
+            setStorageFailed(true);
+          }
         }
         onCommitted?.(failure);
         return failure;

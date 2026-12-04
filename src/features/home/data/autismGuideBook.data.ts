@@ -1,4 +1,4 @@
-import { APP_ILLUSTRATIONS, HOME_ILLUSTRATIONS } from '@/assets/illustrations';
+import { APP_ILLUSTRATIONS, CARD_ILLUSTRATIONS, HOME_ILLUSTRATIONS } from '@/assets/illustrations';
 
 export type AutismGuideAccent = 'sky' | 'peach' | 'mint' | 'lavender' | 'butter';
 
@@ -9,7 +9,9 @@ export interface AutismGuideChapter {
   shortLabel: string;
   accent: AutismGuideAccent;
   illustration: string;
+  milestones?: readonly { age: string; observation: string }[];
   paragraphs: readonly string[];
+  nextStep?: string;
   example: string;
   evidenceNote: string;
 }
@@ -42,8 +44,30 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
       'Cơ sở khoa học: WHO Fact Sheet & Quyết định 1862/QĐ-BYT về tính đa dạng của phổ.',
   },
   {
-    id: 'behavior',
+    id: 'early-signs',
     pageNumber: 2,
+    title: 'Dấu hiệu sớm của phổ tự kỷ',
+    shortLabel: 'Nhận biết sớm',
+    accent: 'mint',
+    illustration: CARD_ILLUSTRATIONS.parentChildPlay,
+    milestones: [
+      { age: '9 tháng', observation: 'Ít đáp lại khi được gọi tên.' },
+      { age: '12 tháng', observation: 'Ít dùng cử chỉ, như vẫy tay chào.' },
+      { age: '18 tháng', observation: 'Chưa chỉ tay để khoe điều con thấy thú vị.' },
+      { age: '24 tháng', observation: 'Chưa tự nói cụm hai từ, như “thêm sữa”.' },
+    ],
+    paragraphs: [
+      'Bố mẹ cũng có thể để ý cách con lặp lại một kiểu chơi hoặc phản ứng với âm thanh. Các dấu hiệu có thể có nhiều nguyên nhân. Chẩn đoán cần đánh giá chuyên môn.',
+    ],
+    nextStep:
+      'Nếu lo lắng hoặc thấy con mất kỹ năng từng có, hãy đặt lịch khám nhi sớm. Mang ví dụ cụ thể và hỏi về sàng lọc phát triển. Nếu con ít đáp lại âm thanh, hỏi thêm về kiểm tra thính lực.',
+    example:
+      '“Con 18 tháng. Khi thấy xe chạy, con nhìn theo nhưng chưa chỉ tay để rủ bố mẹ cùng nhìn.” Ghi lại con đã làm gì và tình huống xảy ra lúc nào.',
+    evidenceNote: 'Tham khảo CDC và Bệnh viện Nhi Trung ương theo các liên kết bên dưới.',
+  },
+  {
+    id: 'behavior',
+    pageNumber: 3,
     title: 'Quan sát trước khi phản ứng',
     shortLabel: 'Quan sát hành vi',
     accent: 'peach',
@@ -59,7 +83,7 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
   },
   {
     id: 'communication',
-    pageNumber: 3,
+    pageNumber: 4,
     title: 'Giao tiếp theo cách của con',
     shortLabel: 'Giao tiếp với con',
     accent: 'mint',
@@ -75,7 +99,7 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
   },
   {
     id: 'everyday',
-    pageNumber: 4,
+    pageNumber: 5,
     title: 'Đồng hành trong sinh hoạt',
     shortLabel: 'Sinh hoạt hằng ngày',
     accent: 'lavender',
@@ -91,7 +115,7 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
   },
   {
     id: 'support',
-    pageNumber: 5,
+    pageNumber: 6,
     title: 'Khi nào cần hỏi thêm?',
     shortLabel: 'Trao đổi chuyên môn',
     accent: 'butter',
@@ -108,6 +132,20 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
 ] as const;
 
 export const AUTISM_GUIDE_REFERENCES: readonly AutismGuideReference[] = [
+  {
+    id: 'cdc-early-signs',
+    badge: 'Khoa học',
+    label: 'CDC — Dấu hiệu phổ tự kỷ',
+    description: 'Ví dụ về giao tiếp, cách chơi và phản ứng giác quan theo tuổi.',
+    url: 'https://www.cdc.gov/autism/signs-symptoms/index.html',
+  },
+  {
+    id: 'nch-early-signs',
+    badge: 'Khoa học',
+    label: 'Bệnh viện Nhi Trung ương — Phát hiện sớm',
+    description: 'Những dấu hiệu cần lưu ý để đưa trẻ đi khám và đánh giá.',
+    url: 'https://benhviennhitrunguong.gov.vn/to-chuc-tap-huan-sang-loc-phat-hien-som-chuan-doan-can-thiep-tre-co-roi-loan-pho-tu-ky-cho-can-bo-cong-tac-xa-hoi.html',
+  },
   {
     id: 'moh-1862-pdf',
     badge: 'PDF',

@@ -11,7 +11,12 @@ export type ZdogIconName =
   | 'girl-princess'
   | 'girl-unicorn'
   | 'girl-butterfly'
-  | 'rainbow-mascot';
+  | 'rainbow-mascot'
+  | 'checkin-food'
+  | 'checkin-sleep'
+  | 'checkin-bowel'
+  | 'checkin-mood'
+  | 'checkin-history';
 
 export interface ZdogIcon3DProps {
   name: ZdogIconName;
@@ -686,6 +691,362 @@ function buildRainbowMascotScene(root: Zdog.Anchor): BuiltZdogScene {
   return { initialRotateX: 0.08, initialRotateY: 0.22 };
 }
 
+function buildCheckinFoodScene(root: Zdog.Anchor): BuiltZdogScene {
+  // 3D spoon leaning into the bowl
+  new Zdog.Shape({
+    addTo: root,
+    path: [
+      { x: 6, y: -4, z: -2 },
+      { x: 20, y: -22, z: -8 },
+    ],
+    stroke: 5.5,
+    color: '#cbd5e1',
+  });
+  new Zdog.Ellipse({
+    addTo: root,
+    width: 11,
+    height: 14,
+    stroke: 3,
+    fill: true,
+    color: '#e2e8f0',
+    translate: { x: 20, y: -23, z: -8 },
+    rotate: { z: 0.65, y: 0.2 },
+  });
+
+  // Warm ceramic bowl base (3D hemisphere)
+  new Zdog.Hemisphere({
+    addTo: root,
+    diameter: 44,
+    stroke: false,
+    color: '#fb923c',
+    backface: '#fdba74',
+    rotate: { x: -Zdog.TAU / 4 },
+    translate: { y: 4 },
+  });
+
+  // Creamy bowl rim & inner food bed
+  new Zdog.Ellipse({
+    addTo: root,
+    diameter: 44,
+    stroke: 5,
+    fill: true,
+    color: '#fff7ed',
+    rotate: { x: Zdog.TAU / 4 },
+    translate: { y: 3 },
+  });
+  new Zdog.Ellipse({
+    addTo: root,
+    diameter: 34,
+    stroke: 2,
+    fill: true,
+    color: '#fde68a',
+    rotate: { x: Zdog.TAU / 4 },
+    translate: { y: 2, z: 1 },
+  });
+
+  // Toppings: rosy carrot/berry & fresh green pea
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 11,
+    color: '#fb7185',
+    translate: { x: -7, y: -3, z: 6 },
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 9,
+    color: '#34d399',
+    translate: { x: 8, y: -2, z: 8 },
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 7,
+    color: '#fbbf24',
+    translate: { x: 0, y: -6, z: 2 },
+  });
+
+  // Cute warm steam puffs
+  const steam = new Zdog.Anchor({ addTo: root, translate: { y: -19, z: 4 } });
+  new Zdog.Shape({
+    addTo: steam,
+    stroke: 5.5,
+    color: '#fed7aa',
+    translate: { x: -8, y: 2 },
+  });
+  new Zdog.Shape({
+    addTo: steam,
+    stroke: 4.5,
+    color: '#ffedd5',
+    translate: { x: 0, y: -4 },
+  });
+
+  return { spinTarget: steam, initialRotateX: -0.18, initialRotateY: 0.24 };
+}
+
+function buildCheckinSleepScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Dreamy golden 3D crescent moon
+  new Zdog.Shape({
+    addTo: root,
+    path: [
+      { x: 4, y: -24 },
+      {
+        arc: [
+          { x: -24, y: -20 },
+          { x: -22, y: 6 },
+        ],
+      },
+      {
+        arc: [
+          { x: -18, y: 26 },
+          { x: 10, y: 22 },
+        ],
+      },
+      {
+        arc: [
+          { x: -6, y: 14 },
+          { x: -6, y: -2 },
+        ],
+      },
+      {
+        arc: [
+          { x: -6, y: -16 },
+          { x: 4, y: -24 },
+        ],
+      },
+    ],
+    closed: true,
+    stroke: 7,
+    fill: true,
+    color: '#fbbf24',
+    translate: { x: -3, y: -2, z: 0 },
+  });
+
+  // Soft pastel cloud anchored below
+  for (const [x, y, z, s, color] of [
+    [-4, 15, 10, 18, '#ffffff'],
+    [10, 17, 12, 16, '#f8fafc'],
+    [-14, 18, 9, 13, '#eef2ff'],
+    [20, 19, 9, 12, '#e0e7ff'],
+  ] as const) {
+    new Zdog.Shape({
+      addTo: root,
+      stroke: s,
+      color,
+      translate: { x, y, z },
+    });
+  }
+
+  // Twinkling 3D star gem
+  const starRig = new Zdog.Anchor({ addTo: root, translate: { x: 16, y: -13, z: 8 } });
+  new Zdog.Shape({
+    addTo: starRig,
+    path: [
+      { x: 0, y: -9 },
+      { x: 2.5, y: -2.5 },
+      { x: 9, y: 0 },
+      { x: 2.5, y: 2.5 },
+      { x: 0, y: 9 },
+      { x: -2.5, y: 2.5 },
+      { x: -9, y: 0 },
+      { x: -2.5, y: -2.5 },
+    ],
+    closed: true,
+    stroke: 3,
+    fill: true,
+    color: '#a78bfa',
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 4.5,
+    color: '#fde047',
+    translate: { x: 23, y: 2, z: 6 },
+  });
+
+  return { spinTarget: starRig, initialRotateX: 0.08, initialRotateY: -0.22 };
+}
+
+function buildCheckinBowelScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Plump mint-aqua 3D droplet
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 32,
+    color: '#34d399',
+    translate: { y: 9 },
+  });
+  new Zdog.Cone({
+    addTo: root,
+    diameter: 30,
+    length: 28,
+    stroke: false,
+    color: '#2dd4bf',
+    backface: '#10b981',
+    rotate: { x: Zdog.TAU / 4 },
+    translate: { y: 2 },
+  });
+
+  // Glossy white specular highlight
+  new Zdog.Shape({
+    addTo: root,
+    path: [
+      { x: -8, y: -2, z: 14 },
+      { x: -10, y: 6, z: 16 },
+    ],
+    stroke: 4.2,
+    color: '#ecfdf5',
+  });
+
+  // Calm friendly face on droplet
+  for (const x of [-5.5, 5.5]) {
+    new Zdog.Shape({
+      addTo: root,
+      stroke: 3.4,
+      color: '#064e3b',
+      translate: { x, y: 8, z: 17 },
+    });
+  }
+  new Zdog.Ellipse({
+    addTo: root,
+    diameter: 10,
+    quarters: 2,
+    stroke: 2.3,
+    closed: false,
+    color: '#064e3b',
+    rotate: { z: Zdog.TAU / 4 },
+    translate: { y: 12, z: 17 },
+  });
+
+  // Floating calm bubble
+  const bubble = new Zdog.Anchor({ addTo: root, translate: { x: 18, y: -15, z: 6 } });
+  new Zdog.Shape({
+    addTo: bubble,
+    stroke: 7.5,
+    color: '#99f6e4',
+  });
+
+  return { spinTarget: bubble, initialRotateX: -0.06, initialRotateY: 0.22 };
+}
+
+function buildCheckinMoodScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Soft petal aura behind smiling orb
+  const halo = new Zdog.Anchor({ addTo: root, translate: { z: -6 } });
+  for (let i = 0; i < 6; i += 1) {
+    const angle = (i / 6) * Zdog.TAU;
+    new Zdog.Shape({
+      addTo: halo,
+      stroke: 12,
+      color: i % 2 === 0 ? '#fde68a' : '#fbcfe8',
+      translate: {
+        x: Math.cos(angle) * 20,
+        y: Math.sin(angle) * 20,
+      },
+    });
+  }
+
+  // Warm rosy-peach 3D orb
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 42,
+    color: '#fb7185',
+    translate: { y: 1 },
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 10,
+    color: '#fecdd3',
+    translate: { x: -8, y: -10, z: 16 },
+  });
+
+  // Happy closed-arc eyes + rosy cheeks + big smile
+  for (const x of [-7.5, 7.5]) {
+    new Zdog.Ellipse({
+      addTo: root,
+      diameter: 6.5,
+      quarters: 2,
+      stroke: 2.5,
+      closed: false,
+      color: '#4c0519',
+      rotate: { z: -Zdog.TAU / 4 },
+      translate: { x, y: -2, z: 21 },
+    });
+    new Zdog.Shape({
+      addTo: root,
+      stroke: 5.5,
+      color: '#fda4af',
+      translate: { x: x * 1.45, y: 4, z: 20 },
+    });
+  }
+  new Zdog.Ellipse({
+    addTo: root,
+    diameter: 14,
+    quarters: 2,
+    stroke: 2.8,
+    closed: false,
+    color: '#4c0519',
+    rotate: { z: Zdog.TAU / 4 },
+    translate: { y: 5, z: 21 },
+  });
+
+  return { spinTarget: halo, initialRotateX: 0.06, initialRotateY: 0.2 };
+}
+
+function buildCheckinHistoryScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Pastel 3D calendar/journal card
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 40,
+    height: 40,
+    cornerRadius: 9,
+    stroke: 7,
+    fill: true,
+    color: '#f5f3ff',
+    translate: { y: 3, z: -2 },
+  });
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 40,
+    height: 11,
+    cornerRadius: 5,
+    stroke: 4,
+    fill: true,
+    color: '#8b5cf6',
+    translate: { y: -12, z: 3 },
+  });
+  for (const x of [-11, 11]) {
+    new Zdog.Cylinder({
+      addTo: root,
+      diameter: 5,
+      length: 10,
+      color: '#fbbf24',
+      rotate: { x: Zdog.TAU / 4 },
+      translate: { x, y: -20, z: 4 },
+    });
+  }
+  // Mini colored checklist bars
+  for (const [y, w, color] of [
+    [1, 22, '#fb923c'],
+    [9, 16, '#34d399'],
+    [17, 20, '#f472b6'],
+  ] as const) {
+    new Zdog.Shape({
+      addTo: root,
+      path: [
+        { x: -11, y, z: 5 },
+        { x: -11 + w, y, z: 5 },
+      ],
+      stroke: 4,
+      color,
+    });
+  }
+  // Floating golden sparkle
+  const gem = new Zdog.Anchor({ addTo: root, translate: { x: 20, y: -18, z: 10 } });
+  new Zdog.Shape({
+    addTo: gem,
+    stroke: 9,
+    color: '#fde047',
+  });
+
+  return { spinTarget: gem, initialRotateX: 0.1, initialRotateY: -0.24 };
+}
+
 function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScene {
   switch (name) {
     case 'boy-robot-cat':
@@ -706,6 +1067,16 @@ function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScen
       return buildButterflyScene(root);
     case 'rainbow-mascot':
       return buildRainbowMascotScene(root);
+    case 'checkin-food':
+      return buildCheckinFoodScene(root);
+    case 'checkin-sleep':
+      return buildCheckinSleepScene(root);
+    case 'checkin-bowel':
+      return buildCheckinBowelScene(root);
+    case 'checkin-mood':
+      return buildCheckinMoodScene(root);
+    case 'checkin-history':
+      return buildCheckinHistoryScene(root);
   }
 }
 

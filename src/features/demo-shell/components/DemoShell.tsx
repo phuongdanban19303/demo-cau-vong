@@ -32,6 +32,7 @@ import {
   type GuestDraftResolutionMode,
   type WorkspaceTransferSummary,
 } from '@/features/auth';
+import { deduplicateRecordSave, type DailyCheckIn } from '@/features/family-records';
 import {
   ChildProfileEditor,
   PersonalizationPrompt,
@@ -51,6 +52,7 @@ import {
   DEMO_SESSION_STORAGE_KEY,
   FAMILY_TRANSFER_JOURNAL_KEY,
   GUEST_WORKSPACE,
+  getFamilyWorkspaceKey,
 } from '@/services/familyWorkspace';
 import type { JourneyReadinessInput, MaterialFeedbackValue } from '@/types/parentJourney';
 import {
@@ -1101,6 +1103,18 @@ export function DemoShell() {
     setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: tab }));
   };
 
+  const handleSaveDailyCheckIn = async (entry: DailyCheckIn) => {
+    const result = await commitState(
+      (prev) => ({
+        ...prev,
+        dailyCheckIns: deduplicateRecordSave(prev.dailyCheckIns, entry),
+      }),
+      undefined,
+      { keepOpenOnWriteFailure: true }
+    );
+    return result.ok;
+  };
+
   const handleAddBehaviorObservation = (observation: BehaviorObservation) => {
     setState((prev) => ({
       ...prev,
@@ -2006,11 +2020,13 @@ export function DemoShell() {
 
           {activeOverlay === null && effectiveParentTab === 'home' ? (
             <HomePage
+              key={getFamilyWorkspaceKey(workspace)}
               childName={childProfileDisplayName}
               hasCompletedProfile={hasSavedProfile}
               remainingTodayCount={todayTasks.filter((task) => !task.completed).length}
               onOpenSchedule={() => setParentTab('today')}
               homeGuidance={state.homeGuidance}
+              dailyCheckIn={{ entries: state.dailyCheckIns, onSave: handleSaveDailyCheckIn }}
               onMarkTopicViewed={(topicId) =>
                 setState((prev) => ({
                   ...prev,

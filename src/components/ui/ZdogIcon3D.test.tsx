@@ -17,6 +17,24 @@ describe('ZdogIcon3D & ChildGender theme icons', () => {
     expect(girlSvg?.querySelectorAll('path').length).toBeGreaterThan(3);
   });
 
+  it('renders genuine Zdog 3D geometry for daily check-in icons', () => {
+    const names = [
+      'checkin-food',
+      'checkin-sleep',
+      'checkin-bowel',
+      'checkin-mood',
+      'checkin-history',
+    ] as const;
+
+    for (const name of names) {
+      const { container, unmount } = render(<ZdogIcon3D name={name} size={48} />);
+      const svg = container.querySelector(`svg[data-zdog-icon="${name}"]`);
+      expect(svg).not.toBeNull();
+      expect(svg?.querySelectorAll('path').length).toBeGreaterThan(2);
+      unmount();
+    }
+  });
+
   it('switches MascotAvatar 3D character based on ChildGenderProvider', () => {
     const { rerender } = render(
       <ChildGenderProvider gender="boy">
