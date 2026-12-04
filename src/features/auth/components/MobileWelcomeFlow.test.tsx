@@ -199,12 +199,17 @@ describe('MobileWelcomeFlow', () => {
     fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'thuha@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
 
-    // Step 3: Child Info & live age-group classification
+    // Step 3: Child Info & live age-group classification + reactive writing mascot
     expect(screen.getByText(/Bước 3\/3/i)).toBeInTheDocument();
-    expect(screen.getByTestId('auth-illustration-register-3')).toBeInTheDocument();
+    const mascotEl = screen.getByTestId('auth-illustration-register-3');
+    expect(mascotEl).toBeInTheDocument();
+    expect(mascotEl).toHaveAttribute('data-write-pulse', '0');
+
     fireEvent.change(screen.getByLabelText(/Tên gọi ở nhà của bé/i), {
       target: { value: 'Bé Kem' },
     });
+    expect(Number(mascotEl.getAttribute('data-write-pulse'))).toBeGreaterThan(0);
+
     fireEvent.change(screen.getByLabelText(/Ngày sinh của bé/i), {
       target: { value: '2021-06-15' },
     });
@@ -214,10 +219,12 @@ describe('MobileWelcomeFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
     expect(screen.getByRole('alert')).toHaveTextContent('Vui lòng nhập tên thật của con.');
     expect(onAuthenticated).not.toHaveBeenCalled();
+    const prevPulse = Number(mascotEl.getAttribute('data-write-pulse'));
     fireEvent.change(screen.getByLabelText(/Tên thật của con/i), {
       target: { value: '  Nguyễn Minh Anh  ' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Bé gái/i }));
+    expect(Number(mascotEl.getAttribute('data-write-pulse'))).toBeGreaterThan(prevPulse);
 
     fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
 
