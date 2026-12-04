@@ -24,9 +24,3 @@
   - Thẻ nổi 3D pastel, animation spring (`MotionConfig reducedMotion="user"`), bộ đếm ký tự ghi chú `0/160`, thông báo `Đã lưu ghi nhận.` tự ẩn sau `3s`.
   - Bảng `Ghi nhận 7 ngày` tinh gọn theo accordion từng ngày (mở sẵn ngày gần nhất, thu gọn các ngày cũ hơn, tối đa 5 mục/ngày kèm nút `Xem thêm`), thanh lọc sticky và nút `Mở tất cả` / `Thu gọn ngày`.
 - Chạy `npm run verify` đạt `typecheck`, `lint`, `format:check`, `69` file test (`315` tests) và `build`.
-
-## UI/UX & Icon 3D Upgrade (2026-12-04)
-
-- Thêm 5 icon 3D Zdog (`checkin-food`, `checkin-sleep`, `checkin-bowel`, `checkin-mood`, `checkin-history`) trong `src/components/ui/ZdogIcon3D.tsx`.
-- Thiết kế lại thẻ `Ghi nhanh hôm nay`, bottom sheet ghi nhận và lịch sử 7 ngày trong `DailyCheckInCard` (thẻ nổi 3D pastel, animation spring với `MotionConfig reducedMotion="user"`, bộ đếm ký tự ghi chú `0/160`, tiêu đề ngày tương đối `Hôm nay` / `Hôm qua`, và lọc theo mục trong 7 ngày).
-- `npm run verify` đạt `typecheck`, `lint`, `format:check`, `69` file test (`313` tests) và `build`. Kiểm tra trực quan trên Chrome chưa chạy được do thiếu `DevToolsActivePort`.
