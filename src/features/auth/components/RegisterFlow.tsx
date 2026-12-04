@@ -65,8 +65,20 @@ export function RegisterFlow({
   const [childFullName, setChildFullName] = useState('');
   const [childGender, setChildGender] = useState<ChildGender>('boy');
   const [childBirthDate, setChildBirthDate] = useState('');
+  const [writePulse, setWritePulse] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const triggerMascotWrite = () => {
+    setWritePulse((prev) => prev + 1);
+  };
+
+  const filledChildFieldsCount = [
+    childFullName.trim(),
+    childName.trim(),
+    childGender,
+    childBirthDate.trim(),
+  ].filter(Boolean).length;
 
   const normalizedPhone = normalizePhoneNumber(phone);
   const ageSummary = childBirthDate ? calculateChildAgeFromBirthDate(childBirthDate) : null;
@@ -180,6 +192,15 @@ export function RegisterFlow({
             <span className="mobile-auth-step-pill">Bước {step}/3</span>
           </div>
         </header>
+
+        <div className="mobile-auth-progress" aria-hidden="true">
+          {[1, 2, 3].map((segment) => (
+            <span
+              key={segment}
+              className={`mobile-auth-progress-bar ${step >= segment ? 'is-filled' : ''}`}
+            />
+          ))}
+        </div>
 
         <div className="mobile-auth-stepper" aria-hidden="true">
           {[
@@ -340,16 +361,22 @@ export function RegisterFlow({
             ) : null}
 
             {step === 3 ? (
-              <Card className="mobile-auth-card mobile-auth-card--vivid">
-                <AuthStepIllustration scene="register-3" />
+              <Card className="mobile-auth-card mobile-auth-card--vivid mobile-auth-card--child-note">
                 <form
                   onSubmit={(e) => void handleSubmitStep3(e)}
                   className="mobile-auth-form"
                   noValidate
                 >
-                  <div className="mobile-auth-intro">
-                    <h2>Thông tin cá nhân của bé</h2>
-                    <p>Ngày sinh giúp tính tuổi chính xác và phân loại đúng nhóm phát triển.</p>
+                  <div className="register-child-hero">
+                    <AuthStepIllustration
+                      scene="register-3"
+                      activityPulse={writePulse}
+                      filledFieldsCount={filledChildFieldsCount}
+                    />
+                    <div className="register-child-hero__copy">
+                      <h2>Thông tin của bé</h2>
+                      <p>Giúp Cầu Vồng gợi ý hoạt động vừa sức cho con.</p>
+                    </div>
                   </div>
 
                   <label className="activity-log-field">
@@ -358,10 +385,14 @@ export function RegisterFlow({
                     </span>
                     <ImeInput
                       type="text"
-                      className="activity-note-input"
+                      className="activity-note-input register-tactile-input"
                       placeholder="Ví dụ: Nguyễn Minh Anh"
                       value={childFullName}
-                      onValueChange={setChildFullName}
+                      onFocus={triggerMascotWrite}
+                      onValueChange={(next) => {
+                        setChildFullName(next);
+                        triggerMascotWrite();
+                      }}
                     />
                   </label>
 
@@ -371,10 +402,14 @@ export function RegisterFlow({
                     </span>
                     <ImeInput
                       type="text"
-                      className="activity-note-input"
+                      className="activity-note-input register-tactile-input"
                       placeholder="Ví dụ: Bé Bông"
                       value={childName}
-                      onValueChange={setChildName}
+                      onFocus={triggerMascotWrite}
+                      onValueChange={(next) => {
+                        setChildName(next);
+                        triggerMascotWrite();
+                      }}
                     />
                   </label>
 
@@ -382,19 +417,46 @@ export function RegisterFlow({
                     <span className="activity-log-field__label">
                       <Sparkles size={15} aria-hidden="true" /> Giới tính của bé
                     </span>
-                    <ChildGenderSelector compact value={childGender} onChange={setChildGender} />
+                    <ChildGenderSelector
+                      compact
+                      value={childGender}
+                      onChange={(nextGender) => {
+                        setChildGender(nextGender);
+                        triggerMascotWrite();
+                      }}
+                    />
                   </div>
 
-                  <label className="activity-log-field">
-                    <span className="activity-log-field__label">
-                      <Calendar size={15} aria-hidden="true" /> Ngày sinh của bé
-                    </span>
+                  <div className="register-birthdate-3d">
+                    <div className="register-birthdate-3d__head">
+                      <label
+                        htmlFor="register-child-birthdate"
+                        className="register-birthdate-3d__label"
+                      >
+                        <span className="register-birthdate-3d__icon" aria-hidden="true">
+                          <Calendar size={16} />
+                        </span>
+                        <span>Ngày sinh của bé</span>
+                      </label>
+                      <span className="register-birthdate-3d__hint">dd/mm/yyyy</span>
+                    </div>
                     <DateDdMmYyyyInput
+                      id="register-child-birthdate"
+                      className="register-tactile-input register-birthdate-3d__input"
                       maxDate={getTodayIsoDate()}
                       value={childBirthDate}
-                      onValueChange={setChildBirthDate}
+                      onFocus={triggerMascotWrite}
+                      onValueChange={(nextDate) => {
+                        setChildBirthDate(nextDate);
+                        triggerMascotWrite();
+                      }}
                     />
-                  </label>
+                    {!ageSummary || !ageSummary.valid ? (
+                      <p className="register-birthdate-3d__caption">
+                        Cầu Vồng tự động tính tuổi và chọn lộ trình phù hợp.
+                      </p>
+                    ) : null}
+                  </div>
 
                   {ageSummary && ageSummary.valid ? (
                     <div
@@ -427,7 +489,11 @@ export function RegisterFlow({
                     </p>
                   ) : null}
 
-                  <Button type="submit" className="mobile-auth-submit-btn" disabled={submitting}>
+                  <Button
+                    type="submit"
+                    className="mobile-auth-submit-btn register-child-submit-btn"
+                    disabled={submitting}
+                  >
                     <Sparkles size={17} aria-hidden="true" />
                     <span>
                       {submitting ? 'Đang tạo tài khoản...' : 'Hoàn tất đăng ký & tạo hồ sơ con'}
