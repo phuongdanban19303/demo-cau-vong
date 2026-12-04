@@ -135,6 +135,7 @@ import {
   switchDemoAccount,
   transferGuestWorkspace,
 } from '../services/workspaceTransfer';
+import type { ChildProfile } from '@/types/care';
 import type { ParentTab } from '../types/familyState.types';
 
 interface ActiveSessionState {
@@ -1136,6 +1137,25 @@ export function DemoShell() {
     refreshFromStorage();
   };
 
+  const handleSaveChildIdentity = (nextProfile: ChildProfile) => {
+    const nowIso = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      childProfile: {
+        ...prev.childProfile,
+        ...nextProfile,
+      },
+      onboardingState: {
+        ...prev.onboardingState,
+        profileDraft: {
+          ...prev.onboardingState.profileDraft,
+          ...nextProfile,
+        },
+        updatedAt: nowIso,
+      },
+    }));
+  };
+
   const handleSaveChildProfile = (completedInput: JourneyReadinessInput) => {
     const nowIso = new Date().toISOString();
     setState((prev) => {
@@ -1431,6 +1451,14 @@ export function DemoShell() {
     </div>
   ) : null;
 
+  const childShellAmbient = (
+    <div className="child-shell-ambient" aria-hidden="true">
+      <span className="child-shell-blob child-shell-blob--primary" />
+      <span className="child-shell-blob child-shell-blob--secondary" />
+      <span className="child-shell-blob child-shell-blob--accent" />
+    </div>
+  );
+
   if (isActiveChildView && activeRewardAppId) {
     const appConfig = childState.rewardConfigs[activeRewardAppId];
     const grant = appConfig.locked ? childState.activeRewardGrants[activeRewardAppId] : undefined;
@@ -1438,6 +1466,7 @@ export function DemoShell() {
     return (
       <ChildGenderProvider gender={resolvedChildGender}>
         <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
+          {childShellAmbient}
           {sandboxBanner}
           {rewardPaused ? (
             <Card className="session-rest-card">
@@ -1519,6 +1548,7 @@ export function DemoShell() {
         className={isChildSession ? 'app-shell child-mode-shell' : 'app-shell'}
         data-child-gender={isChildSession ? resolvedChildGender : undefined}
       >
+        {isChildSession ? childShellAmbient : null}
         {isChildSession ? sandboxBanner : null}
         {activeSession.mode === 'parent' ? (
           <header className="app-header">
@@ -1607,6 +1637,7 @@ export function DemoShell() {
       return (
         <ChildGenderProvider gender={resolvedChildGender}>
           <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
+            {childShellAmbient}
             {sandboxBanner}
             {kidGamePaused ? (
               <Card className="session-rest-card">
@@ -1650,6 +1681,7 @@ export function DemoShell() {
     return (
       <ChildGenderProvider gender={resolvedChildGender}>
         <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
+          {childShellAmbient}
           {sandboxBanner}
           <ChildHomeView
             childName={childProfileDisplayName}
@@ -1913,13 +1945,14 @@ export function DemoShell() {
         >
           {activeOverlay === 'profile-editor' ? (
             <ChildProfileEditor
-              key={`${workspace.kind === 'guest' ? 'guest' : workspace.accountId}-${resolvedDraftName}-${resolvedDraftBirthDate ?? ''}-${state.profileSavedAt ?? 'unsaved'}`}
+              key={`${workspace.kind === 'guest' ? 'guest' : workspace.accountId}-${state.profileSavedAt ?? 'unsaved'}`}
               initialInput={{
                 journey: state.parentJourney,
                 onboarding: resolvedOnboardingState,
               }}
               isEditing={hasSavedProfile}
               onSave={handleSaveChildProfile}
+              onSaveIdentity={handleSaveChildIdentity}
               onBack={() => setActiveOverlay(null)}
             />
           ) : null}

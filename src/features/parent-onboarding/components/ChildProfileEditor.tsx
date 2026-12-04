@@ -39,6 +39,7 @@ import type {
   AdultSupportPreference,
   AutismSupportLevel,
   ChildGender,
+  ChildProfile,
   CommunicationLevel,
   ProblemId,
   TimeSlot,
@@ -63,6 +64,7 @@ export interface ChildProfileEditorProps {
   initialInput: JourneyReadinessInput;
   isEditing?: boolean;
   onSave: (nextInput: JourneyReadinessInput) => void;
+  onSaveIdentity?: (nextProfile: ChildProfile) => void;
   onBack?: () => void;
 }
 
@@ -133,6 +135,7 @@ export function ChildProfileEditor({
   initialInput,
   isEditing = false,
   onSave,
+  onSaveIdentity,
   onBack,
 }: ChildProfileEditorProps) {
   const [draft, setDraft] = useState<JourneyReadinessInput>(initialInput);
@@ -206,37 +209,39 @@ export function ChildProfileEditor({
       return;
     }
     const nextBirthDate = identityDraft.birthDate.trim();
+    const baseProfile = draft.onboarding.profileDraft;
+    let nextProfile: ChildProfile;
     if (nextBirthDate) {
       const checked = calculateChildAgeFromBirthDate(nextBirthDate);
       if (!checked.valid || !checked.isSupportedAge) {
         setIdentityError(checked.error ?? 'Ngày sinh của bé cần nằm trong độ tuổi 2–8.');
         return;
       }
-      setDraft((prev) =>
-        updateProfileAboutDraft(prev, {
-          ...prev.onboarding.profileDraft,
-          name: trimmedName,
-          gender: identityDraft.gender,
-          birthDate: nextBirthDate,
-          birthYear: checked.birthYear,
-          birthMonth: checked.birthMonth,
-          ageGroup: checked.ageGroup ?? undefined,
-          companionName: identityDraft.companionName.trim() || 'Bố mẹ',
-        })
-      );
+      nextProfile = {
+        ...baseProfile,
+        name: trimmedName,
+        gender: identityDraft.gender,
+        birthDate: nextBirthDate,
+        birthYear: checked.birthYear,
+        birthMonth: checked.birthMonth,
+        ageGroup: checked.ageGroup ?? undefined,
+        companionName: identityDraft.companionName.trim() || 'Bố mẹ',
+      };
     } else if (isValidBirthYear(profile.birthYear)) {
-      setDraft((prev) =>
-        updateProfileAboutDraft(prev, {
-          ...prev.onboarding.profileDraft,
-          name: trimmedName,
-          gender: identityDraft.gender,
-          companionName: identityDraft.companionName.trim() || 'Bố mẹ',
-        })
-      );
+      nextProfile = {
+        ...baseProfile,
+        name: trimmedName,
+        gender: identityDraft.gender,
+        companionName: identityDraft.companionName.trim() || 'Bố mẹ',
+      };
     } else {
       setIdentityError('Vui lòng chọn ngày sinh của bé.');
       return;
     }
+
+    const nextDraft = updateProfileAboutDraft(draft, nextProfile);
+    setDraft(nextDraft);
+    onSaveIdentity?.(nextDraft.onboarding.profileDraft);
     setIdentityModalOpen(false);
   };
 

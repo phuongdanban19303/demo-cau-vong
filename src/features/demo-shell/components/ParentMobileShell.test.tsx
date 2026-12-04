@@ -172,4 +172,57 @@ describe('ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock', () => {
     expect(container.querySelector('.mobile-parent-shell[data-child-gender]')).toBeNull();
     expect(screen.queryByTestId('mascot-avatar-boy')).toBeNull();
   });
+
+  it('applies child-mode-shell ambient background and girl theme only inside Góc của con', async () => {
+    const { container } = render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0912345678' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
+
+    await screen.findByRole('navigation', { name: /Menu điều hướng chính/i });
+    expect(container.querySelector('.mobile-parent-shell[data-child-gender]')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
+    expect(container.querySelector('.child-mode-shell[data-child-gender="girl"]')).not.toBeNull();
+    expect(container.querySelector('.child-shell-ambient')).not.toBeNull();
+    expect(screen.getByTestId('mascot-avatar-girl')).toBeInTheDocument();
+  });
+
+  it('saves child name and gender immediately on Cập nhật in Chỉnh sửa thông tin bé without saving wizard again', async () => {
+    const { container } = render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0912345678' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Đăng nhập$/i }));
+
+    await screen.findByRole('navigation', { name: /Menu điều hướng chính/i });
+    fireEvent.click(screen.getByRole('button', { name: /^Cài đặt$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa thông tin bé/i }));
+
+    const editModal = screen.getByRole('dialog', { name: /Chỉnh sửa thông tin bé/i });
+    fireEvent.change(within(editModal).getByLabelText(/Tên gọi của bé/i), {
+      target: { value: 'Bé Ken' },
+    });
+    fireEvent.click(within(editModal).getByRole('button', { name: /Bé trai/i }));
+    fireEvent.click(within(editModal).getByRole('button', { name: /Cập nhật/i }));
+
+    expect(
+      screen.queryByRole('dialog', { name: /Chỉnh sửa thông tin bé/i })
+    ).not.toBeInTheDocument();
+
+    // Return via Quay lại WITHOUT pressing "Lưu thay đổi hồ sơ"
+    fireEvent.click(screen.getByRole('button', { name: /^Quay lại$/i }));
+    expect(screen.getByText(/Hồ sơ của Bé Ken/i)).toBeInTheDocument();
+    expect(screen.getByText('Bé trai')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
+    expect(container.querySelector('.child-mode-shell[data-child-gender="boy"]')).not.toBeNull();
+    expect(screen.getByTestId('mascot-avatar-boy')).toBeInTheDocument();
+  });
 });
