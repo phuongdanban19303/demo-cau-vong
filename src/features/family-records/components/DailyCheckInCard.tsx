@@ -170,8 +170,7 @@ export function DailyCheckInCard({ entries, onSave, onDialogChange }: DailyCheck
     return counts;
   }, [entries, todayKey]);
 
-  const todayTotal =
-    todayCounts.food + todayCounts.sleep + todayCounts.bowel + todayCounts.mood;
+  const todayTotal = todayCounts.food + todayCounts.sleep + todayCounts.bowel + todayCounts.mood;
 
   const recentCategoryCounts = useMemo(() => {
     const counts: Record<DailyCheckInCategory, number> = {
@@ -210,8 +209,7 @@ export function DailyCheckInCard({ entries, onSave, onDialogChange }: DailyCheck
     expandedDays[date] ?? (historyFilter !== null ? true : dayIndex === 0);
 
   const allDaysExpanded =
-    filteredDays.length > 0 &&
-    filteredDays.every((day, idx) => isDayExpanded(day.date, idx));
+    filteredDays.length > 0 && filteredDays.every((day, idx) => isDayExpanded(day.date, idx));
 
   const toggleDayExpanded = (date: string, dayIndex: number) => {
     const current = isDayExpanded(date, dayIndex);
@@ -390,9 +388,7 @@ export function DailyCheckInCard({ entries, onSave, onDialogChange }: DailyCheck
         <Modal
           isOpen={dialog !== null}
           title={
-            category
-              ? `Ghi nhận ${category.label.toLocaleLowerCase('vi-VN')}`
-              : 'Ghi nhận 7 ngày'
+            category ? `Ghi nhận ${category.label.toLocaleLowerCase('vi-VN')}` : 'Ghi nhận 7 ngày'
           }
           variant="sheet"
           className={styles.sheetModal}
@@ -583,19 +579,13 @@ export function DailyCheckInCard({ entries, onSave, onDialogChange }: DailyCheck
                               {CATEGORY_ORDER.filter((cat) =>
                                 dayEntries.some((entry) => entry.category === cat)
                               ).map((cat) => (
-                                <span
-                                  key={cat}
-                                  className={styles.dayDot}
-                                  data-category={cat}
-                                />
+                                <span key={cat} className={styles.dayDot} data-category={cat} />
                               ))}
                             </span>
                             <span className={styles.dayCount}>{dayEntries.length} ghi nhận</span>
                             <ChevronDown
                               size={16}
-                              className={
-                                expanded ? styles.dayChevronOpen : styles.dayChevron
-                              }
+                              className={expanded ? styles.dayChevronOpen : styles.dayChevron}
                               aria-hidden="true"
                             />
                           </span>
