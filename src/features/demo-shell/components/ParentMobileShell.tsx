@@ -3,7 +3,16 @@ import { BookOpen, CalendarDays, Home, Settings, Smile, Sparkles } from 'lucide-
 import { MotionConfig, motion } from 'framer-motion';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getAgeGroupLabel } from '@/features/auth';
-import { Badge, Button, MascotAvatar, PlayfulSticker, getChildGenderLabel } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  GenderParentNavIcon,
+  MascotAvatar,
+  PlayfulSticker,
+  ZdogIcon3D,
+  getChildGenderLabel,
+  type ParentNavIconId,
+} from '@/components/ui';
 import type { ChildAgeGroup, ChildGender } from '@/types/care';
 import type { ParentNavigationMode } from '../services/parentNavigation';
 import type { ParentNavTab, ParentTab } from '../types/familyState.types';
@@ -109,7 +118,15 @@ export function ParentMobileShell({
                 className="mobile-child-switch-btn mobile-header-pill-btn"
                 onClick={onSwitchToChild}
               >
-                <Smile size={15} aria-hidden="true" />
+                {childGender ? (
+                  <ZdogIcon3D
+                    name={childGender === 'boy' ? 'boy-superhero' : 'girl-princess'}
+                    size={18}
+                    animated={false}
+                  />
+                ) : (
+                  <Smile size={15} aria-hidden="true" />
+                )}
                 <span>{isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}</span>
               </Button>
             ) : onOpenProfileEditor ? (
@@ -151,7 +168,16 @@ export function ParentMobileShell({
                     className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`}
                     onClick={() => onSelectTab(item.id)}
                   >
-                    <Icon size={20} aria-hidden="true" />
+                    {childGender ? (
+                      <GenderParentNavIcon
+                        id={item.id as ParentNavIconId}
+                        gender={childGender}
+                        active={isActive}
+                        size={22}
+                      />
+                    ) : (
+                      <Icon size={20} aria-hidden="true" />
+                    )}
                     <span>{item.label}</span>
                   </button>
                 );

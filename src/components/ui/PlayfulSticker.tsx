@@ -60,8 +60,8 @@ export function PlayfulSticker({ name, size = 36, className, gender }: PlayfulSt
           {activeGender === 'girl' ? (
             <path
               d="M16 12l4-4 4 3 4-3 4 4Z"
-              fill="#F472B6"
-              stroke="#DB2777"
+              fill="#F7A8CB"
+              stroke="#D96B98"
               strokeWidth="1.3"
               strokeLinejoin="round"
             />
@@ -396,21 +396,21 @@ export function PlayfulSticker({ name, size = 36, className, gender }: PlayfulSt
         >
           <defs>
             <radialGradient id="ps-star-3d" cx="35%" cy="28%" r="72%">
-              <stop offset="0%" stopColor={activeGender === 'girl' ? '#FDF2F8' : '#FEF9C3'} />
-              <stop offset="55%" stopColor={activeGender === 'girl' ? '#F9A8D4' : '#FDE047'} />
-              <stop offset="100%" stopColor={activeGender === 'girl' ? '#DB2777' : '#D97706'} />
+              <stop offset="0%" stopColor={activeGender === 'girl' ? '#FFF6FA' : '#FEF9C3'} />
+              <stop offset="55%" stopColor={activeGender === 'girl' ? '#FAC9DE' : '#FDE047'} />
+              <stop offset="100%" stopColor={activeGender === 'girl' ? '#E27CA7' : '#D97706'} />
             </radialGradient>
           </defs>
           {activeGender === 'boy' ? (
             <circle cx="24" cy="24" r="20" fill="#DBEAFE" stroke="#0284C7" strokeWidth="2" />
           ) : null}
           {activeGender === 'girl' ? (
-            <circle cx="24" cy="24" r="20" fill="#FCE7F3" stroke="#EC4899" strokeWidth="2" />
+            <circle cx="24" cy="24" r="20" fill="#FDEEF5" stroke="#E88CB3" strokeWidth="2" />
           ) : null}
           <path
             d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
             fill="url(#ps-star-3d)"
-            stroke={activeGender === 'girl' ? '#BE185D' : '#B45309'}
+            stroke={activeGender === 'girl' ? '#C75B88' : '#B45309'}
             strokeWidth="2.1"
             strokeLinejoin="round"
           />
@@ -418,18 +418,18 @@ export function PlayfulSticker({ name, size = 36, className, gender }: PlayfulSt
             cx="20.5"
             cy="23"
             r="1.4"
-            fill={activeGender === 'girl' ? '#831843' : '#78350F'}
+            fill={activeGender === 'girl' ? '#9B3D66' : '#78350F'}
           />
           <circle
             cx="27.5"
             cy="23"
             r="1.4"
-            fill={activeGender === 'girl' ? '#831843' : '#78350F'}
+            fill={activeGender === 'girl' ? '#9B3D66' : '#78350F'}
           />
           <path
             d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
             fill="none"
-            stroke={activeGender === 'girl' ? '#831843' : '#78350F'}
+            stroke={activeGender === 'girl' ? '#9B3D66' : '#78350F'}
             strokeWidth="1.8"
             strokeLinecap="round"
           />
@@ -449,7 +449,7 @@ export function PlayfulSticker({ name, size = 36, className, gender }: PlayfulSt
             d="M8 31a16 16 0 0 1 32 0"
             fill="none"
             stroke={
-              activeGender === 'boy' ? '#0284C7' : activeGender === 'girl' ? '#EC4899' : '#FB7185'
+              activeGender === 'boy' ? '#0284C7' : activeGender === 'girl' ? '#E88CB3' : '#FB7185'
             }
             strokeWidth="4.2"
             strokeLinecap="round"

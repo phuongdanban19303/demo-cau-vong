@@ -1,7 +1,7 @@
 import { MotionConfig, motion } from 'framer-motion';
 import type { ChildGender } from '@/types/care';
 import { useChildGender } from './ChildGenderContext';
-import { ZdogIcon3D } from './ZdogIcon3D';
+import { ZdogIcon3D, type ZdogIconName } from './ZdogIcon3D';
 
 export type AnimatedSceneName =
   | 'library'
@@ -21,6 +21,44 @@ export interface AnimatedSceneBannerProps {
   gender?: ChildGender;
 }
 
+function getParentGenderSceneIcon(
+  scene: Exclude<AnimatedSceneName, 'child-home'>,
+  gender: ChildGender
+): ZdogIconName {
+  if (gender === 'boy') {
+    switch (scene) {
+      case 'library':
+        return 'boy-rocket';
+      case 'today':
+      case 'wizard':
+        return 'boy-superhero';
+      case 'schedule':
+      case 'child-schedule':
+        return 'boy-dino';
+      case 'progress':
+        return 'boy-superhero';
+      case 'settings':
+      case 'profile':
+        return 'boy-robot-cat';
+    }
+  }
+  switch (scene) {
+    case 'library':
+      return 'girl-princess';
+    case 'today':
+    case 'wizard':
+      return 'girl-elsa';
+    case 'schedule':
+    case 'child-schedule':
+      return 'girl-unicorn';
+    case 'progress':
+      return 'girl-butterfly';
+    case 'settings':
+    case 'profile':
+      return 'girl-elsa';
+  }
+}
+
 /**
  * Calm, sensory-friendly animated 2D/3D pastel scenes used across inner screens
  * so every tab feels lively, gender-tailored, and warm while respecting prefers-reduced-motion.
@@ -32,6 +70,25 @@ export function AnimatedSceneBanner({
   gender,
 }: AnimatedSceneBannerProps) {
   const activeGender = useChildGender(gender);
+
+  if (scene !== 'child-home' && activeGender) {
+    const iconName = getParentGenderSceneIcon(scene, activeGender);
+    return (
+      <MotionConfig reducedMotion="user">
+        <div
+          data-testid={`animated-scene-${scene}`}
+          className={`animated-scene animated-scene--${scene} animated-scene--${activeGender} ${
+            compact ? 'animated-scene--compact' : ''
+          } ${className}`.trim()}
+          aria-hidden="true"
+        >
+          <span className={`parent-scene-3d-badge parent-scene-3d-badge--${activeGender}`}>
+            <ZdogIcon3D name={iconName} size={compact ? 54 : 74} />
+          </span>
+        </div>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

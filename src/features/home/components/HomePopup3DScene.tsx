@@ -42,10 +42,10 @@ function buildCompanionSceneGroup(gender?: ChildGender): {
         ]
       : gender === 'girl'
         ? [
-            { radius: 0.96, tube: 0.085, color: 0xf472b6 },
-            { radius: 0.81, tube: 0.085, color: 0xc084fc },
-            { radius: 0.66, tube: 0.085, color: 0x67e8f9 },
-            { radius: 0.51, tube: 0.085, color: 0xfef08a },
+            { radius: 0.96, tube: 0.085, color: 0xf6a8ca },
+            { radius: 0.81, tube: 0.085, color: 0xcba8f9 },
+            { radius: 0.66, tube: 0.085, color: 0x8be9f7 },
+            { radius: 0.51, tube: 0.085, color: 0xfef3a8 },
           ]
         : [
             { radius: 0.96, tube: 0.085, color: 0xfb7185 },
@@ -92,7 +92,7 @@ function buildCompanionSceneGroup(gender?: ChildGender): {
     gender === 'boy'
       ? [0xfacc15, 0x38bdf8, 0xef4444, 0x0284c7]
       : gender === 'girl'
-        ? [0xf472b6, 0x67e8f9, 0xc084fc, 0xfef08a]
+        ? [0xf6a8ca, 0x8be9f7, 0xcba8f9, 0xfef3a8]
         : [0xfbbf24, 0x38bdf8, 0xf472b6, 0x34d399];
   for (let i = 0; i < starColors.length; i += 1) {
     const gem = new THREE.Mesh(
@@ -125,7 +125,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   const core = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.62, 0),
     new THREE.MeshStandardMaterial({
-      color: gender === 'boy' ? 0x0ea5e9 : gender === 'girl' ? 0xec4899 : 0x818cf8,
+      color: gender === 'boy' ? 0x0ea5e9 : gender === 'girl' ? 0xe582ab : 0x818cf8,
       roughness: 0.22,
       metalness: 0.22,
     })
@@ -136,7 +136,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   const aura = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.84, 1),
     new THREE.MeshStandardMaterial({
-      color: gender === 'boy' ? 0x7dd3fc : gender === 'girl' ? 0xf9a8d4 : 0xc4b5fd,
+      color: gender === 'boy' ? 0x7dd3fc : gender === 'girl' ? 0xfac9de : 0xc4b5fd,
       wireframe: true,
       transparent: true,
       opacity: 0.42,
@@ -162,7 +162,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
     gender === 'boy'
       ? [0xf59e0b, 0x0284c7, 0xef4444]
       : gender === 'girl'
-        ? [0xf472b6, 0x38bdf8, 0xc084fc]
+        ? [0xf6a8ca, 0x7dd3fc, 0xcba8f9]
         : [0xf59e0b, 0x14b8a6, 0xf43f5e];
   for (let i = 0; i < topicColors.length; i += 1) {
     const orb = new THREE.Mesh(

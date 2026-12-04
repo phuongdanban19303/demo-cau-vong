@@ -512,7 +512,7 @@ function buildPrincessScene(root: Zdog.Anchor): BuiltZdogScene {
     closed: true,
     stroke: 6,
     fill: true,
-    color: '#f472b6',
+    color: '#f4a3c4',
     translate: { y: 6, z: -2 },
   });
 
@@ -538,7 +538,7 @@ function buildPrincessScene(root: Zdog.Anchor): BuiltZdogScene {
     color: '#fbbf24',
   });
   // Gems on crown tips
-  new Zdog.Shape({ addTo: crown, stroke: 5, color: '#ec4899', translate: { x: 0, y: -14, z: 3 } });
+  new Zdog.Shape({ addTo: crown, stroke: 5, color: '#e582ab', translate: { x: 0, y: -14, z: 3 } });
   new Zdog.Shape({
     addTo: crown,
     stroke: 4,
@@ -577,9 +577,9 @@ function buildUnicornScene(root: Zdog.Anchor): BuiltZdogScene {
 
   // Pastel lavender & pink mane puffs
   for (const [x, y, color] of [
-    [-16, -12, '#c084fc'],
-    [-22, -2, '#f472b6'],
-    [-20, 9, '#67e8f9'],
+    [-16, -12, '#c8a2f8'],
+    [-22, -2, '#f4a3c4'],
+    [-20, 9, '#7ee4f5'],
   ] as const) {
     new Zdog.Shape({
       addTo: root,
@@ -606,7 +606,7 @@ function buildButterflyScene(root: Zdog.Anchor): BuiltZdogScene {
       height: 26,
       stroke: 4,
       fill: true,
-      color: '#f472b6',
+      color: '#f4a3c4',
       translate: { x: side * 14, y: -7, z: -2 },
       rotate: { y: side * 0.28, z: side * -0.25 },
     });
@@ -742,10 +742,18 @@ export function ZdogIcon3D({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const isJsdom =
+      typeof navigator !== 'undefined' && navigator.userAgent.toLowerCase().includes('jsdom');
+
     let rafId = 0;
     let startMs = 0;
 
-    if (animated && !reducedMotion && typeof window.requestAnimationFrame === 'function') {
+    if (
+      animated &&
+      !reducedMotion &&
+      !isJsdom &&
+      typeof window.requestAnimationFrame === 'function'
+    ) {
       const tick = (nowMs: number) => {
         if (!startMs) {
           startMs = nowMs;

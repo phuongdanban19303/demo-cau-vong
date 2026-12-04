@@ -2112,12 +2112,7 @@ export function DemoShell() {
               practiceAssessment?.kind === 'limit'
                 ? practiceFeedback
                 : null}
-              {practiceLevel ? (
-                <ScheduleAgePractice
-                  level={practiceLevel}
-                  onOpenChildPractice={canAccessChildMode ? handleSwitchToChildMode : undefined}
-                />
-              ) : null}
+              {practiceLevel ? <ScheduleAgePractice level={practiceLevel} /> : null}
               <div className="schedule-subtabs" role="tablist" aria-label="Chế độ xem Lịch học">
                 <button
                   type="button"

@@ -17,9 +17,10 @@
    - Tạo `ChildGenderProvider` + `ZdogIcon3D` (`boy-robot-cat`, `boy-superhero`, `boy-rocket`, `boy-dino`, `girl-elsa`, `girl-princess`, `girl-unicorn`, `girl-butterfly`, `rainbow-mascot`), `MascotAvatar`, `ChildGenderSelector`.
    - Nâng cấp `PlayfulSticker`, `AnimatedSceneBanner`, `HomePopup3DScene` (Three.js), `ParentMobileShell`, `ChildHomeView`, `KidGamesSection`, `ChildRewardsSection` theo chủ đề Bé trai (Siêu nhân / Mèo máy / Tên lửa, tông xanh dương anh hùng) vs Bé gái (Công chúa Băng giá Elsa / Vương miện / Kỳ lân, tông hồng phấn – oải hương – băng giá), tôn trọng `prefers-reduced-motion`.
 
-3. **Tối ưu bố cục chống tràn viền & xuống dòng lỗi**:
-   - Gia cố `overflow-x: clip`, `min-width: 0`, `max-width: 100%` toàn shell, thẻ, modal và link.
-   - Tối ưu `clamp(...)` font-size & `white-space: nowrap` cho Bottom Nav 4 mục, Header Pill, Schedule Subtabs, và Demo Account cards trên mobile màn hình nhỏ (`320px–375px`), không làm thay đổi các chức năng khác.
+3. **Tối ưu bố cục chống tràn viền & làm dịu bảng màu Bé gái**:
+   - Sửa lỗi tràn viền phải badge 3D trong `Thư viện Học liệu` (`@media (max-width: 640px)` `.solutions-header__title-wrap` giữ `flex: 1 1 0%; min-width: 0;` thay cho `flex: none;`, gia cố `.parent-scene-3d-badge`, `.today-hero-banner`, `.progress-hero-banner`, `.settings-hero-banner`).
+   - Điều chỉnh toàn bộ bảng màu Bé gái sang tông hồng pastel trong trẻo, dịu mắt (`#d96b98`, `#f6a4c5` → `#e07aa5`, `#fff9fc` / `#fdeef5`, viền `#f8d4e3`) tại `index.css`, `HomePage.module.css`, `GenderParentIcons.tsx`, `PlayfulSticker.tsx`, `ZdogIcon3D.tsx`, `HomePopup3DScene.tsx`.
+   - Gia cố `overflow-x: clip`, `min-width: 0`, `max-width: 100%` toàn shell và các thẻ trên mobile (`320px–375px`).
 
 ## Kết quả xác minh
 
@@ -27,7 +28,7 @@
   - `typecheck`: 0 lỗi
   - `lint`: 0 lỗi, 0 cảnh báo
   - `format:check`: Pass
-  - `test`: **66 test files passed, 297 tests passed**
+  - `test`: **66 test files passed, 299 tests passed**
   - `build`: Vite production build thành công (`dist/`)
-- **Browser Check (`375×812` & `1280×800`)**:
-  - Xác nhận chuyển đổi tức thì theme Bé gái ↔ Bé trai, hiển thị icon 3D Zdog trên Đăng ký, Header, Cài đặt và Góc của con, không có tràn viền ngang hay lỗi runtime JS/React.
+- **Browser Check (`375×812`)**:
+  - Kiểm tra cả 2 luồng **Bé trai** và **Bé gái** trên `Trang chủ`, `Thư viện Học liệu`, `Lịch tập`, `Cài đặt`, `Góc của con`: không tràn viền ngang (`scrollWidth <= 375.2px`), huy hiệu 3D nằm gọn trong thẻ `Thư viện Học liệu` không bị cắt viền phải, và bảng màu hồng pastel Bé gái hiển thị dịu mắt, rõ chữ.
