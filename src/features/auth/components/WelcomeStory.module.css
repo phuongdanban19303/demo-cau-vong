@@ -1,16 +1,26 @@
 .screen {
   --story-ink: #302442;
   --story-accent: #563b78;
+  --story-bg: linear-gradient(175deg, #f3ecfb 0%, #f9f6fd 48%, #fffaf4 100%);
   --scene-time: 4s;
   display: grid;
   flex: 1;
   grid-template-rows: auto minmax(min-content, 1fr) auto;
   gap: clamp(0.65rem, 2.8vw, 1.05rem);
   min-width: 0;
-  padding: calc(0.85rem + env(safe-area-inset-top, 0px)) clamp(0.75rem, 4.2vw, 1.45rem)
+  padding: calc(0.85rem + env(safe-area-inset-top, 0px)) clamp(0.75rem, 4.2vw, 1.35rem)
     calc(1rem + env(safe-area-inset-bottom, 0px));
   color: var(--story-ink);
-  background: linear-gradient(165deg, #fff7eb 0%, #fffdfb 60%, #f7f1fa 100%);
+  background: var(--story-bg);
+  transition: background 320ms ease;
+}
+
+.screen[data-tone='peach'] {
+  --story-bg: linear-gradient(175deg, #fff1e2 0%, #fff8f0 50%, #fffcf7 100%);
+}
+
+.screen[data-tone='mint'] {
+  --story-bg: linear-gradient(175deg, #ecf6e7 0%, #f5faf2 50%, #fffdf8 100%);
 }
 
 .brand {
@@ -26,49 +36,37 @@
 .brand img {
   display: block;
   object-fit: cover;
-  border: 1px solid #ebdfed;
+  border: 1px solid rgb(235 223 237 / 80%);
   border-radius: 0.72rem;
 }
 
 .story {
-  --banner-background: #f5eef9;
-  --banner-border: #e9ddef;
   display: grid;
   align-self: center;
-  gap: 0.55rem;
+  width: 100%;
+  gap: 0.7rem;
   min-width: 0;
-  padding: 0.65rem 0.65rem 0.9rem;
-  background: var(--banner-background);
-  border: 1px solid var(--banner-border);
-  border-radius: 1.4rem;
-  box-shadow: 0 6px 20px rgb(64 43 92 / 6%);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   -webkit-touch-callout: none;
   touch-action: pan-y pinch-zoom;
   user-select: none;
-  transition:
-    background-color 280ms ease,
-    border-color 280ms ease;
-}
-
-.story[data-tone='peach'] {
-  --banner-background: #fff2e4;
-  --banner-border: #f2e0cc;
-}
-
-.story[data-tone='mint'] {
-  --banner-background: #eff6e9;
-  --banner-border: #e0ebd9;
 }
 
 .visual {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
-  max-height: min(19.25rem, 40svh);
+  aspect-ratio: 4 / 3;
+  max-height: min(22rem, 46svh);
   overflow: hidden;
-  background: var(--banner-background);
-  border-radius: 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: 1.35rem;
   isolation: isolate;
+  -webkit-mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 72%, transparent 100%);
 }
 
 .frame {

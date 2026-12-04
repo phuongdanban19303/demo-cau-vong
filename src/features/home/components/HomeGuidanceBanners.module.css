@@ -1,7 +1,6 @@
 .root {
   width: 100%;
-  max-width: min(100%, calc((33svh - 2.75rem) * 2.5));
-  max-height: 33svh;
+  max-width: 100%;
   margin-inline: auto;
 }
 
@@ -9,15 +8,24 @@
   display: block;
   width: 100%;
   aspect-ratio: 5 / 2;
-  max-height: calc(33svh - 2.75rem);
+  min-height: 128px;
+  max-height: clamp(132px, 40vw, 355px);
   padding: 0;
   overflow: hidden;
-  background: #fff8ed;
-  border: 1px solid #e9d9e5;
-  border-radius: 1rem;
-  box-shadow: 0 5px 15px rgb(73 30 68 / 5%);
+  background: transparent;
+  border: 0;
+  border-radius: 1.15rem;
+  box-shadow: 0 6px 18px rgb(89 60 125 / 6%);
   cursor: pointer;
   touch-action: pan-y pinch-zoom;
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.14s ease;
+}
+
+.banner:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgb(89 60 125 / 11%);
 }
 
 .imageFrame,
@@ -28,8 +36,15 @@
 }
 
 .image {
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
 }
 
 .visuallyHidden {

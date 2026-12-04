@@ -65,6 +65,7 @@ export function OnboardingCarousel({ onStartRegister, onStartLogin }: Onboarding
     <section
       ref={carouselRef}
       className="mobile-onboarding-screen"
+      data-slide-index={activeIndex}
       aria-label="Các slide giới thiệu Cùng Con"
       tabIndex={-1}
     >

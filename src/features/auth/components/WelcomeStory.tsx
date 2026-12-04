@@ -106,7 +106,11 @@ export function WelcomeStory({ onContinue }: WelcomeStoryProps) {
   };
 
   return (
-    <section className={styles.screen} aria-label="Giới thiệu Cùng Con">
+    <section
+      className={styles.screen}
+      data-tone={currentScene.tone}
+      aria-label="Giới thiệu Cùng Con"
+    >
       <header className={styles.brand}>
         <img src={APP_ILLUSTRATIONS.mascot} alt="" width={34} height={34} />
         <span>Cùng Con</span>
