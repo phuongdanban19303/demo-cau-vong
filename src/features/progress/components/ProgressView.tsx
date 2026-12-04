@@ -21,7 +21,7 @@ import type { StarTransaction } from '@/features/rewards';
 import { THREE_LEVEL_OPTIONS, type TimetableTask } from '@/features/roadmap';
 import type { BehaviorObservation } from '@/types/care';
 import { AnimatedSceneBanner, Badge, Button, Card, ImeInput, Modal } from '@/components/ui';
-import { formatLogTimestamp, SUPPORT_BADGE_TONE } from '../services/logFormatting';
+import { formatCompactLogTimestamp, SUPPORT_BADGE_TONE } from '../services/logFormatting';
 import {
   buildSymptomProgressSummaries,
   buildThreeLevelBreakdown,
@@ -55,6 +55,7 @@ export interface ProgressViewProps {
   onOpenProfile?: () => void;
 }
 
+const DEFAULT_LOG_PREVIEW = 3;
 const COMPACT_LOG_LIMIT = 8;
 
 function getLevelMeta(level: SupportLevel) {
@@ -77,6 +78,7 @@ export function ProgressView({
 }: ProgressViewProps) {
   const [timeRange, setTimeRange] = useState<ProgressTimeRangeFilter>('all');
   const [showPendingSymptoms, setShowPendingSymptoms] = useState(false);
+  const [showAllLogs, setShowAllLogs] = useState(false);
   const [editingLog, setEditingLog] = useState<ActivitySessionLog | null>(null);
   const [editLevel, setEditLevel] = useState<SupportLevel>('prompted');
   const [editNote, setEditNote] = useState('');
@@ -384,8 +386,8 @@ export function ProgressView({
 
       <section aria-label="Nhật ký thực hành tại nhà">
         <Card className="progress-section-card">
-          <div className="progress-card-head">
-            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <div className="progress-card-head progress-card-head--tight">
+            <h3 className="progress-section-title">
               <ClipboardList size={17} color="#0284c7" aria-hidden="true" />
               Nhật ký gần đây ({sortedLogs.length} buổi)
             </h3>
@@ -394,74 +396,97 @@ export function ProgressView({
           {sortedLogs.length === 0 ? (
             <p className="progress-empty-note">Chưa có buổi tập nào được đánh giá.</p>
           ) : (
-            <div className="mobile-stack" style={{ gap: '0.55rem' }}>
-              {sortedLogs.slice(0, COMPACT_LOG_LIMIT).map((log) => {
-                const meta = getLevelMeta(log.supportLevel);
-                const summaryLine = log.summaryText?.trim();
-                return (
-                  <article key={log.id} className="progress-simple-log">
-                    <div className="progress-simple-log__top">
-                      <div className="progress-simple-log__meta">
-                        <strong>{log.activityTitle}</strong>
-                        <span>{formatLogTimestamp(log.confirmedAt ?? log.completedAt)}</span>
-                      </div>
-                      {onUpdateActivityLog ? (
-                        <Button
-                          variant="secondary"
-                          className="roadmap-mini-btn progress-log-edit-btn"
-                          aria-label={`Sửa mức đánh giá: ${log.activityTitle}`}
-                          onClick={() => {
-                            setEditingLog(log);
-                            setEditLevel(log.supportLevel);
-                            setEditNote(log.note ?? '');
-                          }}
-                        >
-                          <Edit3 size={13} aria-hidden="true" />
-                          Sửa
-                        </Button>
-                      ) : null}
-                    </div>
-                    <div className="progress-simple-log__badges">
-                      <Badge tone={meta.tone}>{meta.label}</Badge>
-                    </div>
+            (() => {
+              const cappedLogs = sortedLogs.slice(0, COMPACT_LOG_LIMIT);
+              const visibleLogs = showAllLogs
+                ? cappedLogs
+                : cappedLogs.slice(0, DEFAULT_LOG_PREVIEW);
+              const hiddenLogsCount = Math.max(0, cappedLogs.length - DEFAULT_LOG_PREVIEW);
 
-                    {summaryLine && summaryLine !== meta.label ? (
-                      <p
-                        style={{
-                          margin: '0.2rem 0 0',
-                          fontSize: '0.84rem',
-                          color: 'var(--text-primary)',
-                        }}
-                      >
-                        {summaryLine}
-                      </p>
-                    ) : null}
+              return (
+                <>
+                  <div className="progress-log-list">
+                    {visibleLogs.map((log) => {
+                      const meta = getLevelMeta(log.supportLevel);
+                      const summaryLine = log.summaryText?.trim();
+                      const noteLine = log.note?.trim();
+                      const hasMeaningfulSummary = Boolean(
+                        summaryLine && summaryLine !== meta.label
+                      );
+                      const showNote = Boolean(
+                        noteLine && (!hasMeaningfulSummary || !summaryLine!.includes(noteLine))
+                      );
 
-                    {log.stepSummaries && log.stepSummaries.length > 0 ? (
-                      <div className="activity-step-summary-list" style={{ marginTop: '0.3rem' }}>
-                        {log.stepSummaries.map((step) => (
-                          <Badge key={step.id} tone={SUPPORT_BADGE_TONE[step.supportLevel]}>
-                            {step.label}: {getSupportLevelLabel(step.supportLevel)}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : null}
+                      return (
+                        <article key={log.id} className="progress-simple-log">
+                          <div className="progress-simple-log__top">
+                            <strong className="progress-simple-log__title">
+                              {log.activityTitle}
+                            </strong>
+                            <div className="progress-simple-log__actions">
+                              <span className="progress-simple-log__time">
+                                {formatCompactLogTimestamp(log.confirmedAt ?? log.completedAt)}
+                              </span>
+                              {onUpdateActivityLog ? (
+                                <Button
+                                  variant="secondary"
+                                  className="progress-log-edit-btn"
+                                  aria-label={`Sửa mức đánh giá: ${log.activityTitle}`}
+                                  onClick={() => {
+                                    setEditingLog(log);
+                                    setEditLevel(log.supportLevel);
+                                    setEditNote(log.note ?? '');
+                                  }}
+                                >
+                                  <Edit3 size={12} aria-hidden="true" />
+                                  Sửa
+                                </Button>
+                              ) : null}
+                            </div>
+                          </div>
 
-                    {log.note?.trim() ? (
-                      <p
-                        style={{
-                          margin: '0.2rem 0 0',
-                          fontSize: '0.82rem',
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        {log.note.trim()}
-                      </p>
-                    ) : null}
-                  </article>
-                );
-              })}
-            </div>
+                          <div className="progress-simple-log__meta-row">
+                            <Badge tone={meta.tone}>{meta.label}</Badge>
+                            {hasMeaningfulSummary ? (
+                              <span className="progress-simple-log__detail">{summaryLine}</span>
+                            ) : null}
+                            {showNote ? (
+                              <span className="progress-simple-log__detail">{noteLine}</span>
+                            ) : null}
+                          </div>
+
+                          {log.stepSummaries && log.stepSummaries.length > 0 ? (
+                            <div className="activity-step-summary-list progress-simple-log__steps">
+                              {log.stepSummaries.map((step) => (
+                                <Badge key={step.id} tone={SUPPORT_BADGE_TONE[step.supportLevel]}>
+                                  {step.label}: {getSupportLevelLabel(step.supportLevel)}
+                                </Badge>
+                              ))}
+                            </div>
+                          ) : null}
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {hiddenLogsCount > 0 ? (
+                    <button
+                      type="button"
+                      className="progress-log-toggle"
+                      aria-expanded={showAllLogs}
+                      onClick={() => setShowAllLogs((prev) => !prev)}
+                    >
+                      <span>{showAllLogs ? 'Thu gọn' : `Xem thêm (${hiddenLogsCount} buổi)`}</span>
+                      {showAllLogs ? (
+                        <ChevronUp size={15} aria-hidden="true" />
+                      ) : (
+                        <ChevronDown size={15} aria-hidden="true" />
+                      )}
+                    </button>
+                  ) : null}
+                </>
+              );
+            })()
           )}
         </Card>
       </section>

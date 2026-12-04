@@ -30,6 +30,7 @@ export interface ChildHomeViewProps {
   stars?: number;
   nowNextSection?: ReactNode;
   childScheduleSection?: ReactNode;
+  agePracticeSection?: ReactNode;
   kidGamesSection?: ReactNode;
   rewardsSection?: ReactNode;
   onStartActivity: (activityId: string, taskId?: string) => void;
@@ -48,6 +49,7 @@ export function ChildHomeView({
   stars = 0,
   nowNextSection,
   childScheduleSection,
+  agePracticeSection,
   kidGamesSection,
   rewardsSection,
   onStartActivity,
@@ -281,6 +283,8 @@ export function ChildHomeView({
                 Chọn trò khác
               </Button>
             </div>
+
+            {agePracticeSection}
 
             {childScheduleSection ??
               (todaySlotSchedule.length > 0 ? (

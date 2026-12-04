@@ -1,5 +1,5 @@
 import type { ProblemId } from '@/features/assessment';
-import type { SlotTimeWindow, TimeSlot } from '@/types/care';
+import type { ChildAgeGroup, SlotTimeWindow, TimeSlot } from '@/types/care';
 
 export type RoadmapDuration = '1w' | '1m' | '2m';
 
@@ -28,6 +28,7 @@ export interface TimetableTask {
   title: string;
   goal: string;
   personalNote?: string;
+  practiceAgeGroup?: ChildAgeGroup;
   isCustom?: boolean;
   durationMinutes: number;
   completed: boolean;

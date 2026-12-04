@@ -173,4 +173,49 @@ describe('ProgressView (Symptom-driven + 3 levels)', () => {
       })
     );
   });
+
+  it('shows 3 most recent logs by default with Xem thêm / Thu gọn toggle and avoids duplicating note inside summaryText', () => {
+    const fiveLogs: ActivitySessionLog[] = [1, 2, 3, 4, 5].map((num) => ({
+      id: `log-${num}`,
+      activityId: `act-${num}`,
+      activityTitle: `Hoạt động ${num}`,
+      groupId: 'comm-language',
+      groupTitle: 'Giao tiếp và ngôn ngữ',
+      source: 'roadmap',
+      completedAt: `2026-12-0${num}T09:00:00.000Z`,
+      supportLevel: 'independent',
+      summaryText: num === 5 ? 'Con chủ động tốt: Bé nhìn mắt mẹ' : 'Con chủ động tốt',
+      note: num === 5 ? 'Bé nhìn mắt mẹ' : undefined,
+    }));
+
+    render(
+      <ProgressView
+        stars={5}
+        selectedProblemIds={['communication']}
+        observedSymptoms={['Chậm nói / nhại lời']}
+        completedTasksCount={5}
+        totalTasksCount={5}
+        activityLogs={fiveLogs}
+        onBack={vi.fn()}
+        onResetDemo={vi.fn()}
+      />
+    );
+
+    const journalRegion = screen.getByRole('region', { name: /Nhật ký thực hành tại nhà/i });
+    expect(within(journalRegion).getByText('Nhật ký gần đây (5 buổi)')).toBeInTheDocument();
+    expect(within(journalRegion).getByText('Hoạt động 5')).toBeInTheDocument();
+    expect(within(journalRegion).getByText('Hoạt động 3')).toBeInTheDocument();
+    expect(within(journalRegion).queryByText('Hoạt động 2')).not.toBeInTheDocument();
+    expect(within(journalRegion).getAllByText(/Bé nhìn mắt mẹ/i)).toHaveLength(1);
+
+    const expandBtn = within(journalRegion).getByRole('button', { name: /Xem thêm \(2 buổi\)/i });
+    fireEvent.click(expandBtn);
+
+    expect(within(journalRegion).getByText('Hoạt động 2')).toBeInTheDocument();
+    expect(within(journalRegion).getByText('Hoạt động 1')).toBeInTheDocument();
+
+    const collapseBtn = within(journalRegion).getByRole('button', { name: /Thu gọn/i });
+    fireEvent.click(collapseBtn);
+    expect(within(journalRegion).queryByText('Hoạt động 2')).not.toBeInTheDocument();
+  });
 });

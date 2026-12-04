@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { CalendarClock, CheckCircle2, Play } from 'lucide-react';
 import { getActivityForTask } from '@/features/activities';
 import { PROBLEM_DOMAINS } from '@/features/assessment';
+import { getAgeGroupLabel } from '@/features/auth';
 import { AnimatedSceneBanner, Badge, CategoryIcon, PlayfulSticker } from '@/components/ui';
+import type { ChildAgeGroup } from '@/types/care';
 import {
   getTodayDayIndex,
   TIME_SLOTS,
@@ -24,6 +26,7 @@ export interface ChildScheduleSlotItem {
 export interface ChildPracticeScheduleProps {
   childName?: string;
   currentWeek?: number;
+  practiceLevel?: ChildAgeGroup;
   tasks: TimetableTask[];
   todaySlotSchedule?: ChildScheduleSlotItem[];
   onStartActivity: (activityId: string, taskId?: string) => void;
@@ -36,6 +39,7 @@ export interface ChildPracticeScheduleProps {
 export function ChildPracticeSchedule({
   childName,
   currentWeek = 1,
+  practiceLevel,
   tasks,
   todaySlotSchedule = [],
   onStartActivity,
@@ -77,7 +81,7 @@ export function ChildPracticeSchedule({
             </p>
           ) : null}
         </div>
-        <Badge tone="info">Sáng → Trưa → Chiều → Tối</Badge>
+        <Badge tone="info">{getAgeGroupLabel(practiceLevel) ?? 'Sáng → Trưa → Chiều → Tối'}</Badge>
       </div>
 
       <ScheduleFilterBar

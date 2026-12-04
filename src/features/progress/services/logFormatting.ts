@@ -21,3 +21,14 @@ export function formatLogTimestamp(isoString: string): string {
     return isoString;
   }
 }
+
+export function formatCompactLogTimestamp(isoString: string): string {
+  const date = new Date(isoString);
+  if (!Number.isFinite(date.getTime())) {
+    return isoString;
+  }
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())} · ${pad(date.getDate())}/${pad(
+    date.getMonth() + 1
+  )}`;
+}

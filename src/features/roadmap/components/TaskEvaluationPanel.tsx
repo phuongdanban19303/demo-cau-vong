@@ -91,6 +91,7 @@ export function TaskEvaluationPanel({
       taskId: task.id,
       goalId: task.goalId ?? linkedActivity?.goalId,
       goalVersion: task.goalVersion ?? linkedActivity?.goalVersion,
+      practiceAgeGroup: existingLog?.practiceAgeGroup ?? task.practiceAgeGroup,
       completedAt: existingLog?.completedAt ?? nowIso,
       confirmedAt: nowIso,
       supportLevel: selectedLevel,

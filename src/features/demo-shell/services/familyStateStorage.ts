@@ -548,6 +548,12 @@ export function normalizeToFamilyState(
       source.schemaVersion !== 4 && source.schemaVersion !== 5 && hasReturningSignals
     ),
     childProfile,
+    practiceAgeGroup: normalizeAgeGroup(source.practiceAgeGroup),
+    practiceReviewedAt:
+      typeof source.practiceReviewedAt === 'string' &&
+      Number.isFinite(Date.parse(source.practiceReviewedAt))
+        ? source.practiceReviewedAt
+        : undefined,
     assessmentHistory: Array.isArray(source.assessmentHistory)
       ? (source.assessmentHistory as AssessmentSnapshot[])
       : [],

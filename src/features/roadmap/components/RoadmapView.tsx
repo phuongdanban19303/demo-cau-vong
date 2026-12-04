@@ -13,7 +13,12 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { getActivityForTask, type ActivitySessionLog } from '@/features/activities';
+import {
+  getActivityForTask,
+  getActivityPracticeInstruction,
+  type ActivitySessionLog,
+} from '@/features/activities';
+import { getAgeGroupLabel } from '@/features/auth';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { LEARNING_MATERIALS, LearningMaterialDetail } from '@/features/solutions';
 import type { ChildProfile, GoalSelection } from '@/types/care';
@@ -165,6 +170,12 @@ export function RoadmapView({
     .sort(sortTasksChronologically);
 
   const selectedTask = tasks.find((t) => t.id === selectedTaskId) ?? null;
+  const practiceInstruction = selectedTask?.practiceAgeGroup
+    ? getActivityPracticeInstruction(
+        getActivityForTask(selectedTask)?.id,
+        selectedTask.practiceAgeGroup
+      )
+    : undefined;
   const selectedTaskMaterial = selectedTask
     ? (LEARNING_MATERIALS.find((m) => m.id === selectedTask.materialId) ?? null)
     : null;
@@ -362,6 +373,9 @@ export function RoadmapView({
             <Badge tone={task.completed ? 'success' : 'neutral'}>
               {task.completed ? 'Đã xong' : `${task.durationMinutes}p`}
             </Badge>
+            {task.practiceAgeGroup ? (
+              <Badge tone="info">{getAgeGroupLabel(task.practiceAgeGroup)}</Badge>
+            ) : null}
           </div>
           <button
             type="button"
@@ -907,6 +921,11 @@ export function RoadmapView({
             <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
               <strong>Mục tiêu:</strong> {selectedTask.goal}
             </p>
+            {practiceInstruction ? (
+              <p className="activity-instruction-box">
+                <strong>Cách tập gợi ý:</strong> {practiceInstruction}
+              </p>
+            ) : null}
             {selectedTaskMaterial ? (
               <LearningMaterialDetail
                 key={selectedTaskMaterial.id}
