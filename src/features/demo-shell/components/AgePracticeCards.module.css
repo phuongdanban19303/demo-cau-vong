@@ -3,6 +3,8 @@
   display: grid;
   gap: 0.75rem;
   min-width: 0;
+  background: var(--child-surface, var(--bg-surface));
+  border-color: var(--child-border, #e2e8f0);
 }
 
 .heading {
@@ -43,8 +45,8 @@
   text-align: left;
   font: inherit;
   color: var(--text-primary);
-  background: #f7f5ff;
-  border: 1px solid #e4dcfa;
+  background: var(--child-lesson-bg, #f7f5ff);
+  border: 1px solid var(--child-lesson-border, #e4dcfa);
   border-radius: 0.8rem;
   cursor: pointer;
 }

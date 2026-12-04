@@ -13611,39 +13611,281 @@ body,
 
 /* ==========================================================================
    Distinct Pastel Gender UI Themes (Child Mode / Góc của con Only)
+   Full-viewport responsive mobile backgrounds + cohesive linked color harmony
    ========================================================================== */
+
+.child-mode-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.child-shell-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.child-shell-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(42px);
+  opacity: 0.48;
+  animation: mobile-auth-float 12s ease-in-out infinite;
+}
+
+.child-shell-blob--primary {
+  width: clamp(190px, 56vw, 320px);
+  height: clamp(190px, 56vw, 320px);
+  top: -4%;
+  right: -14%;
+}
+
+.child-shell-blob--secondary {
+  width: clamp(170px, 50vw, 290px);
+  height: clamp(170px, 50vw, 290px);
+  bottom: 10%;
+  left: -16%;
+  animation-delay: -4.5s;
+}
+
+.child-shell-blob--accent {
+  width: clamp(140px, 40vw, 230px);
+  height: clamp(140px, 40vw, 230px);
+  top: 42%;
+  right: -12%;
+  opacity: 0.34;
+  animation-delay: -8s;
+}
+
+/* Boy Theme — Primary: Sky Hero Blue (#0284c7) + Cloud Aqua + Star Gold (#fde047) + Mint */
+body:has(.child-mode-shell[data-child-gender='boy']) {
+  background: linear-gradient(180deg, #eaf4ff 0%, #f7fbff 52%, #e6f5ff 100%);
+}
 
 .child-mode-shell[data-child-gender='boy'],
 .child-home[data-child-gender='boy'] {
   --accent-primary: #0284c7;
   --accent-primary-soft: #e0f2fe;
+  --child-primary: #0284c7;
+  --child-primary-ink: #075985;
+  --child-surface: rgba(255, 255, 255, 0.92);
+  --child-surface-soft: linear-gradient(
+    145deg,
+    rgba(239, 246, 255, 0.95) 0%,
+    rgba(254, 252, 232, 0.88) 100%
+  );
+  --child-surface-tint: #eff8ff;
+  --child-border: #bae6fd;
+  --child-border-strong: #38bdf8;
+  --child-accent-soft: #fefce8;
+  --child-accent-border: #fde68a;
+  --child-lesson-bg: #f0f9ff;
+  --child-lesson-border: #bae6fd;
+  --child-card-shadow: 0 6px 18px rgba(2, 132, 199, 0.08);
 }
 
-.child-mode-shell[data-child-gender='boy'] {
-  background: linear-gradient(180deg, #eff6ff 0%, #fffdf7 55%, #e0f2fe 100%);
+.child-mode-shell[data-child-gender='boy'] .child-shell-ambient {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(125, 211, 252, 0.42), transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(254, 240, 138, 0.36), transparent 46%),
+    radial-gradient(circle at 20% 85%, rgba(167, 243, 208, 0.28), transparent 45%),
+    linear-gradient(180deg, #eaf4ff 0%, #f7fbff 52%, #e6f5ff 100%);
 }
 
-[data-child-gender='boy'].child-home .child-home__topbar {
-  background: linear-gradient(115deg, #ffffff 0%, #eff6ff 100%);
-  border-color: #93c5fd;
+.child-mode-shell[data-child-gender='boy'] .child-shell-blob--primary {
+  background: #93c5fd;
 }
 
-[data-child-gender='boy'].child-home .child-activity-card {
-  border-color: #bfdbfe;
+.child-mode-shell[data-child-gender='boy'] .child-shell-blob--secondary {
+  background: #fde68a;
 }
 
-[data-child-gender='boy'].child-home .child-activity-card:hover {
-  border-color: #0284c7;
+.child-mode-shell[data-child-gender='boy'] .child-shell-blob--accent {
+  background: #99f6e4;
 }
 
-[data-child-gender='boy'].child-home .kid-games-section {
-  background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
-  border-color: #93c5fd;
+/* Girl Theme — Primary: Airy Blossom Pastel Pink (#d96b98) + Ice Crystal Aqua + Lavender Whisper */
+body:has(.child-mode-shell[data-child-gender='girl']) {
+  background: linear-gradient(180deg, #fff8fb 0%, #fbfaff 52%, #f4fcff 100%);
 }
 
-[data-child-gender='boy'].child-home .child-visual-schedule {
-  background: #eff6ff;
-  border-color: #93c5fd;
+.child-mode-shell[data-child-gender='girl'],
+.child-home[data-child-gender='girl'] {
+  --accent-primary: #d96b98;
+  --accent-primary-soft: #fdeef5;
+  --child-primary: #d96b98;
+  --child-primary-ink: #9d3f68;
+  --child-surface: rgba(255, 255, 255, 0.92);
+  --child-surface-soft: linear-gradient(
+    145deg,
+    rgba(255, 247, 251, 0.96) 0%,
+    rgba(244, 252, 255, 0.92) 55%,
+    rgba(249, 244, 255, 0.94) 100%
+  );
+  --child-surface-tint: #fff7fa;
+  --child-border: #f8d4e3;
+  --child-border-strong: #e88cb3;
+  --child-accent-soft: #f2fcff;
+  --child-accent-border: #cdeefb;
+  --child-lesson-bg: #fff6fa;
+  --child-lesson-border: #f8d4e3;
+  --child-card-shadow: 0 6px 18px rgba(217, 107, 152, 0.08);
+}
+
+.child-mode-shell[data-child-gender='girl'] .child-shell-ambient {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(253, 219, 233, 0.62), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(206, 245, 252, 0.54), transparent 46%),
+    radial-gradient(circle at 22% 85%, rgba(235, 224, 255, 0.48), transparent 46%),
+    linear-gradient(180deg, #fff8fb 0%, #fbfaff 52%, #f4fcff 100%);
+}
+
+.child-mode-shell[data-child-gender='girl'] .child-shell-blob--primary {
+  background: #fddbe9;
+}
+
+.child-mode-shell[data-child-gender='girl'] .child-shell-blob--secondary {
+  background: #cef5fc;
+}
+
+.child-mode-shell[data-child-gender='girl'] .child-shell-blob--accent {
+  background: #e9dcff;
+}
+
+/* Shared Cohesive Links Across Every Section Inside Góc của con */
+.child-mode-shell[data-child-gender] .child-home__topbar {
+  background: var(--child-surface-soft);
+  border-color: var(--child-border);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--child-card-shadow);
+}
+
+.child-home[data-child-gender] .child-home__prompt {
+  color: var(--child-primary-ink);
+}
+
+.child-home[data-child-gender] .child-home__hint {
+  color: var(--child-primary);
+}
+
+.child-home[data-child-gender] .child-resume-card {
+  background: var(--child-surface-soft);
+  border-color: var(--child-border);
+  box-shadow: var(--child-card-shadow);
+}
+
+.child-home[data-child-gender] .child-resume-card__img {
+  border-color: var(--child-border);
+}
+
+.child-home[data-child-gender] .ui-card,
+.child-home[data-child-gender] .now-next-child-section .ui-card {
+  background: var(--child-surface);
+  border-color: var(--child-border);
+  box-shadow: var(--child-card-shadow);
+}
+
+.child-home[data-child-gender] .now-next-tile--now {
+  background: var(--child-surface-tint);
+  border-color: var(--child-border);
+}
+
+.child-home[data-child-gender] .now-next-tile--next {
+  background: var(--child-accent-soft);
+  border-color: var(--child-accent-border);
+}
+
+.child-home[data-child-gender] .child-activity-card {
+  background: var(--child-surface);
+  border-color: var(--child-border);
+  box-shadow: var(--child-card-shadow);
+}
+
+.child-home[data-child-gender] .child-activity-card:hover {
+  border-color: var(--child-border-strong);
+}
+
+.child-home[data-child-gender] .child-visual-schedule,
+.child-home[data-child-gender] .child-schedule-section {
+  background: var(--child-surface-soft);
+  border-color: var(--child-border);
+  box-shadow: var(--child-card-shadow);
+}
+
+.child-home[data-child-gender] .child-schedule-section .roadmap-week-select {
+  border-color: var(--child-border-strong);
+  background: var(--child-surface-tint);
+  color: var(--child-primary-ink);
+}
+
+.child-home[data-child-gender] .child-schedule-section .roadmap-compact-pill,
+.child-home[data-child-gender] .child-schedule-section .roadmap-day-pill {
+  border-color: var(--child-border);
+  background: var(--child-surface);
+}
+
+.child-home[data-child-gender] .child-schedule-section .roadmap-compact-pill--active,
+.child-home[data-child-gender] .child-schedule-section .roadmap-day-pill--active {
+  border-color: var(--child-primary);
+  background: var(--child-surface-tint);
+  color: var(--child-primary-ink);
+}
+
+.child-home[data-child-gender] .child-schedule-section .roadmap-day-pill__today,
+.child-home[data-child-gender] .child-schedule-section .roadmap-today-jump {
+  color: var(--child-primary);
+}
+
+.child-home[data-child-gender] .child-schedule-section .roadmap-today-jump {
+  border-color: var(--child-border);
+}
+
+.child-home[data-child-gender] .child-schedule-section .roadmap-day-pill__dot,
+.child-home[data-child-gender] .child-schedule-section .roadmap-matrix-btn--play {
+  background: var(--child-primary);
+}
+
+.child-home[data-child-gender] .child-visual-schedule__slot,
+.child-home[data-child-gender] .child-schedule-slot-task-btn {
+  background: var(--child-surface);
+  border-color: var(--child-border);
+}
+
+.child-home[data-child-gender] .child-visual-schedule__slot:hover,
+.child-home[data-child-gender] .child-schedule-slot-task-btn:hover {
+  background: var(--child-surface-tint);
+  border-color: var(--child-border-strong);
+}
+
+.child-home[data-child-gender] .child-visual-schedule__period,
+.child-home[data-child-gender] .child-reward-subcue {
+  color: var(--child-primary-ink);
+}
+
+.child-home[data-child-gender] .child-schedule-play-chip {
+  background: var(--child-primary);
+}
+
+.child-home[data-child-gender] .kid-games-section {
+  background: linear-gradient(135deg, var(--child-surface-tint) 0%, var(--child-accent-soft) 100%);
+  border-color: var(--child-accent-border);
+  box-shadow: var(--child-card-shadow);
+}
+
+.child-home[data-child-gender] .child-rewards-section {
+  border-top-color: var(--child-border);
+}
+
+.child-home[data-child-gender] .child-reward-card {
+  background: var(--child-surface);
+  border-color: var(--child-border);
+  box-shadow: var(--child-card-shadow);
 }
 
 .child-mode-shell[data-child-gender='boy'] .btn-primary {
@@ -13661,39 +13903,6 @@ body,
   color: #ffffff;
 }
 
-.child-mode-shell[data-child-gender='girl'],
-.child-home[data-child-gender='girl'] {
-  --accent-primary: #d96b98;
-  --accent-primary-soft: #fdeef5;
-}
-
-.child-mode-shell[data-child-gender='girl'] {
-  background: linear-gradient(180deg, #fff9fc 0%, #f9fcff 54%, #fcfaff 100%);
-}
-
-[data-child-gender='girl'].child-home .child-home__topbar {
-  background: linear-gradient(115deg, #ffffff 0%, #fff6fa 60%, #f3fcff 100%);
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'].child-home .child-activity-card {
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'].child-home .child-activity-card:hover {
-  border-color: #e27ca7;
-}
-
-[data-child-gender='girl'].child-home .kid-games-section {
-  background: linear-gradient(135deg, #fff6fa 0%, #faf6ff 55%, #f3fcff 100%);
-  border-color: #f8d4e3;
-}
-
-[data-child-gender='girl'].child-home .child-visual-schedule {
-  background: #fff7fa;
-  border-color: #f8d4e3;
-}
-
 .child-mode-shell[data-child-gender='girl'] .btn-primary {
   background: linear-gradient(180deg, #f6a4c5 0%, #e07aa5 100%);
   box-shadow: 0 4px 12px rgba(224, 122, 165, 0.2);
@@ -13707,6 +13916,17 @@ body,
   background: linear-gradient(180deg, #f294ba 0%, #dc6f9c 100%);
   border-color: #dc6f9c;
   color: #ffffff;
+}
+
+.child-mode-shell[data-child-gender] .btn-secondary {
+  background: var(--child-surface);
+  border-color: var(--child-border);
+  color: var(--child-primary-ink);
+}
+
+.child-mode-shell[data-child-gender] .btn-secondary:hover:not(:disabled) {
+  background: var(--child-surface-tint);
+  border-color: var(--child-border-strong);
 }
 
 .child-scene-3d-badge {
@@ -13748,5 +13968,9 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .child-gender-option {
     transition: none;
+  }
+
+  .child-shell-blob {
+    animation: none;
   }
 }

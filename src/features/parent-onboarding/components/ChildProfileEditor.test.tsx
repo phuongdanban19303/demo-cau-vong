@@ -120,4 +120,44 @@ describe('ChildProfileEditor', () => {
     expect(savedInput.journey.concernIds).toContain('communication');
     expect(savedInput.onboarding.profileDraft.preferredSlots).toContain('evening');
   });
+
+  it('persists identity changes immediately via onSaveIdentity when clicking Cập nhật in the modal', () => {
+    const onSave = vi.fn();
+    const onSaveIdentity = vi.fn();
+    render(
+      <ChildProfileEditor
+        initialInput={createPrefilledInput()}
+        isEditing
+        onSave={onSave}
+        onSaveIdentity={onSaveIdentity}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa thông tin bé/i }));
+    const editModal = screen.getByRole('dialog', { name: /Chỉnh sửa thông tin bé/i });
+    fireEvent.change(within(editModal).getByLabelText(/Tên gọi của bé/i), {
+      target: { value: 'Bé Na' },
+    });
+    fireEvent.click(within(editModal).getByRole('button', { name: /Bé trai/i }));
+    fireEvent.change(within(editModal).getByLabelText(/Người đồng hành/i), {
+      target: { value: 'Bố Nam' },
+    });
+
+    fireEvent.click(within(editModal).getByRole('button', { name: /Cập nhật/i }));
+
+    expect(
+      screen.queryByRole('dialog', { name: /Chỉnh sửa thông tin bé/i })
+    ).not.toBeInTheDocument();
+    expect(onSaveIdentity).toHaveBeenCalledTimes(1);
+    expect(onSaveIdentity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Bé Na',
+        gender: 'boy',
+        companionName: 'Bố Nam',
+      })
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText(/Bé Na/)).toBeInTheDocument();
+    expect(screen.getByText('Bé trai')).toBeInTheDocument();
+  });
 });
