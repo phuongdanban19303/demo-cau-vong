@@ -43,6 +43,10 @@
 - [[02-Specs/trang-chu-4-menu-va-ho-so-5-cau-hoi|Spec: 4 Menu Chính, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
 - [[05-Plans/plan-trang-chu-4-menu-va-ho-so-5-cau-hoi|Plan: Triển khai 4 Menu, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
 - [[04-Checkpoints/2026-12-03-trang-chu-4-menu-va-ho-so-5-cau-hoi|Checkpoint: 4 Menu Chính, Trang Chủ, Hồ Sơ 5 Câu Hỏi & Cài Đặt]]
+- [[06-User-Stories/giao-dien-theo-gioi-tinh-va-icon-3d|User Stories: Giao diện & Icon 3D theo Giới tính của Bé (Bé trai / Bé gái)]]
+- [[02-Specs/giao-dien-theo-gioi-tinh-va-icon-3d|Spec: Giao diện Phân biệt Giới tính (Bé trai / Bé gái), Icon 3D & Tối ưu Tràn viền]]
+- [[05-Plans/plan-giao-dien-theo-gioi-tinh-va-icon-3d|Plan: Giao diện Theo Giới tính (Bé trai / Bé gái), Icon 3D & Tối ưu Bố cục]]
+- [[04-Checkpoints/2026-12-04-giao-dien-theo-gioi-tinh-va-icon-3d|Checkpoint: Giao diện Theo Giới tính (Bé trai / Bé gái), Icon 3D & Tối ưu Tràn viền]]
 
 ## Templates
 

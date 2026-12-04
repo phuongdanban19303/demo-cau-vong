@@ -25,7 +25,15 @@ import {
   type StarTransaction,
 } from '@/features/rewards';
 import { QuickNeedSettingsCard, type QuickNeedCardId } from '@/features/quick-need';
-import { AnimatedSceneBanner, Badge, Button, Card, Modal } from '@/components/ui';
+import {
+  AnimatedSceneBanner,
+  Badge,
+  Button,
+  Card,
+  MascotAvatar,
+  Modal,
+  getChildGenderLabel,
+} from '@/components/ui';
 import type { ChildProfile, ParentAccountProfile } from '@/types/care';
 
 export interface ParentSettingsViewProps {
@@ -96,6 +104,7 @@ export function ParentSettingsView({
     ? calculateChildAgeFromBirthDate(childProfile.birthDate)
     : null;
   const ageGroupLabel = getAgeGroupLabel(ageInfo?.ageGroup ?? childProfile.ageGroup);
+  const genderLabel = getChildGenderLabel(childProfile.gender);
 
   if (activeSubPage === 'rewards') {
     return (
@@ -144,7 +153,11 @@ export function ParentSettingsView({
         <div className="settings-card__header">
           <div className="settings-card__identity">
             <span className="settings-card__icon settings-card__icon--sky" aria-hidden="true">
-              <Baby size={19} />
+              {childProfile.gender ? (
+                <MascotAvatar gender={childProfile.gender} size={36} />
+              ) : (
+                <Baby size={19} />
+              )}
             </span>
             <div className="settings-card__title-group">
               <h2 className="settings-card__title">Hồ sơ của {childProfile.name.trim() || 'bé'}</h2>
@@ -172,15 +185,23 @@ export function ParentSettingsView({
           </Badge>
         </div>
 
-        {ageGroupLabel ? (
+        {ageGroupLabel || genderLabel ? (
           <div className="settings-info-box">
-            <div className="settings-info-row">
-              <span>Nhóm tuổi:</span>
-              <Badge tone="info">
-                <Sparkles size={13} aria-hidden="true" />
-                {ageGroupLabel}
-              </Badge>
-            </div>
+            {ageGroupLabel ? (
+              <div className="settings-info-row">
+                <span>Nhóm tuổi:</span>
+                <Badge tone="info">
+                  <Sparkles size={13} aria-hidden="true" />
+                  {ageGroupLabel}
+                </Badge>
+              </div>
+            ) : null}
+            {genderLabel ? (
+              <div className="settings-info-row">
+                <span>Giới tính:</span>
+                <Badge tone="neutral">{genderLabel}</Badge>
+              </div>
+            ) : null}
           </div>
         ) : null}
 

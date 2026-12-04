@@ -10,9 +10,10 @@ export const DEMO_ACCOUNTS: readonly DemoAccountProfile[] = [
     parentName: 'Mẹ Minh Anh',
     parentEmail: 'minhanh@cauvong.demo',
     childName: 'Bé Bông',
+    childGender: 'girl',
     childBirthDate: '2023-06-15',
     childAgeGroup: '2-4',
-    description: 'Mẹ Minh Anh · Bé Bông (Từ 2 đến dưới 4 tuổi) · Đã có lộ trình mẫu',
+    description: 'Mẹ Minh Anh · Bé Bông (Bé gái · 2–4 tuổi) · Đã có lộ trình mẫu',
   },
   {
     id: 'demo-parent-b',
@@ -23,8 +24,9 @@ export const DEMO_ACCOUNTS: readonly DemoAccountProfile[] = [
     parentName: 'Bố Hoàng Nam',
     parentEmail: 'hoangnam@cauvong.demo',
     childName: 'Bé An',
+    childGender: 'boy',
     childBirthDate: '2021-09-10',
     childAgeGroup: '4-6',
-    description: 'Bố Hoàng Nam · Bé An (Từ 4 đến dưới 6 tuổi) · Chờ hoàn tất hồ sơ',
+    description: 'Bố Hoàng Nam · Bé An (Bé trai · 4–6 tuổi) · Chờ hoàn tất hồ sơ',
   },
 ];

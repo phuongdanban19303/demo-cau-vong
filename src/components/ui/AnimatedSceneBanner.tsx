@@ -1,4 +1,7 @@
 import { MotionConfig, motion } from 'framer-motion';
+import type { ChildGender } from '@/types/care';
+import { useChildGender } from './ChildGenderContext';
+import { ZdogIcon3D } from './ZdogIcon3D';
 
 export type AnimatedSceneName =
   | 'library'
@@ -15,24 +18,28 @@ export interface AnimatedSceneBannerProps {
   scene: AnimatedSceneName;
   compact?: boolean;
   className?: string;
+  gender?: ChildGender;
 }
 
 /**
- * Calm, sensory-friendly animated 2D pastel SVG scenes used across inner screens
- * so every tab feels lively and warm while respecting prefers-reduced-motion.
+ * Calm, sensory-friendly animated 2D/3D pastel scenes used across inner screens
+ * so every tab feels lively, gender-tailored, and warm while respecting prefers-reduced-motion.
  */
 export function AnimatedSceneBanner({
   scene,
   compact = false,
   className = '',
+  gender,
 }: AnimatedSceneBannerProps) {
+  const activeGender = useChildGender(gender);
+
   return (
     <MotionConfig reducedMotion="user">
       <div
         data-testid={`animated-scene-${scene}`}
         className={`animated-scene animated-scene--${scene} ${
-          compact ? 'animated-scene--compact' : ''
-        } ${className}`.trim()}
+          activeGender ? `animated-scene--${activeGender}` : ''
+        } ${compact ? 'animated-scene--compact' : ''} ${className}`.trim()}
         aria-hidden="true"
       >
         {scene === 'library' ? (
@@ -321,59 +328,73 @@ export function AnimatedSceneBanner({
         ) : null}
 
         {scene === 'child-home' ? (
-          <svg viewBox="0 0 220 88" className="animated-scene__svg" fill="none">
-            <ellipse cx="110" cy="50" rx="94" ry="32" fill="#E0F2FE" opacity="0.72" />
-            <motion.path
-              d="M46 66 A64 52 0 0 1 174 66"
-              stroke="#FDA4AF"
-              strokeWidth="7"
-              strokeLinecap="round"
-              initial={{ pathLength: 0.25 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.9, ease: 'easeOut' }}
-            />
-            <motion.path
-              d="M56 66 A54 42 0 0 1 164 66"
-              stroke="#FDE047"
-              strokeWidth="6.5"
-              strokeLinecap="round"
-              initial={{ pathLength: 0.25 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.05, ease: 'easeOut' }}
-            />
-            <motion.path
-              d="M66 66 A44 32 0 0 1 154 66"
-              stroke="#7DD3FC"
-              strokeWidth="6.5"
-              strokeLinecap="round"
-              initial={{ pathLength: 0.25 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.2, ease: 'easeOut' }}
-            />
-            <motion.g
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <circle cx="110" cy="48" r="15" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.2" />
-              <circle cx="105" cy="46.5" r="1.8" fill="#0369A1" />
-              <circle cx="115" cy="46.5" r="1.8" fill="#0369A1" />
-              <path
-                d="M106 52c2 2 6 2 8 0"
-                stroke="#0369A1"
-                strokeWidth="2"
+          activeGender === 'boy' ? (
+            <div className="child-home-3d-trio" data-testid="child-home-3d-boy">
+              <ZdogIcon3D name="boy-superhero" size={76} interactive />
+              <ZdogIcon3D name="boy-robot-cat" size={92} interactive />
+              <ZdogIcon3D name="boy-rocket" size={76} interactive />
+            </div>
+          ) : activeGender === 'girl' ? (
+            <div className="child-home-3d-trio" data-testid="child-home-3d-girl">
+              <ZdogIcon3D name="girl-princess" size={76} interactive />
+              <ZdogIcon3D name="girl-elsa" size={92} interactive />
+              <ZdogIcon3D name="girl-unicorn" size={76} interactive />
+            </div>
+          ) : (
+            <svg viewBox="0 0 220 88" className="animated-scene__svg" fill="none">
+              <ellipse cx="110" cy="50" rx="94" ry="32" fill="#E0F2FE" opacity="0.72" />
+              <motion.path
+                d="M46 66 A64 52 0 0 1 174 66"
+                stroke="#FDA4AF"
+                strokeWidth="7"
                 strokeLinecap="round"
+                initial={{ pathLength: 0.25 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.9, ease: 'easeOut' }}
               />
-            </motion.g>
-            <motion.path
-              d="M174 22l2.6 5.2 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"
-              fill="#FDE047"
-              stroke="#F59E0B"
-              strokeWidth="1.6"
-              animate={{ rotate: [-6, 6, -6], scale: [0.95, 1.08, 0.95] }}
-              transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ transformOrigin: '174px 29px' }}
-            />
-          </svg>
+              <motion.path
+                d="M56 66 A54 42 0 0 1 164 66"
+                stroke="#FDE047"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+                initial={{ pathLength: 0.25 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 1.05, ease: 'easeOut' }}
+              />
+              <motion.path
+                d="M66 66 A44 32 0 0 1 154 66"
+                stroke="#7DD3FC"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+                initial={{ pathLength: 0.25 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 1.2, ease: 'easeOut' }}
+              />
+              <motion.g
+                animate={{ y: [0, -4, 0] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <circle cx="110" cy="48" r="15" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.2" />
+                <circle cx="105" cy="46.5" r="1.8" fill="#0369A1" />
+                <circle cx="115" cy="46.5" r="1.8" fill="#0369A1" />
+                <path
+                  d="M106 52c2 2 6 2 8 0"
+                  stroke="#0369A1"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </motion.g>
+              <motion.path
+                d="M174 22l2.6 5.2 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"
+                fill="#FDE047"
+                stroke="#F59E0B"
+                strokeWidth="1.6"
+                animate={{ rotate: [-6, 6, -6], scale: [0.95, 1.08, 0.95] }}
+                transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ transformOrigin: '174px 29px' }}
+              />
+            </svg>
+          )
         ) : null}
       </div>
     </MotionConfig>

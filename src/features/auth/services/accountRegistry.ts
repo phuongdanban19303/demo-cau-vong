@@ -58,6 +58,7 @@ export function demoProfileToAccountRecord(
     },
     child: {
       name: demo.childName,
+      gender: demo.childGender,
       birthDate: demo.childBirthDate,
       ageGroup: demo.childAgeGroup,
     },
@@ -169,6 +170,7 @@ export async function registerParentAccount(
         child: {
           name: childName,
           fullName: childFullName,
+          gender: input.childGender,
           birthDate: input.childBirthDate,
           ageGroup: ageSummary.ageGroup!,
         },

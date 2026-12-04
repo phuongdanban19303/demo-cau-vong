@@ -1,4 +1,4 @@
-import type { ChildAgeGroup, ParentAccountProfile } from '@/types/care';
+import type { ChildAgeGroup, ChildGender, ParentAccountProfile } from '@/types/care';
 import type { AccountId, DemoAccountId, ParentStage } from '@/types/parentJourney';
 
 export type { AccountId, DemoAccountId };
@@ -17,6 +17,7 @@ export interface DemoAccountProfile {
   parentName: string;
   parentEmail: string;
   childName: string;
+  childGender?: ChildGender;
   childBirthDate: string;
   childAgeGroup: ChildAgeGroup;
   description: string;
@@ -30,6 +31,7 @@ export interface RegisteredAccountRecord {
   child: {
     name: string;
     fullName?: string;
+    gender?: ChildGender;
     birthDate: string;
     ageGroup: ChildAgeGroup;
   };
@@ -43,6 +45,7 @@ export interface RegisterAccountInput {
   parentEmail: string;
   childName: string;
   childFullName: string;
+  childGender?: ChildGender;
   childBirthDate: string;
 }
 

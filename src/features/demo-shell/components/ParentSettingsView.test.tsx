@@ -123,4 +123,25 @@ describe('ParentSettingsView', () => {
     fireEvent.click(within(confirmDialogAgain).getByRole('button', { name: /Đặt lại dữ liệu/i }));
     expect(onResetFamilyData).toHaveBeenCalledTimes(1);
   });
+
+  it('shows read-only child gender badge without inline gender switcher buttons outside profile editor', () => {
+    render(
+      <ParentSettingsView
+        {...createProps({
+          childProfile: {
+            name: 'Bé Bí',
+            birthDate: '2024-01-03',
+            ageGroup: '2-4',
+            gender: 'boy',
+            companionName: 'Bố Trung',
+            preferredSlots: ['morning'],
+          },
+        })}
+      />
+    );
+
+    expect(screen.getByText('Bé trai')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Chọn giới tính của bé/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Giao diện & icon 3D theo giới tính/i)).not.toBeInTheDocument();
+  });
 });

@@ -261,10 +261,26 @@ export async function initializeAccountWorkspace(
       }
 
       if (!options.isNewRegistration && hasMeaningfulFamilyData(loaded.state)) {
-        if (!loaded.state.parentProfile) {
+        const needsParentBackfill = !loaded.state.parentProfile;
+        const needsGenderBackfill =
+          !loaded.state.childProfile.gender && Boolean(account.child.gender);
+        if (needsParentBackfill || needsGenderBackfill) {
           const updated: FamilyState = {
             ...loaded.state,
-            parentProfile: account.parent,
+            parentProfile: loaded.state.parentProfile ?? account.parent,
+            childProfile: needsGenderBackfill
+              ? { ...loaded.state.childProfile, gender: account.child.gender }
+              : loaded.state.childProfile,
+            onboardingState: needsGenderBackfill
+              ? {
+                  ...loaded.state.onboardingState,
+                  profileDraft: {
+                    ...loaded.state.onboardingState.profileDraft,
+                    gender:
+                      loaded.state.onboardingState.profileDraft.gender ?? account.child.gender,
+                  },
+                }
+              : loaded.state.onboardingState,
           };
           safeWriteStorageItem(targetKey, JSON.stringify(updated));
         }
@@ -277,6 +293,7 @@ export async function initializeAccountWorkspace(
         ...base.childProfile,
         name: account.child.name,
         fullName: account.child.fullName,
+        gender: account.child.gender,
         birthDate: account.child.birthDate,
         birthYear: ageInfo.birthYear,
         birthMonth: ageInfo.birthMonth,

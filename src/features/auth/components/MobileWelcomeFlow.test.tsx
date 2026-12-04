@@ -217,6 +217,7 @@ describe('MobileWelcomeFlow', () => {
     fireEvent.change(screen.getByLabelText(/Tên thật của con/i), {
       target: { value: '  Nguyễn Minh Anh  ' },
     });
+    fireEvent.click(screen.getByRole('button', { name: /Bé gái/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
 
@@ -234,6 +235,7 @@ describe('MobileWelcomeFlow', () => {
           fullName: 'Nguyễn Minh Anh',
           birthDate: '2021-06-15',
           ageGroup: '4-6',
+          gender: 'girl',
         },
       },
     });

@@ -59,11 +59,13 @@ describe('ChildProfileEditor', () => {
     fireEvent.change(within(editModal).getByLabelText(/Tên gọi của bé/i), {
       target: { value: 'Bé Kem Mới' },
     });
+    fireEvent.click(within(editModal).getByRole('button', { name: /Bé gái/i }));
     fireEvent.click(within(editModal).getByRole('button', { name: /Cập nhật/i }));
     expect(
       screen.queryByRole('dialog', { name: /Chỉnh sửa thông tin bé/i })
     ).not.toBeInTheDocument();
     expect(screen.getByText(/Bé Kem Mới/)).toBeInTheDocument();
+    expect(screen.getByText(/Bé gái/i)).toBeInTheDocument();
 
     // Only Step 1 is rendered initially (no long vertical stack of Steps 2–5)
     expect(screen.getByText('Câu 1/5')).toBeInTheDocument();

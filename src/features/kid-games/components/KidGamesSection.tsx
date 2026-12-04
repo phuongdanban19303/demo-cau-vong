@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { Badge, ZdogIcon3D, useChildGender } from '@/components/ui';
 import { KID_GAMES } from '../data/kidGames.data';
 import { KidVisualIllustration } from './KidVisualIllustration';
 
@@ -8,11 +8,16 @@ export interface KidGamesSectionProps {
 }
 
 export function KidGamesSection({ onStartGame }: KidGamesSectionProps) {
+  const activeGender = useChildGender();
   return (
     <section aria-label="Trò chơi kiếm sao" className="kid-games-section">
       <div className="kid-games-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <Star size={20} color="#d97706" fill="#facc15" aria-hidden="true" />
+          {activeGender ? (
+            <ZdogIcon3D name={activeGender === 'boy' ? 'boy-rocket' : 'girl-unicorn'} size={30} />
+          ) : (
+            <Star size={20} color="#d97706" fill="#facc15" aria-hidden="true" />
+          )}
           <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Trò chơi kiếm sao &amp; Tư duy</h3>
           <Badge tone="success">Tự chơi · Không cần bố mẹ ghi nhận</Badge>
         </div>
