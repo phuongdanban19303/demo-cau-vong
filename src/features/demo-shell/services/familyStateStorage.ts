@@ -4,6 +4,7 @@ import {
   PROBLEM_DOMAINS,
   type SelectedProblem,
 } from '@/features/assessment';
+import { normalizeDailyCheckIns } from '@/features/family-records';
 import { createDefaultNowNextPlan } from '@/features/now-next';
 import { createParentJourneyState } from '@/features/parent-onboarding';
 import { DEFAULT_QUICK_NEED_PRIORITY, normalizePriorityIds } from '@/features/quick-need';
@@ -127,6 +128,7 @@ export function createInitialFamilyState(): FamilyState {
     assessmentHistory: [],
     selectedGoals: [],
     behaviorObservations: [],
+    dailyCheckIns: [],
     selectedProblems: [],
     viewedMaterialIds: [],
     completedVideoIds: [],
@@ -573,6 +575,7 @@ export function normalizeToFamilyState(
     behaviorObservations: Array.isArray(source.behaviorObservations)
       ? (source.behaviorObservations as BehaviorObservation[])
       : [],
+    dailyCheckIns: normalizeDailyCheckIns(source.dailyCheckIns),
     selectedProblems,
     viewedMaterialIds: normalizeStringList(source.viewedMaterialIds),
     completedVideoIds: normalizeStringList(source.completedVideoIds),
@@ -676,6 +679,7 @@ export function hasMeaningfulFamilyData(state: FamilyState): boolean {
     state.assessmentHistory.length > 0 ||
     state.selectedGoals.length > 0 ||
     state.behaviorObservations.length > 0 ||
+    state.dailyCheckIns.length > 0 ||
     state.selectedProblems.length > 0 ||
     state.viewedMaterialIds.length > 0 ||
     state.completedVideoIds.length > 0 ||

@@ -1,4 +1,11 @@
-import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 import { AnimatePresence, motion, MotionConfig, type PanInfo } from 'framer-motion';
 import {
   BookOpen,
@@ -32,6 +39,7 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
   const [pageIndex, setPageIndex] = useState(0);
   const [flipDirection, setFlipDirection] = useState<1 | -1>(1);
   const [flipNonce, setFlipNonce] = useState(0);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -40,6 +48,11 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
       setFlipNonce(0);
     }
   }, [isOpen]);
+
+  useLayoutEffect(() => {
+    const modalBody = wrapperRef.current?.closest<HTMLElement>('.ui-modal__body');
+    if (modalBody) modalBody.scrollTop = 0;
+  }, [pageIndex]);
 
   const currentChapter = pageIndex > 0 ? AUTISM_GUIDE_CHAPTERS[pageIndex - 1] : null;
 
@@ -105,7 +118,7 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
       onClose={onClose}
     >
       <MotionConfig reducedMotion="user">
-        <div className={styles.wrapper}>
+        <div ref={wrapperRef} className={styles.wrapper}>
           <div className={styles.topBar}>
             <p className={styles.intro}>Di chuột hoặc chạm vào trang sách để mở và lật trang.</p>
             <Badge tone="info" className={styles.statusBadge}>
@@ -224,7 +237,7 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
                         />
                         <div className={styles.coverMeta}>
                           <Badge tone="success" className={styles.coverBadge}>
-                            <Sparkles size={12} aria-hidden="true" /> 5 chương ngắn
+                            <Sparkles size={12} aria-hidden="true" /> {TOTAL_PAGES} chương ngắn
                           </Badge>
                           <h3 className={styles.coverTitle}>Cẩm nang đồng hành cùng con</h3>
                           <p className={styles.coverDesc}>
@@ -291,18 +304,35 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
                           />
                           <div>
                             <h3 className={styles.chapterTitle}>{currentChapter.title}</h3>
-                            <p className={styles.chapterTapHint}>
-                              Chạm trang hoặc nhấn “Trang sau” để lật tiếp
-                            </p>
+                            {pageIndex < TOTAL_PAGES && (
+                              <p className={styles.chapterTapHint}>
+                                Chạm trang hoặc nhấn “Trang sau” để lật tiếp
+                              </p>
+                            )}
                           </div>
                         </div>
 
                         <div className={styles.pageBody}>
+                          {currentChapter.milestones && (
+                            <ul className={styles.milestoneList} aria-label="Mốc tuổi cần quan sát">
+                              {currentChapter.milestones.map(({ age, observation }) => (
+                                <li key={age} className={styles.paragraph}>
+                                  <strong>{age}</strong>
+                                  <span>{observation}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                           {currentChapter.paragraphs.map((text, index) => (
                             <p key={index} className={styles.paragraph}>
                               {text}
                             </p>
                           ))}
+                          {currentChapter.nextStep && (
+                            <p className={styles.example}>
+                              <strong>Bố mẹ nên làm gì?</strong> {currentChapter.nextStep}
+                            </p>
+                          )}
                           <p className={styles.example}>
                             <strong>Ví dụ thực tế:</strong> {currentChapter.example}
                           </p>

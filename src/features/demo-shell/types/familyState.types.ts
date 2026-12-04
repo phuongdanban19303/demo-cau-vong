@@ -5,6 +5,7 @@ import type {
   PendingActivitySession,
 } from '@/features/activities';
 import type { PriorityLevel, SelectedProblem } from '@/features/assessment';
+import type { DailyCheckIn } from '@/features/family-records';
 import type { NowNextPlan } from '@/features/now-next';
 import type { NeedRequest, QuickNeedCardId } from '@/features/quick-need';
 import type {
@@ -50,6 +51,7 @@ export interface FamilyState {
   assessmentHistory: AssessmentSnapshot[];
   selectedGoals: GoalSelection[];
   behaviorObservations: BehaviorObservation[];
+  dailyCheckIns: DailyCheckIn[];
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
   completedVideoIds: string[];

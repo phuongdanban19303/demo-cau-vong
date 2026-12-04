@@ -171,24 +171,29 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     fireEvent.click(openGuide);
     const guide = within(screen.getByRole('dialog', { name: 'Hiểu đúng về phổ tự kỷ' }));
 
-    // Opens on the cover with 5 chapter entries
     expect(guide.getByText(/Bìa sách/i)).toBeInTheDocument();
+    expect(guide.getByText('6 chương ngắn')).toBeInTheDocument();
     const spectrum = guide.getByRole('button', { name: /Vì sao gọi là phổ\?/i });
     expect(guide.getByRole('button', { name: /Quan sát trước khi phản ứng/i })).toBeInTheDocument();
 
     // Flip to Chapter 1 by clicking the chapter (or tapping next page)
     fireEvent.click(spectrum);
-    expect(guide.getByText(/Trang 1\/5/i)).toBeInTheDocument();
+    expect(guide.getByText('Trang 1/6')).toBeInTheDocument();
     expect(guide.getByText(/thích chơi xếp hình/)).toBeInTheDocument();
 
-    // Flip forward to Chapter 2 via Trang sau button
     fireEvent.click(guide.getByRole('button', { name: /Trang sau/i }));
-    expect(guide.getByText(/Trang 2\/5/i)).toBeInTheDocument();
+    expect(guide.getByRole('heading', { name: 'Dấu hiệu sớm của phổ tự kỷ' })).toBeInTheDocument();
+    fireEvent.click(guide.getByRole('button', { name: /Trang sau/i }));
+    expect(guide.getByText('Trang 3/6')).toBeInTheDocument();
     expect(guide.getByText(/tiếng máy xay/)).toBeInTheDocument();
 
-    // Flip back to Chapter 1 via Trang trước
     fireEvent.click(guide.getByRole('button', { name: /Trang trước/i }));
-    expect(guide.getByText(/Trang 1\/5/i)).toBeInTheDocument();
+    expect(guide.getByText('Trang 2/6')).toBeInTheDocument();
+
+    fireEvent.click(guide.getByRole('button', { name: 'Trang 6' }));
+    expect(guide.getByRole('heading', { name: 'Khi nào cần hỏi thêm?' })).toBeInTheDocument();
+    expect(guide.getByText('Trang 6/6')).toBeInTheDocument();
+    expect(guide.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
 
     // Attaches scientific PDF & WHO references without external commercial ebook link
     expect(guide.queryByRole('link', { name: /Hùng Vương Kids/i })).not.toBeInTheDocument();
@@ -215,6 +220,33 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(openGuide).toHaveFocus();
+  });
+
+  it('opens early signs from the contents and starts at the top of the chapter', () => {
+    render(<HomePage onExploreMaterials={vi.fn()} onOpenProfileEditor={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Đọc cẩm nang' }));
+    const dialog = screen.getByRole('dialog', { name: 'Hiểu đúng về phổ tự kỷ' });
+    const guide = within(dialog);
+    const modalBody = dialog.querySelector<HTMLElement>('.ui-modal__body')!;
+    modalBody.scrollTop = 200;
+
+    fireEvent.click(guide.getByRole('button', { name: /Dấu hiệu sớm của phổ tự kỷ/ }));
+
+    expect(modalBody.scrollTop).toBe(0);
+    expect(guide.getByText('Trang 2/6')).toBeInTheDocument();
+    const milestones = within(guide.getByRole('list', { name: 'Mốc tuổi cần quan sát' }));
+    expect(milestones.getAllByRole('listitem')).toHaveLength(4);
+    for (const age of [9, 12, 18, 24]) {
+      expect(milestones.getByText(`${age} tháng`)).toBeInTheDocument();
+    }
+    expect(guide.getByText(/mất kỹ năng từng có/i)).toHaveTextContent(/đặt lịch khám nhi sớm/i);
+    expect(guide.getByRole('link', { name: /CDC — Dấu hiệu phổ tự kỷ/ })).toHaveAttribute(
+      'href',
+      'https://www.cdc.gov/autism/signs-symptoms/index.html'
+    );
+    expect(
+      guide.getByRole('link', { name: /Bệnh viện Nhi Trung ương — Phát hiện sớm/ })
+    ).toHaveAttribute('href', expect.stringContaining('https://benhviennhitrunguong.gov.vn/'));
   });
 
   it('triggers at most one centered 3D popup per visit (no back-to-back duplicate) and shows distinct scenes across visits', () => {
