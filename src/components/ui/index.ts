@@ -13,12 +13,6 @@ export {
 } from './ChildGenderContext';
 export { getChildGenderLabel, resolveGenderMascotIcon } from './childGenderHelpers';
 export { ChildGenderSelector, type ChildGenderSelectorProps } from './ChildGenderSelector';
-export {
-  GenderCategoryBadgeIcon,
-  GenderParentNavIcon,
-  GenderTopicIcon,
-  type ParentNavIconId,
-} from './GenderParentIcons';
 export { MascotAvatar, type MascotAvatarProps } from './MascotAvatar';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { Modal, type ModalProps } from './Modal';

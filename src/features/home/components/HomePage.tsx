@@ -15,19 +15,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
-import {
-  Badge,
-  Button,
-  Card,
-  GenderTopicIcon,
-  Modal,
-  ZdogIcon3D,
-  useChildGender,
-} from '@/components/ui';
+import { Badge, Button, Card, Modal } from '@/components/ui';
 import { AutismFlipBookDialog } from '@/features/home/components/AutismFlipBookDialog';
 import { CraftToolsFlipBookDialog } from '@/features/home/components/CraftToolsFlipBookDialog';
 import styles from '@/features/home/components/HomePage.module.css';
-import type { ChildGender, ProblemId } from '@/types/care';
+import type { ProblemId } from '@/types/care';
 import type { HomeGuidanceTrackingState, HomeTopicId } from '@/types/parentJourney';
 import {
   AUTISM_ORIENTATION_CARDS,
@@ -47,7 +39,6 @@ const TOPIC_ICON_MAP: Record<HomeTopicId, typeof Compass> = {
 
 export interface HomePageProps {
   childName?: string;
-  childGender?: ChildGender;
   hasCompletedProfile?: boolean;
   remainingTodayCount?: number;
   homeGuidance?: HomeGuidanceTrackingState;
@@ -72,7 +63,6 @@ const [orientationIntro] = AUTISM_ORIENTATION_CARDS;
 
 export function HomePage({
   childName,
-  childGender,
   hasCompletedProfile = false,
   remainingTodayCount = 0,
   homeGuidance = DEFAULT_HOME_GUIDANCE,
@@ -84,7 +74,6 @@ export function HomePage({
   onOpenProfileEditor,
   onOpenSchedule,
 }: HomePageProps) {
-  const activeGender = useChildGender(childGender);
   const [activeTopic, setActiveTopic] = useState<HomeTopicDetail | null>(null);
   const [autismGuideOpen, setAutismGuideOpen] = useState(false);
   const [craftBookOpen, setCraftBookOpen] = useState(false);
@@ -243,11 +232,7 @@ export function HomePage({
   }
 
   return (
-    <section
-      aria-label="Trang chủ App Cầu Vồng"
-      className={styles.home}
-      data-child-gender={activeGender}
-    >
+    <section aria-label="Trang chủ App Cầu Vồng" className={styles.home}>
       <div className={styles.start}>
         <section aria-label="Bước tiếp theo" className={styles.hero}>
           <div className={styles.heroCopy}>
@@ -259,33 +244,7 @@ export function HomePage({
               <ArrowRight size={17} aria-hidden="true" />
             </Button>
           </div>
-          {activeGender === 'boy' ? (
-            <div
-              className={styles.heroGenderShowcase}
-              data-testid="home-hero-3d-boy"
-              aria-hidden="true"
-            >
-              <ZdogIcon3D name="boy-robot-cat" size={88} interactive />
-              <div className={styles.heroGenderMiniRow}>
-                <ZdogIcon3D name="boy-superhero" size={44} />
-                <ZdogIcon3D name="boy-rocket" size={44} />
-              </div>
-            </div>
-          ) : activeGender === 'girl' ? (
-            <div
-              className={styles.heroGenderShowcase}
-              data-testid="home-hero-3d-girl"
-              aria-hidden="true"
-            >
-              <ZdogIcon3D name="girl-elsa" size={88} interactive />
-              <div className={styles.heroGenderMiniRow}>
-                <ZdogIcon3D name="girl-princess" size={44} />
-                <ZdogIcon3D name="girl-unicorn" size={44} />
-              </div>
-            </div>
-          ) : (
-            <img src={HOME_ILLUSTRATIONS.hero} alt="" className={styles.heroArt} />
-          )}
+          <img src={HOME_ILLUSTRATIONS.hero} alt="" className={styles.heroArt} />
         </section>
 
         <section aria-label="3 chủ đề cốt lõi cho bố mẹ" className={styles.path}>
@@ -315,11 +274,7 @@ export function HomePage({
                     onClick={() => openTopicModal(topic.id)}
                   >
                     <span className={styles.topicIcon} data-topic={topic.id}>
-                      {activeGender ? (
-                        <GenderTopicIcon topicId={topic.id} gender={activeGender} size={24} />
-                      ) : (
-                        <Icon size={19} aria-hidden="true" />
-                      )}
+                      <Icon size={19} aria-hidden="true" />
                     </span>
                     <span className={styles.topicCopy}>
                       <strong>{topic.shortTitle}</strong>

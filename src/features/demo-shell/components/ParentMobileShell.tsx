@@ -3,24 +3,14 @@ import { BookOpen, CalendarDays, Home, Settings, Smile, Sparkles } from 'lucide-
 import { MotionConfig, motion } from 'framer-motion';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getAgeGroupLabel } from '@/features/auth';
-import {
-  Badge,
-  Button,
-  GenderParentNavIcon,
-  MascotAvatar,
-  PlayfulSticker,
-  ZdogIcon3D,
-  getChildGenderLabel,
-  type ParentNavIconId,
-} from '@/components/ui';
-import type { ChildAgeGroup, ChildGender } from '@/types/care';
+import { Badge, Button, PlayfulSticker } from '@/components/ui';
+import type { ChildAgeGroup } from '@/types/care';
 import type { ParentNavigationMode } from '../services/parentNavigation';
 import type { ParentNavTab, ParentTab } from '../types/familyState.types';
 
 export interface ParentMobileShellProps {
   stars: number;
   childName?: string;
-  childGender?: ChildGender;
   childAgeGroup?: ChildAgeGroup;
   hasCompletedProfile?: boolean;
   activeTab: ParentTab;
@@ -50,7 +40,6 @@ const MOBILE_NAV_TABS: Array<{ id: ParentNavTab; label: string; icon: typeof Hom
 export function ParentMobileShell({
   stars,
   childName,
-  childGender,
   childAgeGroup,
   hasCompletedProfile = false,
   activeTab,
@@ -63,16 +52,12 @@ export function ParentMobileShell({
 }: ParentMobileShellProps) {
   const isDiscovery = navigationMode === 'discovery';
   const ageGroupText = getAgeGroupLabel(childAgeGroup);
-  const genderText = getChildGenderLabel(childGender);
   const showStars = !isDiscovery || hasCompletedProfile;
   const trimmedChildName = childName?.trim();
 
   return (
     <MotionConfig reducedMotion="user">
-      <main
-        className="app-shell mobile-parent-shell mobile-parent-shell--vivid"
-        data-child-gender={childGender}
-      >
+      <main className="app-shell mobile-parent-shell mobile-parent-shell--vivid">
         <div className="mobile-shell-ambient" aria-hidden="true">
           <span className="mobile-shell-blob mobile-shell-blob--sky" />
           <span className="mobile-shell-blob mobile-shell-blob--mint" />
@@ -80,24 +65,15 @@ export function ParentMobileShell({
         <header className="app-header mobile-parent-header mobile-parent-header--compact">
           <div className="mobile-header-top mobile-header-top--balanced">
             <div className="topbar__brand">
-              {childGender ? (
-                <MascotAvatar gender={childGender} size={38} className="brand-mascot-3d" />
-              ) : (
-                <img src={APP_ILLUSTRATIONS.mascot} alt="" className="brand-mascot" />
-              )}
+              <img src={APP_ILLUSTRATIONS.mascot} alt="" className="brand-mascot" />
               <div className="topbar__title">
                 <h1>Cùng Con</h1>
                 {trimmedChildName ? <p>Đồng hành cùng {trimmedChildName}</p> : null}
               </div>
             </div>
 
-            {ageGroupText || genderText || showStars ? (
+            {ageGroupText || showStars ? (
               <div className="mobile-header-meta mobile-header-meta--status">
-                {genderText ? (
-                  <Badge tone="neutral" className="mobile-gender-pill">
-                    {genderText}
-                  </Badge>
-                ) : null}
                 {ageGroupText ? (
                   <Badge tone="info" className="mobile-age-pill">
                     {ageGroupText}
@@ -118,15 +94,7 @@ export function ParentMobileShell({
                 className="mobile-child-switch-btn mobile-header-pill-btn"
                 onClick={onSwitchToChild}
               >
-                {childGender ? (
-                  <ZdogIcon3D
-                    name={childGender === 'boy' ? 'boy-superhero' : 'girl-princess'}
-                    size={18}
-                    animated={false}
-                  />
-                ) : (
-                  <Smile size={15} aria-hidden="true" />
-                )}
+                <Smile size={15} aria-hidden="true" />
                 <span>{isDiscovery ? 'Vào Góc của con' : 'Sang Góc của con'}</span>
               </Button>
             ) : onOpenProfileEditor ? (
@@ -168,16 +136,7 @@ export function ParentMobileShell({
                     className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`}
                     onClick={() => onSelectTab(item.id)}
                   >
-                    {childGender ? (
-                      <GenderParentNavIcon
-                        id={item.id as ParentNavIconId}
-                        gender={childGender}
-                        active={isActive}
-                        size={22}
-                      />
-                    ) : (
-                      <Icon size={20} aria-hidden="true" />
-                    )}
+                    <Icon size={20} aria-hidden="true" />
                     <span>{item.label}</span>
                   </button>
                 );

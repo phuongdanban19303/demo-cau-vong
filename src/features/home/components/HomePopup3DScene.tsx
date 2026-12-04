@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
-import { ZdogIcon3D, useChildGender } from '@/components/ui';
-import type { ChildGender } from '@/types/care';
 
 export type HomePopup3DVariant = 'companion' | 'topics';
 
 export interface HomePopup3DSceneProps {
   variant: HomePopup3DVariant;
-  gender?: ChildGender;
 }
 
 function disposeGroupResources(root: THREE.Object3D) {
@@ -24,35 +21,20 @@ function disposeGroupResources(root: THREE.Object3D) {
   });
 }
 
-function buildCompanionSceneGroup(gender?: ChildGender): {
+function buildCompanionSceneGroup(): {
   group: THREE.Group;
   orbiters: THREE.Mesh[];
 } {
   const group = new THREE.Group();
   const orbiters: THREE.Mesh[] = [];
 
-  // Layered pastel 3D rainbow / hero / princess arcs
-  const arcConfigs =
-    gender === 'boy'
-      ? [
-          { radius: 0.96, tube: 0.085, color: 0x0284c7 },
-          { radius: 0.81, tube: 0.085, color: 0x38bdf8 },
-          { radius: 0.66, tube: 0.085, color: 0xfacc15 },
-          { radius: 0.51, tube: 0.085, color: 0xef4444 },
-        ]
-      : gender === 'girl'
-        ? [
-            { radius: 0.96, tube: 0.085, color: 0xf6a8ca },
-            { radius: 0.81, tube: 0.085, color: 0xcba8f9 },
-            { radius: 0.66, tube: 0.085, color: 0x8be9f7 },
-            { radius: 0.51, tube: 0.085, color: 0xfef3a8 },
-          ]
-        : [
-            { radius: 0.96, tube: 0.085, color: 0xfb7185 },
-            { radius: 0.81, tube: 0.085, color: 0xfbbf24 },
-            { radius: 0.66, tube: 0.085, color: 0x34d399 },
-            { radius: 0.51, tube: 0.085, color: 0x38bdf8 },
-          ];
+  // Layered pastel 3D rainbow arcs
+  const arcConfigs = [
+    { radius: 0.96, tube: 0.085, color: 0xfb7185 },
+    { radius: 0.81, tube: 0.085, color: 0xfbbf24 },
+    { radius: 0.66, tube: 0.085, color: 0x34d399 },
+    { radius: 0.51, tube: 0.085, color: 0x38bdf8 },
+  ];
 
   for (const cfg of arcConfigs) {
     const geom = new THREE.TorusGeometry(cfg.radius, cfg.tube, 18, 48, Math.PI);
@@ -88,12 +70,7 @@ function buildCompanionSceneGroup(gender?: ChildGender): {
   cloudMat.dispose();
 
   // Orbiting golden & sky stars/gems
-  const starColors =
-    gender === 'boy'
-      ? [0xfacc15, 0x38bdf8, 0xef4444, 0x0284c7]
-      : gender === 'girl'
-        ? [0xf6a8ca, 0x8be9f7, 0xcba8f9, 0xfef3a8]
-        : [0xfbbf24, 0x38bdf8, 0xf472b6, 0x34d399];
+  const starColors = [0xfbbf24, 0x38bdf8, 0xf472b6, 0x34d399];
   for (let i = 0; i < starColors.length; i += 1) {
     const gem = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.13, 0),
@@ -112,7 +89,7 @@ function buildCompanionSceneGroup(gender?: ChildGender): {
   return { group, orbiters };
 }
 
-function buildTopicsSceneGroup(gender?: ChildGender): {
+function buildTopicsSceneGroup(): {
   group: THREE.Group;
   core: THREE.Mesh;
   ring: THREE.Mesh;
@@ -125,7 +102,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   const core = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.62, 0),
     new THREE.MeshStandardMaterial({
-      color: gender === 'boy' ? 0x0ea5e9 : gender === 'girl' ? 0xe582ab : 0x818cf8,
+      color: 0x818cf8,
       roughness: 0.22,
       metalness: 0.22,
     })
@@ -136,7 +113,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   const aura = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.84, 1),
     new THREE.MeshStandardMaterial({
-      color: gender === 'boy' ? 0x7dd3fc : gender === 'girl' ? 0xfac9de : 0xc4b5fd,
+      color: 0xc4b5fd,
       wireframe: true,
       transparent: true,
       opacity: 0.42,
@@ -148,7 +125,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(1.12, 0.032, 14, 56),
     new THREE.MeshStandardMaterial({
-      color: gender === 'boy' ? 0xfacc15 : gender === 'girl' ? 0x67e8f9 : 0x5eead4,
+      color: 0x5eead4,
       roughness: 0.28,
       metalness: 0.14,
     })
@@ -158,12 +135,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   group.add(ring);
 
   // 3 orbiting topic spheres (Behavior, Communication, Health)
-  const topicColors =
-    gender === 'boy'
-      ? [0xf59e0b, 0x0284c7, 0xef4444]
-      : gender === 'girl'
-        ? [0xf6a8ca, 0x7dd3fc, 0xcba8f9]
-        : [0xf59e0b, 0x14b8a6, 0xf43f5e];
+  const topicColors = [0xf59e0b, 0x14b8a6, 0xf43f5e];
   for (let i = 0; i < topicColors.length; i += 1) {
     const orb = new THREE.Mesh(
       new THREE.SphereGeometry(0.16, 20, 20),
@@ -182,8 +154,7 @@ function buildTopicsSceneGroup(gender?: ChildGender): {
   return { group, core, ring, orbiters };
 }
 
-export function HomePopup3DScene({ variant, gender }: HomePopup3DSceneProps) {
-  const activeGender = useChildGender(gender);
+export function HomePopup3DScene({ variant }: HomePopup3DSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerTargetRef = useRef({ x: 0, y: 0 });
@@ -240,8 +211,8 @@ export function HomePopup3DScene({ variant, gender }: HomePopup3DSceneProps) {
     fillLight.position.set(-2.5, -1.5, 2.5);
     scene.add(ambient, keyLight, fillLight);
 
-    const companionRig = variant === 'companion' ? buildCompanionSceneGroup(activeGender) : null;
-    const topicsRig = variant === 'topics' ? buildTopicsSceneGroup(activeGender) : null;
+    const companionRig = variant === 'companion' ? buildCompanionSceneGroup() : null;
+    const topicsRig = variant === 'topics' ? buildTopicsSceneGroup() : null;
     const activeGroup = companionRig?.group ?? topicsRig?.group;
     if (activeGroup) {
       scene.add(activeGroup);
@@ -332,7 +303,7 @@ export function HomePopup3DScene({ variant, gender }: HomePopup3DSceneProps) {
       }
       renderer?.dispose();
     };
-  }, [variant, webglReady, activeGender]);
+  }, [variant, webglReady]);
 
   return (
     <div
@@ -363,19 +334,7 @@ export function HomePopup3DScene({ variant, gender }: HomePopup3DSceneProps) {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
         >
-          {activeGender === 'boy' ? (
-            <ZdogIcon3D
-              name={variant === 'companion' ? 'boy-robot-cat' : 'boy-superhero'}
-              size={96}
-              interactive
-            />
-          ) : activeGender === 'girl' ? (
-            <ZdogIcon3D
-              name={variant === 'companion' ? 'girl-elsa' : 'girl-princess'}
-              size={96}
-              interactive
-            />
-          ) : variant === 'companion' ? (
+          {variant === 'companion' ? (
             <svg viewBox="0 0 180 96" className="home-popup-3d-fallback-svg">
               <path
                 d="M28 76 A62 62 0 0 1 152 76"
