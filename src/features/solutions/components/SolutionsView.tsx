@@ -6,6 +6,8 @@ import {
   BookmarkCheck,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Film,
   Play,
@@ -147,6 +149,7 @@ export function SolutionsView({
   const [activeMaterial, setActiveMaterial] = useState<LearningMaterial | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [showAllStudied, setShowAllStudied] = useState(false);
 
   useEffect(() => {
     setFilterProblem(
@@ -261,6 +264,21 @@ export function SolutionsView({
     (m) =>
       completedVideoSet.has(m.id) || passedQuizSet.has(m.id) || viewedMaterialIds.includes(m.id)
   );
+  const orderedStudiedMaterials = [...studiedMaterials].sort((a, b) => {
+    const aPassed = passedQuizSet.has(a.id) ? 1 : 0;
+    const bPassed = passedQuizSet.has(b.id) ? 1 : 0;
+    return aPassed - bPassed;
+  });
+  const STUDIED_PREVIEW_LIMIT = 3;
+  const displayedStudiedMaterials = showAllStudied
+    ? orderedStudiedMaterials
+    : orderedStudiedMaterials.slice(0, STUDIED_PREVIEW_LIMIT);
+  const hiddenStudiedCount = Math.max(0, orderedStudiedMaterials.length - STUDIED_PREVIEW_LIMIT);
+  const studiedPassCount = studiedMaterials.filter((m) => passedQuizSet.has(m.id)).length;
+  const studiedPassPercent =
+    studiedMaterials.length > 0
+      ? Math.round((studiedPassCount / studiedMaterials.length) * 100)
+      : 0;
 
   const handleTriggerPersonalizedAction = () => {
     if (context === 'discovery') {
@@ -613,30 +631,59 @@ export function SolutionsView({
       {studiedMaterials.length > 0 ? (
         <Card className="solutions-quiz-summary-card">
           <div className="progress-card-head">
-            <strong className="solutions-quiz-summary-card__title">
-              Câu hỏi củng cố sau bài đã mở
-            </strong>
+            <strong className="solutions-quiz-summary-card__title">Ôn tập bài đã mở</strong>
             <Badge tone="info">
-              {passedQuizSet.size}/{studiedMaterials.length} đã qua
+              {studiedPassCount}/{studiedMaterials.length} đã qua
             </Badge>
           </div>
-          <div className="solutions-studied-chips">
-            {studiedMaterials.map((m) => {
+          <div className="solutions-studied-progress-track" aria-hidden="true">
+            <div
+              className="solutions-studied-progress-fill"
+              style={{ width: `${studiedPassPercent}%` }}
+            />
+          </div>
+          <div className="solutions-studied-list">
+            {displayedStudiedMaterials.map((m) => {
               const passed = passedQuizSet.has(m.id);
               const copy = getMaterialCardCopy(m);
               return (
                 <button
                   key={m.id}
                   type="button"
-                  className={`pill-btn pill-btn--sm ${passed ? 'pill-btn--active' : ''}`}
+                  className={`solutions-studied-row ${passed ? 'is-passed' : ''}`}
                   onClick={() => handleOpenMaterial(m)}
                 >
-                  {passed ? '✓ Đã qua: ' : 'Xem lại: '}
-                  {copy.displayTitle}
+                  <span className="solutions-studied-row__icon" aria-hidden="true">
+                    {passed ? (
+                      <CheckCircle2 size={15} />
+                    ) : (
+                      <span className="solutions-studied-row__dot" />
+                    )}
+                  </span>
+                  <span className="solutions-studied-row__title">{copy.displayTitle}</span>
+                  <span className="solutions-studied-row__meta">
+                    <span>{passed ? 'Đã qua' : 'Ôn lại'}</span>
+                    <ChevronRight size={14} aria-hidden="true" />
+                  </span>
                 </button>
               );
             })}
           </div>
+          {hiddenStudiedCount > 0 ? (
+            <button
+              type="button"
+              className="solutions-studied-more-btn"
+              aria-expanded={showAllStudied}
+              onClick={() => setShowAllStudied((prev) => !prev)}
+            >
+              <span>{showAllStudied ? 'Thu gọn' : `Xem thêm ${hiddenStudiedCount} bài`}</span>
+              <ChevronDown
+                size={14}
+                className={showAllStudied ? 'is-rotated' : ''}
+                aria-hidden="true"
+              />
+            </button>
+          ) : null}
         </Card>
       ) : null}
 
