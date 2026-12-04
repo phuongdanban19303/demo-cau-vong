@@ -11,11 +11,13 @@ import {
   ExternalLink,
   HeartPulse,
   MessageCircleHeart,
+  Scissors,
   Sparkles,
 } from 'lucide-react';
 import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card, Modal } from '@/components/ui';
 import { AutismFlipBookDialog } from '@/features/home/components/AutismFlipBookDialog';
+import { CraftToolsFlipBookDialog } from '@/features/home/components/CraftToolsFlipBookDialog';
 import styles from '@/features/home/components/HomePage.module.css';
 import type { ProblemId } from '@/types/care';
 import type { HomeGuidanceTrackingState, HomeTopicId } from '@/types/parentJourney';
@@ -74,6 +76,7 @@ export function HomePage({
 }: HomePageProps) {
   const [activeTopic, setActiveTopic] = useState<HomeTopicDetail | null>(null);
   const [autismGuideOpen, setAutismGuideOpen] = useState(false);
+  const [craftBookOpen, setCraftBookOpen] = useState(false);
   const [companionPopupOpen, setCompanionPopupOpen] = useState(false);
   const [topicsPopupOpen, setTopicsPopupOpen] = useState(false);
   const shownBottomPopupThisVisitRef = useRef(false);
@@ -84,7 +87,11 @@ export function HomePage({
   const sectionJumpScrollY = useRef<number | null>(null);
 
   const hasAnyModalOpen =
-    Boolean(activeTopic) || autismGuideOpen || companionPopupOpen || topicsPopupOpen;
+    Boolean(activeTopic) ||
+    autismGuideOpen ||
+    craftBookOpen ||
+    companionPopupOpen ||
+    topicsPopupOpen;
 
   const goToHomeSection = (section: HTMLElement | null) => {
     if (!section) {
@@ -359,6 +366,15 @@ export function HomePage({
                 Xem lịch học
               </Button>
             ) : null}
+            <Button
+              variant="secondary"
+              className={styles.craftAction}
+              aria-haspopup="dialog"
+              onClick={() => setCraftBookOpen(true)}
+            >
+              <Scissors size={17} aria-hidden="true" />
+              Dụng cụ học tập
+            </Button>
           </div>
           <details className={styles.details}>
             <summary>
@@ -385,6 +401,7 @@ export function HomePage({
       />
 
       <AutismFlipBookDialog isOpen={autismGuideOpen} onClose={() => setAutismGuideOpen(false)} />
+      <CraftToolsFlipBookDialog isOpen={craftBookOpen} onClose={() => setCraftBookOpen(false)} />
 
       {/* Modal chi tiết cho 3 chủ đề */}
       <Modal

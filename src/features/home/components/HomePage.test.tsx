@@ -327,4 +327,58 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     expect(onDismissTopicsPopup).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('opens the handmade learning tools flip-book from Dụng cụ học tập with 5 crafts and step-by-step craft photos', () => {
+    render(
+      <HomePage
+        childName="Bé Bi"
+        hasCompletedProfile={true}
+        onExploreMaterials={vi.fn()}
+        onOpenProfileEditor={vi.fn()}
+        onOpenSchedule={vi.fn()}
+      />
+    );
+
+    const practiceCard = within(screen.getByRole('region', { name: /Tại sao chọn App Cầu Vồng/i }));
+    const openCraftBtn = practiceCard.getByRole('button', { name: /Dụng cụ học tập/i });
+    expect(openCraftBtn).toBeInTheDocument();
+
+    openCraftBtn.focus();
+    fireEvent.click(openCraftBtn);
+
+    const craftBook = within(screen.getByRole('dialog', { name: /Dụng cụ học tập handmade/i }));
+    expect(craftBook.getByText(/Bìa sách/i)).toBeInTheDocument();
+    expect(craftBook.getByText(/5 món handmade/i)).toBeInTheDocument();
+
+    const clockEntry = craftBook.getByRole('button', { name: /Đồng hồ sinh hoạt bằng đĩa giấy/i });
+    expect(
+      craftBook.getByRole('button', { name: /Thẻ tranh giao tiếp sinh hoạt/i })
+    ).toBeInTheDocument();
+    expect(
+      craftBook.getByRole('button', { name: /Bảng ghép nắp chai màu sắc/i })
+    ).toBeInTheDocument();
+    expect(craftBook.getByRole('button', { name: /Chai cảm giác lấp lánh/i })).toBeInTheDocument();
+    expect(craftBook.getByRole('button', { name: /Thanh kẹp gỗ lịch trình/i })).toBeInTheDocument();
+
+    fireEvent.click(clockEntry);
+    expect(craftBook.getByText(/Trang 1\/5/i)).toBeInTheDocument();
+    expect(craftBook.getByText(/Vật liệu:/i)).toBeInTheDocument();
+    expect(craftBook.getAllByRole('img')).toHaveLength(1);
+    expect(craftBook.getByText(/Chia 3 vùng Sáng – Trưa – Tối/i)).toBeInTheDocument();
+    expect(craftBook.getByText(/Bước 1/i)).toBeInTheDocument();
+    expect(craftBook.getByText(/Bước 2/i)).toBeInTheDocument();
+    expect(craftBook.getByText(/Bước 3/i)).toBeInTheDocument();
+
+    fireEvent.click(craftBook.getByRole('button', { name: /Trang sau/i }));
+    expect(craftBook.getByText(/Trang 2\/5/i)).toBeInTheDocument();
+    expect(craftBook.getByText(/Thẻ tranh giao tiếp sinh hoạt/i)).toBeInTheDocument();
+    expect(craftBook.getAllByRole('img')).toHaveLength(1);
+
+    fireEvent.click(craftBook.getByRole('button', { name: /Trang trước/i }));
+    expect(craftBook.getByText(/Trang 1\/5/i)).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(openCraftBtn).toHaveFocus();
+  });
 });
