@@ -5,6 +5,7 @@ export { SkillGroupsCatalog, type SkillGroupsCatalogProps } from './components/S
 export {
   getActivityPracticeInstruction,
   getAgePracticeLessons,
+  getPracticeLevelInstruction,
   PRACTICE_AGE_GROUPS,
   type AgePracticeLesson,
 } from './data/agePractice.data';

@@ -24,3 +24,17 @@
 - Bổ sung ba trường hợp kiểm thử cho dữ liệu cũ, thông báo đổi mức và thông báo ở mức cao nhất. Đã ghi nhận lỗi trước khi sửa và cả 9 kiểm thử của tính năng đạt sau thay đổi.
 - Tính các buổi cũ thuộc bộ bài đang áp dụng và tiếp tục giữ yêu cầu xác nhận của bố mẹ khi đổi mức.
 - `npm run verify` qua typecheck, lint và định dạng. Một test tích hợp hết thời gian khi chạy toàn bộ với cấu hình mặc định, đạt khi chạy riêng. Chạy lại cả bộ với `--maxWorkers=3 --testTimeout=12000` đạt 285/285.
+
+## 5. Đánh giá trong lịch mẫu của bé 2–4 tuổi
+
+- Tái hiện lỗi trên lịch mẫu giao tiếp có bốn bài mỗi tuần. Trước sửa, bộ đếm chỉ nhận bài có hoạt động tương tác.
+- Cập nhật hướng dẫn và điều kiện tính buổi cho các bài thực hành giao tiếp trực tiếp. Lịch tuần hiển thị số buổi đã tính và kết quả ba buổi gần nhất khi giữ mức.
+- Kiểm thử hồi quy dữ liệu đã lưu và thử luồng đánh giá ba buổi từ Lịch tuần. Hai trường hợp thất bại trước khi sửa. Sau khi sửa, cả 12 kiểm thử liên quan đạt.
+- `npm run verify` đạt đủ các bước với 288/288 kiểm thử và build thành công.
+
+## 6. Đánh giá trong lịch luyện chuyển hoạt động
+
+- Tái hiện trường hợp Tiến bộ có 16 buổi đã lưu cho bài thẻ Bây giờ – Tiếp theo và đồng hồ màu, nhưng bộ đếm chưa tính các buổi này.
+- Thêm các bài thực hành trực tiếp của nhóm chuyển hoạt động và mở rộng cách chơi vào cách phân loại buổi tập. Các mục theo dõi sức khỏe vẫn hiển thị trong nhật ký.
+- Kiểm thử các buổi trùng tên ở nhiều ngày và mở lại Tiến bộ với 16 đánh giá đã lưu. Ba trường hợp thất bại trước khi sửa. Sau khi sửa, cả 15 kiểm thử liên quan đạt.
+- `npm run verify` đạt đủ các bước với 291/291 kiểm thử và build thành công.

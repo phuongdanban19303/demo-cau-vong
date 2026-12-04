@@ -26,6 +26,8 @@
 
 - **Là một** phụ huynh, **tôi muốn** thấy thông báo khi đủ kết quả và biết tiến độ tính buổi, **để** hiểu vì sao ứng dụng đang gợi ý đổi mức hoặc giữ mức.
 - **Điều kiện hoàn thành**: Thông báo xuất hiện trong vùng nhìn thấy của bố mẹ, kể cả khi đang xem cuối màn hình Tiến bộ. Khi chạm mức cao nhất hoặc thấp nhất, thông báo giải thích giữ mức hiện tại.
+- Bố mẹ có thể dùng đánh giá các bài giao tiếp trong lịch mẫu của bé 2–4 tuổi, kể cả bài thực hành trực tiếp như ú òa hoặc đọc sách. Số buổi đã tính cũng hiện trong Lịch tuần.
+- Đánh giá bài luyện chuyển hoạt động bằng thẻ lịch hoặc đồng hồ hình ảnh trong Lịch học được tính khi bé thực hành ở mức hiện tại. Hai buổi cùng tên được tính riêng nếu thuộc hai mục khác nhau trong lịch.
 
 ## 3. Luồng trải nghiệm
 

@@ -4,7 +4,11 @@ import {
   getAgePracticeLessons,
   type ActivitySessionLog,
 } from '@/features/activities';
-import type { TimetableTask } from '@/features/roadmap';
+import {
+  buildTrainingPlanFromSurvey,
+  generateTimetable,
+  type TimetableTask,
+} from '@/features/roadmap';
 import type { ChildAgeGroup } from '@/types/care';
 import { createInitialFamilyState, normalizeToFamilyState } from './familyStateStorage';
 import {
@@ -127,5 +131,62 @@ describe('bài tập theo độ tuổi', () => {
 
     state.activityLogs[2] = { ...state.activityLogs[2]!, activityId: 'emotion-bedtime-sequence' };
     expect(getPracticeAssessment(state, now)).toEqual({ kind: 'collecting', count: 2 });
+  });
+
+  it('counts existing ratings for the demo timetable, including activities without screen games', () => {
+    const state = family('2-4', 'independent');
+    state.tasks = generateTimetable(['communication'], '1m');
+    state.activityLogs = state.activityLogs.map((log, index) => {
+      const session = state.tasks[index]!;
+      return {
+        ...log,
+        taskId: session.id,
+        activityId: session.materialId,
+        activityTitle: session.title,
+      };
+    });
+
+    const suggestion = getPracticeSuggestion(state, now)!;
+    expect(suggestion?.target).toBe('4-6');
+    const applied = reviewPracticeSuggestion(state, suggestion, true, now);
+    expect(
+      applied.tasks.find((session) => session.id === 'w2-communication-0')?.practiceAgeGroup
+    ).toBe('4-6');
+    expect(applied.activityLogs).toEqual(state.activityLogs);
+  });
+
+  it('counts repeated titles on distinct days in the transition plan while leaving health entries out', () => {
+    const state = family('4-6', 'not-done');
+    const plan = buildTrainingPlanFromSurvey({
+      symptoms: ['Căng thẳng khi đổi việc'],
+      preferredSlots: ['morning'],
+      presetId: 'preset-rep-teacch',
+    });
+    const healthTask = generateTimetable(['feeding-gi'], '1w').find(
+      (item) => item.materialId === 'sol-gi-1'
+    )!;
+    state.tasks = [...plan.tasks, healthTask];
+    state.activityLogs = state.activityLogs.map((log, index) => {
+      const session = plan.tasks[index]!;
+      return {
+        ...log,
+        taskId: session.id,
+        activityId: session.materialId,
+        activityTitle: session.title,
+      };
+    });
+    state.activityLogs.push({
+      ...state.activityLogs[2]!,
+      id: 'health-check',
+      taskId: healthTask.id,
+      activityId: healthTask.materialId,
+      completedAt: '2026-12-04T01:00:00Z',
+      confirmedAt: '2026-12-04T01:01:00Z',
+      supportLevel: 'independent',
+    });
+
+    expect(getPracticeSuggestion(state, now)?.target).toBe('2-4');
+    state.childProfile.ageGroup = '2-4';
+    expect(getPracticeAssessment(state, now)).toEqual({ kind: 'limit', direction: 'down' });
   });
 });

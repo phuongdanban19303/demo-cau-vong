@@ -2061,7 +2061,7 @@ export function DemoShell() {
           {activeOverlay === null && effectiveParentTab === 'schedule' ? (
             <div className="mobile-stack">
               {showPracticeNotice ||
-              scheduleSubTab === 'progress' ||
+              scheduleSubTab !== 'today' ||
               practiceAssessment?.kind === 'suggestion' ||
               practiceAssessment?.kind === 'limit'
                 ? practiceFeedback

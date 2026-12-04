@@ -137,6 +137,10 @@ export function getAgePracticeLessons(ageGroup: ChildAgeGroup): readonly AgePrac
   return LESSONS[ageGroup];
 }
 
+export function getPracticeLevelInstruction(ageGroup: ChildAgeGroup): string {
+  return PRACTICE_PROMPTS[ageGroup];
+}
+
 export function getActivityPracticeInstruction(
   activityId: string | undefined,
   ageGroup: ChildAgeGroup
@@ -146,6 +150,6 @@ export function getActivityPracticeInstruction(
   }
   return (
     LESSONS[ageGroup]?.find((lesson) => lesson.activityId === activityId)?.instruction ??
-    PRACTICE_PROMPTS[ageGroup]
+    getPracticeLevelInstruction(ageGroup)
   );
 }

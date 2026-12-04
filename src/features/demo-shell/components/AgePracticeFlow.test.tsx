@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DEMO_SESSION_STORAGE_KEY, getFamilyWorkspaceKey } from '@/services/familyWorkspace';
-import type { TimetableTask } from '@/features/roadmap';
+import {
+  buildTrainingPlanFromSurvey,
+  generateTimetable,
+  type TimetableTask,
+} from '@/features/roadmap';
 import { createInitialFamilyState } from '../services/familyStateStorage';
 import { DemoShell } from './DemoShell';
 
@@ -9,6 +13,99 @@ afterEach(() => {
   vi.useRealTimers();
   localStorage.clear();
 });
+
+it('shows the 4–6 suggestion after rating three sessions on the demo week for Bé Bông', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 4, 10));
+  const accountId = 'demo-parent-a';
+  const key = getFamilyWorkspaceKey({ kind: 'demo-account', accountId });
+  const state = createInitialFamilyState();
+  state.activeMode = 'parent';
+  state.parentTab = 'schedule';
+  state.profileSavedAt = '2026-11-30T08:00:00Z';
+  state.parentJourney.activatedAt = state.profileSavedAt;
+  state.childProfile = { ...state.childProfile, name: 'Bé Bông', birthDate: '2023-06-15' };
+  state.selectedProblems = [{ id: 'communication', priority: 'moderate' }];
+  state.roadmapStartDate = '2026-11-30';
+  state.duration = '1m';
+  state.tasks = generateTimetable(['communication'], state.duration);
+  localStorage.setItem(
+    DEMO_SESSION_STORAGE_KEY,
+    JSON.stringify({ accountId, signedInAt: state.profileSavedAt })
+  );
+  localStorage.setItem(key, JSON.stringify(state));
+
+  render(<DemoShell />);
+  expect(screen.getByText('0/3 buổi')).toBeInTheDocument();
+
+  for (const [index, day] of ['T2', 'T4', 'T6'].entries()) {
+    const dayStrip = within(screen.getByRole('group', { name: 'Chọn ngày trong tuần' }));
+    fireEvent.click(dayStrip.getByRole('button', { name: new RegExp(`^${day}`) }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đánh giá buổi tập' }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Con chủ động tốt' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Lưu đánh giá' }));
+    if (index < 2) {
+      expect(screen.getByText(`${index + 1}/3 buổi`)).toBeInTheDocument();
+    }
+  }
+  const notice = within(screen.getByRole('region', { name: 'Gợi ý điều chỉnh mức luyện tập' }));
+  expect(notice.getByRole('heading', { name: 'Thử bài khó hơn?' })).toBeInTheDocument();
+  expect(notice.getByText('Từ 4 đến dưới 6 tuổi')).toBeInTheDocument();
+  await waitFor(() =>
+    expect(JSON.parse(localStorage.getItem(key) ?? '{}').activityLogs).toHaveLength(3)
+  );
+});
+
+it.each([
+  ['2-4', 'Con đang ở mức dễ nhất'],
+  ['4-6', 'Thử bài dễ hơn?'],
+] as const)(
+  'shows the %s reminder when reopening Progress with saved transition practice ratings',
+  (level, title) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 10));
+    const accountId = 'demo-parent-a';
+    const key = getFamilyWorkspaceKey({ kind: 'demo-account', accountId });
+    const state = createInitialFamilyState();
+    state.activeMode = 'parent';
+    state.parentTab = 'progress';
+    state.profileSavedAt = '2026-11-30T08:00:00Z';
+    state.parentJourney.activatedAt = state.profileSavedAt;
+    state.childProfile = { ...state.childProfile, name: 'Bé Bông', ageGroup: level };
+    state.roadmapStartDate = '2026-11-30';
+    state.selectedProblems = [{ id: 'repetitive', priority: 'moderate' }];
+    state.tasks = buildTrainingPlanFromSurvey({
+      symptoms: ['Căng thẳng khi đổi việc'],
+      preferredSlots: ['morning'],
+      presetId: 'preset-rep-teacch',
+    }).tasks;
+    state.activityLogs = state.tasks.slice(0, 16).map((task, index) => ({
+      id: `task-eval-${task.id}`,
+      taskId: task.id,
+      activityId: task.materialId,
+      activityTitle: task.title,
+      source: 'roadmap',
+      groupId: 'social-play',
+      groupTitle: 'Hành vi lặp lại & chuyển tiếp',
+      completedAt: new Date(2026, 11, 4, 9, 40 + index).toISOString(),
+      confirmedAt: new Date(2026, 11, 4, 9, 40 + index).toISOString(),
+      supportLevel: 'not-done',
+      summaryText: 'Còn khó / Chưa hợp tác',
+    }));
+    localStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify({ accountId, signedInAt: state.profileSavedAt })
+    );
+    localStorage.setItem(key, JSON.stringify(state));
+
+    render(<DemoShell />);
+    expect(screen.getByText('Nhật ký gần đây (16 buổi)')).toBeInTheDocument();
+    const notice = within(screen.getByRole('region', { name: 'Gợi ý điều chỉnh mức luyện tập' }));
+    expect(notice.getByRole('heading', { name: title })).toBeInTheDocument();
+    expect(notice.getByRole('button', { name: 'Đóng thông báo luyện tập' })).toBeInTheDocument();
+  }
+);
 
 it('applies a proposed level to the child catalog and future practice and retains it after reload', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
