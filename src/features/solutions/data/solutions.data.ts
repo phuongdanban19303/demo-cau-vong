@@ -807,6 +807,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Tuyệt đối không ép xoay mặt con bằng tay; hãy tạo hứng thú để con chủ động giao tiếp.',
     },
+    {
+      question: 'Mục đích của việc tắt TV/điện thoại và ngồi ngang tầm mắt con khi chơi 1-1 là gì?',
+      options: [
+        'Giúp con dễ nhìn thấy khẩu hình, ánh mắt và biểu cảm của bố mẹ.',
+        'Để quay video rõ nét hơn.',
+        'Để con chỉ nhìn vào đồ chơi mà không cần nhìn người lớn.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Không gian ít xao nhãng cùng vị trí ngang tầm mắt giúp kích hoạt chú ý chung tự nhiên.',
+    },
+    {
+      question: 'Trong 3 lượt đầu tiên trước lượt dừng 3 giây, bố mẹ nên giữ nhịp chơi thế nào?',
+      options: [
+        'Kiểm tra kiến thức bằng nhiều câu hỏi khó liên tiếp.',
+        'Chơi luân phiên vui nhộn, giữ giọng ngắn gọn để tạo đà hứng thú cho con.',
+        'Cầm chặt món đồ chơi không cho con chạm vào lần nào.',
+      ],
+      correctIndex: 1,
+      explanation:
+        '3 lượt vui tạo kỳ vọng tích cực để đến lượt thứ 4 con chủ động liếc nhìn hoặc phát âm xin thêm.',
+    },
+    {
+      question:
+        'Khi con liếc mắt nhìn hoặc phát ra âm thanh ở lượt dừng 3 giây, phản ứng đúng là gì?',
+      options: [
+        'Chờ thêm 10 giây nữa xem con có tự nói câu dài không.',
+        'Khen ngay lập tức và tiếp tục trò chơi (thổi bong bóng / lăn bóng) để củng cố.',
+        'Đổi sang món đồ hoàn toàn khác.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Đáp ứng phần thưởng ngay lập tức giúp con liên kết ánh mắt/âm thanh với kết quả vui.',
+    },
   ],
   'sol-comm-2': [
     {
@@ -833,6 +867,38 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Đáp ứng tức thì trong 1 giây giúp con hiểu ngay thẻ/chỉ tay mang lại kết quả giao tiếp hiệu quả.',
     },
+    {
+      question: 'Thẻ giao tiếp Quick-AAC/PECS ở giai đoạn đầu nên thiết kế hình ảnh ra sao?',
+      options: [
+        'Chụp ảnh chính món đồ thật hoặc món bánh con đang muốn ở kích thước rõ ràng.',
+        'Chỉ viết chữ đen trên nền trắng không có hình.',
+        'Dùng 15 biểu tượng trừu tượng ghép chung một thẻ.',
+      ],
+      correctIndex: 0,
+      explanation: 'Ảnh chụp đồ vật thật giúp trẻ liên tưởng trực tiếp với món mình muốn nhận.',
+    },
+    {
+      question: 'Nếu trẻ mới làm quen chưa tự cầm thẻ đưa, bố mẹ hỗ trợ thế nào là hợp lý?',
+      options: [
+        'Không hỗ trợ gì, cứ chờ 15 phút dù con đang cáu.',
+        'Nhẹ nhàng cầm tay con đặt thẻ vào lòng bàn tay bạn rồi đưa đồ ngay, giảm dần hỗ trợ.',
+        'Giấu đồ đi và phạt con không được ăn món đó nữa.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Hỗ trợ thể chất nhẹ nhàng từ sau/bên cạnh rồi rút dần giúp con học đúng thao tác trao thẻ.',
+    },
+    {
+      question: 'Điều gì bố mẹ cần TRÁNH khi bắt đầu dạy con đổi thẻ Quick-AAC?',
+      options: [
+        'Giơ 2 lựa chọn quen thuộc rõ ràng.',
+        'Giấu đồ quá lâu gây cáu gắt hoặc bày quá nhiều thẻ (> 3 thẻ) cùng lúc.',
+        'Gọi rõ tên món đồ ngay khi trao cho con.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Bày tối đa 2–3 thẻ ban đầu và tránh giấu món quá lâu giúp con không bị nản hay quá tải.',
+    },
   ],
   'sol-comm-3': [
     {
@@ -857,6 +923,38 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Khoảng chờ 2 giây sau âm thanh vui quen thuộc giúp con tự tin bật âm hoặc chỉ tay đáp lại.',
     },
+    {
+      question: 'Khi con phát âm bập bẹ hoặc tạo tiếng kêu vui theo tranh sách, bố mẹ nên làm gì?',
+      options: [
+        'Bắt chước lại âm thanh của con với vẻ thích thú để kéo dài tương tác.',
+        'Sửa lỗi phát âm nghiêm khắc từng âm tiết.',
+        'Đóng sách lại ngay lập tức.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Bắt chước lại âm thanh của con cho thấy bạn đang lắng nghe và khuyến khích con giao tiếp tiếp.',
+    },
+    {
+      question: 'Khoảng cách phù hợp nhất khi gọi tên con để luyện phản xạ quay đầu là bao nhiêu?',
+      options: [
+        'Đứng ngoài sân gọi vọng vào trong nhà.',
+        'Ở gần dưới 1.5m, hướng về phía con và giữ ngang tầm nhìn.',
+        'Gọi từ sau lưng ở phòng bên cạnh.',
+      ],
+      correctIndex: 1,
+      explanation: 'Cự ly dưới 1.5m giúp âm thanh rõ ràng, dễ kết hợp chạm vai nhẹ khi cần hỗ trợ.',
+    },
+    {
+      question: 'Nếu đã gọi tên 1 lần rõ ràng mà con chưa quay lại nhìn, bước tiếp theo là gì?',
+      options: [
+        'Gọi liên tục 10 lần thật to hơn.',
+        'Chạm nhẹ vào vai con và đưa món đồ ưa thích vào tầm nhìn để tạo kết nối vui.',
+        'Quay đi làm việc khác mà không hướng dẫn.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Chạm vai nhẹ + vật ưa thích giúp thu hút chú ý êm dịu mà không làm con nhờn tiếng gọi tên.',
+    },
   ],
   'sol-rep-1': [
     {
@@ -880,6 +978,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       correctIndex: 1,
       explanation:
         'Lịch trình hình ảnh giảm gánh nặng xử lý ngôn ngữ nói và tạo cảm giác an toàn cho trẻ.',
+    },
+    {
+      question:
+        'Khi bắt đầu một hoạt động trên dải lịch trình TEACCH, bố mẹ nên nói câu mẫu thế nào?',
+      options: [
+        'Nói câu ngắn gọn chỉ thẳng thẻ đầu tiên: “Bây giờ: Xếp hình”.',
+        'Đọc toàn bộ kế hoạch chi tiết của cả tuần trong 5 phút.',
+        'Không chỉ vào thẻ nào, tự nhắc miệng từ xa.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Chỉ trực tiếp vào thẻ kèm cụm 2–3 từ giúp con liên kết hình ảnh với hoạt động hiện tại.',
+    },
+    {
+      question: 'Vai trò của chiếc hộp “Đã xong” đặt cuối dải thẻ TEACCH là gì?',
+      options: [
+        'Để con tự tháo thẻ vừa hoàn thành thả vào, cảm nhận rõ việc đã kết thúc.',
+        'Để đựng đồ chơi bị hỏng.',
+        'Để bố mẹ giấu hết thẻ lịch trình đi.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Thao tác tự thả thẻ vào hộp “Đã xong” giúp trẻ dễ dàng đóng lại việc cũ trước khi chuyển việc mới.',
+    },
+    {
+      question: 'Điều gì nên tránh để lịch trình trực quan luôn đáng tin cậy với con?',
+      options: [
+        'Giữ cố định vị trí dải thẻ ở nơi dễ nhìn.',
+        'Thay đổi lịch đột ngột mà không báo trước bằng thẻ thay đổi.',
+        'Dùng ảnh chụp thật quen thuộc với con.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Khi cần đổi lịch, hãy báo trước và đổi thẻ trực quan cùng con để giảm lo âu đột ngột.',
     },
   ],
   'sol-rep-2': [
@@ -906,6 +1038,38 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Ghi nhận ngay bằng lời khen ngắn hoặc 1 sao củng cố thói quen chuyển tiếp bình tĩnh.',
     },
+    {
+      question: 'Vị trí đặt đồng hồ màu (Visual Timer) hợp lý nhất khi con đang chơi là ở đâu?',
+      options: [
+        'Cất trong túi xách của mẹ cho tới lúc hết giờ.',
+        'Đặt ngay trong tầm mắt con từ trước khi bắt đầu giờ chơi.',
+        'Treo trên cao ngoài tầm nhìn của con.',
+      ],
+      correctIndex: 1,
+      explanation: 'Con nhìn thấy phần màu thu hẹp dần giúp não bộ chủ động chuẩn bị chuyển tiếp.',
+    },
+    {
+      question: 'Loại âm báo khi hết giờ trên đồng hồ trực quan nên chọn như thế nào?',
+      options: [
+        'Chuông dịu nhẹ nhàng kèm đếm ngược 3-2-1.',
+        'Còi báo động chói tai giật mình.',
+        'Không bật đồng hồ, chỉ giật ngay đồ chơi.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Âm báo dịu tránh gây giật mình quá tải giác quan ở thời điểm kết thúc hoạt động.',
+    },
+    {
+      question: 'Khung thời gian nào dễ tạo phản kháng nhất nếu bố mẹ làm sai khi chuyển việc?',
+      options: [
+        'Nhắc trước ở mốc 5 phút và 1 phút.',
+        'Ngắt ngang thiết bị/đồ chơi đột ngột mà không có vùng đệm báo trước.',
+        'Cho con chọn việc tiếp theo sau khi dừng chơi.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Ngắt đột ngột không báo trước khiến trẻ hụt hẫng và phản ứng mạnh để giữ quyền kiểm soát.',
+    },
   ],
   'sol-rep-3': [
     {
@@ -931,6 +1095,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Thay đổi thật chậm và tôn trọng nhịp luân phiên giúp con dần linh hoạt mà không quá tải.',
     },
+    {
+      question:
+        'Trước khi thêm biến thể nhỏ (đường hầm / cầu trượt), bạn cần làm gì trong 1–2 phút đầu?',
+      options: [
+        'Ngồi cạnh bắt chước đúng cách con đang chơi để tạo cảm giác đồng điệu.',
+        'Tịch thu hết xe và chuyển sang bảng chữ cái.',
+        'Chỉnh sửa lại toàn bộ hàng xe con đã xếp cho thẳng hàng theo ý mình.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Đồng điệu trước giúp con thấy an toàn và mở lòng đón nhận sự tham gia của bố mẹ.',
+    },
+    {
+      question: 'Ví dụ nào là một “biến thể nhỏ” phù hợp với trò xếp xe thành hàng dài?',
+      options: [
+        'Đặt một chiếc hộp giấy làm đường hầm cho xe chạy qua luân phiên.',
+        'Đổi sang chơi ghép chữ tiếng Anh 20 phút.',
+        'Giấu hết xe ô tô đi để con thôi xếp hàng.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Biến thể giữ nguyên món đồ yêu thích nhưng mở ra thêm 1 hành động tương tác nhẹ.',
+    },
+    {
+      question: 'Điều tuyệt đối nên tránh khi tham gia trò chơi lặp lại của con là gì?',
+      options: [
+        'Chờ nhịp phản hồi của con.',
+        'Phá hàng đồ chơi con vừa xếp hoặc kéo giật đồ ra khỏi tay con.',
+        'Nói câu ngắn vui vẻ gắn với đồ chơi.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Phá hàng đồ chơi gây mất an toàn tâm lý và khiến con né tránh tương tác cùng bạn.',
+    },
   ],
   'sol-cog-socks': [
     {
@@ -955,6 +1153,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Giữ nguyên mẫu giúp con có cơ hội tự đối chiếu lại hình ảnh và xây dựng thành công ngay trong lượt chơi.',
     },
+    {
+      question: 'Cách chọn màu sắc/họa tiết tất giúp trẻ dễ quan sát lúc mới luyện ghép đôi là gì?',
+      options: [
+        'Hai chiếc tất khác hẳn họa tiết (như sọc xanh vs chấm vàng) trên nền bàn đơn giản.',
+        'Nhiều chiếc tất màu trắng gần như giống hệt nhau trên thảm nhiều hoa văn.',
+        'Dùng tất siêu nhỏ trộn lẫn cùng đồ chơi xếp hình.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Họa tiết tương phản rõ trên nền đơn giản giúp mắt trẻ không bị nhiễu khi tìm điểm giống.',
+    },
+    {
+      question: 'Khi trẻ ghép đúng đôi tất với mẫu trong giỏ, bố mẹ nên phản hồi thế nào?',
+      options: [
+        'Khen ngay lập tức và gọi tên đặc điểm (“Đúng rồi, cùng sọc xanh!”).',
+        'Im lặng dọn đi không nói gì.',
+        'Chê chậm rồi bắt làm lại 5 lần liền.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Lời khen ngắn kèm từ khóa đặc điểm giúp con vừa vui vừa học thêm khái niệm màu sắc/họa tiết.',
+    },
+    {
+      question: 'Kích thước giữa chiếc tất mẫu và các chiếc lựa chọn bên dưới nên thế nào?',
+      options: [
+        'Cùng kích thước tương đương để con tập trung nhìn đúng màu và họa tiết.',
+        'Một chiếc rất to và một chiếc rất nhỏ để gợi ý kích thước.',
+        'Mỗi chiếc một kiểu dài ngắn hoàn toàn khác nhau.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Đồng nhất kích thước giúp bài luyện rèn đúng kỹ năng phân biệt đặc điểm trực quan.',
+    },
   ],
   'sol-sen-1': [
     {
@@ -978,6 +1209,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       correctIndex: 0,
       explanation:
         'Công cụ điều hòa êm dịu và thẻ giao tiếp giúp trẻ chủ động báo nhu cầu nghỉ ngơi kịp thời.',
+    },
+    {
+      question: 'Ánh sáng và vị trí đặt Góc yên tĩnh (Calm Corner) trong nhà nên như thế nào?',
+      options: [
+        'Khu vực ít người qua lại, ánh sáng dịu nhẹ, tránh đèn huỳnh quang nhấp nháy.',
+        'Ngay giữa lối đi phòng khách sát loa tivi.',
+        'Gần cửa sổ nắng gắt chói chang buổi trưa.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Không gian ít tiếng ồn và ánh sáng dịu giúp hệ giác quan đang căng thẳng nhanh hạ tải.',
+    },
+    {
+      question: 'Ai nên là người quyết định thời gian con ngồi nghỉ ở Góc yên tĩnh?',
+      options: [
+        'Để con chủ động chọn vào và nghỉ tới khi bình tĩnh lại (hoặc theo đồng hồ cát nhẹ).',
+        'Khóa cửa bắt con ngồi úp mặt đủ 30 phút làm hình phạt.',
+        'Kéo con ra ngay sau 10 giây dù con chưa dịu lại.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Tôn trọng quyền tự điều chỉnh giúp Góc yên tĩnh thực sự là nơi an toàn nạp năng lượng.',
+    },
+    {
+      question:
+        'Chi tiết nhỏ nào trên quần áo có thể âm thầm gây quá tải xúc giác khiến con cáu gắt?',
+      options: [
+        'Mác cổ áo cứng cọ vào da hoặc vải quá thô ráp.',
+        'Áo thun cotton mềm mại.',
+        'Quần co giãn vừa vặn.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Cắt bỏ mác cứng và ưu tiên vải mềm là bước hỗ trợ cảm giác đơn giản nhưng rất hiệu quả.',
     },
   ],
   'sol-sen-2': [
@@ -1005,6 +1270,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Tác động bản thể vừa sức giúp hệ thần kinh của trẻ tìm cảm giác êm dịu và ổn định hơn.',
     },
+    {
+      question: 'Mỗi lượt chơi “Đẩy tường” an toàn cùng trẻ thường kéo dài khoảng bao lâu?',
+      options: [
+        'Khoảng 10 giây nhẹ nhàng khi trẻ hào hứng hợp tác.',
+        'Liên tục 15 phút không nghỉ.',
+        'Đẩy mạnh hết sức tới khi trẻ mỏi nhừ.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Mỗi lượt ngắn 10 giây kết hợp nghỉ quan sát biểu cảm giúp bài tập luôn vui và vừa sức.',
+    },
+    {
+      question: 'Ngoài đẩy tường, dụng cụ đơn giản nào ở nhà giúp trẻ bóp tay điều hòa êm ái?',
+      options: [
+        'Bóng cao su bóp mềm hoặc gối ôm êm ái.',
+        'Vật cứng sắc cạnh hay đồ dễ vỡ.',
+        'Đồ chơi phát nhạc ầm ĩ đèn chớp.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Bóng mềm/gối êm cung cấp lực nén bản thể nhẹ nhàng mà không kích thích quá tải thính/thị giác.',
+    },
+    {
+      question: 'Nguyên tắc chung cho thực đơn giác quan (Sensory Diet) tại nhà là gì?',
+      options: [
+        'Theo nhịp cá nhân của con, quan sát nét mặt dễ chịu và duy trì đều đặn ngắn gọn.',
+        'Áp dụng máy móc giống hệt mọi trẻ khác.',
+        'Chỉ làm khi trẻ đang khóc la mất kiểm soát.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Mỗi trẻ có ngưỡng giác quan riêng; lắng nghe phản hồi cơ thể con là chìa khóa an toàn.',
+    },
   ],
   'sol-gi-1': [
     {
@@ -1029,6 +1327,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Tư thế vững 90°–90°–90°, uống đủ nước ấm, massage bụng theo chiều kim đồng hồ và loại bỏ xao nhãng giúp đường tiêu hóa và phản xạ nhai nuốt tốt hơn.',
     },
+    {
+      question:
+        'Biểu hiện cơ thể nào ở trẻ chưa nói được có thể gợi ý con đang đau bụng hoặc trào ngược?',
+      options: [
+        'Tỳ bụng vào cạnh bàn/ghế, ưỡn người, khó chịu bất thường hoặc hay tỉnh giấc đêm.',
+        'Ngồi chơi xếp hình yên tĩnh.',
+        'Cười đùa thoải mái sau bữa ăn.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Hành vi tỳ bụng, ưỡn người hay giật mình đêm thường liên quan tới khó chịu đường tiêu hóa ẩn.',
+    },
+    {
+      question: 'Nhật ký Tiêu hóa dùng thang Bristol giúp bố mẹ theo dõi điều gì mỗi ngày?',
+      options: [
+        'Số lần đi tiêu và độ cứng/mềm của phân để phát hiện sớm táo bón.',
+        'Chiều cao từng ngày.',
+        'Thời gian xem tivi của cả nhà.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Ghi nhận phân theo thang Bristol mất chỉ vài phút mỗi ngày nhưng cung cấp dữ liệu rất giá trị cho bác sĩ nhi.',
+    },
+    {
+      question: 'Điều gì bố mẹ KHÔNG nên tự ý làm khi nghi con khó tiêu hay nhạy cảm thực phẩm?',
+      options: [
+        'Cho con uống đủ nước ấm hằng ngày.',
+        'Tự ý áp dụng chế độ kiêng khem cực đoan thiếu chất khi chưa có chỉ định của bác sĩ.',
+        'Ghi lại món ăn và triệu chứng đi kèm để trao đổi với bác sĩ nhi.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Kiêng khem cực đoan thiếu cơ sở y khoa dễ khiến trẻ tự kỷ đang kén ăn bị thiếu hụt dinh dưỡng nghiêm trọng.',
+    },
   ],
   'sol-gi-2': [
     {
@@ -1052,6 +1384,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       ],
       correctIndex: 0,
       explanation: 'Giữ 80% món an toàn không chạm món lạ giúp giảm lo âu giác quan trước bữa ăn.',
+    },
+    {
+      question: 'Thứ tự 3 nấc đầu tiên của thang giải mẫn cảm 6 nấc SOS Feeding là gì?',
+      options: [
+        'Nhai nuốt ngay → Liếm → Ngửi.',
+        '(1) Trên bàn/đĩa → (2) Tương tác bằng thìa dĩa → (3) Ngửi mùi.',
+        'Bắt ngậm trong miệng 5 phút ngay từ bữa đầu.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Đi tuần tự từ nhìn trên đĩa, chạm qua thìa dĩa rồi mới tới ngửi giúp trẻ giảm sợ hãi giác quan.',
+    },
+    {
+      question:
+        'Cần lặp lại tiếp xúc món mới thoải mái tối thiểu khoảng bao nhiêu lần trước khi trẻ sẵn sàng thử ăn?',
+      options: [
+        'Chỉ 1 lần duy nhất; không ăn là bỏ hẳn.',
+        'Ít nhất 10–15 lần tiếp xúc không áp lực (nhìn, ngửi, chạm, nếm thử).',
+        '100 lần trong cùng 1 ngày.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Vị giác và hệ giác quan của trẻ nhạy cảm cần khoảng 10–15 lần làm quen êm ái để bớt phản xạ né tránh.',
+    },
+    {
+      question: 'Thói quen nào trong bữa ăn nên loại bỏ để con tập trung cảm nhận món ăn an toàn?',
+      options: [
+        'Tắt điện thoại/TV và tuyệt đối không ép nhét thức ăn vào miệng con.',
+        'Đặt thêm “Bát học hỏi” bên cạnh khay ăn.',
+        'Giữ khay ăn có vách ngăn rõ ràng.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Ăn khi xem màn hình khiến con nuốt thụ động mất nhận biết kết cấu, còn ép ăn tạo sang chấn sợ bữa ăn.',
     },
   ],
   'sol-gi-3': [
@@ -1079,6 +1445,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Sự nhất quán qua 5–7 bữa cùng việc giữ tin tưởng minh bạch giúp vị giác con làm quen bền vững.',
     },
+    {
+      question: 'Tư thế ngồi ghế ăn chuẩn hỗ trợ nhai nuốt an toàn trong Food Chaining là gì?',
+      options: [
+        'Tư thế 90°–90°–90°: hông, đầu gối vuông 90° và bàn chân chạm bệ kê vững vàng.',
+        'Hai chân buông thõng đung đưa trên ghế cao.',
+        'Ngồi tựa ngửa trên ghế sofa vừa xem TV vừa ăn.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Bàn chân có điểm tựa vững giúp ổn định thân mình, hỗ trợ lực nhai hàm và phản xạ nuốt an toàn.',
+    },
+    {
+      question: 'Vì sao KHÔNG nên lén xay giấu rau vào món cơm trắng quen thuộc của trẻ?',
+      options: [
+        'Vì tốn thêm một cái thìa.',
+        'Vì khi phát hiện vị/màu lạ, trẻ dễ mất tin tưởng và từ chối luôn cả món quen đang ăn.',
+        'Vì rau xanh làm cơm ngon hơn quá nhiều.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Trẻ nhạy cảm giác quan phát hiện biến đổi rất tinh; minh bạch giúp giữ an toàn với 80% món quen.',
+    },
+    {
+      question: 'Bước khởi đầu khi thiết kế chuỗi Food Chaining tại nhà là làm gì?',
+      options: [
+        'Liệt kê 3–5 món quen con ăn tốt để tìm điểm chung (hình que, độ giòn, màu sắc).',
+        'Mua 10 loại rau củ có mùi nồng nhất bày cùng lúc.',
+        'Cắt bỏ hoàn toàn món khoai tây quen của con.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Hiểu rõ đặc tính giác quan con đang thích giúp chọn bước bắc cầu tự nhiên và ít chống đối nhất.',
+    },
   ],
   'sol-emo-1': [
     {
@@ -1103,6 +1502,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Cụm từ ngắn giọng trầm giúp hệ thần kinh đang căng thẳng sớm ổn định lại mà không gây thêm áp lực ngôn ngữ.',
     },
+    {
+      question: 'Điểm khác nhau cốt lõi giữa cơn Meltdown (quá tải) và ăn vạ đòi hỏi là gì?',
+      options: [
+        'Meltdown là phản ứng quá tải hệ thần kinh mất kiểm soát, không dừng ngay kể cả khi được đáp ứng.',
+        'Meltdown là cố ý làm nũng để xem tivi.',
+        'Không có điểm khác nhau nào.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Hiểu đúng Meltdown là quá tải giúp bố mẹ ưu tiên hạ kích thích và giữ an toàn thay vì quát phạt.',
+    },
+    {
+      question: 'Điều gì bố mẹ KHÔNG nên làm trong lúc con đang ở đỉnh cơn hoảng loạn Meltdown?',
+      options: [
+        'Dọn gọn đồ sắc nhọn ở gần.',
+        'Giảng giải đạo lý dài dòng, quát mắng hay ghì siết chặt gây hoảng loạn thêm.',
+        'Hạ ánh sáng và giảm tiếng ồn phòng.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Giảng giải hoặc trách phạt giữa cơn quá tải chỉ đổ thêm kích thích thính giác/cảm xúc cho trẻ.',
+    },
+    {
+      question: 'Sau khi con đã hoàn toàn bình tĩnh trở lại, việc hữu ích bố mẹ nên làm là gì?',
+      options: [
+        'Ghi nhanh lại tiền đề A-B-C (tiếng ồn, ánh sáng, đói, chuyển việc) để phòng ngừa lần sau.',
+        'Nhắc lại lỗi lầm của con suốt cả buổi tối.',
+        'Ép con ngồi học bù gấp đôi ngay lập tức.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Theo dõi yếu tố kích hoạt trước cơn giúp điều chỉnh môi trường và giảm tần suất quá tải về sau.',
+    },
   ],
   'sol-emo-2': [
     {
@@ -1126,6 +1558,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       correctIndex: 1,
       explanation:
         'Chuỗi hành động lặp lại cố định mỗi tối (kể cả cuối tuần) giúp con dự đoán được giờ ngủ êm ái.',
+    },
+    {
+      question:
+        'Ánh sáng và nhiệt độ phòng ngủ buổi tối lý tưởng cho trẻ nhạy cảm giác quan là gì?',
+      options: [
+        'Đèn phòng vàng dịu ấm áp, không nhấp nháy và nhiệt độ mát ổn định.',
+        'Bật đèn tuýp trắng sáng chói suốt đêm.',
+        'Đóng kín bí bức, ánh sáng đèn đổi màu liên tục.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Ánh sáng dịu ấm và không gian mát giúp cơ thể dễ chuyển sang trạng thái nghỉ ngơi.',
+    },
+    {
+      question: 'Nên làm gì vào cuối tuần với khung giờ lên giường của trẻ?',
+      options: [
+        'Vẫn giữ giờ lên giường và chuỗi ngủ cố định gần như ngày thường.',
+        'Cho con thức khuya thêm 3 tiếng mỗi tối thứ Bảy.',
+        'Bỏ hoàn toàn chu trình tắm ấm đọc sách.',
+      ],
+      correctIndex: 0,
+      explanation: 'Giữ nếp ổn định cuối tuần tránh làm rối đồng hồ sinh học vào đầu tuần.',
+    },
+    {
+      question: 'Hoạt động nào cần TRÁNH ngay sát 30–45 phút trước giờ đi ngủ?',
+      options: [
+        'Đọc sách tranh giọng êm nhẹ.',
+        'Chơi vận động mạnh (chạy nhảy, vật lộn, kích thích cao) ngay sát giờ ngủ.',
+        'Mặc đồ cotton mềm mại dễ chịu.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Vận động mạnh làm tăng nhịp tim và hưng phấn thần kinh, khiến con khó đi vào giấc ngủ.',
     },
   ],
   'sol-gi-4': [
@@ -1152,6 +1617,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Ghế kê chân nâng đầu gối cao hơn hông giúp thẳng góc trực tràng, hỗ trợ đi tiêu dễ dàng.',
     },
+    {
+      question:
+        'Thời điểm phù hợp để cho con chơi sờ, phân loại, rửa rau củ giảm sợ kết cấu là khi nào?',
+      options: [
+        'Ngoài bữa ăn lúc con chưa đói và không có áp lực phải ăn ngay.',
+        'Ngay lúc con đang cáu gắt vì đói meo.',
+        'Ép con cầm ngay miếng rau đưa lên miệng khi đang khóc.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Tiếp xúc rau củ dưới dạng trò chơi lúc thoải mái giúp giảm nhạy cảm xúc giác tay trước bữa ăn.',
+    },
+    {
+      question: 'Cách bổ sung chất xơ nào vừa giúp giảm táo bón vừa tôn trọng trẻ kén kết cấu?',
+      options: [
+        'Thêm chất xơ ẩn đúng kết cấu con quen (yến mạch xay, hạt chia nở, bí đỏ nghiền mịn).',
+        'Bắt con nuốt ngay cả cọng rau sống to xơ cứng.',
+        'Cắt hoàn toàn nước uống ban ngày.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Chất xơ ẩn đúng kết cấu quen giúp cải thiện nhu động ruột êm dịu mà không gây hoảng sợ vị giác.',
+    },
+    {
+      question: 'Thời điểm vàng để cho trẻ ngồi bồn cầu tập thói quen đều đặn mỗi ngày là lúc nào?',
+      options: [
+        'Khoảng 15–20 phút sau bữa ăn chính (ngồi êm 5–10 phút có ghế kê chân).',
+        'Lúc trẻ đang buồn ngủ díp mắt lúc nửa đêm.',
+        'Ngồi liên tục 40 phút không đứng dậy.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Phản xạ dạ dày–đại tràng hoạt động tự nhiên mạnh nhất sau bữa ăn 15–20 phút giúp đi tiêu dễ hơn.',
+    },
   ],
   'sol-sleep-1': [
     {
@@ -1174,6 +1673,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       ],
       correctIndex: 1,
       explanation: 'Ánh sáng đỏ/hổ phách dịu không ức chế melatonin như ánh sáng xanh trắng.',
+    },
+    {
+      question: 'Khoảng nhiệt độ phòng ngủ êm dịu và thoáng khí được khuyến nghị là bao nhiêu?',
+      options: [
+        'Khoảng 20–24°C, kết hợp ga gối cotton mềm không mác.',
+        'Nóng trên 30°C để con ra mồ hôi.',
+        'Lạnh buốt dưới 14°C.',
+      ],
+      correctIndex: 0,
+      explanation: 'Nhiệt độ phòng mát vừa 20–24°C giúp trẻ ngủ sâu và giảm tỉnh giấc vì bí nóng.',
+    },
+    {
+      question:
+        'Cách sử dụng âm thanh và rèm phòng giúp trẻ ngủ ngon, không bị giật mình bởi tạp âm?',
+      options: [
+        'Bật tiếng ồn trắng đều (white noise/quạt êm), kéo rèm cản sáng và che bớt đèn LED thiết bị.',
+        'Để chuông báo tin nhắn điện thoại reo cạnh gối.',
+        'Bật tivi nói chuyện suốt cả đêm.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Tiếng ồn trắng đều tạo phông âm thanh dịu che lấp tiếng động đột ngột từ đường phố hoặc nhà bên.',
+    },
+    {
+      question: 'Lưu ý an toàn quan trọng đối với chăn nặng (weighted blanket) cho trẻ nhỏ là gì?',
+      options: [
+        'Không tự ý dùng chăn nặng khi chưa có tư vấn OT và trẻ chưa đủ khả năng tự hất bỏ chăn.',
+        'Đắp càng nặng càng tốt cho mọi trẻ sơ sinh và trẻ nhỏ.',
+        'Trùm kín lên cả mặt và đầu để chắn sáng.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'An toàn hô hấp là trên hết; trẻ phải tự hất bỏ được chăn và có tư vấn cân nặng phù hợp từ chuyên gia OT.',
     },
   ],
   'sol-sleep-2': [
@@ -1198,6 +1730,42 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       ],
       correctIndex: 1,
       explanation: 'Phản hồi cực ngắn không kích thích tránh củng cố thói quen thức chơi giữa đêm.',
+    },
+    {
+      question:
+        'Kỹ thuật Bedtime Fading áp dụng thế nào khi trẻ trằn trọc hơn 30–60 phút chưa ngủ được?',
+      options: [
+        'Tạm lùi giờ lên giường sát thời điểm con thực sự buồn ngủ, sau nhiều đêm ổn mới kéo sớm dần mỗi 15 phút.',
+        'Ép con nằm trên giường từ 18h tối dù mắt còn tỉnh táo hoàn toàn.',
+        'Bỏ hẳn việc đi ngủ sớm suốt 1 năm.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Lùi giờ sát lúc buồn ngủ tự nhiên cắt liên kết giữa giường ngủ và cảm giác bứt rứt trằn trọc.',
+    },
+    {
+      question:
+        'Sau một đêm con bị mất ngủ hoặc thức đêm nhiều, lịch sinh hoạt hôm sau nên điều chỉnh thế nào?',
+      options: [
+        'Giảm tải bài học khó và xen kẽ thêm các khoảng nghỉ giác quan ngắn cho con.',
+        'Bắt học tăng gấp đôi buổi sáng hôm sau.',
+        'Cho con ngủ bù 4 tiếng vào chiều muộn sát tối.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Giảm tải khi thiếu ngủ giúp phòng tránh meltdown, trong khi giữ giờ dậy đều để tối hôm sau ngủ ngon lại.',
+    },
+    {
+      question:
+        'Công cụ theo dõi nào giúp bố mẹ và bác sĩ nhận ra quy luật rối loạn giấc ngủ của con?',
+      options: [
+        'Ghi Nhật ký giấc ngủ đơn giản (giờ lên giường, giờ vào giấc, số lần tỉnh đêm).',
+        'Chỉ đoán theo trí nhớ cuối tháng.',
+        'Không cần theo dõi gì cả.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Nhật ký giấc ngủ 7–14 ngày chỉ rõ xu hướng giờ buồn ngủ thực và các yếu tố làm gián đoạn giấc ngủ.',
     },
   ],
   'sol-loud-1': [
@@ -1225,6 +1793,39 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Viêm tai giữa ứ dịch hoặc nghe kém nhẹ khiến trẻ nói rất to vì nghe giọng mình bị nhỏ.',
     },
+    {
+      question: 'Vì sao một số trẻ tự kỷ hay hét to hoặc ôm ghì, xô đẩy mạnh tay bất ngờ?',
+      options: [
+        'Do hệ cảm nhận bản thể (Proprioception) kém nhạy, trẻ làm mạnh để não nạp đủ tín hiệu vị trí khớp–cơ.',
+        'Do trẻ thích trêu chọc người khác mọi lúc.',
+        'Do trẻ ăn quá nhiều rau xanh.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Hiểu đúng nhu cầu nạp cảm giác bản thể giúp cung cấp bài tập Heavy Work an toàn thay thế hành vi mạnh tay.',
+    },
+    {
+      question: 'Hoạt động vùng miệng an toàn nào giúp xả tín hiệu bản thể vùng hàm giảm cắn/hét?',
+      options: [
+        'Nhai đồ giòn an toàn (cà rốt, táo, bánh giòn) hoặc vòng nhai trị liệu chuyên dụng (chewelry).',
+        'Cắn đồ vật sắc nhọn hoặc bút nhựa cứng.',
+        'Không cho con nhai bất cứ đồ ăn giòn nào.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Đồ nhai trị liệu hoặc thực phẩm giòn cung cấp phản hồi khớp hàm an toàn và có kiểm soát.',
+    },
+    {
+      question: 'Phản ứng nào của bố mẹ khi con hét to chỉ làm con căng thẳng và hét lớn hơn?',
+      options: [
+        'Quát mắng lớn tiếng hoặc trách phạt nặng lời.',
+        'Duy trì bài tập Heavy Work đều đặn trước lúc cần yên tĩnh.',
+        'Chuẩn bị sẵn bóng bóp tay mềm cho con cầm khi di chuyển.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Quát mắng làm tăng kích thích căng thẳng khiến trẻ càng mất kiểm soát âm lượng.',
+    },
   ],
   'sol-loud-2': [
     {
@@ -1251,6 +1852,41 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Quát lại làm trẻ căng thẳng và hét to hơn; hạ tông ngược tạo hiệu ứng bình tĩnh lan tỏa.',
     },
+    {
+      question:
+        'Mức 1 (Xanh lá) và Mức 0 (Xanh dương) trên thước âm lượng tương ứng với giọng nói nào?',
+      options: [
+        'Mức 0: Im lặng; Mức 1: Giọng thì thầm êm nhẹ.',
+        'Mức 0: Hét hết cỡ; Mức 1: Hát lớn.',
+        'Hai mức giống hệt nhau là nói to.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Phân biệt màu rõ ràng (0 Im lặng – 1 Thì thầm – 2 Bình thường) giúp con hiểu chính xác kỳ vọng ở từng nơi.',
+    },
+    {
+      question: 'Trước khi cùng con bước vào lớp học, thang máy hoặc phòng khám, bố mẹ nên làm gì?',
+      options: [
+        'Chỉ vào mức mục tiêu trên bảng màu âm lượng (ví dụ: Mức 1 hoặc Mức 2) để báo trước.',
+        'Đợi con vào trong hét lên rồi mới trách phạt.',
+        'Bịt miệng con bằng tay suốt khi đi.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Nhắc trực quan trước khi vào môi trường yên tĩnh giúp con chuẩn bị tốt hơn nhiều so với nhắc sau khi đã hét.',
+    },
+    {
+      question:
+        'Trong không gian ồn ào có nhiều tạp âm (siêu thị/tiệc), vật dụng nào giúp con bớt hét át tiếng ồn?',
+      options: [
+        'Đeo tai nghe giảm ồn êm dịu và chuyển sang lời nhắc tích cực “Giọng mức 2 nhé”.',
+        'Bật thêm nhạc trên điện thoại cho to hơn tạp âm.',
+        'Nói “Đừng hét nữa!” thật to liên tiếp.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Giảm tải âm thanh đầu vào bằng tai nghe êm giúp trẻ dễ kiểm soát giọng nói bình tĩnh hơn.',
+    },
   ],
   'sol-loud-3': [
     {
@@ -1275,6 +1911,40 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       correctIndex: 0,
       explanation:
         'Đáp ứng ngay khi con chạm vai xin phép giúp thay thế hiệu quả thói quen hét hoặc giật đồ.',
+    },
+    {
+      question: 'Trong trò chơi “Bàn tay dịu dàng”, đồ vật nào tượng trưng cho cảm giác chạm nhẹ?',
+      options: [
+        'Vuốt nhẹ thú bông mềm hoặc chạm bong bóng sao cho không vỡ.',
+        'Ném mạnh bóng cao su vào tường.',
+        'Đập tay xuống mặt bàn gỗ.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'So sánh trực tiếp cảm giác vuốt thú bông (nhẹ) vs bóp bóng cứng (mạnh) giúp con cảm nhận rõ sự khác biệt lực tay.',
+    },
+    {
+      question:
+        'Truyện xã hội (Social Stories) chuẩn bị cho con trước khi đi chơi nên có độ dài thế nào?',
+      options: [
+        'Ngắn gọn 3–4 câu rõ ràng kèm tranh minh họa giữ tay chân dịu dàng.',
+        'Sách chữ dày 50 trang không có hình.',
+        'Chỉ kể lúc con đang giật đồ bạn.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Truyện ngắn 3–4 câu kèm hình ảnh trực quan dễ nhớ và phù hợp khả năng chú ý của trẻ.',
+    },
+    {
+      question: 'Điều gì bố mẹ KHÔNG nên làm nếu con đang rất phấn khích chạy nhảy quá mức?',
+      options: [
+        'Hạ tải cho con dịu lại trước.',
+        'Bắt con ngồi ngay lập tức để học một quy tắc xã hội hoàn toàn mới.',
+        'Khen ngợi ở các buổi tập trước khi con làm đúng.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Khi hệ thần kinh đang hưng phấn cao, việc dạy quy tắc mới không hiệu quả; hãy luyện lúc bình tĩnh.',
     },
   ],
   'sol-sib-1': [
@@ -1301,6 +1971,42 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       explanation:
         'Hạn chế ghì cứng toàn thân; chỉ che chắn hoặc giữ nhẹ cổ tay vừa đủ bảo vệ an toàn.',
     },
+    {
+      question:
+        'Trong lúc xử trí cơn trẻ tự làm đau, thái độ và lời nói của bố mẹ nên như thế nào?',
+      options: [
+        'Giữ thái độ trung tính, giọng trầm cực ít lời: “Mẹ ở đây, an toàn rồi”.',
+        'Khóc lóc hoảng loạn hoặc quát mắng trách phạt lớn tiếng.',
+        'Phân tích nguyên nhân dài 10 phút ngay lúc đó.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Sự bình tĩnh, trung tính của người lớn giúp không khuếch đại cơn hoảng loạn cảm xúc của trẻ.',
+    },
+    {
+      question:
+        'Bước hạ tải môi trường cần làm song song ngay khi con có hành vi tự làm đau là gì?',
+      options: [
+        'Tắt bớt tiếng ồn, hạ ánh sáng gắt và giãn bớt người đứng vây quanh ra xa.',
+        'Tụ tập đông người vào dỗ và bật đèn sáng chói.',
+        'Mở nhạc sôi động âm lượng lớn.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Giảm kích thích xung quanh và giữ khoảng thoáng giúp hệ thần kinh của con sớm hạ nhiệt an toàn.',
+    },
+    {
+      question:
+        'Lưu ý đặc biệt về ngưỡng đau ở trẻ tự kỷ trong cơn hoảng loạn mà bố mẹ cần nhớ là gì?',
+      options: [
+        'Trẻ có thể có ngưỡng cảm nhận đau khác biệt và không tự hãm lực được, nên phải chủ động che chắn kịp thời.',
+        'Trẻ tự động dừng ngay ở lực nhẹ nhất.',
+        'Không cần che chắn đầu và tay vì trẻ không bị đau.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Chủ động đặt gối/đệm tay mềm bảo vệ vùng đầu mặt giúp ngăn chấn thương nghiêm trọng ngay tức thì.',
+    },
   ],
   'sol-sib-2': [
     {
@@ -1325,6 +2031,41 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       correctIndex: 0,
       explanation:
         'Nhận diện sớm pha Rumbling giúp đưa thẻ xin nghỉ và giảm tải kịp thời trước khi dẫn tới tự làm đau.',
+    },
+    {
+      question:
+        'Khi thấy dấu hiệu sớm Rumbling (đỏ mặt, thở gấp, bịt tai), bố mẹ nên hỗ trợ thế nào?',
+      options: [
+        'Đưa thẻ “Muốn nghỉ / Giúp con”, giảm tải ngay và nạp áp lực sâu an toàn (ôm gối, bóp nhẹ vai tay).',
+        'Tiếp tục ép con làm hết bài tập khó cho bằng được.',
+        'Chờ đến khi con đập đầu mới bắt đầu chú ý.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Hành động sớm ngay ở pha cảnh báo Rumbling có thể ngăn chặn hoàn toàn cơn tự làm đau bùng phát.',
+    },
+    {
+      question: '“Vòng lặp củng cố vô tình” khi xử trí tự làm đau là sai lầm gì cần tránh?',
+      options: [
+        'Đưa ngay điện thoại/đồ chơi yêu thích để dỗ con ngay lập tức sau mỗi lần con tự đập đầu.',
+        'Đưa trẻ đi khám bác sĩ khi hành vi mới xuất hiện đột ngột.',
+        'Dạy con chạm thẻ xin nghỉ lúc đang bình tĩnh.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Thưởng điện thoại ngay lúc tự làm đau vô tình dạy não rằng hành vi này giúp lấy được món thích; hãy hạ tải trước rồi dạy thẻ xin nghỉ.',
+    },
+    {
+      question:
+        'Nếu hành vi tự làm đau mới xuất hiện đột ngột ở trẻ, việc cần làm sớm cùng bác sĩ là gì?',
+      options: [
+        'Kiểm tra tổng quát tai mũi họng, răng miệng, tiêu hóa xem trẻ có đang đau thể chất ẩn không.',
+        'Chờ 6 tháng xem có tự khỏi không rồi mới khám.',
+        'Chỉ thay đổi màu áo quần.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Nhiều trường hợp tự đập đầu/cắn tay giảm hẳn ngay sau khi điều trị dứt điểm sâu răng, viêm tai giữa hoặc táo bón.',
     },
   ],
 };

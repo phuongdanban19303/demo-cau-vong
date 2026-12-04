@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateTimetable, getRoadmapStartDate } from '@/features/roadmap';
+import { MATERIAL_VIDEO_TESTS } from '@/features/solutions';
 import { App } from './App';
 
 function seedReturningParent(withDefaultCommunication = true) {
@@ -713,26 +714,27 @@ describe('App Demo Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Ăn uống & Tiêu hóa/i }));
     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(4);
 
-    // Open material, mark completed, and answer optional 2-question quiz
+    // Open material, mark completed, and answer optional 5-question interactive quiz
     fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đã học xong — Mở câu hỏi/i }));
 
     const quizSection = screen.getByRole('region', { name: /Câu hỏi củng cố kiến thức/i });
-    const quizGroups = within(quizSection).getAllByRole('group');
-    expect(quizGroups).toHaveLength(2);
-    fireEvent.click(
-      within(quizGroups[0]!).getByRole('button', {
-        name: /Khi thực đơn dưới 10–15 món, sụt cân/i,
-      })
-    );
-    fireEvent.click(
-      within(quizGroups[1]!).getByRole('button', {
-        name: /90°–90°–90°.*không dùng màn hình/i,
-      })
-    );
+    expect(within(quizSection).getAllByRole('tab')).toHaveLength(5);
+    const giQuiz = MATERIAL_VIDEO_TESTS['sol-gi-1']!;
+    giQuiz.forEach((q, idx) => {
+      fireEvent.click(
+        within(quizSection).getByRole('button', { name: q.options[q.correctIndex]! })
+      );
+      if (idx < giQuiz.length - 1) {
+        fireEvent.click(within(quizSection).getByRole('button', { name: /Câu tiếp/i }));
+      }
+    });
     fireEvent.click(within(quizSection).getByRole('button', { name: /Kiểm tra kết quả/i }));
-    expect(within(quizSection).getByText(/Đã qua \(2\/2\)/i)).toBeInTheDocument();
+    expect(within(quizSection).getByText(/Đã qua \(5\/5\)/i)).toBeInTheDocument();
+    expect(
+      within(quizSection).queryByRole('button', { name: /Kiểm tra kết quả/i })
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
     expect(screen.getAllByText(/Đã qua câu hỏi/i).length).toBeGreaterThanOrEqual(1);

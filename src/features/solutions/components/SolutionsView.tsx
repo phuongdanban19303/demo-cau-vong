@@ -8,9 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Film,
-  HelpCircle,
   Play,
-  RotateCcw,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -38,6 +36,7 @@ import {
 import { evaluateMaterialSuitability, getChildFocusTags } from '../services/materialSuitability';
 import type { LearningMaterial, SolutionsContext } from '../types/solution.types';
 import { LearningMaterialDetail } from './LearningMaterialDetail';
+import { MaterialQuizPanel } from './MaterialQuizPanel';
 
 export interface SolutionsRoadmapPayload {
   problemIds: ProblemId[];
@@ -699,7 +698,7 @@ export function SolutionsView({
             ) : null}
 
             <LearningMaterialDetail
-              key={activeMaterial.id}
+              key={`detail-${activeMaterial.id}`}
               material={activeMaterial}
               childName={childDisplayName}
               suitabilityReason={
@@ -725,9 +724,9 @@ export function SolutionsView({
             {!isActiveVideoCompleted ? (
               <div className="solution-quiz-lock">
                 <div>
-                  <strong>Câu hỏi củng cố cho bố mẹ (tùy chọn)</strong>
+                  <strong>Quiz củng cố cho bố mẹ (5 câu · Tùy chọn)</strong>
                   <p>
-                    Hoàn thành bài minh họa hoặc bấm nút bên cạnh nếu muốn làm 2 câu hỏi ôn nhanh.
+                    Hoàn thành bài minh họa hoặc bấm nút bên cạnh để làm quiz 5 câu ôn trọng tâm.
                   </p>
                 </div>
                 <Button onClick={() => handleCompleteVideo(activeMaterial.id)}>
@@ -736,91 +735,19 @@ export function SolutionsView({
                 </Button>
               </div>
             ) : (
-              <section className="solution-quick-quiz" aria-label="Câu hỏi củng cố kiến thức">
-                <div className="solution-quick-quiz__head">
-                  <div className="solution-quick-quiz__title">
-                    <HelpCircle size={16} color="#0284c7" aria-hidden="true" />
-                    <strong>
-                      Câu hỏi củng cố kiến thức ({activeQuizQuestions.length} câu · Tùy chọn)
-                    </strong>
-                  </div>
-                  {isActiveQuizPassed ? <Badge tone="success">Đã qua (2/2)</Badge> : null}
-                </div>
-                <p className="solution-quick-quiz__note">
-                  Chỉ dùng để bố mẹ tự ôn nội dung, không đánh giá bé và có thể bỏ qua.
-                </p>
-
-                {activeQuizQuestions.map((q, qIdx) => {
-                  const selectedIdx = quizAnswers[qIdx];
-                  return (
-                    <div
-                      key={q.question}
-                      role="group"
-                      aria-label={`Câu ${qIdx + 1}`}
-                      className="solution-quiz-question"
-                    >
-                      <p className="solution-quick-quiz__q">
-                        Câu {qIdx + 1}: {q.question}
-                      </p>
-                      <div className="solution-quick-quiz__options">
-                        {q.options.map((opt, optIdx) => {
-                          const isPicked = selectedIdx === optIdx;
-                          const isCorrect = optIdx === q.correctIndex;
-                          const feedbackClass =
-                            quizSubmitted && isPicked
-                              ? isCorrect
-                                ? 'solution-quick-quiz__opt--correct'
-                                : 'solution-quick-quiz__opt--wrong'
-                              : isPicked
-                                ? 'pill-btn--active'
-                                : '';
-                          return (
-                            <button
-                              key={opt}
-                              type="button"
-                              aria-pressed={isPicked}
-                              className={`solution-quick-quiz__opt ${feedbackClass}`}
-                              onClick={() => {
-                                setQuizSubmitted(false);
-                                setQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
-                              }}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {quizSubmitted ? (
-                        <p className="solution-quick-quiz__explain" role="status">
-                          {selectedIdx === q.correctIndex
-                            ? `Chính xác! ${q.explanation}`
-                            : `Gợi ý: ${q.explanation}`}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })}
-
-                <div className="solution-quiz-actions">
-                  <Button disabled={!allQuestionsAnswered} onClick={handleSubmitQuiz}>
-                    Kiểm tra kết quả
-                  </Button>
-                  {quizSubmitted && quizCorrectCount < activeQuizQuestions.length ? (
-                    <Button variant="secondary" onClick={handleRetryQuiz}>
-                      <RotateCcw size={14} aria-hidden="true" />
-                      Làm lại
-                    </Button>
-                  ) : null}
-                </div>
-
-                {quizSubmitted ? (
-                  <p className="solution-quiz-score" role="status">
-                    {quizCorrectCount === activeQuizQuestions.length
-                      ? `Hoàn thành (${quizCorrectCount}/${activeQuizQuestions.length}) — Bạn đã nắm trọng tâm bài học.`
-                      : `Đúng ${quizCorrectCount}/${activeQuizQuestions.length} câu — Hãy xem lại gợi ý nếu muốn thử lại.`}
-                  </p>
-                ) : null}
-              </section>
+              <MaterialQuizPanel
+                key={`quiz-${activeMaterial.id}`}
+                questions={activeQuizQuestions}
+                answers={quizAnswers}
+                submitted={quizSubmitted}
+                isPassed={isActiveQuizPassed}
+                onSelectOption={(questionIdx, optionIdx) => {
+                  setQuizSubmitted(false);
+                  setQuizAnswers((prev) => ({ ...prev, [questionIdx]: optionIdx }));
+                }}
+                onSubmit={handleSubmitQuiz}
+                onRetry={handleRetryQuiz}
+              />
             )}
           </>
         ) : null}
