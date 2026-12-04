@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
-  BookOpen,
   CalendarRange,
   Check,
   CheckCircle2,
@@ -53,13 +52,7 @@ export function AgePracticeCatalog({
   );
 }
 
-export function ScheduleAgePractice({
-  level,
-  onOpenChildPractice,
-}: {
-  level: ChildAgeGroup;
-  onOpenChildPractice?: () => void;
-}) {
+export function ScheduleAgePractice({ level }: { level: ChildAgeGroup }) {
   return (
     <Card role="region" aria-label="Gợi ý lịch tập theo độ tuổi" className={styles.panel}>
       <div className={styles.heading}>
@@ -67,12 +60,6 @@ export function ScheduleAgePractice({
           <h2>Gợi ý lịch tập theo độ tuổi</h2>
           <Badge tone="info">Mức luyện tập · {getAgeGroupLabel(level)}</Badge>
         </div>
-        {onOpenChildPractice ? (
-          <Button variant="secondary" onClick={onOpenChildPractice}>
-            <BookOpen size={15} aria-hidden="true" />
-            Mở bài tập của con
-          </Button>
-        ) : null}
       </div>
     </Card>
   );

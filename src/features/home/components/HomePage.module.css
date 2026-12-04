@@ -8,6 +8,20 @@
   color: var(--home-ink);
 }
 
+.home[data-child-gender='boy'] {
+  --home-ink: #0f2942;
+  --home-muted: #475569;
+  --home-purple: #0284c7;
+  --home-border: #bae6fd;
+}
+
+.home[data-child-gender='girl'] {
+  --home-ink: #5a2b4c;
+  --home-muted: #7a5870;
+  --home-purple: #d96b98;
+  --home-border: #f8d4e3;
+}
+
 .start,
 .followup {
   display: grid;
@@ -72,6 +86,77 @@
   object-fit: cover;
   border-radius: 35%;
   mix-blend-mode: multiply;
+}
+
+.heroGenderShowcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  gap: 0.2rem;
+  padding: 0.5rem 0.35rem;
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 78%);
+  border: 1.5px solid var(--home-border);
+  box-shadow: 0 8px 18px rgb(15 23 42 / 6%);
+}
+
+.heroGenderMiniRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.home[data-child-gender='boy'] .hero {
+  background: linear-gradient(124deg, #e0f2fe 0%, #fefce8 100%);
+}
+
+.home[data-child-gender='girl'] .hero {
+  background: linear-gradient(124deg, #fff6fa 0%, #f3fcff 54%, #faf6ff 100%);
+}
+
+.home[data-child-gender='boy'] .primaryAction:hover:not(:disabled) {
+  background: #0369a1;
+  border-color: #0369a1;
+}
+
+.home[data-child-gender='girl'] .primaryAction:hover:not(:disabled) {
+  background: #c75b88;
+  border-color: #c75b88;
+}
+
+.home[data-child-gender='boy'] .topic:hover,
+.home[data-child-gender='boy'] .topic[data-suggested] {
+  background: #eff6ff;
+  border-color: #bae6fd;
+}
+
+.home[data-child-gender='girl'] .topic:hover,
+.home[data-child-gender='girl'] .topic[data-suggested] {
+  background: #fff7fa;
+  border-color: #f8d4e3;
+}
+
+.home[data-child-gender='boy'] .practice {
+  background: linear-gradient(155deg, #eff6ff 0%, #f0fdf4 100%);
+  border-color: #bae6fd;
+}
+
+.home[data-child-gender='girl'] .practice {
+  background: linear-gradient(155deg, #fff6fa 0%, #faf6ff 100%);
+  border-color: #f8d4e3;
+}
+
+.home[data-child-gender='boy'] .discovery {
+  background: #f0f9ff;
+}
+
+.home[data-child-gender='girl'] .discovery {
+  background: #fff7fa;
 }
 
 .home .primaryAction,

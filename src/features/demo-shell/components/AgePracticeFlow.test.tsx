@@ -192,7 +192,8 @@ it('applies a proposed level to the child catalog and future practice and retain
   );
   view.unmount();
   render(<DemoShell />);
-  fireEvent.click(screen.getByRole('button', { name: 'Mở bài tập của con' }));
+  expect(screen.queryByRole('button', { name: 'Mở bài tập của con' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sang Góc của con' }));
   const reloadedCatalog = within(screen.getByRole('region', { name: 'Bài tập theo độ tuổi' }));
   expect(reloadedCatalog.getByText(/Từ 6 đến dưới 8 tuổi/)).toBeInTheDocument();
   expect(reloadedCatalog.getAllByRole('button')).toHaveLength(5);

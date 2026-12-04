@@ -378,4 +378,22 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(openCraftBtn).toHaveFocus();
   });
+
+  it('renders distinct boy 3D hero & theme vs girl 3D hero & theme in parent HomePage', () => {
+    const { container, rerender } = render(
+      <HomePage childGender="boy" onOpenProfileEditor={vi.fn()} onExploreMaterials={vi.fn()} />
+    );
+
+    expect(container.querySelector('[data-child-gender="boy"]')).not.toBeNull();
+    expect(screen.getByTestId('home-hero-3d-boy')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-hero-3d-girl')).not.toBeInTheDocument();
+
+    rerender(
+      <HomePage childGender="girl" onOpenProfileEditor={vi.fn()} onExploreMaterials={vi.fn()} />
+    );
+
+    expect(container.querySelector('[data-child-gender="girl"]')).not.toBeNull();
+    expect(screen.getByTestId('home-hero-3d-girl')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-hero-3d-boy')).not.toBeInTheDocument();
+  });
 });
