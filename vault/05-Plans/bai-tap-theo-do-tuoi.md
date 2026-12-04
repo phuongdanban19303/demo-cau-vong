@@ -29,3 +29,15 @@ Thêm nội dung theo mức luyện tập và gợi ý điều chỉnh dựa tr�
 1. Kiểm thử tính buổi chơi cũ và trạng thái tại biên mức trong `practiceLevel.test.ts`.
 2. Kiểm thử hiện thông báo nổi sau khi bố mẹ lưu buổi thứ ba, đóng thông báo và xem lại trong `AgePracticeFlow.test.tsx`.
 3. Dùng chung kết quả xét mức cho thông báo nổi và thẻ Tiến bộ. Giữ thao tác xác nhận mức qua hộp thoại hiện tại.
+
+## 5. Tính đánh giá từ bài giao tiếp trong lịch mẫu
+
+1. Kiểm thử ba buổi trong lịch giao tiếp do `generateTimetable` tạo cho bé 2–4 tuổi, gồm bài không có trò trên màn hình.
+2. Dùng chung cách nhận diện và hướng dẫn bài theo mức cho bộ đếm và chi tiết lịch. Hiển thị tiến độ đếm ngay trong Lịch tuần.
+3. Kiểm thử lưu từng đánh giá từ Lịch tuần đến khi xuất hiện đề xuất mức 4–6 tuổi.
+
+## 6. Tính đánh giá từ lịch luyện chuyển hoạt động
+
+1. Kiểm thử nhật ký của lộ trình `Căng thẳng khi đổi việc` với thẻ Bây giờ – Tiếp theo và đồng hồ màu, gồm bài trùng tên ở các ngày khác nhau.
+2. Mở rộng danh mục bài thực hành trực tiếp trong `taskPractice.ts` để lịch và bộ đếm dùng chung điều kiện.
+3. Kiểm thử mở Tiến bộ với đánh giá đã lưu ở mức 2–4 tuổi và 4–6 tuổi. Kiểm tra thông báo giữ mức hoặc đề xuất giảm mức.

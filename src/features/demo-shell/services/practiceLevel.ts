@@ -1,12 +1,15 @@
 import {
-  getActivityForTask,
-  getActivityPracticeInstruction,
   getAgePracticeLessons,
   PRACTICE_AGE_GROUPS,
   type ActivitySessionLog,
 } from '@/features/activities';
 import { calculateChildAgeFromBirthDate } from '@/features/auth';
-import { getRoadmapWeek, getTodayDayIndex, type TimetableTask } from '@/features/roadmap';
+import {
+  getRoadmapWeek,
+  getTaskPracticeInstruction,
+  getTodayDayIndex,
+  type TimetableTask,
+} from '@/features/roadmap';
 import type { ChildAgeGroup } from '@/types/care';
 import type { FamilyState } from '../types/familyState.types';
 
@@ -20,7 +23,7 @@ export interface PracticeSuggestion {
 
 export type PracticeAssessment =
   | { kind: 'collecting'; count: number }
-  | { kind: 'steady' }
+  | { kind: 'steady'; independentCount: number; promptedCount: number; notDoneCount: number }
   | { kind: 'limit'; direction: PracticeSuggestion['direction'] }
   | { kind: 'suggestion'; suggestion: PracticeSuggestion };
 
@@ -35,12 +38,6 @@ export function getPracticeLevel(state: FamilyState, now = new Date()): ChildAge
   );
 }
 
-function canAdaptTask(task: TimetableTask, level: ChildAgeGroup): boolean {
-  return (
-    !task.isCustom && Boolean(getActivityPracticeInstruction(getActivityForTask(task)?.id, level))
-  );
-}
-
 export function getPracticeAssessment(
   state: FamilyState,
   now = new Date()
@@ -52,7 +49,7 @@ export function getPracticeAssessment(
 
   const cutoff = state.practiceReviewedAt ? Date.parse(state.practiceReviewedAt) : -Infinity;
   const eligible = new Set(
-    state.tasks.filter((task) => canAdaptTask(task, level)).map((task) => task.id)
+    state.tasks.filter((task) => getTaskPracticeInstruction(task, level)).map((task) => task.id)
   );
   const lessonIds = new Set(getAgePracticeLessons(level).map((lesson) => lesson.activityId));
   const latestBySession = new Map<string, ActivitySessionLog>();
@@ -81,13 +78,17 @@ export function getPracticeAssessment(
   }
 
   const currentIndex = PRACTICE_AGE_GROUPS.indexOf(level);
-  const direction = recent.every((log) => log.supportLevel === 'independent')
-    ? 'up'
-    : recent.every((log) => log.supportLevel === 'not-done')
-      ? 'down'
-      : null;
+  const independentCount = recent.filter((log) => log.supportLevel === 'independent').length;
+  const notDoneCount = recent.filter((log) => log.supportLevel === 'not-done').length;
+  const direction =
+    independentCount === recent.length ? 'up' : notDoneCount === recent.length ? 'down' : null;
   if (!direction) {
-    return { kind: 'steady' };
+    return {
+      kind: 'steady',
+      independentCount,
+      promptedCount: recent.length - independentCount - notDoneCount,
+      notDoneCount,
+    };
   }
   const target = PRACTICE_AGE_GROUPS[currentIndex + (direction === 'up' ? 1 : -1)];
   if (!target) {
@@ -136,7 +137,7 @@ export function getAgePracticeTasks(
       task.completed ||
       protectedIds.has(task.id) ||
       task.practiceAgeGroup === level ||
-      !canAdaptTask(task, level)
+      !getTaskPracticeInstruction(task, level)
     ) {
       return task;
     }

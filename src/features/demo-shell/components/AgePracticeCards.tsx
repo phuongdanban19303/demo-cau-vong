@@ -97,7 +97,7 @@ function getPracticePromptText(assessment: PracticeAssessment): {
     case 'steady':
       return {
         title: 'Giữ mức luyện tập hiện tại',
-        reason: 'Kết quả 3 buổi gần đây chưa đủ nhất quán để đổi mức.',
+        reason: `Trong 3 buổi gần nhất, ${assessment.independentCount} buổi chủ động tốt, ${assessment.promptedCount} buổi làm cùng bố mẹ và ${assessment.notDoneCount} buổi còn khó.`,
         badge: 'Giữ nhịp',
         tone: 'neutral',
       };

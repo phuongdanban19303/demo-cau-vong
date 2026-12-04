@@ -21,6 +21,7 @@ export {
   getThreeLevelMeta,
   THREE_LEVEL_OPTIONS,
 } from './services/taskEvaluation';
+export { getTaskPracticeInstruction } from './services/taskPractice';
 export {
   adjustTasksForWeekPace,
   applySchedulePreviewPreservingHistory,

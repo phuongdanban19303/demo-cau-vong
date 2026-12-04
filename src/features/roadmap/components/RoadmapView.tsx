@@ -13,11 +13,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import {
-  getActivityForTask,
-  getActivityPracticeInstruction,
-  type ActivitySessionLog,
-} from '@/features/activities';
+import { getActivityForTask, type ActivitySessionLog } from '@/features/activities';
 import { getAgeGroupLabel } from '@/features/auth';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { LEARNING_MATERIALS, LearningMaterialDetail } from '@/features/solutions';
@@ -47,6 +43,7 @@ import type {
   TimetableTask,
 } from '../types/roadmap.types';
 import { findLatestTaskLog } from '../services/taskEvaluation';
+import { getTaskPracticeInstruction } from '../services/taskPractice';
 import { ScheduleFilterBar } from './ScheduleFilterBar';
 import { TaskEvaluationPanel, TaskEvaluationSummary } from './TaskEvaluationPanel';
 
@@ -171,10 +168,7 @@ export function RoadmapView({
 
   const selectedTask = tasks.find((t) => t.id === selectedTaskId) ?? null;
   const practiceInstruction = selectedTask?.practiceAgeGroup
-    ? getActivityPracticeInstruction(
-        getActivityForTask(selectedTask)?.id,
-        selectedTask.practiceAgeGroup
-      )
+    ? getTaskPracticeInstruction(selectedTask, selectedTask.practiceAgeGroup)
     : undefined;
   const selectedTaskMaterial = selectedTask
     ? (LEARNING_MATERIALS.find((m) => m.id === selectedTask.materialId) ?? null)
