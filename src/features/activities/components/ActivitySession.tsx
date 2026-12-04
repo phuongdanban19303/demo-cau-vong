@@ -66,6 +66,8 @@ export interface ActivitySessionProps {
   goalVersion?: number;
   difficultyLabel?: string;
   usualSupportCondition?: string;
+  practiceAgeGroup?: ActivitySessionLog['practiceAgeGroup'];
+  practiceInstruction?: string;
   initialSnapshot?: InProgressSessionSnapshot;
   externalQuickCommand?: { type: 'rest' | 'stop'; nonce: number } | null;
   onSnapshotChange?: (snapshot: InProgressSessionSnapshot) => void;
@@ -103,6 +105,8 @@ export function ActivitySession({
   goalVersion,
   difficultyLabel,
   usualSupportCondition,
+  practiceAgeGroup,
+  practiceInstruction,
   initialSnapshot,
   externalQuickCommand,
   onSnapshotChange,
@@ -196,6 +200,7 @@ export function ActivitySession({
       source,
       mode,
       taskId,
+      practiceAgeGroup,
       phase,
       finishedAt,
       selectedOptionId,
@@ -221,6 +226,7 @@ export function ActivitySession({
     source,
     mode,
     taskId,
+    practiceAgeGroup,
     phase,
     finishedAt,
     selectedOptionId,
@@ -528,6 +534,7 @@ export function ActivitySession({
         taskId,
         goalId: goalId ?? activity.goalId,
         goalVersion: goalVersion ?? activity.goalVersion,
+        practiceAgeGroup,
         source,
         supportLevel: outcomeStatus === 'stopped-early' ? 'not-done' : effectiveSupportLevel,
         finishedAt: new Date().toISOString(),
@@ -634,6 +641,7 @@ export function ActivitySession({
       taskId,
       goalId: goalId ?? activity.goalId,
       goalVersion: goalVersion ?? activity.goalVersion,
+      practiceAgeGroup,
       difficultyLabel,
       usualSupportCondition,
       completedAt: finishedAt ?? confirmedAt,
@@ -701,6 +709,12 @@ export function ActivitySession({
               {activity.childTitle}
             </h2>
             <p className="child-prep-card__prompt">{activity.childPrepPrompt}</p>
+            {practiceInstruction ? (
+              <details className="activity-instruction-box">
+                <summary>Bố mẹ xem cách tập</summary>
+                <p>{practiceInstruction}</p>
+              </details>
+            ) : null}
 
             {isTurnTaking ? (
               <div className="activity-log-field" style={{ alignItems: 'center' }}>
@@ -795,6 +809,11 @@ export function ActivitySession({
           <div className="activity-instruction-box">
             <strong>Hướng dẫn cho bố mẹ:</strong> {activity.parentInstruction}
           </div>
+          {practiceInstruction ? (
+            <div className="activity-instruction-box">
+              <strong>Cách tập gợi ý:</strong> {practiceInstruction}
+            </div>
+          ) : null}
 
           {previewItems.length > 0 ? (
             <div>

@@ -6,6 +6,7 @@ import {
   ChildHomeView,
   getActivityById,
   getActivityForTask,
+  getActivityPracticeInstruction,
   type ActivityDefinition,
   type ActivitySessionLog,
   type ActivitySource,
@@ -69,7 +70,7 @@ import {
   type TimetableTask,
 } from '@/features/roadmap';
 import { BehaviorObservationForm, ProgressView } from '@/features/progress';
-import type { BehaviorObservation } from '@/types/care';
+import type { BehaviorObservation, ChildAgeGroup } from '@/types/care';
 import {
   ChildRewardsSection,
   EntertainmentAppView,
@@ -105,6 +106,7 @@ import {
 import { ParentMobileShell } from './ParentMobileShell';
 import { ParentSettingsView, type SettingsSubPage } from './ParentSettingsView';
 import { ParentTodayView } from './ParentTodayView';
+import { AgePracticeCatalog, PracticeLevelPrompt, ScheduleAgePractice } from './AgePracticeCards';
 import { useFamilyState } from '../hooks/useFamilyState';
 import {
   confirmActivityLogInState,
@@ -119,6 +121,12 @@ import {
   type ParentPlanDraft,
 } from '../services/parentPlan';
 import { getParentNavigationMode, normalizeParentTabForMode } from '../services/parentNavigation';
+import {
+  getAgePracticeTasks,
+  getPracticeAssessment,
+  getPracticeLevel,
+  reviewPracticeSuggestion,
+} from '../services/practiceLevel';
 import {
   initializeAccountWorkspace,
   readConsistentSessionAndWorkspace,
@@ -138,6 +146,7 @@ interface ActiveSessionState {
   goalId?: string;
   goalVersion?: number;
   initialSnapshot?: InProgressSessionSnapshot;
+  practiceAgeGroup?: ChildAgeGroup;
 }
 
 const EMPTY_SUMMARY: WorkspaceTransferSummary = {
@@ -185,6 +194,7 @@ export function DemoShell() {
   const [isPreviewingHome, setIsPreviewingHome] = useState(false);
   const [materialFilterRequest, setMaterialFilterRequest] = useState<'all' | ProblemId>('all');
   const [promptOpen, setPromptOpen] = useState(false);
+  const [dismissedPracticeNotice, setDismissedPracticeNotice] = useState<string | null>(null);
   const [planDraft, setPlanDraft] = useState<ParentPlanDraft | null>(null);
   const [planEditedTasks, setPlanEditedTasks] = useState<TimetableTask[] | null>(null);
   const [planDraftVersion, setPlanDraftVersion] = useState(0);
@@ -247,6 +257,7 @@ export function DemoShell() {
       sandboxFamily.setState(createInitialFamilyState());
       setActiveOverlay(null);
       setPromptOpen(false);
+      setDismissedPracticeNotice(null);
       setIsPreviewingHome(false);
       setOpenChildExplorer(false);
       setObservationModalOpen(false);
@@ -324,13 +335,46 @@ export function DemoShell() {
   }, [calendarDay]);
 
   const selectedProblemIds = state.selectedProblems.map((p) => p.id);
-  const activeTasks = state.tasks.filter(
+  const currentWeek = getRoadmapWeek(state.roadmapStartDate);
+  const practiceLevel = getPracticeLevel(state);
+  const practiceTasks = getAgePracticeTasks(state, practiceLevel);
+  const practiceAssessment = navigationMode === 'active' ? getPracticeAssessment(state) : null;
+  const practiceDirection =
+    practiceAssessment?.kind === 'suggestion'
+      ? practiceAssessment.suggestion.direction
+      : practiceAssessment?.kind === 'limit'
+        ? practiceAssessment.direction
+        : null;
+  const practiceNoticeKey = practiceDirection
+    ? JSON.stringify([practiceLevel, practiceDirection, state.practiceReviewedAt])
+    : null;
+  const showPracticeNotice =
+    practiceNoticeKey !== null && practiceNoticeKey !== dismissedPracticeNotice;
+  const practiceFeedback = practiceAssessment ? (
+    <PracticeLevelPrompt
+      key={
+        practiceAssessment.kind === 'suggestion'
+          ? practiceAssessment.suggestion.key
+          : practiceAssessment.kind
+      }
+      assessment={practiceAssessment}
+      currentLevel={practiceLevel}
+      currentWeek={currentWeek}
+      onDismissNotice={
+        showPracticeNotice ? () => setDismissedPracticeNotice(practiceNoticeKey) : undefined
+      }
+      onReview={(suggestion, accept) => {
+        const now = new Date();
+        setState((prev) => reviewPracticeSuggestion(prev, suggestion, accept, now));
+      }}
+    />
+  ) : null;
+  const activeTasks = practiceTasks.filter(
     (t) => selectedProblemIds.includes(t.problemId) || Boolean(t.activityId) || Boolean(t.isCustom)
   );
   const completedTasksCount = activeTasks.filter((t) => t.completed).length;
 
   const todayDayIndex = getTodayDayIndex();
-  const currentWeek = getRoadmapWeek(state.roadmapStartDate);
   const todayTasks = activeTasks.filter(
     (t) => t.weekNumber === currentWeek && t.dayIndex === todayDayIndex
   );
@@ -402,13 +446,16 @@ export function DemoShell() {
     activityId: string,
     source: ActivitySource,
     taskId?: string,
-    modeOverride?: AppMode
+    modeOverride?: AppMode,
+    practiceAgeGroup?: ChildAgeGroup
   ) => {
     const activity = getActivityById(activityId);
     if (!activity) {
       return;
     }
-    const matchingTask = taskId ? childState.tasks.find((t) => t.id === taskId) : undefined;
+    const matchingTask = taskId
+      ? (isSandboxMode ? childState.tasks : practiceTasks).find((t) => t.id === taskId)
+      : undefined;
     const goalId = matchingTask?.goalId ?? activity.goalId;
     const goalVersion = matchingTask?.goalVersion ?? activity.goalVersion;
     const mode = modeOverride ?? (isSandboxMode ? 'child' : state.activeMode) ?? 'parent';
@@ -424,6 +471,7 @@ export function DemoShell() {
       taskId,
       goalId,
       goalVersion,
+      practiceAgeGroup: practiceAgeGroup ?? matchingTask?.practiceAgeGroup,
     });
   };
 
@@ -446,6 +494,7 @@ export function DemoShell() {
       source: snapshot.source,
       mode: snapshot.mode,
       taskId: snapshot.taskId,
+      practiceAgeGroup: snapshot.practiceAgeGroup,
       initialSnapshot: resumeSnapshot,
     });
   };
@@ -472,6 +521,7 @@ export function DemoShell() {
       source: pending.source ?? (pending.taskId ? 'roadmap' : 'child-home'),
       mode: 'parent',
       taskId: pending.taskId,
+      practiceAgeGroup: pending.practiceAgeGroup,
       phase: 'parent-log',
       finishedAt: pending.finishedAt,
       selectedOptionId: pending.selectedOptionId,
@@ -499,6 +549,7 @@ export function DemoShell() {
       source: snapshot.source,
       mode: 'parent',
       taskId: pending.taskId,
+      practiceAgeGroup: pending.practiceAgeGroup,
       initialSnapshot: snapshot,
     });
   };
@@ -561,7 +612,18 @@ export function DemoShell() {
 
   const handleSaveActivityLog = (log: ActivitySessionLog) => {
     latestSnapshotRef.current = null;
-    setState((prev) => confirmActivityLogInState(prev, log));
+    const now = new Date();
+    setState((prev) => {
+      const task = log.taskId
+        ? getAgePracticeTasks(prev, getPracticeLevel(prev, now), now).find(
+            (item) => item.id === log.taskId
+          )
+        : undefined;
+      const withPractice = task?.practiceAgeGroup
+        ? { ...prev, tasks: prev.tasks.map((item) => (item.id === task.id ? task : item)) }
+        : prev;
+      return confirmActivityLogInState(withPractice, log);
+    });
   };
 
   const handleDeleteRoadmapTask = (taskId: string) => {
@@ -1481,6 +1543,15 @@ export function DemoShell() {
           taskId={activeSession.taskId}
           goalId={activeSession.goalId}
           goalVersion={activeSession.goalVersion}
+          practiceAgeGroup={activeSession.practiceAgeGroup}
+          practiceInstruction={
+            activeSession.practiceAgeGroup
+              ? getActivityPracticeInstruction(
+                  activeSession.activityId,
+                  activeSession.practiceAgeGroup
+                )
+              : undefined
+          }
           difficultyLabel={activeGoalDef?.difficultyLabel}
           usualSupportCondition={activeGoalDef?.usualSupportCondition}
           initialSnapshot={activeSession.initialSnapshot}
@@ -1500,6 +1571,11 @@ export function DemoShell() {
             setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: 'progress' }));
           }}
         />
+        {activeSession.mode === 'parent' &&
+        showPracticeNotice &&
+        state.activityLogs.some((log) => log.id === activeSession.sessionId)
+          ? practiceFeedback
+          : null}
         {activeSession.mode === 'child' ? childQuickNeedUi : null}
         <SosSafeModal open={sosOpen} onClose={() => setSosOpen(false)} />
         {parentGateModal}
@@ -1575,10 +1651,21 @@ export function DemoShell() {
               }
             />
           }
+          agePracticeSection={
+            practiceLevel ? (
+              <AgePracticeCatalog
+                level={practiceLevel}
+                onStartActivity={(activityId) =>
+                  startActivitySession(activityId, 'child-home', undefined, 'child', practiceLevel)
+                }
+              />
+            ) : null
+          }
           childScheduleSection={
             <ChildPracticeSchedule
               childName={childProfileDisplayName}
               currentWeek={currentWeek}
+              practiceLevel={isSandboxMode ? undefined : practiceLevel}
               tasks={isSandboxMode ? [] : activeTasks}
               todaySlotSchedule={isSandboxMode ? [] : childTodaySlots}
               onStartActivity={(activityId, taskId) =>
@@ -1973,6 +2060,18 @@ export function DemoShell() {
 
           {activeOverlay === null && effectiveParentTab === 'schedule' ? (
             <div className="mobile-stack">
+              {showPracticeNotice ||
+              scheduleSubTab === 'progress' ||
+              practiceAssessment?.kind === 'suggestion' ||
+              practiceAssessment?.kind === 'limit'
+                ? practiceFeedback
+                : null}
+              {practiceLevel ? (
+                <ScheduleAgePractice
+                  level={practiceLevel}
+                  onOpenChildPractice={canAccessChildMode ? handleSwitchToChildMode : undefined}
+                />
+              ) : null}
               <div className="schedule-subtabs" role="tablist" aria-label="Chế độ xem Lịch học">
                 <button
                   type="button"
@@ -2057,7 +2156,7 @@ export function DemoShell() {
                         )?.title
                       }
                       duration={state.duration}
-                      tasks={state.tasks}
+                      tasks={practiceTasks}
                       activityLogs={state.activityLogs}
                       stars={state.stars}
                       childProfile={state.childProfile}

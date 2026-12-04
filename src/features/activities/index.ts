@@ -3,6 +3,12 @@ export { ChildHomeView, type ChildHomeViewProps } from './components/ChildHomeVi
 export { SessionReviewForm, type SessionReviewFormProps } from './components/SessionReviewForm';
 export { SkillGroupsCatalog, type SkillGroupsCatalogProps } from './components/SkillGroupsCatalog';
 export {
+  getActivityPracticeInstruction,
+  getAgePracticeLessons,
+  PRACTICE_AGE_GROUPS,
+  type AgePracticeLesson,
+} from './data/agePractice.data';
+export {
   ACTIVITIES,
   BALL_OUTCOME_OPTIONS,
   deriveFineMotorSupportLevel,

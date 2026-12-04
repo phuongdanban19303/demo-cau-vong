@@ -19,6 +19,7 @@ import type { RoadmapDuration, TimetableTask } from '@/features/roadmap';
 import type {
   AssessmentSnapshot,
   BehaviorObservation,
+  ChildAgeGroup,
   ChildProfile,
   GoalSelection,
   OnboardingState,
@@ -44,6 +45,8 @@ export interface FamilyState {
   parentJourney: ParentJourneyState;
   onboardingState: OnboardingState;
   childProfile: ChildProfile;
+  practiceAgeGroup?: ChildAgeGroup;
+  practiceReviewedAt?: string;
   assessmentHistory: AssessmentSnapshot[];
   selectedGoals: GoalSelection[];
   behaviorObservations: BehaviorObservation[];

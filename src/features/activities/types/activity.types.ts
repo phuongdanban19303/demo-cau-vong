@@ -1,4 +1,4 @@
-import type { AgeBand, MeasurementMode, SessionMeasurement } from '@/types/care';
+import type { AgeBand, ChildAgeGroup, MeasurementMode, SessionMeasurement } from '@/types/care';
 
 export type AppMode = 'child' | 'parent';
 
@@ -127,6 +127,7 @@ export interface ActivitySessionLog {
   note?: string;
   goalId?: string;
   goalVersion?: number;
+  practiceAgeGroup?: ChildAgeGroup;
   difficultyLabel?: string;
   usualSupportCondition?: string;
   arrangedStepIds?: string[];
@@ -144,6 +145,7 @@ export interface PendingActivitySession {
   taskId?: string;
   goalId?: string;
   goalVersion?: number;
+  practiceAgeGroup?: ChildAgeGroup;
   finishedAt: string;
   source?: ActivitySource;
   supportLevel?: SupportLevel;
@@ -167,6 +169,7 @@ export interface InProgressSessionSnapshot {
   source: ActivitySource;
   mode: AppMode;
   taskId?: string;
+  practiceAgeGroup?: ChildAgeGroup;
   phase: 'prep' | 'child' | 'resting' | 'child-done' | 'parent-log';
   finishedAt?: string;
   selectedOptionId?: string;
