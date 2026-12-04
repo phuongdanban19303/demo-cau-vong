@@ -374,4 +374,29 @@ describe('SolutionsView', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Về Hôm nay/i })).not.toBeInTheDocument();
   });
+
+  it('caps studied review summary to 3 compact rows with Xem thêm / Thu gọn toggle', () => {
+    render(
+      <SolutionsView
+        context="discovery"
+        selectedProblemIds={[]}
+        viewedMaterialIds={['sol-comm-1', 'sol-comm-2', 'sol-comm-3', 'sol-rep-1', 'sol-rep-2']}
+        passedMaterialQuizIds={['sol-comm-1', 'sol-rep-2']}
+        onMarkViewed={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Ôn tập bài đã mở')).toBeInTheDocument();
+    expect(screen.getByText('2/5 đã qua')).toBeInTheDocument();
+    const toggleBtn = screen.getByRole('button', { name: /Xem thêm 2 bài/i });
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(toggleBtn);
+    expect(screen.getByRole('button', { name: /Thu gọn/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  });
 });
