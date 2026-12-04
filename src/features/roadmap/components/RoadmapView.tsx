@@ -1113,28 +1113,6 @@ export function RoadmapView({
                       material={selectedTaskMaterial}
                     />
                   ) : null}
-
-                  <div className="obs-form-actions eval-form-actions">
-                    {sheetOrigin === 'menu' ? (
-                      <Button
-                        variant="secondary"
-                        className="eval-cancel-btn"
-                        onClick={() => navigateSheetView('menu')}
-                      >
-                        Quay lại
-                      </Button>
-                    ) : null}
-                    <Button
-                      className="obs-form-submit-btn roadmap-detail-complete-btn"
-                      onClick={() => {
-                        onToggleTask(sheetTask.id);
-                        closeEntireSheet();
-                      }}
-                    >
-                      <Check size={16} aria-hidden="true" />
-                      Đánh dấu hoàn thành buổi này
-                    </Button>
-                  </div>
                 </div>
               ) : null}
 

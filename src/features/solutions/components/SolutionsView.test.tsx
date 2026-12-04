@@ -90,12 +90,12 @@ describe('SolutionsView', () => {
     expect(screen.getByText(/Theo thông tin đã chia sẻ/i)).toBeInTheDocument();
   });
 
-  it('provides 2-question quizzes for every one of the 22 materials', () => {
+  it('provides 5-question quizzes for every one of the 22 materials', () => {
     expect(LEARNING_MATERIALS).toHaveLength(22);
     for (const material of LEARNING_MATERIALS) {
       const questions = MATERIAL_VIDEO_TESTS[material.id];
       expect(questions).toBeDefined();
-      expect(questions).toHaveLength(2);
+      expect(questions).toHaveLength(5);
       for (const q of questions!) {
         expect(q.options.length).toBeGreaterThanOrEqual(3);
         expect(q.correctIndex).toBeGreaterThanOrEqual(0);
@@ -228,21 +228,24 @@ describe('SolutionsView', () => {
     expect(onMarkVideoCompleted).toHaveBeenCalledWith('sol-comm-1');
 
     const quizSection = screen.getByRole('region', { name: /Câu hỏi củng cố kiến thức/i });
-    const groups = within(quizSection).getAllByRole('group');
-    expect(groups).toHaveLength(2);
+    expect(within(quizSection).getAllByRole('tab')).toHaveLength(5);
 
     const firstQuiz = MATERIAL_VIDEO_TESTS['sol-comm-1']!;
-    fireEvent.click(
-      within(groups[0]!).getByRole('button', {
-        name: firstQuiz[0]!.options[firstQuiz[0]!.correctIndex]!,
-      })
-    );
-    fireEvent.click(
-      within(groups[1]!).getByRole('button', {
-        name: firstQuiz[1]!.options[firstQuiz[1]!.correctIndex]!,
-      })
-    );
+    firstQuiz.forEach((q, idx) => {
+      fireEvent.click(
+        within(quizSection).getByRole('button', {
+          name: q.options[q.correctIndex]!,
+        })
+      );
+      if (idx < firstQuiz.length - 1) {
+        fireEvent.click(within(quizSection).getByRole('button', { name: /Câu tiếp/i }));
+      }
+    });
     fireEvent.click(within(quizSection).getByRole('button', { name: /Kiểm tra kết quả/i }));
+    expect(within(quizSection).getByText(/Đã qua \(5\/5\)/i)).toBeInTheDocument();
+    expect(
+      within(quizSection).queryByRole('button', { name: /Kiểm tra kết quả/i })
+    ).not.toBeInTheDocument();
     expect(onPassVideoQuiz).toHaveBeenCalledWith('sol-comm-1');
 
     fireEvent.click(screen.getByRole('button', { name: /Đóng/i }));
