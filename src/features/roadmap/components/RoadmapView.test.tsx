@@ -262,10 +262,30 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
       expect.objectContaining({ taskId: 't-sched-1', supportLevel: 'independent' })
     );
 
-    // Delete via [⋯] action sheet
+    // Seamless navigation: opening Chỉnh giờ tập from [⋯] and clicking Đóng returns to [⋯] menu
     fireEvent.click(screen.getByRole('button', { name: /Tùy chọn: Chơi 1-1 chờ ánh mắt 3s/i }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /Chỉnh giờ tập/i })
+    );
+    expect(screen.getByRole('dialog', { name: /Chỉnh thời gian tập/i })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Đóng$/i }));
+    expect(screen.getByRole('dialog', { name: /Chơi 1-1 chờ ánh mắt 3s/i })).toBeInTheDocument();
+
+    // Delete via [⋯] action sheet -> requires explicit confirmation dialog, Giữ lại returns to menu
     const deleteSheet = screen.getByRole('dialog');
     fireEvent.click(within(deleteSheet).getByRole('button', { name: /Xóa khỏi lịch/i }));
+    expect(onDeleteTask).not.toHaveBeenCalled();
+
+    const cancelConfirm = screen.getByRole('dialog', { name: /Xóa buổi tập khỏi lịch\?/i });
+    fireEvent.click(within(cancelConfirm).getByRole('button', { name: /Giữ lại/i }));
+    expect(onDeleteTask).not.toHaveBeenCalled();
+
+    // Already back on [⋯] menu without reopening -> tap Xóa khỏi lịch and confirm deletion
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /Xóa khỏi lịch/i })
+    );
+    const confirmDialog = screen.getByRole('dialog', { name: /Xóa buổi tập khỏi lịch\?/i });
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: /Xác nhận xóa/i }));
     expect(onDeleteTask).toHaveBeenCalledWith('t-sched-1');
   });
 });

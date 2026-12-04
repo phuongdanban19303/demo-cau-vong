@@ -127,6 +127,8 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     fireEvent.click(within(topicsRegion).getByRole('button', { name: /Hỗ trợ giao tiếp/i }));
     expect(onMarkTopicViewed).toHaveBeenCalledWith('communication');
     const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelector('[data-topic="communication"]')).toBeInTheDocument();
+    expect(within(dialog).getByText('01')).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Google Scholar/i })).toHaveAttribute(
       'href',
       expect.stringContaining('scholar.google.com')
@@ -387,5 +389,20 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     expect(container.querySelector('[data-child-gender]')).toBeNull();
     expect(screen.queryByTestId('home-hero-3d-boy')).not.toBeInTheDocument();
     expect(screen.queryByTestId('home-hero-3d-girl')).not.toBeInTheDocument();
+  });
+
+  it('expands the animated support showcase with 4 pastel pillars when toggled', () => {
+    render(<HomePage onOpenProfileEditor={vi.fn()} onExploreMaterials={vi.fn()} />);
+
+    const toggleBtn = screen.getByRole('button', { name: /Cùng Con hỗ trợ gia đình thế nào\?/i });
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Phân loại theo tuổi & hồ sơ con')).not.toBeInTheDocument();
+
+    fireEvent.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Phân loại theo tuổi & hồ sơ con')).toBeInTheDocument();
+    expect(screen.getByText('Dịu giác quan, ít chữ')).toBeInTheDocument();
+    expect(screen.getByText('Tách riêng Góc bố mẹ & Góc của con')).toBeInTheDocument();
+    expect(screen.getByText('Nền tảng tham khảo chuẩn y khoa')).toBeInTheDocument();
   });
 });
