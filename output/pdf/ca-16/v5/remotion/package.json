@@ -1,0 +1,20 @@
+{
+  "name": "ca-16-con-thay-the-nao-v5",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Gói đồng bộ Video 2D + Sách tranh 5 trang + Thực hành 3 bước - Ca lâm sàng 16 (V5)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts ConThayTheNaoV5 ../video-ca-16-v5.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

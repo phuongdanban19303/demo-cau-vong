@@ -1,0 +1,51 @@
+{
+  "tieuDe": "Ca 16 · Ngôn ngữ rập khuôn",
+  "nguon": {
+    "sach": "Đánh thức ngôn ngữ ở trẻ tự kỷ",
+    "tepTrich": "ca-16-trang-75-78.pdf",
+    "trangPdfGoc": [75, 76, 77, 78],
+    "trangIn": [76, 77, 78, 79],
+    "cachDoc": "Số trang PDF tính từ 1. Bản trích là ảnh scan. Phần dữ liệu dưới đây được đọc và tóm tắt từ bốn trang."
+  },
+  "duLieuTuSach": [
+    {
+      "trangPdf": 75,
+      "trangIn": 76,
+      "tomTat": "An, 6 tuổi, có vốn từ khá phong phú và nói được câu dài. Khi được hỏi thăm, em thường dùng câu trả lời quen ngay cả khi cảm thấy mệt. Một câu hỏi lạ có thể khiến em lúng túng. Sách mô tả cách người lớn tiếp nhận câu quen rồi gợi ý thêm một chi tiết về cảm giác hoặc nhu cầu."
+    },
+    {
+      "trangPdf": 76,
+      "trangIn": 77,
+      "tomTat": "Sách gợi ý thay đổi câu hỏi, dùng tranh hoặc hai lựa chọn và nhập vai trong sinh hoạt. Bài thực hành bắt đầu với câu hỏi thăm quen thuộc rồi cho An cơ hội chọn lại cách diễn đạt.",
+      "dienBienRiengCuaAn": "Sách ghi nhận An thêm chi tiết sau một tháng, trả lời câu hỏi mở có gợi ý sau hai tháng và thay đổi câu theo tình huống sau ba tháng. Các mốc này mô tả riêng trường hợp được kể."
+    },
+    {
+      "trangPdf": 77,
+      "trangIn": 78,
+      "tomTat": "Sách lưu ý câu hỏi quá trừu tượng và áp lực phải đáp ngay có thể làm trẻ khó tham gia. Khi trẻ sẵn sàng, người lớn đổi bối cảnh hoặc mời trẻ thêm một ý của mình."
+    },
+    {
+      "trangPdf": 78,
+      "trangIn": 79,
+      "tomTat": "Phần kết xem câu quen là lời giao tiếp có ý nghĩa. Người lớn có thể dựa vào đó để giúp trẻ diễn đạt điều mình muốn nói trong từng hoàn cảnh."
+    }
+  ],
+  "chuyenTheDemo": {
+    "tenChoTre": "Con thấy thế nào?",
+    "mucTieu": "Trẻ có cơ hội cho biết cảm giác hiện tại và nói thêm điều mình muốn, bằng lời, cử chỉ hoặc chọn tranh.",
+    "chiTietSangTac": "Bối cảnh chơi bóng và lời thoại dưới đây được viết mới để minh họa kỹ năng.",
+    "machVideo": [
+      "An vừa chơi bóng. Cô hỏi An thấy thế nào.",
+      "An dùng câu chào quen. Cô đợi để An có thời gian nghĩ thêm.",
+      "An nhận ra mình hơi mệt và muốn ngồi nghỉ. Cô lắng nghe và An được nghỉ.",
+      "Mời người xem nghĩ xem lúc này mình cảm thấy thế nào."
+    ],
+    "machBaiDoc": [
+      "Đọc cùng An và xem một ví dụ về cách nói thêm ý.",
+      "Đến lượt con. Trẻ chọn cảm giác hiện tại hoặc diễn đạt theo cách riêng.",
+      "Mời trẻ chọn điều mình muốn làm. Phản hồi nhắc lại lựa chọn của trẻ.",
+      "Cho phép đọc lại hoặc kể tình huống tương tự với người lớn."
+    ],
+    "ghiChuChoNguoiLon": "Giữ nhịp theo trẻ. Nếu trẻ chọn khỏe hoặc dùng câu quen, hãy đón nhận câu trả lời ấy. Có thể hỏi trẻ muốn làm gì tiếp hoặc để trẻ chỉ vào hình."
+  }
+}
