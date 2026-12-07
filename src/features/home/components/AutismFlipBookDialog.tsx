@@ -323,6 +323,22 @@ export function AutismFlipBookDialog({ isOpen, onClose }: AutismFlipBookDialogPr
                               ))}
                             </ul>
                           )}
+                          {currentChapter.methods && (
+                            <ul
+                              className={styles.methodList}
+                              aria-label="Phương pháp giáo dục được công nhận"
+                            >
+                              {currentChapter.methods.map((method) => (
+                                <li key={method.name} className={styles.methodItem}>
+                                  <div className={styles.methodHead}>
+                                    <strong>{method.name}</strong>
+                                    <span className={styles.methodSource}>{method.source}</span>
+                                  </div>
+                                  <p className={styles.paragraph}>{method.focus}</p>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                           {currentChapter.paragraphs.map((text, index) => (
                             <p key={index} className={styles.paragraph}>
                               {text}

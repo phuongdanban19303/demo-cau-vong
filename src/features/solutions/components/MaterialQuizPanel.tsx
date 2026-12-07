@@ -87,7 +87,9 @@ export function MaterialQuizPanel({
             <div>
               <strong>Quiz củng cố kiến thức ({totalCount} câu)</strong>
               <span className="quiz-head-sub">
-                Đã chọn {answeredCount}/{totalCount} câu • Tùy chọn ôn tập
+                {isPassed && !submitted && answeredCount === 0
+                  ? 'Đã hoàn thành · Có thể chọn đáp án hoặc bấm Làm lại quiz'
+                  : `Đã chọn ${answeredCount}/${totalCount} câu • Tùy chọn ôn tập`}
               </span>
             </div>
           </div>
@@ -113,7 +115,12 @@ export function MaterialQuizPanel({
         </div>
 
         {/* Interactive step selector pills */}
-        <div className="quiz-step-pills" role="tablist" aria-label="Danh sách câu hỏi">
+        <div
+          className="quiz-step-pills"
+          role="tablist"
+          aria-label="Danh sách câu hỏi"
+          style={{ gridTemplateColumns: `repeat(${totalCount}, minmax(0, 1fr))` }}
+        >
           {questions.map((q, idx) => {
             const picked = answers[idx];
             const isAnswered = typeof picked === 'number';
@@ -264,7 +271,7 @@ export function MaterialQuizPanel({
             </Button>
           ) : null}
 
-          {submitted && correctCount < totalCount ? (
+          {submitted || isPassed ? (
             <Button variant="secondary" onClick={handleRetryClick} className="quiz-retry-btn">
               <RotateCcw size={14} aria-hidden="true" />
               Làm lại quiz

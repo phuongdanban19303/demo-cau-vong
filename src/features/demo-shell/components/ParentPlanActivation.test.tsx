@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App';
 import {
   ACCOUNT_REGISTRY_STORAGE_KEY,
@@ -14,7 +14,13 @@ describe('Child Profile 5-Question Completion -> Unlock Góc Học Tập & Sched
     vi.restoreAllMocks();
   });
 
-  it('requires completing and saving the 5-question child profile before unlocking Góc Học Tập, then activates tailored schedule', async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('unlocks the study catalog after saving the profile and selects its age group', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 7, 9));
     const state = createInitialFamilyState();
     state.onboardingState.profileDraft = {
       name: 'Bé Bông',
@@ -68,10 +74,19 @@ describe('Child Profile 5-Question Completion -> Unlock Góc Học Tập & Sched
 
     fireEvent.click(screen.getByRole('button', { name: /Lưu hồ sơ & Mở Góc Học Tập/i }));
 
-    // Unlocks Góc Học Tập immediately
+    // Unlocks Góc Học Tập immediately on one unified page locked to Bé Bông's exact age (4-6)
     expect(screen.queryByRole('region', { name: /Khóa Góc Học Tập/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /Độ tuổi/i })).not.toBeInTheDocument();
+    const studyCorner = await screen.findByRole('region', { name: 'Góc Học Tập' });
+    expect(within(studyCorner).getByLabelText(/Độ tuổi học liệu cho Bé Bông/i)).toHaveTextContent(
+      'Độ tuổi học liệu: Từ 4 đến dưới 6 tuổi'
+    );
+    fireEvent.click(within(studyCorner).getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
+    const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Giao tiếp & Xã hội/i }));
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng/i }));
     expect(
-      (await screen.findAllByRole('button', { name: /Mở học liệu/i })).length
+      within(studyCorner).getAllByRole('link', { name: /Mở bài học:/i }).length
     ).toBeGreaterThanOrEqual(2);
   });
 

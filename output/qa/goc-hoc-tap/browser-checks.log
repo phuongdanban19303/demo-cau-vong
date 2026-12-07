@@ -1,0 +1,72 @@
+Chromium 158.0.8127.108 at http://127.0.0.1:4173/
+Google webfonts blocked for offline QA; app system fallback font applied.
+{"bundle":"/assets/index-C0-G_RFU.js"}
+{"prefix":"320px","scenario":"catalogue","viewport":320,"innerWidth":320,"outerWidth":516,"scrollWidth":320,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":16,"smallestArtDimensions":[150,150],"outliers":[]}
+{"prefix":"320px","scenario":"empty","viewport":320,"innerWidth":320,"outerWidth":516,"scrollWidth":320,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"320px","scenario":"video","viewport":320,"innerWidth":320,"outerWidth":516,"scrollWidth":320,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"320px","scenario":"reading","viewport":320,"innerWidth":320,"outerWidth":516,"scrollWidth":320,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":1,"smallestArtDimensions":[1024,1024],"outliers":[]}
+{"prefix":"320px","scenario":"quiz","viewport":320,"innerWidth":320,"outerWidth":516,"scrollWidth":320,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"320px","safeFooter":{"buttonBottom":718.59375,"navigationTop":775.734375}}
+{"prefix":"320px","scenario":"longest-title","viewport":320,"innerWidth":320,"outerWidth":516,"scrollWidth":320,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+PASS viewport 320
+{"prefix":"360px","scenario":"catalogue","viewport":360,"innerWidth":360,"outerWidth":516,"scrollWidth":360,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":16,"smallestArtDimensions":[150,150],"outliers":[]}
+{"prefix":"360px","scenario":"empty","viewport":360,"innerWidth":360,"outerWidth":516,"scrollWidth":360,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"360px","scenario":"video","viewport":360,"innerWidth":360,"outerWidth":516,"scrollWidth":360,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"360px","scenario":"reading","viewport":360,"innerWidth":360,"outerWidth":516,"scrollWidth":360,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":1,"smallestArtDimensions":[1024,1024],"outliers":[]}
+{"prefix":"360px","scenario":"quiz","viewport":360,"innerWidth":360,"outerWidth":516,"scrollWidth":360,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"360px","safeFooter":{"buttonBottom":718.59375,"navigationTop":775.734375}}
+PASS viewport 360
+{"prefix":"390px","scenario":"catalogue","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":16,"smallestArtDimensions":[150,150],"outliers":[]}
+{"prefix":"390px","scenario":"empty","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"390px","scenario":"video","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"390px","scenario":"reading","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":1,"smallestArtDimensions":[1024,1024],"outliers":[]}
+{"prefix":"390px","scenario":"quiz","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"390px","safeFooter":{"buttonBottom":718.8125,"navigationTop":775.390625}}
+PASS viewport 390
+{"prefix":"430px","scenario":"catalogue","viewport":430,"innerWidth":430,"outerWidth":516,"scrollWidth":430,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":16,"smallestArtDimensions":[150,150],"outliers":[]}
+{"prefix":"430px","scenario":"empty","viewport":430,"innerWidth":430,"outerWidth":516,"scrollWidth":430,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"430px","scenario":"video","viewport":430,"innerWidth":430,"outerWidth":516,"scrollWidth":430,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"430px","scenario":"reading","viewport":430,"innerWidth":430,"outerWidth":516,"scrollWidth":430,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":1,"smallestArtDimensions":[1024,1024],"outliers":[]}
+{"prefix":"430px","scenario":"quiz","viewport":430,"innerWidth":430,"outerWidth":516,"scrollWidth":430,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"430px","safeFooter":{"buttonBottom":718.546875,"navigationTop":774.390625}}
+PASS viewport 430
+{"prefix":"768px","scenario":"catalogue","viewport":768,"innerWidth":768,"outerWidth":768,"scrollWidth":768,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":16,"smallestArtDimensions":[150,150],"outliers":[]}
+{"prefix":"768px","scenario":"empty","viewport":768,"innerWidth":768,"outerWidth":768,"scrollWidth":768,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"768px","scenario":"video","viewport":768,"innerWidth":768,"outerWidth":768,"scrollWidth":768,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"768px","scenario":"reading","viewport":768,"innerWidth":768,"outerWidth":768,"scrollWidth":768,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":1,"smallestArtDimensions":[1024,1024],"outliers":[]}
+{"prefix":"768px","scenario":"quiz","viewport":768,"innerWidth":768,"outerWidth":768,"scrollWidth":768,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"768px","safeFooter":{"buttonBottom":753.015625,"navigationTop":958.390625}}
+PASS viewport 768
+{"skills":[3,3,3,3,2,2]}
+16/16 direct lesson addresses show Video demo, Bài đọc and Trắc nghiệm
+{"keyboard":"Enter opens, arrow moves tab focus, browser Back restores focus and scroll","before":1866,"restored":1866}
+PASS all 16 lesson addresses + keyboard and scroll restore
+{"recovery":"reload lesson then Back restores both filters, card focus and scroll","before":999,"restored":999}
+PASS reload detail then return to both filters and prior scroll
+Touch selects group, opens card and changes tab; Video only plays after tap and pauses when leaving Video tab
+same lesson address opens from age 6–8 and Trên 8
+PASS touch, click-to-play, pause-on-exit and shared age address
+{"prefix":"390px","scenario":"quiz-correct-and-incorrect","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"390px","scenario":"quiz-retry","viewport":390,"innerWidth":390,"outerWidth":516,"scrollWidth":390,"dpr":1,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+Wrong and correct explanations cite the book; retry clears selection; same-lesson pass survives a different age group and reload
+PASS correct, wrong, retry, shared progress and reload
+PASS saved-profile guard on direct lesson address
+PASS saved year-only profile defaults to All ages
+PASS exact saved profile 96/97-month boundary
+{"mode":"no-preference","filterMotion":{"reduced":false,"cssTransitionMs":140,"cssAnimationMs":0,"running":[]},"tabMotion":{"reduced":false,"cssTransitionMs":0,"cssAnimationMs":155,"running":[155]},"quizMotion":{"reduced":false,"cssTransitionMs":0,"cssAnimationMs":155,"running":[155]}}
+{"recording":"normal-motion","frames":354}
+PASS normal motion recording
+{"mode":"reduce","filterMotion":{"reduced":true,"cssTransitionMs":0.01,"cssAnimationMs":0.01,"running":[]},"tabMotion":{"reduced":true,"cssTransitionMs":0.01,"cssAnimationMs":0.01,"running":[]},"quizMotion":{"reduced":true,"cssTransitionMs":0.01,"cssAnimationMs":0.01,"running":[]}}
+{"recording":"reduced-motion","frames":89}
+PASS reduced motion recording
+{"prefix":"zoom-200","scenario":"catalogue","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":16,"smallestArtDimensions":[150,150],"outliers":[]}
+{"prefix":"zoom-200","scenario":"empty","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"zoom-200","scenario":"video","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"zoom-200","scenario":"reading","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":1,"smallestArtDimensions":[1024,1024],"outliers":[]}
+{"prefix":"zoom-200","scenario":"quiz","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"zoom-200","safeFooter":{"buttonBottom":330.6796875,"navigationTop":387.375}}
+{"prefix":"zoom-200","scenario":"quiz-bottom","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"prefix":"zoom-200","scenario":"longest-title","viewport":424,"innerWidth":424,"outerWidth":864,"scrollWidth":424,"dpr":2,"visualScale":1,"reduced":false,"minTarget":44,"loadedArt":0,"smallestArtDimensions":null,"outliers":[]}
+{"chromePreference":"200%","outer":864,"inner":424,"dpr":2,"visualScale":1}
+PASS Chrome browser zoom 200%
+

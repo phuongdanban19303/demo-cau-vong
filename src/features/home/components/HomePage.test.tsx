@@ -172,28 +172,48 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     const guide = within(screen.getByRole('dialog', { name: 'Hiểu đúng về phổ tự kỷ' }));
 
     expect(guide.getByText(/Bìa sách/i)).toBeInTheDocument();
-    expect(guide.getByText('6 chương ngắn')).toBeInTheDocument();
+    expect(guide.getByText('7 chương ngắn')).toBeInTheDocument();
     const spectrum = guide.getByRole('button', { name: /Vì sao gọi là phổ\?/i });
     expect(guide.getByRole('button', { name: /Quan sát trước khi phản ứng/i })).toBeInTheDocument();
 
     // Flip to Chapter 1 by clicking the chapter (or tapping next page)
     fireEvent.click(spectrum);
-    expect(guide.getByText('Trang 1/6')).toBeInTheDocument();
+    expect(guide.getByText('Trang 1/7')).toBeInTheDocument();
     expect(guide.getByText(/thích chơi xếp hình/)).toBeInTheDocument();
 
     fireEvent.click(guide.getByRole('button', { name: /Trang sau/i }));
     expect(guide.getByRole('heading', { name: 'Dấu hiệu sớm của phổ tự kỷ' })).toBeInTheDocument();
     fireEvent.click(guide.getByRole('button', { name: /Trang sau/i }));
-    expect(guide.getByText('Trang 3/6')).toBeInTheDocument();
+    expect(guide.getByText('Trang 3/7')).toBeInTheDocument();
     expect(guide.getByText(/tiếng máy xay/)).toBeInTheDocument();
 
     fireEvent.click(guide.getByRole('button', { name: /Trang trước/i }));
-    expect(guide.getByText('Trang 2/6')).toBeInTheDocument();
+    expect(guide.getByText('Trang 2/7')).toBeInTheDocument();
 
     fireEvent.click(guide.getByRole('button', { name: 'Trang 6' }));
     expect(guide.getByRole('heading', { name: 'Khi nào cần hỏi thêm?' })).toBeInTheDocument();
-    expect(guide.getByText('Trang 6/6')).toBeInTheDocument();
+    expect(guide.getByText('Trang 6/7')).toBeInTheDocument();
+
+    fireEvent.click(guide.getByRole('button', { name: 'Trang 7' }));
+    expect(guide.getByRole('heading', { name: 'Phương pháp giáo dục trẻ' })).toBeInTheDocument();
+    expect(guide.getByText('Trang 7/7')).toBeInTheDocument();
+    const methodsList = within(
+      guide.getByRole('list', { name: 'Phương pháp giáo dục được công nhận' })
+    );
+    expect(methodsList.getAllByRole('listitem')).toHaveLength(5);
+    expect(methodsList.getByText(/NDBIs & ESDM/i)).toBeInTheDocument();
+    expect(methodsList.getByText(/TEACCH/i)).toBeInTheDocument();
     expect(guide.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
+
+    // Attaches scientific PDF & peer-reviewed PubMed/WHO references
+    expect(guide.getByRole('link', { name: /Schreibman & Dawson \(2015\)/i })).toHaveAttribute(
+      'href',
+      'https://pubmed.ncbi.nlm.nih.gov/25737021/'
+    );
+    expect(guide.getByRole('link', { name: /AAP Pediatrics \(2020\)/i })).toHaveAttribute(
+      'href',
+      'https://pubmed.ncbi.nlm.nih.gov/31843857/'
+    );
 
     // Attaches scientific PDF & WHO references without external commercial ebook link
     expect(guide.queryByRole('link', { name: /Hùng Vương Kids/i })).not.toBeInTheDocument();
@@ -233,7 +253,7 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     fireEvent.click(guide.getByRole('button', { name: /Dấu hiệu sớm của phổ tự kỷ/ }));
 
     expect(modalBody.scrollTop).toBe(0);
-    expect(guide.getByText('Trang 2/6')).toBeInTheDocument();
+    expect(guide.getByText('Trang 2/7')).toBeInTheDocument();
     const milestones = within(guide.getByRole('list', { name: 'Mốc tuổi cần quan sát' }));
     expect(milestones.getAllByRole('listitem')).toHaveLength(4);
     for (const age of [9, 12, 18, 24]) {

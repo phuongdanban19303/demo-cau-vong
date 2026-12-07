@@ -16,7 +16,8 @@ export type ZdogIconName =
   | 'checkin-sleep'
   | 'checkin-bowel'
   | 'checkin-mood'
-  | 'checkin-history';
+  | 'checkin-history'
+  | 'study-corner';
 
 export interface ZdogIcon3DProps {
   name: ZdogIconName;
@@ -1047,6 +1048,111 @@ function buildCheckinHistoryScene(root: Zdog.Anchor): BuiltZdogScene {
   return { spinTarget: gem, initialRotateX: 0.1, initialRotateY: -0.24 };
 }
 
+function buildStudyCornerScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Soft pastel lavender book cover base
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 48,
+    height: 36,
+    cornerRadius: 7,
+    stroke: 6,
+    fill: true,
+    color: '#a78bfa',
+    translate: { y: 7, z: -6 },
+  });
+
+  // Left and right creamy-white tilted book pages
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 21,
+    height: 31,
+    cornerRadius: 4,
+    stroke: 4,
+    fill: true,
+    color: '#fffdf8',
+    translate: { x: -11, y: 5, z: 2 },
+    rotate: { y: 0.24 },
+  });
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 21,
+    height: 31,
+    cornerRadius: 4,
+    stroke: 4,
+    fill: true,
+    color: '#f8faff',
+    translate: { x: 11, y: 5, z: 2 },
+    rotate: { y: -0.24 },
+  });
+
+  // Pastel sky & mint text lines on open pages
+  for (const [x, y, w, color] of [
+    [-16, -2, 10, '#93c5fd'],
+    [-16, 5, 8, '#c4b5fd'],
+    [-16, 12, 11, '#86efac'],
+    [6, -2, 10, '#f9a8d4'],
+    [6, 5, 9, '#7dd3fc'],
+    [6, 12, 7, '#fcd34d'],
+  ] as const) {
+    new Zdog.Shape({
+      addTo: root,
+      path: [
+        { x, y, z: 6 },
+        { x: x + w, y, z: 6 },
+      ],
+      stroke: 2.6,
+      color,
+    });
+  }
+
+  // Pastel coral bookmark ribbon peeking below
+  new Zdog.Shape({
+    addTo: root,
+    path: [
+      { x: 0, y: 12, z: 7 },
+      { x: 0, y: 26, z: 9 },
+    ],
+    stroke: 5.2,
+    color: '#fb7185',
+  });
+
+  // Floating 3D golden star above the open book
+  const starRig = new Zdog.Anchor({ addTo: root, translate: { y: -20, z: 10 } });
+  new Zdog.Shape({
+    addTo: starRig,
+    path: [
+      { x: 0, y: -10 },
+      { x: 2.8, y: -3 },
+      { x: 10, y: -2.2 },
+      { x: 4.5, y: 2.4 },
+      { x: 6, y: 9.2 },
+      { x: 0, y: 5.5 },
+      { x: -6, y: 9.2 },
+      { x: -4.5, y: 2.4 },
+      { x: -10, y: -2.2 },
+      { x: -2.8, y: -3 },
+    ],
+    closed: true,
+    stroke: 3,
+    fill: true,
+    color: '#fde047',
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 5.5,
+    color: '#7dd3fc',
+    translate: { x: -21, y: -15, z: 8 },
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 4.8,
+    color: '#f9a8d4',
+    translate: { x: 21, y: -14, z: 8 },
+  });
+
+  return { spinTarget: starRig, initialRotateX: -0.14, initialRotateY: 0.22 };
+}
+
 function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScene {
   switch (name) {
     case 'boy-robot-cat':
@@ -1077,6 +1183,8 @@ function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScen
       return buildCheckinMoodScene(root);
     case 'checkin-history':
       return buildCheckinHistoryScene(root);
+    case 'study-corner':
+      return buildStudyCornerScene(root);
   }
 }
 

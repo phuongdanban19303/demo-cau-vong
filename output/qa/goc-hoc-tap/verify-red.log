@@ -1,0 +1,5829 @@
+
+> app-cau-vong-demo-front-end@0.1.0 test
+> vitest run src/features/solutions/services/studyCatalog.test.ts src/App.test.tsx
+
+
+ RUN  v3.2.7 D:/Trung/Code/demo-cau-vong
+
+stderr | src/App.test.tsx > App Demo Flow > shows empty state when unconfigured and filters suitable child activities when assessment problems exist
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > preserves turn-taking state across mid-session switch between Child Mode and Parent Mode with Chơi tiếp
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > Star Rewards End-to-End Acceptance > runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > guides parent through 2-step Training Setup (symptoms + preset selection without clock-window lock-in) and separates meal tasks as flexible daily routines
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > keeps app free of teacher/specialist roles, ABC, grandparent, and showcase controls while exposing discovery Hiểu con & Tài khoản
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > evaluates a session in Lịch tập with 3 simple levels and syncs directly to symptom analysis in Tiến bộ without double stars
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > keeps a direct study link behind the saved-profile gate
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > removes Tùy chỉnh & thêm lịch and Cả tuần/Tháng from Lịch tập, supports Tuần dropdown + Bảng tuần, and restricts edits to Chỉnh giờ or Xóa inside [⋯]
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ src/App.test.tsx (22 tests | 5 failed) 5116ms
+   ✓ App Demo Flow > shows the welcome story on cold start, completes 3-step registration with age classification, and enters child profile creation (Hiểu con)  365ms
+   × App Demo Flow > renders 4-tab mobile menu (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) in Parent Mode and walks through tabs cleanly 216ms
+     → Unable to find an accessible element with the role "region" and name "Danh mục bài học"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  [36m<img[39m
+    [33malt[39m=[32m""[39m
+    [33mclass[39m=[32m"brand-mascot"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  [36m<h1 />[39m
+
+  Name "Thư viện Học liệu":
+  [36m<h2 />[39m
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Đọc sách và gọi tên quay đầu":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sang Góc của con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Phù hợp với bé (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable pill-btn--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tất cả (22)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Đã lưu (0)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Giao tiếp & Xã hội (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Hành vi lặp lại (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Xử lý giác quan (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ồn ào & Mạnh tay (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tự làm đau (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Điều chỉnh hồ sơ":
+  [36m<button[39m
+    [33mclass[39m=[32m"solutions-focus-edit-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chơi 3 lượt, đợi ánh mắt":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chơi 3 lượt, đợi ánh mắt"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chỉ tay và đổi thẻ Quick-AAC"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu cùng con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-primary solution-card__practice-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Đọc sách và gọi tên quay đầu":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Đọc sách và gọi tên quay đầu"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lên lộ trình rèn luyện cùng con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-primary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Trang chủ":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Góc Học Tập":
+  [36m<button[39m
+    [33maria-current[39m=[32m"page"[39m
+    [33mclass[39m=[32m"bottom-nav__item bottom-nav__item--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lịch học":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cài đặt":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+    [33mclass[39m=[32m"solutions-view"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solutions-header__sub"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Tìm học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-search-input"[39m
+    [33mplaceholder[39m=[32m"Tìm học liệu theo chủ đề hoặc từ khóa..."[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Lọc học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-filter-bar"[39m
+    [33mrole[39m=[32m"group"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  [36m<img[39m
+    [33malt[39m=[32m"Chơi 3 lượt, đợi ánh mắt"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<img[39m
+    [33malt[39m=[32m"Chỉ tay và đổi thẻ Quick-AAC"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Đọc sách và gọi tên quay đầu":
+  [36m<img[39m
+    [33malt[39m=[32m"Đọc sách và gọi tên quay đầu"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  [36m<nav[39m
+    [33maria-label[39m=[32m"Menu điều hướng chính"[39m
+    [33mclass[39m=[32m"bottom-nav no-print"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"mobile-shell-ambient"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--sky"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--mint"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-header-top mobile-header-top--balanced"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"topbar__brand"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mclass[39m=[32m"brand-mascot"[39m
+              [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"topbar__title"[39m
+            [36m>[39m
+              [36m<h1>[39m
+                [0mCùng Con[0m
+              [36m</h1>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mobile-header-meta mobile-header-meta--status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"ui-badge ui-badge--warning mobile-stars-badge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"playful-sticker-3d"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 48 48"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<defs>[39m
+                  [36m<radialgradient[39m
+                    [33mcx[39m=[32m"35%"[39m
+                    [33mcy[39m=[32m"28%"[39m
+                    [33mid[39m=[32m"ps-star-3d"[39m
+                    [33mr[39m=[32m"72%"[39m
+                  [36m>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"0%"[39m
+                      [33mstop-color[39m=[32m"#FEF9C3"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"55%"[39m
+                      [33mstop-color[39m=[32m"#FDE047"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"100%"[39m
+                      [33mstop-color[39m=[32m"#D97706"[39m
+                    [36m/>[39m
+                  [36m</radialgradient>[39m
+                [36m</defs>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"[39m
+                  [33mfill[39m=[32m"url(#ps-star-3d)"[39m
+                  [33mstroke[39m=[32m"#B45309"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2.1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"20.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"27.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 26.5c1.5 1.5 4.5 1.5 6 0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mstroke[39m=[32m"#78350F"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0m0[0m
+              [0m sao[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-face-slightly-smiling lucide-smile"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M15 10V9"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16.472 15a6 6 0 01-8.943 0"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 10V9"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mSang Góc của con[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mobile-parent-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-parent-tab-stage"[39m
+          [33mstyle[39m=[32m"opacity: 0.94;"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+            [33mclass[39m=[32m"solutions-view"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"ui-card solutions-hero-card"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"solutions-header"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"solutions-header__lead"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"solutions-header__title-wrap"[39m
+                  [36m>[39m
+                    [36m<div[39m
+        ...
+   ✓ App Demo Flow > shows empty state when unconfigured and filters suitable child activities when assessment problems exist 115ms
+   ✓ App Demo Flow > preserves turn-taking state across mid-session switch between Child Mode and Parent Mode with Chơi tiếp 213ms
+   ✓ App Demo Flow > completes full acceptance flow: child plays Cất giày & stops after step 2 -> parent confirms pending session once -> Tiến bộ shows 1 log  342ms
+   ✓ App Demo Flow > launches Con muốn chơi gì? from Child Mode, deduplicates double save, and persists across reload and timetable regeneration  497ms
+   ✓ App Demo Flow > migrates legacy v3 localStorage without activeMode or activityLogs while preserving old timetable and stars 83ms
+   ✓ App Demo Flow > Star Rewards End-to-End Acceptance > runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup  596ms
+   ✓ App Demo Flow > Star Rewards End-to-End Acceptance > shows 00:30 and 00:10 pre-expiry warnings during 1-minute drawing, persists shown milestones across reload, and preserves drawing at 00:00  366ms
+   ✓ App Demo Flow > earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet 163ms
+   ✓ App Demo Flow > keeps parent-interactive activities inside Child Mode and awards +1 star when parent logs pending interactive sessions, while self-play games need no parent confirmation  332ms
+   ✓ App Demo Flow > separates scheduled parent-child slots from flexible daily tasks in Lịch tập and keeps Child Mode visual schedule 113ms
+   ✓ App Demo Flow > guides parent through 2-step Training Setup (symptoms + preset selection without clock-window lock-in) and separates meal tasks as flexible daily routines 152ms
+   × App Demo Flow > allows signed-in parent with saved profile to explore Góc Học Tập, filter, complete optional quiz, and persist study progress on reload 563ms
+     → Unable to find an accessible element with the role "button" and name "Học liệu theo hồ sơ"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  [36m<img[39m
+    [33malt[39m=[32m""[39m
+    [33mclass[39m=[32m"brand-mascot"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  [36m<h1 />[39m
+
+  Name "Thư viện Học liệu":
+  [36m<h2 />[39m
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Đọc sách và gọi tên quay đầu":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Lịch trình trực quan 3 thẻ TEACCH":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Đồng hồ màu báo trước 5p/1p":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Mở rộng từ trò chơi của con":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Ghép đôi tất giống nhau":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Góc yên tĩnh chống quá tải":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Đẩy tường và đồ chơi bóp tay":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Làm quen món mới 6 nấc SOS":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Nối chuỗi món quen sang rau củ":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Hạ nhiệt 4 bước khi quá tải":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Vệ sinh giấc ngủ 45p không màn hình":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Ánh sáng sáng và phòng ngủ dịu":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Thẻ thông hành giờ ngủ Bedtime Pass":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Hoạt động khớp cơ Heavy Work":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Thước âm lượng 5 mức và hạ tông":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Bàn tay dịu dàng và chạm vai":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Chắn gối an toàn khi tự làm đau":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Dấu hiệu sớm Rumbling và đau ẩn":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solutions-header__sub"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Vào Góc của con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Phù hợp với Bé An (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tất cả (22)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill pill-btn--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Đã lưu (0)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Giao tiếp & Xã hội (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Hành vi lặp lại (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Xử lý giác quan (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ồn ào & Mạnh tay (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tự làm đau (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chơi 3 lượt, đợi ánh mắt":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chơi 3 lượt, đợi ánh mắt"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chỉ tay và đổi thẻ Quick-AAC"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Đọc sách và gọi tên quay đầu":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Đọc sách và gọi tên quay đầu"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Lịch trình trực quan 3 thẻ TEACCH":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Lịch trình trực quan 3 thẻ TEACCH"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Đồng hồ màu báo trước 5p/1p":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Đồng hồ màu báo trước 5p/1p"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Mở rộng từ trò chơi của con":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Mở rộng từ trò chơi của con"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Ghép đôi tất giống nhau":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Ghép đôi tất giống nhau"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Góc yên tĩnh chống quá tải":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Góc yên tĩnh chống quá tải"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Đẩy tường và đồ chơi bóp tay":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Đẩy tường và đồ chơi bóp tay"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Nhật ký Tiêu hóa (Thang Bristol)":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Nhật ký Tiêu hóa (Thang Bristol)"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Làm quen món mới 6 nấc SOS":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Làm quen món mới 6 nấc SOS"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Nối chuỗi món quen sang rau củ":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Nối chuỗi món quen sang rau củ"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Hạ nhiệt 4 bước khi quá tải":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Hạ nhiệt 4 bước khi quá tải"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Vệ sinh giấc ngủ 45p không màn hình":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Vệ sinh giấc ngủ 45p không màn hình"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Luyện cơ miệng và ngừa táo bón":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Luyện cơ miệng và ngừa táo bón"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Ánh sáng sáng và phòng ngủ dịu":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Ánh sáng sáng và phòng ngủ dịu"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Thẻ thông hành giờ ngủ Bedtime Pass":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Thẻ thông hành giờ ngủ Bedtime Pass"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Hoạt động khớp cơ Heavy Work":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Hoạt động khớp cơ Heavy Work"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Thước âm lượng 5 mức và hạ tông":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Thước âm lượng 5 mức và hạ tông"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Bàn tay dịu dàng và chạm vai":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Bàn tay dịu dàng và chạm vai"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chắn gối an toàn khi tự làm đau":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chắn gối an toàn khi tự làm đau"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Dấu hiệu sớm Rumbling và đau ẩn":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Dấu hiệu sớm Rumbling và đau ẩn"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Về Trang chủ":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tìm gợi ý cho con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-primary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Trang chủ":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Góc Học Tập":
+  [36m<button[39m
+    [33maria-current[39m=[32m"page"[39m
+    [33mclass[39m=[32m"bottom-nav__item bottom-nav__item--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lịch học":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cài đặt":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+    [33mclass[39m=[32m"solutions-view"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Tìm học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-search-input"[39m
+    [33mplaceholder[39m=[32m"Tìm học liệu theo chủ đề hoặc từ khóa..."[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Lọc học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-filter-bar"[39m
+    [33mrole[39m=[32m"group"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  [36m<img[39m
+    [33malt[39m=[32m"Chơi 3 lượt, đợi ánh mắt"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<img[39m
+    [33malt[39m=[32m"Chỉ tay và đổi thẻ Quick-AAC"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Đọc sách và gọi tên quay đầu":
+  [36m<img[39m
+    [33malt[39m=[32m"Đọc sách và gọi tên quay đầu"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Lịch trình trực quan 3 thẻ TEACCH":
+  [36m<img[39m
+    [33malt[39m=[32m"Lịch trình trực quan 3 thẻ TEACCH"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-repetitive.jpg"[39m
+  [36m/>[39m
+
+  Name "Đồng hồ màu báo trước 5p/1p":
+  [36m<img[39m
+    [33malt[39m=[32m"Đồng hồ màu báo trước 5p/1p"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-repetitive.jpg"[39m
+  [36m/>[39m
+
+  Name "Mở rộng từ trò chơi của con":
+  [36m<img[39m
+    [33malt[39m=[32m"Mở rộng từ trò chơi của con"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-repetitive.jpg"[39m
+  [36m/>[39m
+
+  Name "Ghép đôi tất giống nhau":
+  [36m<img[39m
+    [33malt[39m=[32m"Ghép đôi tất giống nhau"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-repetitive.jpg"[39m
+  [36m/>[39m
+
+  Name "Góc yên tĩnh chống quá tải":
+  [36m<img[39m
+    [33malt[39m=[32m"Góc yên tĩnh chống quá tải"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-sensory.jpg"[39m
+  [36m/>[39m
+
+  Name "Đẩy tường và đồ chơi bóp tay":
+  [36m<img[39m
+    [33malt[39m=[32m"Đẩy tường và đồ chơi bóp tay"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-sensory.jpg"[39m
+  [36m/>[39m
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  [36m<img[39m
+    [33malt[39m=[32m"Nhật ký Tiêu hóa (Thang Bristol)"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Làm quen món mới 6 nấc SOS":
+  [36m<img[39m
+    [33malt[39m=[32m"Làm quen món mới 6 nấc SOS"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Nối chuỗi món quen sang rau củ":
+  [36m<img[39m
+    [33malt[39m=[32m"Nối chuỗi món quen sang rau củ"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Hạ nhiệt 4 bước khi quá tải":
+  [36m<img[39m
+    [33malt[39m=[32m"Hạ nhiệt 4 bước khi quá tải"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-emotion-sleep.jpg"[39m
+  [36m/>[39m
+
+  Name "Vệ sinh giấc ngủ 45p không màn hình":
+  [36m<img[39m
+    [33malt[39m=[32m"Vệ sinh giấc ngủ 45p không màn hình"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-emotion-sleep.jpg"[39m
+  [36m/>[39m
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  [36m<img[39m
+    [33malt[39m=[32m"Luyện cơ miệng và ngừa táo bón"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Ánh sáng sáng và phòng ngủ dịu":
+  [36m<img[39m
+    [33malt[39m=[32m"Ánh sáng sáng và phòng ngủ dịu"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-emotion-sleep.jpg"[39m
+  [36m/>[39m
+
+  Name "Thẻ thông hành giờ ngủ Bedtime Pass":
+  [36m<img[39m
+    [33malt[39m=[32m"Thẻ thông hành giờ ngủ Bedtime Pass"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-emotion-sleep.jpg"[39m
+  [36m/>[39m
+
+  Name "Hoạt động khớp cơ Heavy Work":
+  [36m<img[39m
+    [33malt[39m=[32m"Hoạt động khớp cơ Heavy Work"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-loud-force.jpg"[39m
+  [36m/>[39m
+
+  Name "Thước âm lượng 5 mức và hạ tông":
+  [36m<img[39m
+    [33malt[39m=[32m"Thước âm lượng 5 mức và hạ tông"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-loud-force.jpg"[39m
+  [36m/>[39m
+
+  Name "Bàn tay dịu dàng và chạm vai":
+  [36m<img[39m
+    [33malt[39m=[32m"Bàn tay dịu dàng và chạm vai"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-loud-force.jpg"[39m
+  [36m/>[39m
+
+  Name "Chắn gối an toàn khi tự làm đau":
+  [36m<img[39m
+    [33malt[39m=[32m"Chắn gối an toàn khi tự làm đau"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-self-injury.jpg"[39m
+  [36m/>[39m
+
+  Name "Dấu hiệu sớm Rumbling và đau ẩn":
+  [36m<img[39m
+    [33malt[39m=[32m"Dấu hiệu sớm Rumbling và đau ẩn"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-self-injury.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  [36m<nav[39m
+    [33maria-label[39m=[32m"Menu điều hướng chính"[39m
+    [33mclass[39m=[32m"bottom-nav no-print"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"mobile-shell-ambient"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--sky"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--mint"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-header-top mobile-header-top--balanced"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"topbar__brand"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mclass[39m=[32m"brand-mascot"[39m
+              [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"topbar__title"[39m
+            [36m>[39m
+              [36m<h1>[39m
+                [0mCùng Con[0m
+              [36m</h1>[39m
+              [36m<p>[39m
+                [0mĐồng hành cùng [0m
+                [0mBé An[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mobile-header-meta mobile-header-meta--status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"ui-badge ui-badge--warning mobile-stars-badge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"playful-sticker-3d"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 48 48"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<defs>[39m
+                  [36m<radialgradient[39m
+                    [33mcx[39m=[32m"35%"[39m
+                    [33mcy[39m=[32m"28%"[39m
+                    [33mid[39m=[32m"ps-star-3d"[39m
+                    [33mr[39m=[32m"72%"[39m
+                  [36m>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"0%"[39m
+                      [33mstop-color[39m=[32m"#FEF9C3"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"55%"[39m
+                      [33mstop-color[39m=[32m"#FDE047"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"100%"[39m
+                      [33mstop-color[39m=[32m"#D97706"[39m
+                    [36m/>[39m
+                  [36m</radialgradient>[39m
+                [36m</defs>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"[39m
+                  [33mfill[39m=[32m"url(#ps-star-3d)"[39m
+                  [33mstroke[39m=[32m"#B45309"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2.1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"20.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"27.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 26.5c1.5 1.5 4.5 1.5 6 0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mstroke[39m=[32m"#78350F"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0m0[0m
+              [0m sao[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-face-slightly-smiling lucide-smile"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M15 10V9"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16.472 15a6 6 0 01-8.943 0"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 10V9"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mVào Góc của con[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mobile-parent-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-parent-tab-stage"[39m
+          [33mstyle[39m=[32m"opacity: 0.94;"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+            [33mclass[39m=[32m"solutions-view"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"ui-card solutions-hero-card"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"solutions-header"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"solutions-header__lead"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33...
+   ✓ App Demo Flow > keeps app free of teacher/specialist roles, ABC, grandparent, and showcase controls while exposing discovery Hiểu con & Tài khoản 25ms
+   × App Demo Flow > updates 3-level evaluation via Tiến bộ edit flow without duplicating stars 205ms
+     → Unable to find an accessible element with the role "button" and name "Học liệu theo hồ sơ"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  [36m<img[39m
+    [33malt[39m=[32m""[39m
+    [33mclass[39m=[32m"brand-mascot"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  [36m<h1 />[39m
+
+  Name "Thư viện Học liệu":
+  [36m<h2 />[39m
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Đọc sách và gọi tên quay đầu":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sang Góc của con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Phù hợp với bé (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable pill-btn--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tất cả (22)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Đã lưu (0)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Giao tiếp & Xã hội (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Hành vi lặp lại (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Xử lý giác quan (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ồn ào & Mạnh tay (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tự làm đau (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Điều chỉnh hồ sơ":
+  [36m<button[39m
+    [33mclass[39m=[32m"solutions-focus-edit-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chơi 3 lượt, đợi ánh mắt":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chơi 3 lượt, đợi ánh mắt"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Chỉ tay và đổi thẻ Quick-AAC"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu cùng con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-primary solution-card__practice-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Đọc sách và gọi tên quay đầu":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Đọc sách và gọi tên quay đầu"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lên lộ trình rèn luyện cùng con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-primary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Trang chủ":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Góc Học Tập":
+  [36m<button[39m
+    [33maria-current[39m=[32m"page"[39m
+    [33mclass[39m=[32m"bottom-nav__item bottom-nav__item--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lịch học":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cài đặt":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+    [33mclass[39m=[32m"solutions-view"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solutions-header__sub"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Tìm học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-search-input"[39m
+    [33mplaceholder[39m=[32m"Tìm học liệu theo chủ đề hoặc từ khóa..."[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Lọc học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-filter-bar"[39m
+    [33mrole[39m=[32m"group"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  [36m<img[39m
+    [33malt[39m=[32m"Chơi 3 lượt, đợi ánh mắt"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  [36m<img[39m
+    [33malt[39m=[32m"Chỉ tay và đổi thẻ Quick-AAC"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  Name "Đọc sách và gọi tên quay đầu":
+  [36m<img[39m
+    [33malt[39m=[32m"Đọc sách và gọi tên quay đầu"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-communication.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  [36m<nav[39m
+    [33maria-label[39m=[32m"Menu điều hướng chính"[39m
+    [33mclass[39m=[32m"bottom-nav no-print"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"mobile-shell-ambient"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--sky"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--mint"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-header-top mobile-header-top--balanced"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"topbar__brand"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mclass[39m=[32m"brand-mascot"[39m
+              [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"topbar__title"[39m
+            [36m>[39m
+              [36m<h1>[39m
+                [0mCùng Con[0m
+              [36m</h1>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mobile-header-meta mobile-header-meta--status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"ui-badge ui-badge--warning mobile-stars-badge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"playful-sticker-3d"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 48 48"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<defs>[39m
+                  [36m<radialgradient[39m
+                    [33mcx[39m=[32m"35%"[39m
+                    [33mcy[39m=[32m"28%"[39m
+                    [33mid[39m=[32m"ps-star-3d"[39m
+                    [33mr[39m=[32m"72%"[39m
+                  [36m>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"0%"[39m
+                      [33mstop-color[39m=[32m"#FEF9C3"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"55%"[39m
+                      [33mstop-color[39m=[32m"#FDE047"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"100%"[39m
+                      [33mstop-color[39m=[32m"#D97706"[39m
+                    [36m/>[39m
+                  [36m</radialgradient>[39m
+                [36m</defs>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"[39m
+                  [33mfill[39m=[32m"url(#ps-star-3d)"[39m
+                  [33mstroke[39m=[32m"#B45309"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2.1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"20.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"27.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 26.5c1.5 1.5 4.5 1.5 6 0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mstroke[39m=[32m"#78350F"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0m0[0m
+              [0m sao[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-face-slightly-smiling lucide-smile"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M15 10V9"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16.472 15a6 6 0 01-8.943 0"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 10V9"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mSang Góc của con[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mobile-parent-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-parent-tab-stage"[39m
+          [33mstyle[39m=[32m"opacity: 0.94;"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+            [33mclass[39m=[32m"solutions-view"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"ui-card solutions-hero-card"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"solutions-header"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"solutions-header__lead"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"solutions-header__title-wrap"[39m
+                  [36m>[39m
+                    [36m<div[39m
+        ...
+   ✓ App Demo Flow > evaluates a session in Lịch tập with 3 simple levels and syncs directly to symptom analysis in Tiến bộ without double stars 123ms
+   × App Demo Flow > keeps feeding lessons highlighted in Học liệu, separates feeding routines as flexible in Lịch tập, and analyzes feeding symptoms directly in Tiến bộ 200ms
+     → Unable to find an accessible element with the role "button" and name "Học liệu theo hồ sơ"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  [36m<img[39m
+    [33malt[39m=[32m""[39m
+    [33mclass[39m=[32m"brand-mascot"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  [36m<h1 />[39m
+
+  Name "Thư viện Học liệu":
+  [36m<h2 />[39m
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Làm quen món mới 6 nấc SOS":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Nối chuỗi món quen sang rau củ":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  [36m<h3[39m
+    [33mclass[39m=[32m"solution-card__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solutions-header__sub"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"solution-card__summary"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sang Góc của con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Phù hợp với Bé Bi (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable pill-btn--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tất cả (22)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Đã lưu (0)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Giao tiếp & Xã hội (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Hành vi lặp lại (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Xử lý giác quan (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Ồn ào & Mạnh tay (3)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Tự làm đau (2)":
+  [36m<button[39m
+    [33mclass[39m=[32m"pill-btn pill-btn--sm solutions-filter-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Điều chỉnh hồ sơ":
+  [36m<button[39m
+    [33mclass[39m=[32m"solutions-focus-edit-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Nhật ký Tiêu hóa (Thang Bristol)":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Nhật ký Tiêu hóa (Thang Bristol)"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Làm quen món mới 6 nấc SOS":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Làm quen món mới 6 nấc SOS"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu cùng con":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-primary solution-card__practice-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Nối chuỗi món quen sang rau củ":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Nối chuỗi món quen sang rau củ"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Mở học liệu":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__action-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lưu: Luyện cơ miệng và ngừa táo bón":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Lưu: Luyện cơ miệng và ngừa táo bón"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn btn-secondary solution-card__save-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Trang chủ":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Góc Học Tập":
+  [36m<button[39m
+    [33maria-current[39m=[32m"page"[39m
+    [33mclass[39m=[32m"bottom-nav__item bottom-nav__item--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Lịch học":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Cài đặt":
+  [36m<button[39m
+    [33mclass[39m=[32m"bottom-nav__item "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+    [33mclass[39m=[32m"solutions-view"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Tìm học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-search-input"[39m
+    [33mplaceholder[39m=[32m"Tìm học liệu theo chủ đề hoặc từ khóa..."[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Lọc học liệu theo vấn đề"[39m
+    [33mclass[39m=[32m"solutions-filter-bar"[39m
+    [33mrole[39m=[32m"group"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  [36m<img[39m
+    [33malt[39m=[32m"Nhật ký Tiêu hóa (Thang Bristol)"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Làm quen món mới 6 nấc SOS":
+  [36m<img[39m
+    [33malt[39m=[32m"Làm quen món mới 6 nấc SOS"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Nối chuỗi món quen sang rau củ":
+  [36m<img[39m
+    [33malt[39m=[32m"Nối chuỗi món quen sang rau củ"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  [36m<img[39m
+    [33malt[39m=[32m"Luyện cơ miệng và ngừa táo bón"[39m
+    [33mclass[39m=[32m"solution-card__thumb"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/domain-feeding-gi.jpg"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  [36m<nav[39m
+    [33maria-label[39m=[32m"Menu điều hướng chính"[39m
+    [33mclass[39m=[32m"bottom-nav no-print"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"mobile-shell-ambient"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--sky"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--mint"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-header-top mobile-header-top--balanced"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"topbar__brand"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mclass[39m=[32m"brand-mascot"[39m
+              [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"topbar__title"[39m
+            [36m>[39m
+              [36m<h1>[39m
+                [0mCùng Con[0m
+              [36m</h1>[39m
+              [36m<p>[39m
+                [0mĐồng hành cùng [0m
+                [0mBé Bi[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mobile-header-meta mobile-header-meta--status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"ui-badge ui-badge--warning mobile-stars-badge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"playful-sticker-3d"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 48 48"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<defs>[39m
+                  [36m<radialgradient[39m
+                    [33mcx[39m=[32m"35%"[39m
+                    [33mcy[39m=[32m"28%"[39m
+                    [33mid[39m=[32m"ps-star-3d"[39m
+                    [33mr[39m=[32m"72%"[39m
+                  [36m>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"0%"[39m
+                      [33mstop-color[39m=[32m"#FEF9C3"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"55%"[39m
+                      [33mstop-color[39m=[32m"#FDE047"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"100%"[39m
+                      [33mstop-color[39m=[32m"#D97706"[39m
+                    [36m/>[39m
+                  [36m</radialgradient>[39m
+                [36m</defs>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"[39m
+                  [33mfill[39m=[32m"url(#ps-star-3d)"[39m
+                  [33mstroke[39m=[32m"#B45309"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2.1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"20.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"27.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 26.5c1.5 1.5 4.5 1.5 6 0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mstroke[39m=[32m"#78350F"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0m0[0m
+              [0m sao[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-face-slightly-smiling lucide-smile"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M15 10V9"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16.472 15a6 6 0 01-8.943 0"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 10V9"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mSang Góc của con[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mobile-parent-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-parent-tab-stage"[39m
+          [33mstyle[39m=[32m"opacity: 0.94;"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+            [33mclass[39m=[32m"solutions-view"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"ui-card solutions-hero-card"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"solutions-header"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"solutions-header__lead"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [3...
+   × App Demo Flow > combines study filters, opens the same lesson address across ages, and restores the list 49ms
+     → Unable to find a label with the text of: Độ tuổi
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell mobile-parent-shell mobile-parent-shell--vivid"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"mobile-shell-ambient"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--sky"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"mobile-shell-blob mobile-shell-blob--mint"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"app-header mobile-parent-header mobile-parent-header--compact"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-header-top mobile-header-top--balanced"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"topbar__brand"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mclass[39m=[32m"brand-mascot"[39m
+              [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"topbar__title"[39m
+            [36m>[39m
+              [36m<h1>[39m
+                [0mCùng Con[0m
+              [36m</h1>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mobile-header-meta mobile-header-meta--status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"ui-badge ui-badge--warning mobile-stars-badge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"playful-sticker-3d"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 48 48"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<defs>[39m
+                  [36m<radialgradient[39m
+                    [33mcx[39m=[32m"35%"[39m
+                    [33mcy[39m=[32m"28%"[39m
+                    [33mid[39m=[32m"ps-star-3d"[39m
+                    [33mr[39m=[32m"72%"[39m
+                  [36m>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"0%"[39m
+                      [33mstop-color[39m=[32m"#FEF9C3"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"55%"[39m
+                      [33mstop-color[39m=[32m"#FDE047"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"100%"[39m
+                      [33mstop-color[39m=[32m"#D97706"[39m
+                    [36m/>[39m
+                  [36m</radialgradient>[39m
+                [36m</defs>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"[39m
+                  [33mfill[39m=[32m"url(#ps-star-3d)"[39m
+                  [33mstroke[39m=[32m"#B45309"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2.1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"20.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"27.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 26.5c1.5 1.5 4.5 1.5 6 0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mstroke[39m=[32m"#78350F"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0m0[0m
+              [0m sao[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-face-slightly-smiling lucide-smile"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M15 10V9"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16.472 15a6 6 0 01-8.943 0"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 10V9"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"12"[39m
+                [33mcy[39m=[32m"12"[39m
+                [33mr[39m=[32m"10"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mSang Góc của con[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mobile-parent-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mobile-parent-tab-stage"[39m
+          [33mstyle[39m=[32m"opacity: 0.94;"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Giải pháp và học liệu hỗ trợ"[39m
+            [33mclass[39m=[32m"solutions-view"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"ui-card solutions-hero-card"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"solutions-header"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"solutions-header__lead"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"solutions-header__title-wrap"[39m
+                  [36m>[39m
+                    [36m<div[39m
+        ...
+   ✓ App Demo Flow > keeps a direct study link behind the saved-profile gate 4ms
+   ✓ App Demo Flow > keeps synchronous input value during rapid Vietnamese IME typing even when async storage lock is pending 82ms
+   ✓ App Demo Flow > removes Tùy chỉnh & thêm lịch and Cả tuần/Tháng from Lịch tập, supports Tuần dropdown + Bảng tuần, and restricts edits to Chỉnh giờ or Xóa inside [⋯]  310ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/solutions/services/studyCatalog.test.ts [ src/features/solutions/services/studyCatalog.test.ts ]
+Error: Failed to resolve import "../data/studyLessons" from "src/features/solutions/services/studyCatalog.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/Trung/Code/demo-cau-vong/src/features/solutions/services/studyCatalog.test.ts:2:30
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { STUDY_LESSONS } from "../data/studyLessons";
+     |                                 ^
+  3  |  import { classifyStudyAge, filterStudyLessons } from "./studyCatalog";
+  4  |  describe("study catalog", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > renders 4-tab mobile menu (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) in Parent Mode and walks through tabs cleanly
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Danh mục bài học"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  <main
+    class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="app-header mobile-parent-header mobile-parent-header--compact"
+  />
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  <img
+    alt=""
+    class="brand-mascot"
+    src="/src/assets/illustrations/rainbow-mascot.jpg"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  <h1 />
+
+  Name "Thư viện Học liệu":
+  <h2 />
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Đọc sách và gọi tên quay đầu":
+  <h3
+    class="solution-card__title"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Sang Góc của con":
+  <button
+    class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+    type="button"
+  />
+
+  Name "Phù hợp với bé (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable pill-btn--active"
+    type="button"
+  />
+
+  Name "Tất cả (22)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Đã lưu (0)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Giao tiếp & Xã hội (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Hành vi lặp lại (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Xử lý giác quan (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ồn ào & Mạnh tay (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Tự làm đau (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Điều chỉnh hồ sơ":
+  <button
+    class="solutions-focus-edit-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chơi 3 lượt, đợi ánh mắt":
+  <button
+    aria-label="Lưu: Chơi 3 lượt, đợi ánh mắt"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chỉ tay và đổi thẻ Quick-AAC":
+  <button
+    aria-label="Lưu: Chỉ tay và đổi thẻ Quick-AAC"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Bắt đầu cùng con":
+  <button
+    class="btn btn-primary solution-card__practice-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Đọc sách và gọi tên quay đầu":
+  <button
+    aria-label="Lưu: Đọc sách và gọi tên quay đầu"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Lên lộ trình rèn luyện cùng con":
+  <button
+    class="btn btn-primary"
+    type="button"
+  />
+
+  Name "Trang chủ":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Góc Học Tập":
+  <button
+    aria-current="page"
+    class="bottom-nav__item bottom-nav__item--active"
+    type="button"
+  />
+
+  Name "Lịch học":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Cài đặt":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  <section
+    aria-label="Giải pháp và học liệu hỗ trợ"
+    class="solutions-view"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="solutions-header__sub"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p />
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  <input
+    aria-label="Tìm học liệu theo vấn đề"
+    class="solutions-search-input"
+    placeholder="Tìm học liệu theo chủ đề hoặc từ khóa..."
+    type="text"
+    value=""
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  <div
+    aria-label="Lọc học liệu theo vấn đề"
+    class="solutions-filter-bar"
+    role="group"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  img:
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  <img
+    alt="Chơi 3 lượt, đợi ánh mắt"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  <img
+    alt="Chỉ tay và đổi thẻ Quick-AAC"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Đọc sách và gọi tên quay đầu":
+  <img
+    alt="Đọc sách và gọi tên quay đầu"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  <nav
+    aria-label="Menu điều hướng chính"
+    class="bottom-nav no-print"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+    >
+      <div
+        aria-hidden="true"
+        class="mobile-shell-ambient"
+      >
+        <span
+          class="mobile-shell-blob mobile-shell-blob--sky"
+        />
+        <span
+          class="mobile-shell-blob mobile-shell-blob--mint"
+        />
+      </div>
+      <header
+        class="app-header mobile-parent-header mobile-parent-header--compact"
+      >
+        <div
+          class="mobile-header-top mobile-header-top--balanced"
+        >
+          <div
+            class="topbar__brand"
+          >
+            <img
+              alt=""
+              class="brand-mascot"
+              src="/src/assets/illustrations/rainbow-mascot.jpg"
+            />
+            <div
+              class="topbar__title"
+            >
+              <h1>
+                Cùng Con
+              </h1>
+            </div>
+          </div>
+          <div
+            class="mobile-header-meta mobile-header-meta--status"
+          >
+            <span
+              class="ui-badge ui-badge--warning mobile-stars-badge"
+            >
+              <svg
+                aria-hidden="true"
+                class="playful-sticker-3d"
+                height="14"
+                viewBox="0 0 48 48"
+                width="14"
+              >
+                <defs>
+                  <radialgradient
+                    cx="35%"
+                    cy="28%"
+                    id="ps-star-3d"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#FEF9C3"
+                    />
+                    <stop
+                      offset="55%"
+                      stop-color="#FDE047"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#D97706"
+                    />
+                  </radialgradient>
+                </defs>
+                <path
+                  d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
+                  fill="url(#ps-star-3d)"
+                  stroke="#B45309"
+                  stroke-linejoin="round"
+                  stroke-width="2.1"
+                />
+                <circle
+                  cx="20.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <circle
+                  cx="27.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <path
+                  d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+                  fill="none"
+                  stroke="#78350F"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                />
+              </svg>
+              0
+               sao
+            </span>
+          </div>
+          <button
+            class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-face-slightly-smiling lucide-smile"
+              fill="none"
+              height="15"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="15"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 10V9"
+              />
+              <path
+                d="M16.472 15a6 6 0 01-8.943 0"
+              />
+              <path
+                d="M9 10V9"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+            </svg>
+            <span>
+              Sang Góc của con
+            </span>
+          </button>
+        </div>
+      </header>
+      <div
+        class="mobile-parent-content"
+      >
+        <div
+          class="mobile-parent-tab-stage"
+          style="opacity: 0.94;"
+        >
+          <section
+            aria-label="Giải pháp và học liệu hỗ trợ"
+            class="solutions-view"
+          >
+            <div
+              class="ui-card solutions-hero-card"
+            >
+              <div
+                class="solutions-header"
+              >
+                <div
+                  class="solutions-header__lead"
+                >
+                  <div
+                    class="solutions-header__title-wrap"
+                  >
+                    <div
+        ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:107:26
+    105|     // Lịch tập (Hôm nay) -> Góc Học Tập
+    106|     fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/…
+    107|     expect(within(screen.getByRole('region', { name: 'Danh mục bài học…
+       |                          ^
+    108|       .toHaveLength(16);
+    109| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > allows signed-in parent with saved profile to explore Góc Học Tập, filter, complete optional quiz, and persist study progress on reload
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Học liệu theo hồ sơ"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  <main
+    class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="app-header mobile-parent-header mobile-parent-header--compact"
+  />
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  <img
+    alt=""
+    class="brand-mascot"
+    src="/src/assets/illustrations/rainbow-mascot.jpg"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  <h1 />
+
+  Name "Thư viện Học liệu":
+  <h2 />
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Đọc sách và gọi tên quay đầu":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Lịch trình trực quan 3 thẻ TEACCH":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Đồng hồ màu báo trước 5p/1p":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Mở rộng từ trò chơi của con":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Ghép đôi tất giống nhau":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Góc yên tĩnh chống quá tải":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Đẩy tường và đồ chơi bóp tay":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Làm quen món mới 6 nấc SOS":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Nối chuỗi món quen sang rau củ":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Hạ nhiệt 4 bước khi quá tải":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Vệ sinh giấc ngủ 45p không màn hình":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Ánh sáng sáng và phòng ngủ dịu":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Thẻ thông hành giờ ngủ Bedtime Pass":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Hoạt động khớp cơ Heavy Work":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Thước âm lượng 5 mức và hạ tông":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Bàn tay dịu dàng và chạm vai":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Chắn gối an toàn khi tự làm đau":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Dấu hiệu sớm Rumbling và đau ẩn":
+  <h3
+    class="solution-card__title"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="solutions-header__sub"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p />
+
+  --------------------------------------------------
+  button:
+
+  Name "Vào Góc của con":
+  <button
+    class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+    type="button"
+  />
+
+  Name "Phù hợp với Bé An (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable "
+    type="button"
+  />
+
+  Name "Tất cả (22)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill pill-btn--active"
+    type="button"
+  />
+
+  Name "Đã lưu (0)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Giao tiếp & Xã hội (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Hành vi lặp lại (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Xử lý giác quan (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ồn ào & Mạnh tay (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Tự làm đau (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chơi 3 lượt, đợi ánh mắt":
+  <button
+    aria-label="Lưu: Chơi 3 lượt, đợi ánh mắt"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chỉ tay và đổi thẻ Quick-AAC":
+  <button
+    aria-label="Lưu: Chỉ tay và đổi thẻ Quick-AAC"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Đọc sách và gọi tên quay đầu":
+  <button
+    aria-label="Lưu: Đọc sách và gọi tên quay đầu"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Lịch trình trực quan 3 thẻ TEACCH":
+  <button
+    aria-label="Lưu: Lịch trình trực quan 3 thẻ TEACCH"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Đồng hồ màu báo trước 5p/1p":
+  <button
+    aria-label="Lưu: Đồng hồ màu báo trước 5p/1p"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Mở rộng từ trò chơi của con":
+  <button
+    aria-label="Lưu: Mở rộng từ trò chơi của con"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Ghép đôi tất giống nhau":
+  <button
+    aria-label="Lưu: Ghép đôi tất giống nhau"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Góc yên tĩnh chống quá tải":
+  <button
+    aria-label="Lưu: Góc yên tĩnh chống quá tải"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Đẩy tường và đồ chơi bóp tay":
+  <button
+    aria-label="Lưu: Đẩy tường và đồ chơi bóp tay"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Nhật ký Tiêu hóa (Thang Bristol)":
+  <button
+    aria-label="Lưu: Nhật ký Tiêu hóa (Thang Bristol)"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Làm quen món mới 6 nấc SOS":
+  <button
+    aria-label="Lưu: Làm quen món mới 6 nấc SOS"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Nối chuỗi món quen sang rau củ":
+  <button
+    aria-label="Lưu: Nối chuỗi món quen sang rau củ"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Hạ nhiệt 4 bước khi quá tải":
+  <button
+    aria-label="Lưu: Hạ nhiệt 4 bước khi quá tải"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Vệ sinh giấc ngủ 45p không màn hình":
+  <button
+    aria-label="Lưu: Vệ sinh giấc ngủ 45p không màn hình"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Luyện cơ miệng và ngừa táo bón":
+  <button
+    aria-label="Lưu: Luyện cơ miệng và ngừa táo bón"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Ánh sáng sáng và phòng ngủ dịu":
+  <button
+    aria-label="Lưu: Ánh sáng sáng và phòng ngủ dịu"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Thẻ thông hành giờ ngủ Bedtime Pass":
+  <button
+    aria-label="Lưu: Thẻ thông hành giờ ngủ Bedtime Pass"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Hoạt động khớp cơ Heavy Work":
+  <button
+    aria-label="Lưu: Hoạt động khớp cơ Heavy Work"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Thước âm lượng 5 mức và hạ tông":
+  <button
+    aria-label="Lưu: Thước âm lượng 5 mức và hạ tông"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Bàn tay dịu dàng và chạm vai":
+  <button
+    aria-label="Lưu: Bàn tay dịu dàng và chạm vai"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chắn gối an toàn khi tự làm đau":
+  <button
+    aria-label="Lưu: Chắn gối an toàn khi tự làm đau"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Dấu hiệu sớm Rumbling và đau ẩn":
+  <button
+    aria-label="Lưu: Dấu hiệu sớm Rumbling và đau ẩn"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Về Trang chủ":
+  <button
+    class="btn btn-secondary"
+    type="button"
+  />
+
+  Name "Tìm gợi ý cho con":
+  <button
+    class="btn btn-primary"
+    type="button"
+  />
+
+  Name "Trang chủ":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Góc Học Tập":
+  <button
+    aria-current="page"
+    class="bottom-nav__item bottom-nav__item--active"
+    type="button"
+  />
+
+  Name "Lịch học":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Cài đặt":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  <section
+    aria-label="Giải pháp và học liệu hỗ trợ"
+    class="solutions-view"
+  />
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  <input
+    aria-label="Tìm học liệu theo vấn đề"
+    class="solutions-search-input"
+    placeholder="Tìm học liệu theo chủ đề hoặc từ khóa..."
+    type="text"
+    value=""
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  <div
+    aria-label="Lọc học liệu theo vấn đề"
+    class="solutions-filter-bar"
+    role="group"
+  />
+
+  --------------------------------------------------
+  img:
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  <img
+    alt="Chơi 3 lượt, đợi ánh mắt"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  <img
+    alt="Chỉ tay và đổi thẻ Quick-AAC"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Đọc sách và gọi tên quay đầu":
+  <img
+    alt="Đọc sách và gọi tên quay đầu"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Lịch trình trực quan 3 thẻ TEACCH":
+  <img
+    alt="Lịch trình trực quan 3 thẻ TEACCH"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-repetitive.jpg"
+  />
+
+  Name "Đồng hồ màu báo trước 5p/1p":
+  <img
+    alt="Đồng hồ màu báo trước 5p/1p"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-repetitive.jpg"
+  />
+
+  Name "Mở rộng từ trò chơi của con":
+  <img
+    alt="Mở rộng từ trò chơi của con"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-repetitive.jpg"
+  />
+
+  Name "Ghép đôi tất giống nhau":
+  <img
+    alt="Ghép đôi tất giống nhau"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-repetitive.jpg"
+  />
+
+  Name "Góc yên tĩnh chống quá tải":
+  <img
+    alt="Góc yên tĩnh chống quá tải"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-sensory.jpg"
+  />
+
+  Name "Đẩy tường và đồ chơi bóp tay":
+  <img
+    alt="Đẩy tường và đồ chơi bóp tay"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-sensory.jpg"
+  />
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  <img
+    alt="Nhật ký Tiêu hóa (Thang Bristol)"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Làm quen món mới 6 nấc SOS":
+  <img
+    alt="Làm quen món mới 6 nấc SOS"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Nối chuỗi món quen sang rau củ":
+  <img
+    alt="Nối chuỗi món quen sang rau củ"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Hạ nhiệt 4 bước khi quá tải":
+  <img
+    alt="Hạ nhiệt 4 bước khi quá tải"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-emotion-sleep.jpg"
+  />
+
+  Name "Vệ sinh giấc ngủ 45p không màn hình":
+  <img
+    alt="Vệ sinh giấc ngủ 45p không màn hình"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-emotion-sleep.jpg"
+  />
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  <img
+    alt="Luyện cơ miệng và ngừa táo bón"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Ánh sáng sáng và phòng ngủ dịu":
+  <img
+    alt="Ánh sáng sáng và phòng ngủ dịu"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-emotion-sleep.jpg"
+  />
+
+  Name "Thẻ thông hành giờ ngủ Bedtime Pass":
+  <img
+    alt="Thẻ thông hành giờ ngủ Bedtime Pass"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-emotion-sleep.jpg"
+  />
+
+  Name "Hoạt động khớp cơ Heavy Work":
+  <img
+    alt="Hoạt động khớp cơ Heavy Work"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-loud-force.jpg"
+  />
+
+  Name "Thước âm lượng 5 mức và hạ tông":
+  <img
+    alt="Thước âm lượng 5 mức và hạ tông"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-loud-force.jpg"
+  />
+
+  Name "Bàn tay dịu dàng và chạm vai":
+  <img
+    alt="Bàn tay dịu dàng và chạm vai"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-loud-force.jpg"
+  />
+
+  Name "Chắn gối an toàn khi tự làm đau":
+  <img
+    alt="Chắn gối an toàn khi tự làm đau"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-self-injury.jpg"
+  />
+
+  Name "Dấu hiệu sớm Rumbling và đau ẩn":
+  <img
+    alt="Dấu hiệu sớm Rumbling và đau ẩn"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-self-injury.jpg"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  <nav
+    aria-label="Menu điều hướng chính"
+    class="bottom-nav no-print"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+    >
+      <div
+        aria-hidden="true"
+        class="mobile-shell-ambient"
+      >
+        <span
+          class="mobile-shell-blob mobile-shell-blob--sky"
+        />
+        <span
+          class="mobile-shell-blob mobile-shell-blob--mint"
+        />
+      </div>
+      <header
+        class="app-header mobile-parent-header mobile-parent-header--compact"
+      >
+        <div
+          class="mobile-header-top mobile-header-top--balanced"
+        >
+          <div
+            class="topbar__brand"
+          >
+            <img
+              alt=""
+              class="brand-mascot"
+              src="/src/assets/illustrations/rainbow-mascot.jpg"
+            />
+            <div
+              class="topbar__title"
+            >
+              <h1>
+                Cùng Con
+              </h1>
+              <p>
+                Đồng hành cùng 
+                Bé An
+              </p>
+            </div>
+          </div>
+          <div
+            class="mobile-header-meta mobile-header-meta--status"
+          >
+            <span
+              class="ui-badge ui-badge--warning mobile-stars-badge"
+            >
+              <svg
+                aria-hidden="true"
+                class="playful-sticker-3d"
+                height="14"
+                viewBox="0 0 48 48"
+                width="14"
+              >
+                <defs>
+                  <radialgradient
+                    cx="35%"
+                    cy="28%"
+                    id="ps-star-3d"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#FEF9C3"
+                    />
+                    <stop
+                      offset="55%"
+                      stop-color="#FDE047"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#D97706"
+                    />
+                  </radialgradient>
+                </defs>
+                <path
+                  d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
+                  fill="url(#ps-star-3d)"
+                  stroke="#B45309"
+                  stroke-linejoin="round"
+                  stroke-width="2.1"
+                />
+                <circle
+                  cx="20.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <circle
+                  cx="27.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <path
+                  d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+                  fill="none"
+                  stroke="#78350F"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                />
+              </svg>
+              0
+               sao
+            </span>
+          </div>
+          <button
+            class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-face-slightly-smiling lucide-smile"
+              fill="none"
+              height="15"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="15"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 10V9"
+              />
+              <path
+                d="M16.472 15a6 6 0 01-8.943 0"
+              />
+              <path
+                d="M9 10V9"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+            </svg>
+            <span>
+              Vào Góc của con
+            </span>
+          </button>
+        </div>
+      </header>
+      <div
+        class="mobile-parent-content"
+      >
+        <div
+          class="mobile-parent-tab-stage"
+          style="opacity: 0.94;"
+        >
+          <section
+            aria-label="Giải pháp và học liệu hỗ trợ"
+            class="solutions-view"
+          >
+            <div
+              class="ui-card solutions-hero-card"
+            >
+              <div
+                class="solutions-header"
+              >
+                <div
+                  class="solutions-header__lead"
+                >
+                  <div
+                    [33...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:713:28
+    711|     );
+    712|     expect(screen.queryByLabelText(/Tên gọi của bé/i)).not.toBeInTheDo…
+    713|     fireEvent.click(screen.getByRole('button', { name: 'Học liệu theo …
+       |                            ^
+    714|     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).to…
+    715| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > updates 3-level evaluation via Tiến bộ edit flow without duplicating stars
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Học liệu theo hồ sơ"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  <main
+    class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="app-header mobile-parent-header mobile-parent-header--compact"
+  />
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  <img
+    alt=""
+    class="brand-mascot"
+    src="/src/assets/illustrations/rainbow-mascot.jpg"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  <h1 />
+
+  Name "Thư viện Học liệu":
+  <h2 />
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Đọc sách và gọi tên quay đầu":
+  <h3
+    class="solution-card__title"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Sang Góc của con":
+  <button
+    class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+    type="button"
+  />
+
+  Name "Phù hợp với bé (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable pill-btn--active"
+    type="button"
+  />
+
+  Name "Tất cả (22)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Đã lưu (0)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Giao tiếp & Xã hội (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Hành vi lặp lại (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Xử lý giác quan (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ồn ào & Mạnh tay (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Tự làm đau (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Điều chỉnh hồ sơ":
+  <button
+    class="solutions-focus-edit-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chơi 3 lượt, đợi ánh mắt":
+  <button
+    aria-label="Lưu: Chơi 3 lượt, đợi ánh mắt"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Chỉ tay và đổi thẻ Quick-AAC":
+  <button
+    aria-label="Lưu: Chỉ tay và đổi thẻ Quick-AAC"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Bắt đầu cùng con":
+  <button
+    class="btn btn-primary solution-card__practice-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Đọc sách và gọi tên quay đầu":
+  <button
+    aria-label="Lưu: Đọc sách và gọi tên quay đầu"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Lên lộ trình rèn luyện cùng con":
+  <button
+    class="btn btn-primary"
+    type="button"
+  />
+
+  Name "Trang chủ":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Góc Học Tập":
+  <button
+    aria-current="page"
+    class="bottom-nav__item bottom-nav__item--active"
+    type="button"
+  />
+
+  Name "Lịch học":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Cài đặt":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  <section
+    aria-label="Giải pháp và học liệu hỗ trợ"
+    class="solutions-view"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="solutions-header__sub"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p />
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  <input
+    aria-label="Tìm học liệu theo vấn đề"
+    class="solutions-search-input"
+    placeholder="Tìm học liệu theo chủ đề hoặc từ khóa..."
+    type="text"
+    value=""
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  <div
+    aria-label="Lọc học liệu theo vấn đề"
+    class="solutions-filter-bar"
+    role="group"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  img:
+
+  Name "Chơi 3 lượt, đợi ánh mắt":
+  <img
+    alt="Chơi 3 lượt, đợi ánh mắt"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Chỉ tay và đổi thẻ Quick-AAC":
+  <img
+    alt="Chỉ tay và đổi thẻ Quick-AAC"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  Name "Đọc sách và gọi tên quay đầu":
+  <img
+    alt="Đọc sách và gọi tên quay đầu"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-communication.jpg"
+  />
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  <nav
+    aria-label="Menu điều hướng chính"
+    class="bottom-nav no-print"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+    >
+      <div
+        aria-hidden="true"
+        class="mobile-shell-ambient"
+      >
+        <span
+          class="mobile-shell-blob mobile-shell-blob--sky"
+        />
+        <span
+          class="mobile-shell-blob mobile-shell-blob--mint"
+        />
+      </div>
+      <header
+        class="app-header mobile-parent-header mobile-parent-header--compact"
+      >
+        <div
+          class="mobile-header-top mobile-header-top--balanced"
+        >
+          <div
+            class="topbar__brand"
+          >
+            <img
+              alt=""
+              class="brand-mascot"
+              src="/src/assets/illustrations/rainbow-mascot.jpg"
+            />
+            <div
+              class="topbar__title"
+            >
+              <h1>
+                Cùng Con
+              </h1>
+            </div>
+          </div>
+          <div
+            class="mobile-header-meta mobile-header-meta--status"
+          >
+            <span
+              class="ui-badge ui-badge--warning mobile-stars-badge"
+            >
+              <svg
+                aria-hidden="true"
+                class="playful-sticker-3d"
+                height="14"
+                viewBox="0 0 48 48"
+                width="14"
+              >
+                <defs>
+                  <radialgradient
+                    cx="35%"
+                    cy="28%"
+                    id="ps-star-3d"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#FEF9C3"
+                    />
+                    <stop
+                      offset="55%"
+                      stop-color="#FDE047"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#D97706"
+                    />
+                  </radialgradient>
+                </defs>
+                <path
+                  d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
+                  fill="url(#ps-star-3d)"
+                  stroke="#B45309"
+                  stroke-linejoin="round"
+                  stroke-width="2.1"
+                />
+                <circle
+                  cx="20.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <circle
+                  cx="27.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <path
+                  d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+                  fill="none"
+                  stroke="#78350F"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                />
+              </svg>
+              0
+               sao
+            </span>
+          </div>
+          <button
+            class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-face-slightly-smiling lucide-smile"
+              fill="none"
+              height="15"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="15"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 10V9"
+              />
+              <path
+                d="M16.472 15a6 6 0 01-8.943 0"
+              />
+              <path
+                d="M9 10V9"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+            </svg>
+            <span>
+              Sang Góc của con
+            </span>
+          </button>
+        </div>
+      </header>
+      <div
+        class="mobile-parent-content"
+      >
+        <div
+          class="mobile-parent-tab-stage"
+          style="opacity: 0.94;"
+        >
+          <section
+            aria-label="Giải pháp và học liệu hỗ trợ"
+            class="solutions-view"
+          >
+            <div
+              class="ui-card solutions-hero-card"
+            >
+              <div
+                class="solutions-header"
+              >
+                <div
+                  class="solutions-header__lead"
+                >
+                  <div
+                    class="solutions-header__title-wrap"
+                  >
+                    <div
+        ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:769:28
+    767| 
+    768|     fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/…
+    769|     fireEvent.click(screen.getByRole('button', { name: 'Học liệu theo …
+       |                            ^
+    770|     fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu cùn…
+    771|     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > keeps feeding lessons highlighted in Học liệu, separates feeding routines as flexible in Lịch tập, and analyzes feeding symptoms directly in Tiến bộ
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Học liệu theo hồ sơ"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  <main
+    class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="app-header mobile-parent-header mobile-parent-header--compact"
+  />
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  <img
+    alt=""
+    class="brand-mascot"
+    src="/src/assets/illustrations/rainbow-mascot.jpg"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Cùng Con":
+  <h1 />
+
+  Name "Thư viện Học liệu":
+  <h2 />
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Làm quen món mới 6 nấc SOS":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Nối chuỗi món quen sang rau củ":
+  <h3
+    class="solution-card__title"
+  />
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  <h3
+    class="solution-card__title"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="solutions-header__sub"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  Name "":
+  <p
+    class="solution-card__summary"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Sang Góc của con":
+  <button
+    class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+    type="button"
+  />
+
+  Name "Phù hợp với Bé Bi (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--suitable pill-btn--active"
+    type="button"
+  />
+
+  Name "Tất cả (22)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Đã lưu (0)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Giao tiếp & Xã hội (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Hành vi lặp lại (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Xử lý giác quan (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ăn uống & Tiêu hóa (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Cảm xúc & Giấc ngủ (4)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Ồn ào & Mạnh tay (3)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Tự làm đau (2)":
+  <button
+    class="pill-btn pill-btn--sm solutions-filter-pill "
+    type="button"
+  />
+
+  Name "Điều chỉnh hồ sơ":
+  <button
+    class="solutions-focus-edit-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Nhật ký Tiêu hóa (Thang Bristol)":
+  <button
+    aria-label="Lưu: Nhật ký Tiêu hóa (Thang Bristol)"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Làm quen món mới 6 nấc SOS":
+  <button
+    aria-label="Lưu: Làm quen món mới 6 nấc SOS"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Bắt đầu cùng con":
+  <button
+    class="btn btn-primary solution-card__practice-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Nối chuỗi món quen sang rau củ":
+  <button
+    aria-label="Lưu: Nối chuỗi món quen sang rau củ"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Mở học liệu":
+  <button
+    class="btn btn-secondary solution-card__action-btn"
+    type="button"
+  />
+
+  Name "Lưu: Luyện cơ miệng và ngừa táo bón":
+  <button
+    aria-label="Lưu: Luyện cơ miệng và ngừa táo bón"
+    aria-pressed="false"
+    class="btn btn-secondary solution-card__save-btn"
+    type="button"
+  />
+
+  Name "Trang chủ":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Góc Học Tập":
+  <button
+    aria-current="page"
+    class="bottom-nav__item bottom-nav__item--active"
+    type="button"
+  />
+
+  Name "Lịch học":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  Name "Cài đặt":
+  <button
+    class="bottom-nav__item "
+    type="button"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Giải pháp và học liệu hỗ trợ":
+  <section
+    aria-label="Giải pháp và học liệu hỗ trợ"
+    class="solutions-view"
+  />
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Tìm học liệu theo vấn đề":
+  <input
+    aria-label="Tìm học liệu theo vấn đề"
+    class="solutions-search-input"
+    placeholder="Tìm học liệu theo chủ đề hoặc từ khóa..."
+    type="text"
+    value=""
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "Lọc học liệu theo vấn đề":
+  <div
+    aria-label="Lọc học liệu theo vấn đề"
+    class="solutions-filter-bar"
+    role="group"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  img:
+
+  Name "Nhật ký Tiêu hóa (Thang Bristol)":
+  <img
+    alt="Nhật ký Tiêu hóa (Thang Bristol)"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Làm quen món mới 6 nấc SOS":
+  <img
+    alt="Làm quen món mới 6 nấc SOS"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Nối chuỗi món quen sang rau củ":
+  <img
+    alt="Nối chuỗi món quen sang rau củ"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  Name "Luyện cơ miệng và ngừa táo bón":
+  <img
+    alt="Luyện cơ miệng và ngừa táo bón"
+    class="solution-card__thumb"
+    src="/src/assets/illustrations/domain-feeding-gi.jpg"
+  />
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Menu điều hướng chính":
+  <nav
+    aria-label="Menu điều hướng chính"
+    class="bottom-nav no-print"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+    >
+      <div
+        aria-hidden="true"
+        class="mobile-shell-ambient"
+      >
+        <span
+          class="mobile-shell-blob mobile-shell-blob--sky"
+        />
+        <span
+          class="mobile-shell-blob mobile-shell-blob--mint"
+        />
+      </div>
+      <header
+        class="app-header mobile-parent-header mobile-parent-header--compact"
+      >
+        <div
+          class="mobile-header-top mobile-header-top--balanced"
+        >
+          <div
+            class="topbar__brand"
+          >
+            <img
+              alt=""
+              class="brand-mascot"
+              src="/src/assets/illustrations/rainbow-mascot.jpg"
+            />
+            <div
+              class="topbar__title"
+            >
+              <h1>
+                Cùng Con
+              </h1>
+              <p>
+                Đồng hành cùng 
+                Bé Bi
+              </p>
+            </div>
+          </div>
+          <div
+            class="mobile-header-meta mobile-header-meta--status"
+          >
+            <span
+              class="ui-badge ui-badge--warning mobile-stars-badge"
+            >
+              <svg
+                aria-hidden="true"
+                class="playful-sticker-3d"
+                height="14"
+                viewBox="0 0 48 48"
+                width="14"
+              >
+                <defs>
+                  <radialgradient
+                    cx="35%"
+                    cy="28%"
+                    id="ps-star-3d"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#FEF9C3"
+                    />
+                    <stop
+                      offset="55%"
+                      stop-color="#FDE047"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#D97706"
+                    />
+                  </radialgradient>
+                </defs>
+                <path
+                  d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
+                  fill="url(#ps-star-3d)"
+                  stroke="#B45309"
+                  stroke-linejoin="round"
+                  stroke-width="2.1"
+                />
+                <circle
+                  cx="20.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <circle
+                  cx="27.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <path
+                  d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+                  fill="none"
+                  stroke="#78350F"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                />
+              </svg>
+              0
+               sao
+            </span>
+          </div>
+          <button
+            class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-face-slightly-smiling lucide-smile"
+              fill="none"
+              height="15"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="15"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 10V9"
+              />
+              <path
+                d="M16.472 15a6 6 0 01-8.943 0"
+              />
+              <path
+                d="M9 10V9"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+            </svg>
+            <span>
+              Sang Góc của con
+            </span>
+          </button>
+        </div>
+      </header>
+      <div
+        class="mobile-parent-content"
+      >
+        <div
+          class="mobile-parent-tab-stage"
+          style="opacity: 0.94;"
+        >
+          <section
+            aria-label="Giải pháp và học liệu hỗ trợ"
+            class="solutions-view"
+          >
+            <div
+              class="ui-card solutions-hero-card"
+            >
+              <div
+                class="solutions-header"
+              >
+                <div
+                  class="solutions-header__lead"
+                >
+                  <div
+                    [3...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:835:28
+    833|     // Góc Học Tập personalizes lessons matching Bé Bi's observed feed…
+    834|     fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/…
+    835|     fireEvent.click(screen.getByRole('button', { name: 'Học liệu theo …
+       |                            ^
+    836|     expect(
+    837|       screen.getAllByText((_, el) =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > combines study filters, opens the same lesson address across ages, and restores the list
+TestingLibraryElementError: Unable to find a label with the text of: Độ tuổi
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      class="app-shell mobile-parent-shell mobile-parent-shell--vivid"
+    >
+      <div
+        aria-hidden="true"
+        class="mobile-shell-ambient"
+      >
+        <span
+          class="mobile-shell-blob mobile-shell-blob--sky"
+        />
+        <span
+          class="mobile-shell-blob mobile-shell-blob--mint"
+        />
+      </div>
+      <header
+        class="app-header mobile-parent-header mobile-parent-header--compact"
+      >
+        <div
+          class="mobile-header-top mobile-header-top--balanced"
+        >
+          <div
+            class="topbar__brand"
+          >
+            <img
+              alt=""
+              class="brand-mascot"
+              src="/src/assets/illustrations/rainbow-mascot.jpg"
+            />
+            <div
+              class="topbar__title"
+            >
+              <h1>
+                Cùng Con
+              </h1>
+            </div>
+          </div>
+          <div
+            class="mobile-header-meta mobile-header-meta--status"
+          >
+            <span
+              class="ui-badge ui-badge--warning mobile-stars-badge"
+            >
+              <svg
+                aria-hidden="true"
+                class="playful-sticker-3d"
+                height="14"
+                viewBox="0 0 48 48"
+                width="14"
+              >
+                <defs>
+                  <radialgradient
+                    cx="35%"
+                    cy="28%"
+                    id="ps-star-3d"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#FEF9C3"
+                    />
+                    <stop
+                      offset="55%"
+                      stop-color="#FDE047"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#D97706"
+                    />
+                  </radialgradient>
+                </defs>
+                <path
+                  d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
+                  fill="url(#ps-star-3d)"
+                  stroke="#B45309"
+                  stroke-linejoin="round"
+                  stroke-width="2.1"
+                />
+                <circle
+                  cx="20.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <circle
+                  cx="27.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <path
+                  d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+                  fill="none"
+                  stroke="#78350F"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                />
+              </svg>
+              0
+               sao
+            </span>
+          </div>
+          <button
+            class="btn btn-secondary mobile-child-switch-btn mobile-header-pill-btn"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-face-slightly-smiling lucide-smile"
+              fill="none"
+              height="15"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="15"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 10V9"
+              />
+              <path
+                d="M16.472 15a6 6 0 01-8.943 0"
+              />
+              <path
+                d="M9 10V9"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+            </svg>
+            <span>
+              Sang Góc của con
+            </span>
+          </button>
+        </div>
+      </header>
+      <div
+        class="mobile-parent-content"
+      >
+        <div
+          class="mobile-parent-tab-stage"
+          style="opacity: 0.94;"
+        >
+          <section
+            aria-label="Giải pháp và học liệu hỗ trợ"
+            class="solutions-view"
+          >
+            <div
+              class="ui-card solutions-hero-card"
+            >
+              <div
+                class="solutions-header"
+              >
+                <div
+                  class="solutions-header__lead"
+                >
+                  <div
+                    class="solutions-header__title-wrap"
+                  >
+                    <div
+        ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:861:30
+    859|     render(<App />);
+    860|     fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/…
+    861|     const ageFilter = screen.getByLabelText('Độ tuổi');
+       |                              ^
+    862|     expect(ageFilter).toHaveValue('all');
+    863|     fireEvent.change(ageFilter, { target: { value: 'over-8' } });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 17 passed (22)
+   Start at  20:36:04
+   Duration  8.54s (transform 1.22s, setup 234ms, collect 2.18s, tests 5.12s, environment 1.57s, prepare 196ms)
+
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

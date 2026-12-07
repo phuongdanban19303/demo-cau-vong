@@ -4,7 +4,15 @@ import type { CategoryIconName } from './CategoryIcon';
 import { useChildGender } from './ChildGenderContext';
 
 export type StickerName =
-  CategoryIconName | 'morning' | 'noon' | 'afternoon' | 'evening' | 'star' | 'rainbow';
+  | CategoryIconName
+  | 'receptive-language'
+  | 'expressive-speech'
+  | 'morning'
+  | 'noon'
+  | 'afternoon'
+  | 'evening'
+  | 'star'
+  | 'rainbow';
 
 export interface PlayfulStickerProps {
   name: StickerName;
@@ -383,6 +391,53 @@ export function PlayfulSticker({ name, size = 36, className, gender }: PlayfulSt
             stroke="#E11D48"
             strokeWidth="1.8"
           />
+        </svg>
+      );
+    case 'receptive-language':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={stickerClass}
+          aria-hidden="true"
+        >
+          <circle cx="22" cy="24" r="14" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2.2" />
+          <path
+            d="M19 20a5.2 5.2 0 0 1 9.8 2.5c0 3-3.2 4-3.2 6.8a2.3 2.3 0 0 1-4.5.3"
+            fill="none"
+            stroke="#0369A1"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M38 17c2.4 3.5 2.4 10.5 0 14"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'expressive-speech':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={stickerClass}
+          aria-hidden="true"
+        >
+          <path
+            d="M10 15c0-4.4 3.6-8 8-8h14c4.4 0 8 3.6 8 8v12c0 4.4-3.6 8-8 8H20l-7.5 5.2c-1 .7-2.5 0-2.5-1.3V15Z"
+            fill="#FCE7F3"
+            stroke="#DB2777"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="19" cy="21" r="2" fill="#9D174D" />
+          <circle cx="25" cy="21" r="2" fill="#9D174D" />
+          <circle cx="31" cy="21" r="2" fill="#9D174D" />
         </svg>
       );
     case 'star':

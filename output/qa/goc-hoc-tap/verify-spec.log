@@ -1,0 +1,3389 @@
+3a5c34c109977b055039c6ef8083957032928f12
+?? "docs/\304\221a\314\201nh thu\314\233\314\201c 1.pdf"
+?? "docs/\304\221\303\241nh th\341\273\251c 2.pdf"
+
+> app-cau-vong-demo-front-end@0.1.0 verify
+> npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build
+
+
+> app-cau-vong-demo-front-end@0.1.0 typecheck
+> tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+
+> app-cau-vong-demo-front-end@0.1.0 lint
+> eslint .
+
+
+D:\Trung\Code\demo-cau-vong\output\pdf\ca-16\v5\remotion\src\PropsAndIcons.tsx
+  369:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  377:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 2 problems (0 errors, 2 warnings)
+
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+
+> app-cau-vong-demo-front-end@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+
+> app-cau-vong-demo-front-end@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/Trung/Code/demo-cau-vong
+
+ ✓ src/features/activities/components/ActivitySession.test.tsx (16 tests) 2335ms
+   ✓ ActivitySession - Âm thanh tiếng Việt theo trường hợp chuẩn > forwards optional goal measurement, difficultyLabel, and usualSupportCondition on save  350ms
+stderr | src/features/rewards/rewards.test.tsx > ParentRewardsManager & EntertainmentAppView > opens the quick need board from the redemption dialog without spending stars
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/ParentMobileShell.test.tsx > ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > shows the welcome story on cold start, opens profile setup after sign-in, and locks Góc Học Tập until profile is saved
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-showcase/demoShowcaseIntegration.test.tsx > Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Feature 1: lets child open "Con cần…" from home and pause/stop an active practice session without stars or PIN
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/ParentMobileShell.test.tsx > ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > ignores legacy specialist/teacher auth session in localStorage and preserves active legacy plan access
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-showcase/demoShowcaseIntegration.test.tsx > Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Feature 1 + Star Game: pausing a KidGame preserves earned stars and resumes the current round
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > renders 4-tab mobile menu (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) in Parent Mode and walks through tabs cleanly
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/rewards/rewards.test.tsx > ParentRewardsManager & EntertainmentAppView > persists a legacy plan date on first read and preserves newer wallet data on old storage events
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > shows empty state when unconfigured and filters suitable child activities when assessment problems exist
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-showcase/demoShowcaseIntegration.test.tsx > Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Features 2 & 3: vacuum noise quick need -> parent SOS stays safe without auto-logging incidents or stars
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/ParentMobileShell.test.tsx > ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > applies child-mode-shell ambient background and girl theme only inside Góc của con
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-showcase/demoShowcaseIntegration.test.tsx > Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Feature 5: supports active Now-Next "Xem tivi -> Đi tắm" card and transition requests in Child Mode
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/demo-showcase/demoShowcaseIntegration.test.tsx (4 tests) 4391ms
+   ✓ Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Feature 1: lets child open "Con cần…" from home and pause/stop an active practice session without stars or PIN  2025ms
+   ✓ Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Feature 1 + Star Game: pausing a KidGame preserves earned stars and resumes the current round  781ms
+   ✓ Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Features 2 & 3: vacuum noise quick need -> parent SOS stays safe without auto-logging incidents or stars  1203ms
+   ✓ Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next) > Feature 5: supports active Now-Next "Xem tivi -> Đi tắm" card and transition requests in Child Mode  380ms
+stderr | src/App.test.tsx > App Demo Flow > preserves turn-taking state across mid-session switch between Child Mode and Parent Mode with Chơi tiếp
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/rewards/rewards.test.tsx > ParentRewardsManager & EntertainmentAppView > honors the chosen destination and shows early completion before the original deadline
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/ParentMobileShell.test.tsx > ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > saves child name and gender immediately on Cập nhật in Chỉnh sửa thông tin bé without saving wizard again
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/demo-shell/components/ParentMobileShell.test.tsx (7 tests) 5450ms
+   ✓ ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > shows the welcome story on cold start, opens profile setup after sign-in, and locks Góc Học Tập until profile is saved  1466ms
+   ✓ ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > keeps 4 fixed tabs (Trang chủ / Góc Học Tập / Lịch học / Cài đặt) for active families and exposes Hôm nay / Lịch tuần / Tiến bộ inside Lịch học  694ms
+   ✓ ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > keeps bottom navigation outside tab-stage and anchored directly inside mobile-parent-shell  713ms
+   ✓ ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > applies child-mode-shell ambient background and girl theme only inside Góc của con  817ms
+   ✓ ParentMobileShell — 4 Fixed Menu Tabs & Profile Lock > saves child name and gender immediately on Cập nhật in Chỉnh sửa thông tin bé without saving wizard again  1424ms
+stderr | src/App.test.tsx > App Demo Flow > completes full acceptance flow: child plays Cất giày & stops after step 2 -> parent confirms pending session once -> Tiến bộ shows 1 log
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/rewards/rewards.test.tsx > ParentRewardsManager & EntertainmentAppView > alerts both drawing and cartoon timers when both are redeemed concurrently and cartoon is currently open
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/quick-need/needRequests.test.tsx > keeps family requests out of child mode and only shows them to parents
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/rewards/rewards.test.tsx (19 tests) 7464ms
+   ✓ ParentRewardsManager & EntertainmentAppView > opens the quick need board from the redemption dialog without spending stars  764ms
+   ✓ ParentRewardsManager & EntertainmentAppView > silences playing music when the child chooses too loud and keeps it stopped until replay  611ms
+   ✓ ParentRewardsManager & EntertainmentAppView > renders compact 1-button summary initially, opens entertainment selector on click, validates positive integers, displays summary beside Save, and supports demo top-up  774ms
+   ✓ ParentRewardsManager & EntertainmentAppView > honors the chosen destination and shows early completion before the original deadline  1415ms
+   ✓ ParentRewardsManager & EntertainmentAppView > defaults to visual-voice reminders, renders playful hourglass countdown, and supports voice preview & replay  347ms
+   ✓ ParentRewardsManager & EntertainmentAppView > continues speaking entertainment milestone and expiry alerts automatically after exiting to Child Home  719ms
+   ✓ ParentRewardsManager & EntertainmentAppView > alerts both drawing and cartoon timers when both are redeemed concurrently and cartoon is currently open  1110ms
+   ✓ ParentRewardsManager & EntertainmentAppView > caps reward and star history lists initially to 5 items with filter pills and expand toggle  304ms
+ ✓ src/features/solutions/components/SolutionsView.test.tsx (9 tests) 8919ms
+   ✓ SolutionsView > shows all 22 materials open to guests with 7 problem filters, saved filter, and Xóa bộ lọc empty state  2114ms
+   ✓ SolutionsView > shows data-backed recommendation label (Theo mối quan tâm vs Theo thông tin đã chia sẻ)  506ms
+   ✓ SolutionsView > opens modal with Bài minh họa timeline, relevance feedback, save toggle, and optional quiz without forcing roadmap fallback  1579ms
+   ✓ SolutionsView > unlocks optional 2-question parent knowledge quiz after completion and supports personalized Bắt đầu cùng con  1627ms
+   ✓ SolutionsView > shows clear status notes for Chưa phù hợp and Chưa rõ and moves not-relevant materials to the bottom  981ms
+   ✓ SolutionsView > shows a dedicated Phù hợp với <childName> filter tab by default in personalized mode and displays suitability explanation below cards and in detail view  795ms
+   ✓ SolutionsView > hides Bước tiếp theo / Lên lộ trình card when training symptom survey is already completed  309ms
+   ✓ SolutionsView > caps studied review summary to 3 compact rows with Xem thêm / Thu gọn toggle  986ms
+ ✓ src/features/quick-need/needRequests.test.tsx (7 tests) 8433ms
+   ✓ delivers Nghỉ only after selection and preserves it through acknowledgment and reload  1853ms
+   ✓ delivers Dừng only after selection and preserves it through acknowledgment and reload  1223ms
+   ✓ delivers Giúp con only after selection and preserves it through acknowledgment and reload  931ms
+   ✓ delivers Đau only after selection and preserves it through acknowledgment and reload  1012ms
+   ✓ delivers Ồn quá only after selection and preserves it through acknowledgment and reload  1065ms
+   ✓ keeps family requests out of child mode and only shows them to parents  1121ms
+   ✓ persists drafted support result without marking the request as supported prematurely  1224ms
+ ✓ src/features/home/components/HomePage.test.tsx (13 tests) 7651ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > uses actual topic history to open the first unread topic from the start panel  1178ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > renders rotating top guidance banners, 3 core topic buttons opening detail modals (with Google research links), and orientation sections  556ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > takes parents from the Hiểu về phổ tự kỷ banner to its section  682ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > takes parents from the Đồng hành cùng con banner to its section  628ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > opens an interactive flip-book guide that flips pages on click/tap and attaches ebook & scientific PDF links  1823ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > opens early signs from the contents and starts at the top of the chapter  525ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > triggers at most one centered 3D popup per visit (no back-to-back duplicate) and shows distinct scenes across visits  886ms
+   ✓ HomePage (3 core topics, orientation, why rainbow, and bottom scroll popups) > opens the handmade learning tools flip-book from Dụng cụ học tập with 5 crafts and step-by-step craft photos  860ms
+stderr | src/App.test.tsx > App Demo Flow > Star Rewards End-to-End Acceptance > runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/quick-need/quietMode.test.tsx > enables card speech from a phone tap, persists it, and lets the child silence it again
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > guides parent through 2-step Training Setup (symptoms + preset selection without clock-window lock-in) and separates meal tasks as flexible daily routines
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/auth/components/MobileWelcomeFlow.test.tsx > MobileWelcomeFlow > walks through 3-step registration (phone/pass -> parent info -> child info with age classification) and calls onAuthenticated
+An update to RegisterFlow inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/auth/components/MobileWelcomeFlow.test.tsx > MobileWelcomeFlow > walks through 3-step registration (phone/pass -> parent info -> child info with age classification) and calls onAuthenticated
+An update to AuthStepIllustration inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/auth/components/MobileWelcomeFlow.test.tsx > MobileWelcomeFlow > shows phone/password login with 2 demo accounts displayed below and signs in with demo credentials
+An update to LoginView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/auth/components/MobileWelcomeFlow.test.tsx (7 tests) 4342ms
+   ✓ MobileWelcomeFlow > keeps a held banner on screen and resumes the remaining time on release or cancel  647ms
+   ✓ MobileWelcomeFlow > explains autism, the app audience, and how to start before opening the slides  335ms
+   ✓ MobileWelcomeFlow > skips directly to the slides and returns there from either account form  816ms
+   ✓ MobileWelcomeFlow > offers the four information slides separately with auto-advance and dot navigation  311ms
+   ✓ MobileWelcomeFlow > walks through 3-step registration (phone/pass -> parent info -> child info with age classification) and calls onAuthenticated  1446ms
+   ✓ MobileWelcomeFlow > shows phone/password login with 2 demo accounts displayed below and signs in with demo credentials  516ms
+stderr | src/features/quick-need/quietMode.test.tsx > keeps reminder audio muted across reload until the child explicitly enables it
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/parent-onboarding/components/UnderstandChildView.test.tsx (8 tests) 4617ms
+   ✓ UnderstandChildView > renders 3 stages, preserves entered fields when switching stages, and enforces <= 3 fields inside open sections  2112ms
+   ✓ UnderstandChildView > validates future birthYear with inline error and supports Vietnamese IME input via ImeInput  786ms
+   ✓ UnderstandChildView > allows saving Chưa rõ in Capabilities without breaking draft while keeping confirmation & plan preview blocked  374ms
+   ✓ UnderstandChildView > clearly differentiates exploring, assessed, and unsure stage branches and auto-focuses each path  515ms
+ ✓ src/features/quick-need/quietMode.test.tsx (2 tests) 4881ms
+   ✓ enables card speech from a phone tap, persists it, and lets the child silence it again  3734ms
+   ✓ keeps reminder audio muted across reload until the child explicitly enables it  1146ms
+ ✓ src/features/demo-shell/components/AgePracticeFlow.test.tsx (7 tests) 6343ms
+   ✓ shows the 4–6 suggestion after rating three sessions on the demo week for Bé Bông  2737ms
+   ✓ shows the 2-4 reminder when reopening Progress with saved transition practice ratings  417ms
+   ✓ applies a proposed level to the child catalog and future practice and retains it after reload  2029ms
+   ✓ shows a floating notice after the third matching result in Progress for 4-6  467ms
+   ✓ shows a floating notice after the third matching result in Progress for 6-8  404ms
+ ✓ src/features/demo-shell/components/ParentPlanActivation.test.tsx (2 tests) 4285ms
+   ✓ Child Profile 5-Question Completion -> Unlock Góc Học Tập & Schedule > requires completing and saving the 5-question child profile before unlocking Góc Học Tập, then activates tailored schedule  3272ms
+   ✓ Child Profile 5-Question Completion -> Unlock Góc Học Tập & Schedule > preserves registered child nickname, birthDate, and parent name when opening or resetting profile  1011ms
+stderr | src/App.test.tsx > App Demo Flow > keeps app free of teacher/specialist roles, ABC, grandparent, and showcase controls while exposing discovery Hiểu con & Tài khoản
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/App.test.tsx > App Demo Flow > evaluates a session in Lịch tập with 3 simple levels and syncs directly to symptom analysis in Tiến bộ without double stars
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/family-records/components/DailyCheckInCard.test.tsx (5 tests) 2525ms
+   ✓ DailyCheckInCard > keeps the observation and note after a failed save and retries the same record  1028ms
+   ✓ DailyCheckInCard > renders 3D category icons, note character counter, and 7-day category filtering  420ms
+   ✓ DailyCheckInCard > auto-hides the saved status banner after 3 seconds  433ms
+   ✓ DailyCheckInCard > keeps 7-day history compact with collapsed older days and per-day expansion  373ms
+stderr | src/App.test.tsx > App Demo Flow > removes Tùy chỉnh & thêm lịch and Cả tuần/Tháng from Lịch tập, supports Tuần dropdown + Bảng tuần, and restricts edits to Chỉnh giờ or Xóa inside [⋯]
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ src/App.test.tsx (20 tests | 1 failed) 26618ms
+   ✓ App Demo Flow > shows the welcome story on cold start, completes 3-step registration with age classification, and enters child profile creation (Hiểu con)  1792ms
+   ✓ App Demo Flow > renders 4-tab mobile menu (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) in Parent Mode and walks through tabs cleanly  1252ms
+   ✓ App Demo Flow > shows empty state when unconfigured and filters suitable child activities when assessment problems exist  801ms
+   ✓ App Demo Flow > preserves turn-taking state across mid-session switch between Child Mode and Parent Mode with Chơi tiếp  1060ms
+   × App Demo Flow > completes full acceptance flow: child plays Cất giày & stops after step 2 -> parent confirms pending session once -> Tiến bộ shows 1 log 1221ms
+     → Unable to find an accessible element with the role "button" and name `/Buổi Sáng.*Cất giày/i`
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"app-shell child-mode-shell"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Góc của con":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Góc của con"[39m
+    [33mclass[39m=[32m"child-home"[39m
+  [36m/>[39m
+
+  Name "Lịch tập của con":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Lịch tập của con"[39m
+    [33mclass[39m=[32m"child-visual-schedule child-schedule-section"[39m
+  [36m/>[39m
+
+  Name "Lịch trình hôm nay của con":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Lịch trình hôm nay của con"[39m
+    [33mclass[39m=[32m"child-visual-schedule__grid child-schedule-day-grid"[39m
+    [33mrole[39m=[32m"region"[39m
+  [36m/>[39m
+
+  Name "Trò chơi kiếm sao":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Trò chơi kiếm sao"[39m
+    [33mclass[39m=[32m"kid-games-section"[39m
+  [36m/>[39m
+
+  Name "Giờ giải trí":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Giờ giải trí"[39m
+    [33mclass[39m=[32m"child-rewards-section"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"child-home__topbar"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Linh vật App Cầu Vồng":
+  [36m<img[39m
+    [33malt[39m=[32m"Linh vật App Cầu Vồng"[39m
+    [33mclass[39m=[32m"brand-mascot"[39m
+    [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+  [36m/>[39m
+
+  Name "Chọn đồ chơi":
+  [36m<img[39m
+    [33malt[39m=[32m"Chọn đồ chơi"[39m
+    [33mclass[39m=[32m"child-activity-card__img"[39m
+    [33msrc[39m=[32m"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Quả%20bóng%20đồ%20chơi'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23F8FAFC'%20/%3e%3cellipse%20cx='120'%20cy='196'%20rx='56'%20ry='12'%20fill='%23E2E8F0'%20/%3e%3cg%20stroke='%231E293B'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='%23FFFFFF'%20/%3e%3cpath%20d='M120%2050a66%2066%200%200%201%2057%2033c-18%2014-36%2022-57%2022S81%2097%2063%2083a66%2066%200%200%201%2057-33Z'%20fill='%23EF4444'%20/%3e%3cpath%20d='M56%20101c18%2012%2039%2018%2064%2018s46-6%2064-18a66%2066%200%200%201%200%2030c-18%2012-39%2018-64%2018s-46-6-64-18a66%2066%200%200%201%200-30Z'%20fill='%23FACC15'%20/%3e%3cpath%20d='M63%20149c18%2014%2036%2022%2057%2022s39-8%2057-22a66%2066%200%200%201-114%200Z'%20fill='%2338BDF8'%20/%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='none'%20/%3e%3c/g%3e%3cellipse%20cx='96'%20cy='82'%20rx='18'%20ry='8'%20transform='rotate(-24%2096%2082)'%20fill='%23FFFFFF'%20opacity='0.55'%20/%3e%3c/svg%3e"[39m
+  [36m/>[39m
+
+  Name "Xin món thích":
+  [36m<img[39m
+    [33malt[39m=[32m"Xin món thích"[39m
+    [33mclass[39m=[32m"child-activity-card__img"[39m
+    [33msrc[39m=[32m"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Quả%20bóng%20đồ%20chơi'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23F8FAFC'%20/%3e%3cellipse%20cx='120'%20cy='196'%20rx='56'%20ry='12'%20fill='%23E2E8F0'%20/%3e%3cg%20stroke='%231E293B'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='%23FFFFFF'%20/%3e%3cpath%20d='M120%2050a66%2066%200%200%201%2057%2033c-18%2014-36%2022-57%2022S81%2097%2063%2083a66%2066%200%200%201%2057-33Z'%20fill='%23EF4444'%20/%3e%3cpath%20d='M56%20101c18%2012%2039%2018%2064%2018s46-6%2064-18a66%2066%200%200%201%200%2030c-18%2012-39%2018-64%2018s-46-6-64-18a66%2066%200%200%201%200-30Z'%20fill='%23FACC15'%20/%3e%3cpath%20d='M63%20149c18%2014%2036%2022%2057%2022s39-8%2057-22a66%2066%200%200%201-114%200Z'%20fill='%2338BDF8'%20/%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='none'%20/%3e%3c/g%3e%3cellipse%20cx='96'%20cy='82'%20rx='18'%20ry='8'%20transform='rotate(-24%2096%2082)'%20fill='%23FFFFFF'%20opacity='0.55'%20/%3e%3c/svg%3e"[39m
+  [36m/>[39m
+
+  Name "Chào bố mẹ":
+  [36m<img[39m
+    [33malt[39m=[32m"Chào bố mẹ"[39m
+    [33mclass[39m=[32m"child-activity-card__img"[39m
+    [33msrc[39m=[32m"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20120'%20role='img'%20aria-label='Bé%20giơ%20tay%20vẫy%20chào'%3e%3crect%20width='180'%20height='120'%20rx='16'%20fill='%23f2f8f5'/%3e%3cellipse%20cx='90'%20cy='105'%20rx='66'%20ry='5'%20fill='%23deebe5'/%3e%3cg%20stroke='%23475864'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cg%20transform='translate(75%2066)%20rotate(0)%20scale(1.3)'%3e%3cpath%20d='M-25%2033q0-20%2025-21t25%2021'%20fill='%23ed986f'/%3e%3cellipse%20cy='-1'%20rx='18'%20ry='21'%20fill='%23f3c79f'/%3e%3cpath%20d='M-18-3q-3-22%2017-21%2022%200%2020%2021-8-4-13-14-5%2011-24%2014Z'%20fill='%2355483d'/%3e%3cpath%20d='M-9%200h2m12%200h2m-12%209q5%205%2010%200'%20fill='none'/%3e%3c/g%3e%3cg%20transform='translate(126%2055)%20rotate(10)%20scale(0.64)'%3e%3cpath%20d='M-14%2017c-4-4-12-14-10-17%202-3%205-2%208%201l5%205-5-26c-1-5%205-7%207-2l5%2017-2-26c0-5%206-6%207%200l3%2023%202-22c1-4%206-4%206%201L9-7l4-12c2-4%206-3%205%202L15%205c-1%2010-6%2017-12%2021H-4Z'%20fill='%23fac6a5'/%3e%3c/g%3e%3cpath%20d='m150%2041%206-4m-8-4%204-7'%20stroke='%23c3754c'/%3e%3c/g%3e%3c/svg%3e"[39m
+  [36m/>[39m
+
+  Name "Ghép chữ theo hình":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Ghép chữ theo hình"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Điền chữ còn thiếu":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Điền chữ còn thiếu"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Chọn hình theo gợi ý":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Chọn hình theo gợi ý"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Tìm hình khác biệt":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Tìm hình khác biệt"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Đếm số đồ vật":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Đếm số đồ vật"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Chọn màu & hình khối":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Chọn màu & hình khối"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Tìm quy luật tiếp theo":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Tìm quy luật tiếp theo"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Phân loại cùng nhóm":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Phân loại cùng nhóm"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Nhiều hơn hay ít hơn?":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Nhiều hơn hay ít hơn?"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Ghép cặp liên hệ":
+  [36m<svg[39m
+    [33maria-label[39m=[32m"Ghép cặp liên hệ"[39m
+    [33mheight[39m=[32m"86"[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"flex-shrink: 0;"[39m
+    [33mviewBox[39m=[32m"0 0 120 120"[39m
+    [33mwidth[39m=[32m"86"[39m
+  [36m/>[39m
+
+  Name "Ứng dụng Xem hoạt hình":
+  [36m<img[39m
+    [33malt[39m=[32m"Ứng dụng Xem hoạt hình"[39m
+    [33mclass[39m=[32m"child-activity-card__img"[39m
+    [33msrc[39m=[32m"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Ứng%20dụng%20Xem%20hoạt%20hình'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23EEF2FF'%20/%3e%3crect%20x='34'%20y='54'%20width='172'%20height='124'%20rx='22'%20fill='%234F46E5'%20stroke='%231E293B'%20stroke-width='4.5'%20/%3e%3crect%20x='48'%20y='68'%20width='144'%20height='96'%20rx='14'%20fill='%23E0F2FE'%20stroke='%231E293B'%20stroke-width='3.5'%20/%3e%3c!--%20Cảnh%20hoạt%20hình%20cầu%20vồng%20+%20đám%20mây%20--%3e%3cpath%20d='M74%20134a46%2046%200%200%201%2092%200'%20fill='none'%20stroke='%23FB7185'%20stroke-width='8'%20stroke-linecap='round'%20/%3e%3cpath%20d='M84%20134a36%2036%200%200%201%2072%200'%20fill='none'%20stroke='%23FACC15'%20stroke-width='8'%20stroke-linecap='round'%20/%3e%3cpath%20d='M94%20134a26%2026%200%200%201%2052%200'%20fill='none'%20stroke='%2338BDF8'%20stroke-width='8'%20stroke-linecap='round'%20/%3e%3cpath%20d='M70%20144h100a10%2010%200%200%200%200-20%2012%2012%200%200%200-22-4%2014%2014%200%200%200-26%200%2012%2012%200%200%200-22%204%2010%2010%200%200%200%200%2020Z'%20fill='%23FFFFFF'%20stroke='%2394A3B8'%20stroke-width='2.5'%20/%3e%3c!--%20Nút%20play%20nhỏ%20và%20chân%20màn%20hình%20--%3e%3cpath%20d='M90%20192h60'%20stroke='%231E293B'%20stroke-width='6'%20stroke-linecap='round'%20/%3e%3cline%20x1='120'%20y1='178'%20x2='120'%20y2='192'%20stroke='%231E293B'%20stroke-width='6'%20/%3e%3c/svg%3e"[39m
+  [36m/>[39m
+
+  Name "Ứng dụng Nghe nhạc":
+  [36m<img[39m
+    [33malt[39m=[32m"Ứng dụng Nghe nhạc"[39m
+    [33mclass[39m=[32m"child-activity-card__img"[39m
+    [33msrc[39m=[32m"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Ứng%20dụng%20Nghe%20nhạc'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23F0FDF4'%20/%3e%3c!--%20Tai%20nghe%20êm%20dịu%20--%3e%3cpath%20d='M62%20128a58%2058%200%200%201%20116%200'%20fill='none'%20stroke='%2310B981'%20stroke-width='12'%20stroke-linecap='round'%20/%3e%3cpath%20d='M62%20128a58%2058%200%200%201%20116%200'%20fill='none'%20stroke='%231E293B'%20stroke-width='3.5'%20stroke-linecap='round'%20/%3e%3crect%20x='44'%20y='114'%20width='28'%20height='58'%20rx='14'%20fill='%2334D399'%20stroke='%231E293B'%20stroke-width='4'%20/%3e%3crect%20x='168'%20y='114'%20width='28'%20height='58'%20rx='14'%20fill='%2334D399'%20stroke='%231E293B'%20stroke-width='4'%20/%3e%3c!--%20Nốt%20nhạc%20vui%20nhộn%20--%3e%3cg%20fill='%23F59E0B'%20stroke='%231E293B'%20stroke-width='3.5'%20stroke-linejoin='round'%3e%3cpath%20d='M104%20144V98l40-10v44'%20fill='none'%20stroke='%231E293B'%20stroke-width='5'%20stroke-linecap='round'%20/%3e%3cpath%20d='M104%2098l40-10v12l-40%2010Z'%20fill='%23F59E0B'%20/%3e%3ccircle%20cx='96'%20cy='146'%20r='11'%20/%3e%3ccircle%20cx='136'%20cy='136'%20r='11'%20/%3e%3c/g%3e%3c/svg%3e"[39m
+  [36m/>[39m
+
+  Name "Ứng dụng Vẽ tranh":
+  [36m<img[39m
+    [33malt[39m=[32m"Ứng dụng Vẽ tranh"[39m
+    [33mclass[39m=[32m"child-activity-card__img"[39m
+    [33msrc[39m=[32m"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Ứng%20dụng%20Vẽ%20tranh'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23FFFBEB'%20/%3e%3c!--%20Bảng%20vẽ%20màu%20--%3e%3cpath%20d='M120%2048c44%200%2076%2030%2076%2068%200%2020-12%2032-28%2032-10%200-16%206-16%2014%200%2016-14%2028-36%2028-44%200-72-32-72-72%200-40%2032-70%2076-70Z'%20fill='%23FFFFFF'%20stroke='%231E293B'%20stroke-width='4.5'%20stroke-linejoin='round'%20/%3e%3ccircle%20cx='90'%20cy='90'%20r='12'%20fill='%23EF4444'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='128'%20cy='78'%20r='12'%20fill='%23FACC15'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='160'%20cy='100'%20r='12'%20fill='%2310B981'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='84'%20cy='126'%20r='12'%20fill='%2338BDF8'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='118'%20cy='160'%20r='11'%20fill='%23E2E8F0'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3c!--%20Bút%20cọ%20vẽ%20--%3e%3cg%20transform='rotate(28%20166%20154)'%20stroke='%231E293B'%20stroke-width='3.5'%20stroke-linejoin='round'%3e%3crect%20x='158'%20y='108'%20width='14'%20height='72'%20rx='7'%20fill='%23F59E0B'%20/%3e%3cpath%20d='M158%20108c0-14%2014-18%2014-24%206%208%204%2018%200%2024Z'%20fill='%230284C7'%20/%3e%3c/g%3e%3c/svg%3e"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Góc của con":
+  [36m<h1 />[39m
+
+  Name "Hôm nay con muốn chơi gì?":
+  [36m<h2[39m
+    [33mclass[39m=[32m"child-home__prompt"[39m
+  [36m/>[39m
+
+  Name "Lịch tập của con":
+  [36m<h2[39m
+    [33mclass[39m=[32m"roadmap-top-header__title"[39m
+  [36m/>[39m
+
+  Name "Trò chơi kiếm sao & Tư duy":
+  [36m<h3[39m
+    [33mstyle[39m=[32m"font-size: 1.15rem; font-weight: 800;"[39m
+  [36m/>[39m
+
+  Name "Giờ giải trí":
+  [36m<h3[39m
+    [33mstyle[39m=[32m"font-size: 1.15rem; font-weight: 800;"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"child-home__hint"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mstyle[39m=[32m"font-size: 0.84rem; color: var(--text-secondary); font-weight: 600;"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Dành cho bố mẹ":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary child-parent-switch-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Chơi ngay: Chọn đồ chơi":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Chơi ngay: Chọn đồ chơi"[39m
+    [33mclass[39m=[32m"child-activity-card"[39m
+    [33mtabindex[39m=[32m"0"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Chơi ngay: Xin món thích":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Chơi ngay: Xin món thích"[39m
+    [33mclass[39m=[32m"child-activity-card"[39m
+    [33mtabindex[39m=[32m"0"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Chơi ngay: Chào bố mẹ":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Chơi ngay: Chào bố mẹ"[39m
+    [33mclass[39m=[32m"child-activity-card"[39m
+    [33mtabindex[39m=[32m"0"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Chọn trò khác":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn-secondary activity-start-btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bảng tuần":
+  [36m<button[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-compact-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "T2 • Hôm nay":
+  [36m<button[39m
+    [33maria-label[39m=[32m"T2 • Hôm nay"[39m
+    [33maria-pressed[39m=[32m"true"[39m
+    [33mclass[39m=[32m"roadmap-day-pill roadmap-day-pill--active"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "T3":
+  [36m<button[39m
+    [33maria-label[39m=[32m"T3"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-day-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "T4":
+  [36m<button[39m
+    [33maria-label[39m=[32m"T4"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-day-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "T5":
+  [36m<button[39m
+    [33maria-label[39m=[32m"T5"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-day-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "T6":
+  [36m<button[39m
+    [33maria-label[39m=[32m"T6"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-day-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "T7":
+  [36m<button[39m
+    [33maria-label[39m=[32m"T7"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-day-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "CN":
+  [36m<button[39m
+    [33maria-label[39m=[32m"CN"[39m
+    [33maria-pressed[39m=[32m"false"[39m
+    [33mclass[39m=[32m"roadmap-day-pill "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Buổi Chiều Rửa tay sạch":
+  [36m<button[39m
+    [33mclass[39m=[32m"child-visual-schedule__btn"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Ghép chữ theo hình":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Ghép chữ theo hình"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-communication"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Điền chữ còn thiếu":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Điền chữ còn thiếu"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-repetitive"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Chọn hình theo gợi ý":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Chọn hình theo gợi ý"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-sensory"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Tìm hình khác biệt":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Tìm hình khác biệt"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-feeding-gi"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Đếm số đồ vật":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Đếm số đồ vật"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-emotion-sleep"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Chọn màu & hình khối":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Chọn màu & hình khối"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-communication"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Tìm quy luật tiếp theo":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Tìm quy luật tiếp theo"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-repetitive"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Phân loại cùng nhóm":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Phân loại cùng nhóm"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-sensory"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Nhiều hơn hay ít hơn?":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Nhiều hơn hay ít hơn?"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-emotion-sleep"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Bắt đầu trò: Ghép cặp liên hệ":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bắt đầu trò: Ghép cặp liên hệ"[39m
+    [33mclass[39m=[32m"child-activity-card kid-game-card domain-feeding-gi"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Xem hoạt hình":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Xem hoạt hình"[39m
+    [33mclass[39m=[32m"child-activity-card child-reward-card domain-emotion-sleep"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Nghe nhạc":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Nghe nhạc"[39m
+    [33mclass[39m=[32m"child-activity-card child-reward-card domain-feeding-gi"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Vẽ tranh":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Vẽ tranh"[39m
+    [33mclass[39m=[32m"child-activity-card child-reward-card domain-sensory"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Con cần…":
+  [36m<button[39m
+    [33mclass[39m=[32m"quick-need-fab"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "Bộ lọc thời gian lịch tập của con":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Bộ lọc thời gian lịch tập của con"[39m
+    [33mclass[39m=[32m"roadmap-toolbar-row"[39m
+    [33mrole[39m=[32m"group"[39m
+  [36m/>[39m
+
+  Name "Chọn ngày tập của con":
+  [36m<div[39m
+    [33maria-label[39m=[32m"Chọn ngày tập của con"[39m
+    [33mclass[39m=[32m"roadmap-day-strip"[39m
+    [33mrole[39m=[32m"group"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Chọn tuần tập của con":
+  [36m<select[39m
+    [33maria-label[39m=[32m"Chọn tuần tập của con"[39m
+    [33mclass[39m=[32m"roadmap-week-select"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  option:
+
+  Name "Tuần 1":
+  [36m<option[39m
+    [33mvalue[39m=[32m"1"[39m
+  [36m/>[39m
+
+  Name "Tuần 2":
+  [36m<option[39m
+    [33mvalue[39m=[32m"2"[39m
+  [36m/>[39m
+
+  Name "Tuần 3":
+  [36m<option[39m
+    [33mvalue[39m=[32m"3"[39m
+  [36m/>[39m
+
+  Name "Tuần 4":
+  [36m<option[39m
+    [33mvalue[39m=[32m"4"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell child-mode-shell"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"child-shell-ambient"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"child-shell-blob child-shell-blob--primary"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"child-shell-blob child-shell-blob--secondary"[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"child-shell-blob child-shell-blob--accent"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Góc của con"[39m
+        [33mclass[39m=[32m"child-home"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"child-home__topbar"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"topbar__brand"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Linh vật App Cầu Vồng"[39m
+              [33mclass[39m=[32m"brand-mascot"[39m
+              [33msrc[39m=[32m"/src/assets/illustrations/rainbow-mascot.jpg"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"topbar__title"[39m
+            [36m>[39m
+              [36m<h1>[39m
+                [0mGóc của con[0m
+              [36m</h1>[39m
+              [36m<p>[39m
+                [0mChơi vui cùng Cầu Vồng[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mstyle[39m=[32m"display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap;"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"ui-badge ui-badge--warning"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"playful-sticker-3d"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mviewBox[39m=[32m"0 0 48 48"[39m
+                [33mwidth[39m=[32m"16"[39m
+              [36m>[39m
+                [36m<defs>[39m
+                  [36m<radialgradient[39m
+                    [33mcx[39m=[32m"35%"[39m
+                    [33mcy[39m=[32m"28%"[39m
+                    [33mid[39m=[32m"ps-star-3d"[39m
+                    [33mr[39m=[32m"72%"[39m
+                  [36m>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"0%"[39m
+                      [33mstop-color[39m=[32m"#FEF9C3"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"55%"[39m
+                      [33mstop-color[39m=[32m"#FDE047"[39m
+                    [36m/>[39m
+                    [36m<stop[39m
+                      [33moffset[39m=[32m"100%"[39m
+                      [33mstop-color[39m=[32m"#D97706"[39m
+                    [36m/>[39m
+                  [36m</radialgradient>[39m
+                [36m</defs>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"[39m
+                  [33mfill[39m=[32m"url(#ps-star-3d)"[39m
+                  [33mstroke[39m=[32m"#B45309"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2.1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"20.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"27.5"[39m
+                  [33mcy[39m=[32m"23"[39m
+                  [33mfill[39m=[32m"#78350F"[39m
+                  [33mr[39m=[32m"1.4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 26.5c1.5 1.5 4.5 1.5 6 0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mstroke[39m=[32m"#78350F"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0m0[0m
+              [0m sao[0m
+            [36m</span>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"btn btn-secondary child-parent-switch-btn"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-lock"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"14"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"11"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mry[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"11"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7 11V7a5 5 0 0 1 10 0v4"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mDành cho bố mẹ[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"child-home__hero"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"animated-scene animated-scene--child-home"[39m
+            [33mdata-testid[39m=[32m"animated-scene-child-home"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33mclass[39m=[32m"animated-scene__svg"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 220 88"[39m
+            [36m>[39m
+              [36m<ellipse[39m
+                [33mcx[39m=[32m"110"[39m
+                [33mcy[39m=[32m"50"[39m
+                [33mfill[39m=[32m"#E0F2FE"[39m
+                [33mopacity[39m=[32m"0.72"[39m
+                [33mrx[39m=[32m"94"[39m
+                [33mry[39m=[32m"32"[39m
+              [36m/>[39m
+              [36m<path[39m
+...
+   ✓ App Demo Flow > launches Con muốn chơi gì? from Child Mode, deduplicates double save, and persists across reload and timetable regeneration  3230ms
+   ✓ App Demo Flow > migrates legacy v3 localStorage without activeMode or activityLogs while preserving old timetable and stars  660ms
+   ✓ App Demo Flow > Star Rewards End-to-End Acceptance > runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup  5146ms
+   ✓ App Demo Flow > Star Rewards End-to-End Acceptance > shows 00:30 and 00:10 pre-expiry warnings during 1-minute drawing, persists shown milestones across reload, and preserves drawing at 00:00  1527ms
+   ✓ App Demo Flow > earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet  1133ms
+   ✓ App Demo Flow > keeps parent-interactive activities inside Child Mode and awards +1 star when parent logs pending interactive sessions, while self-play games need no parent confirmation  1634ms
+   ✓ App Demo Flow > separates scheduled parent-child slots from flexible daily tasks in Lịch tập and keeps Child Mode visual schedule  685ms
+   ✓ App Demo Flow > guides parent through 2-step Training Setup (symptoms + preset selection without clock-window lock-in) and separates meal tasks as flexible daily routines  799ms
+   ✓ App Demo Flow > allows signed-in parent with saved profile to explore Góc Học Tập, filter, complete optional quiz, and persist study progress on reload  2872ms
+   ✓ App Demo Flow > keeps app free of teacher/specialist roles, ABC, grandparent, and showcase controls while exposing discovery Hiểu con & Tài khoản 109ms
+   ✓ App Demo Flow > updates 3-level evaluation via Tiến bộ edit flow without duplicating stars  416ms
+   ✓ App Demo Flow > evaluates a session in Lịch tập with 3 simple levels and syncs directly to symptom analysis in Tiến bộ without double stars  631ms
+   ✓ App Demo Flow > keeps feeding lessons highlighted in Học liệu, separates feeding routines as flexible in Lịch tập, and analyzes feeding symptoms directly in Tiến bộ  393ms
+   ✓ App Demo Flow > keeps synchronous input value during rapid Vietnamese IME typing even when async storage lock is pending 152ms
+   ✓ App Demo Flow > removes Tùy chỉnh & thêm lịch and Cả tuần/Tháng from Lịch tập, supports Tuần dropdown + Bảng tuần, and restricts edits to Chỉnh giờ or Xóa inside [⋯]  1102ms
+stderr | src/features/now-next/nowNextFlow.test.tsx > keeps home reminders after choosing Thêm một chút
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/ChildSandbox.test.tsx > Child Mode Access & Memory Sandbox before activation > hides Góc của con for guests and signed-in accounts with incomplete child profiles
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/FamilySchedule.test.tsx > retains the current turn when reloading a child activity before switching modes
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/now-next/nowNextFlow.test.tsx > keeps home reminders after choosing Cần giúp
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/demo-shell/components/FamilySchedule.test.tsx (3 tests) 2092ms
+   ✓ updates preset schedule time from Lịch tập without creating custom tasks and persists across reload  1382ms
+   ✓ retains the current turn when reloading a child activity before switching modes  630ms
+stderr | src/features/now-next/nowNextFlow.test.tsx > keeps child home free of an unassigned transition
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/now-next/nowNextFlow.test.tsx > delivers the selected reminder outside home, keeps time after a request and finishes without inventing a next task
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/roadmap/components/RoadmapView.test.tsx (3 tests) 2312ms
+   ✓ RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Collapsible Flexible & Action Menu) > renders single-row week/month controls, vertical scheduled timeline with clock rail, and collapsible flexible drawer without custom creation buttons  454ms
+   ✓ RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Collapsible Flexible & Action Menu) > supports compact Week dropdown (Tuần 1..4) and Bảng tuần (Buổi × T2..CN matrix) without Cả tuần/Tháng buttons  614ms
+   ✓ RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Collapsible Flexible & Action Menu) > keeps cards uncluttered and groups Chỉnh giờ + Xóa cleanly inside [⋯] options sheet alongside 3-level evaluation  1242ms
+stderr | src/features/now-next/nowNextFlow.test.tsx > renders completed transition with only nextLabel on the child screen
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/now-next/nowNextFlow.test.tsx (6 tests) 1622ms
+   ✓ keeps home reminders after choosing Thêm một chút  619ms
+   ✓ keeps home reminders after choosing Cần giúp  408ms
+stderr | src/features/demo-shell/components/ChildSandbox.test.tsx > Child Mode Access & Memory Sandbox before activation > runs Child Mode in an isolated in-memory sandbox for signed-in accounts with a complete child profile before plan activation
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/demo-shell/components/ChildSandbox.test.tsx (2 tests) 1498ms
+   ✓ Child Mode Access & Memory Sandbox before activation > hides Góc của con for guests and signed-in accounts with incomplete child profiles  382ms
+   ✓ Child Mode Access & Memory Sandbox before activation > runs Child Mode in an isolated in-memory sandbox for signed-in accounts with a complete child profile before plan activation  1115ms
+ ✓ src/features/feeding-demo/feedingDemo.test.tsx (5 tests) 3682ms
+   ✓ Feeding Intervention 5-Step Demo Flow (AC-1 to AC-7) > AC-1 & AC-2: validates symptom selection, fills sample preset with sensory science + red-flag notice, and tracks 3 research lessons with video & chapters  868ms
+   ✓ Feeding Intervention 5-Step Demo Flow (AC-1 to AC-7) > AC-3: locks Step 4 until quiz passes (>= 4/5), explains wrong answers on < 4/5, unlocks on pass, and offers separate Demo quick-unlock  837ms
+   ✓ Feeding Intervention 5-Step Demo Flow (AC-1 to AC-7) > AC-4 & AC-5: supports quick Demo unlock, preset duration switch, editing/deleting/adding custom meal tasks, 3-level outcome logging with +1 star even on Con chưa ăn  1225ms
+   ✓ Feeding Intervention 5-Step Demo Flow (AC-1 to AC-7) > AC-6: seeds 14-day progression data, switches Day/Week/Month/Year in Step 5, and distinguishes Cải thiện rõ rệt vs Chưa cải thiện rõ  727ms
+ ✓ src/features/demo-shell/components/DailyCheckInFlow.test.tsx (1 test) 1187ms
+   ✓ records a daily observation from Home and keeps it after a reload and a failed first save  1185ms
+stderr | src/features/demo-shell/components/FamilyPrivacy.test.tsx > Family privacy & mode boundaries on a shared device > requires parent gate confirmation before returning from Child Mode to Parent Mode
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/features/demo-shell/components/FamilyPrivacy.test.tsx > Family privacy & mode boundaries on a shared device > prints from a standalone card sheet without mounting private parent content
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/demo-shell/components/FamilyPrivacy.test.tsx (3 tests) 1418ms
+   ✓ Family privacy & mode boundaries on a shared device > restores family stars cleanly after reloading and keeps parent settings hidden in Child Mode  659ms
+   ✓ Family privacy & mode boundaries on a shared device > requires parent gate confirmation before returning from Child Mode to Parent Mode  491ms
+ ✓ src/features/family-records/familyRecords.test.tsx (3 tests) 1192ms
+   ✓ ABC Journal & Vocal Notes ("Âm và lời của con") > saves ABC record with separated observation vs hypothesis, supports "Chưa rõ", editing, deleting, double-save dedup, and confirmed no-incident day  386ms
+   ✓ ABC Journal & Vocal Notes ("Âm và lời của con") > records "Âm và lời của con" without judging or triggering SOS, allows caregiver tag updates, links to ABC, and promotes custom wording to Understanding Profile  638ms
+ ✓ src/features/assessment/components/ProblemSelector.test.tsx (3 tests) 737ms
+ ✓ src/features/demo-shell/components/ParentSettingsView.test.tsx (5 tests) 1149ms
+   ✓ ParentSettingsView > places Đăng xuất at the very bottom (outside the parent card) and requires confirmation before calling onSignOut  516ms
+ ✓ src/features/parent-onboarding/components/ChildProfileEditor.test.tsx (2 tests) 1147ms
+   ✓ ChildProfileEditor > shows compact prefilled identity bar, renders one step at a time (1→5) to avoid long scrolling, and saves completed profile  940ms
+ ✓ src/features/quick-need/quickNeed.test.tsx (5 tests) 723ms
+   ✓ QuickNeed ("Con cần…") > renders 5 distinct cards with parent-selected 1-2 priority cards first, optional sound, and functional actions  435ms
+stderr | src/features/demo-shell/components/JournalState.test.tsx > opens and dismisses SOS safety modal without mutating activity logs or stars
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DemoShell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/features/demo-shell/components/JournalState.test.tsx (2 tests) 739ms
+   ✓ opens and dismisses SOS safety modal without mutating activity logs or stars  524ms
+ ✓ src/features/now-next/nowNext.test.tsx (2 tests) 708ms
+   ✓ Now → Next Transition ("Bây giờ → Tiếp theo") > sets up "Xem tivi → Đi tắm", handles child "Thêm một chút" without duplicate warnings, and lets parent adjust or transition with cue notes  405ms
+   ✓ Now → Next Transition ("Bây giờ → Tiếp theo") > syncs expired state between child and parent, enables preview audio, and prevents double-transition blank card  301ms
+ ✓ src/features/roadmap/components/TrainingSetupWizard.test.tsx (1 test) 533ms
+   ✓ TrainingSetupWizard (Profile-style step-by-step UI) > renders 1 domain per step like profile setup with stepper tabs, allows jumping across domains, and picks curated presets on the final step  531ms
+ ✓ src/features/kid-games/kidGames.test.tsx (5 tests) 748ms
+   ✓ KidGameSession > awards +1 star immediately on each correct word match without double-awarding or penalizing wrong tries  321ms
+ ✓ src/features/progress/components/ProgressView.test.tsx (4 tests) 563ms
+ ✓ src/features/roadmap/schedulePreview.test.tsx (5 tests) 525ms
+   ✓ Task 5 — SchedulePreview & 7-day proposal > lets parent edit day, slot, and duration before clicking Áp dụng lịch  421ms
+ ✓ src/features/activities/components/ActivityObservations.test.tsx (6 tests) 472ms
+ ✓ src/features/activities/components/InteractiveLessons.test.tsx (4 tests) 585ms
+   ✓ Task 3 — Catalog integrity & 3 new interactive lessons > runs sensory-rest-choice with 3 valid choices, respectful feedback, pause/resume, and child-mode pending queue  303ms
+ ✓ src/features/activities/components/ChildHomeView.test.tsx (3 tests) 270ms
+ ✓ src/features/activities/components/SessionReviewForm.test.tsx (2 tests) 367ms
+ ✓ src/features/understanding-profile/understandingProfile.test.tsx (1 test) 316ms
+   ✓ Understanding Profile ("Hiểu Con") & Grandparent Read-Only/Print View > allows adding/editing across 7 sections, enforces single SOS custom note, and strictly shows only parent-shared items to grandparents without leaking ABC/pain details  314ms
+ ✓ src/features/parent-onboarding/components/PersonalizationPrompt.test.tsx (1 test) 258ms
+ ✓ src/features/home/components/HomeGuidanceBanners.test.tsx (2 tests) 305ms
+ ✓ src/features/roadmap/components/ChildPracticeSchedule.test.tsx (1 test) 490ms
+   ✓ ChildPracticeSchedule (Góc của con — Lịch tập của con) > renders Lịch tập của con with Tuần filter, T2..CN strip, Sáng→Tối slots, and Bảng tuần matrix without parent admin controls  488ms
+ ✓ src/features/progress/components/BehaviorObservationForm.test.tsx (2 tests) 298ms
+ ✓ src/features/assessment/assessmentFlow.test.tsx (3 tests) 227ms
+ ✓ output/pdf/ca-16/v5/remotion/src/motionKinematics.test.ts (12 tests) 278ms
+ ✓ src/features/roadmap/components/TaskEvaluationPanel.test.tsx (2 tests) 271ms
+ ✓ src/features/auth/components/DemoAccountView.test.tsx (1 test) 214ms
+ ✓ src/components/ui/Modal.test.tsx (1 test) 173ms
+ ✓ src/features/safety-sos/safetySos.test.tsx (2 tests) 210ms
+ ✓ src/features/demo-shell/hooks/useFamilyState.test.tsx (6 tests) 146ms
+ ✓ src/components/ui/ZdogIcon3D.test.tsx (3 tests) 97ms
+ ✓ src/components/ui/DateDdMmYyyyInput.test.tsx (1 test) 68ms
+ ✓ src/utils/vietnameseSpeech.test.ts (5 tests) 14ms
+ ✓ src/features/demo-shell/services/workspaceTransfer.test.ts (7 tests) 38ms
+ ✓ src/features/auth/services/accountRegistry.test.ts (6 tests) 13ms
+ ✓ src/features/demo-shell/services/familyStateStorage.test.ts (9 tests) 28ms
+ ✓ src/features/demo-shell/services/practiceLevel.test.ts (8 tests) 19ms
+ ✓ src/features/demo-shell/services/parentPlan.test.ts (6 tests) 13ms
+ ✓ src/features/auth/services/demoSession.test.ts (3 tests) 9ms
+ ✓ src/features/parent-onboarding/services/journeyReadiness.test.ts (5 tests) 6ms
+ ✓ src/services/familyWriteCoordinator.test.ts (4 tests) 8ms
+ ✓ src/features/parent-onboarding/services/promptPolicy.test.ts (3 tests) 7ms
+ ✓ src/features/assessment/recommendations.test.ts (3 tests) 11ms
+ ✓ src/features/activities/services/sessionMeasurement.test.ts (5 tests) 7ms
+ ✓ src/features/parent-onboarding/services/journeyDraft.test.ts (5 tests) 7ms
+ ✓ src/features/auth/services/childAge.test.ts (5 tests) 6ms
+ ✓ src/features/progress/services/progressCalculator.test.ts (4 tests) 6ms
+ ✓ src/services/familyWorkspace.test.ts (1 test) 3ms
+ ✓ src/features/home/services/homePromptPolicy.test.ts (3 tests) 6ms
+ ✓ src/features/family-records/services/dailyCheckIns.test.ts (2 tests) 6ms
+ ✓ src/features/solutions/services/materialSuitability.test.ts (2 tests) 4ms
+ ✓ src/features/demo-shell/services/parentNavigation.test.ts (2 tests) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > completes full acceptance flow: child plays Cất giày & stops after step 2 -> parent confirms pending session once -> Tiến bộ shows 1 log
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Buổi Sáng.*Cất giày/i`
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  <main
+    class="app-shell child-mode-shell"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Góc của con":
+  <section
+    aria-label="Góc của con"
+    class="child-home"
+  />
+
+  Name "Lịch tập của con":
+  <section
+    aria-label="Lịch tập của con"
+    class="child-visual-schedule child-schedule-section"
+  />
+
+  Name "Lịch trình hôm nay của con":
+  <div
+    aria-label="Lịch trình hôm nay của con"
+    class="child-visual-schedule__grid child-schedule-day-grid"
+    role="region"
+  />
+
+  Name "Trò chơi kiếm sao":
+  <section
+    aria-label="Trò chơi kiếm sao"
+    class="kid-games-section"
+  />
+
+  Name "Giờ giải trí":
+  <section
+    aria-label="Giờ giải trí"
+    class="child-rewards-section"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="child-home__topbar"
+  />
+
+  --------------------------------------------------
+  img:
+
+  Name "Linh vật App Cầu Vồng":
+  <img
+    alt="Linh vật App Cầu Vồng"
+    class="brand-mascot"
+    src="/src/assets/illustrations/rainbow-mascot.jpg"
+  />
+
+  Name "Chọn đồ chơi":
+  <img
+    alt="Chọn đồ chơi"
+    class="child-activity-card__img"
+    src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Quả%20bóng%20đồ%20chơi'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23F8FAFC'%20/%3e%3cellipse%20cx='120'%20cy='196'%20rx='56'%20ry='12'%20fill='%23E2E8F0'%20/%3e%3cg%20stroke='%231E293B'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='%23FFFFFF'%20/%3e%3cpath%20d='M120%2050a66%2066%200%200%201%2057%2033c-18%2014-36%2022-57%2022S81%2097%2063%2083a66%2066%200%200%201%2057-33Z'%20fill='%23EF4444'%20/%3e%3cpath%20d='M56%20101c18%2012%2039%2018%2064%2018s46-6%2064-18a66%2066%200%200%201%200%2030c-18%2012-39%2018-64%2018s-46-6-64-18a66%2066%200%200%201%200-30Z'%20fill='%23FACC15'%20/%3e%3cpath%20d='M63%20149c18%2014%2036%2022%2057%2022s39-8%2057-22a66%2066%200%200%201-114%200Z'%20fill='%2338BDF8'%20/%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='none'%20/%3e%3c/g%3e%3cellipse%20cx='96'%20cy='82'%20rx='18'%20ry='8'%20transform='rotate(-24%2096%2082)'%20fill='%23FFFFFF'%20opacity='0.55'%20/%3e%3c/svg%3e"
+  />
+
+  Name "Xin món thích":
+  <img
+    alt="Xin món thích"
+    class="child-activity-card__img"
+    src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Quả%20bóng%20đồ%20chơi'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23F8FAFC'%20/%3e%3cellipse%20cx='120'%20cy='196'%20rx='56'%20ry='12'%20fill='%23E2E8F0'%20/%3e%3cg%20stroke='%231E293B'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='%23FFFFFF'%20/%3e%3cpath%20d='M120%2050a66%2066%200%200%201%2057%2033c-18%2014-36%2022-57%2022S81%2097%2063%2083a66%2066%200%200%201%2057-33Z'%20fill='%23EF4444'%20/%3e%3cpath%20d='M56%20101c18%2012%2039%2018%2064%2018s46-6%2064-18a66%2066%200%200%201%200%2030c-18%2012-39%2018-64%2018s-46-6-64-18a66%2066%200%200%201%200-30Z'%20fill='%23FACC15'%20/%3e%3cpath%20d='M63%20149c18%2014%2036%2022%2057%2022s39-8%2057-22a66%2066%200%200%201-114%200Z'%20fill='%2338BDF8'%20/%3e%3ccircle%20cx='120'%20cy='116'%20r='66'%20fill='none'%20/%3e%3c/g%3e%3cellipse%20cx='96'%20cy='82'%20rx='18'%20ry='8'%20transform='rotate(-24%2096%2082)'%20fill='%23FFFFFF'%20opacity='0.55'%20/%3e%3c/svg%3e"
+  />
+
+  Name "Chào bố mẹ":
+  <img
+    alt="Chào bố mẹ"
+    class="child-activity-card__img"
+    src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20120'%20role='img'%20aria-label='Bé%20giơ%20tay%20vẫy%20chào'%3e%3crect%20width='180'%20height='120'%20rx='16'%20fill='%23f2f8f5'/%3e%3cellipse%20cx='90'%20cy='105'%20rx='66'%20ry='5'%20fill='%23deebe5'/%3e%3cg%20stroke='%23475864'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cg%20transform='translate(75%2066)%20rotate(0)%20scale(1.3)'%3e%3cpath%20d='M-25%2033q0-20%2025-21t25%2021'%20fill='%23ed986f'/%3e%3cellipse%20cy='-1'%20rx='18'%20ry='21'%20fill='%23f3c79f'/%3e%3cpath%20d='M-18-3q-3-22%2017-21%2022%200%2020%2021-8-4-13-14-5%2011-24%2014Z'%20fill='%2355483d'/%3e%3cpath%20d='M-9%200h2m12%200h2m-12%209q5%205%2010%200'%20fill='none'/%3e%3c/g%3e%3cg%20transform='translate(126%2055)%20rotate(10)%20scale(0.64)'%3e%3cpath%20d='M-14%2017c-4-4-12-14-10-17%202-3%205-2%208%201l5%205-5-26c-1-5%205-7%207-2l5%2017-2-26c0-5%206-6%207%200l3%2023%202-22c1-4%206-4%206%201L9-7l4-12c2-4%206-3%205%202L15%205c-1%2010-6%2017-12%2021H-4Z'%20fill='%23fac6a5'/%3e%3c/g%3e%3cpath%20d='m150%2041%206-4m-8-4%204-7'%20stroke='%23c3754c'/%3e%3c/g%3e%3c/svg%3e"
+  />
+
+  Name "Ghép chữ theo hình":
+  <svg
+    aria-label="Ghép chữ theo hình"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Điền chữ còn thiếu":
+  <svg
+    aria-label="Điền chữ còn thiếu"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Chọn hình theo gợi ý":
+  <svg
+    aria-label="Chọn hình theo gợi ý"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Tìm hình khác biệt":
+  <svg
+    aria-label="Tìm hình khác biệt"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Đếm số đồ vật":
+  <svg
+    aria-label="Đếm số đồ vật"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Chọn màu & hình khối":
+  <svg
+    aria-label="Chọn màu & hình khối"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Tìm quy luật tiếp theo":
+  <svg
+    aria-label="Tìm quy luật tiếp theo"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Phân loại cùng nhóm":
+  <svg
+    aria-label="Phân loại cùng nhóm"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Nhiều hơn hay ít hơn?":
+  <svg
+    aria-label="Nhiều hơn hay ít hơn?"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Ghép cặp liên hệ":
+  <svg
+    aria-label="Ghép cặp liên hệ"
+    height="86"
+    role="img"
+    style="flex-shrink: 0;"
+    viewBox="0 0 120 120"
+    width="86"
+  />
+
+  Name "Ứng dụng Xem hoạt hình":
+  <img
+    alt="Ứng dụng Xem hoạt hình"
+    class="child-activity-card__img"
+    src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Ứng%20dụng%20Xem%20hoạt%20hình'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23EEF2FF'%20/%3e%3crect%20x='34'%20y='54'%20width='172'%20height='124'%20rx='22'%20fill='%234F46E5'%20stroke='%231E293B'%20stroke-width='4.5'%20/%3e%3crect%20x='48'%20y='68'%20width='144'%20height='96'%20rx='14'%20fill='%23E0F2FE'%20stroke='%231E293B'%20stroke-width='3.5'%20/%3e%3c!--%20Cảnh%20hoạt%20hình%20cầu%20vồng%20+%20đám%20mây%20--%3e%3cpath%20d='M74%20134a46%2046%200%200%201%2092%200'%20fill='none'%20stroke='%23FB7185'%20stroke-width='8'%20stroke-linecap='round'%20/%3e%3cpath%20d='M84%20134a36%2036%200%200%201%2072%200'%20fill='none'%20stroke='%23FACC15'%20stroke-width='8'%20stroke-linecap='round'%20/%3e%3cpath%20d='M94%20134a26%2026%200%200%201%2052%200'%20fill='none'%20stroke='%2338BDF8'%20stroke-width='8'%20stroke-linecap='round'%20/%3e%3cpath%20d='M70%20144h100a10%2010%200%200%200%200-20%2012%2012%200%200%200-22-4%2014%2014%200%200%200-26%200%2012%2012%200%200%200-22%204%2010%2010%200%200%200%200%2020Z'%20fill='%23FFFFFF'%20stroke='%2394A3B8'%20stroke-width='2.5'%20/%3e%3c!--%20Nút%20play%20nhỏ%20và%20chân%20màn%20hình%20--%3e%3cpath%20d='M90%20192h60'%20stroke='%231E293B'%20stroke-width='6'%20stroke-linecap='round'%20/%3e%3cline%20x1='120'%20y1='178'%20x2='120'%20y2='192'%20stroke='%231E293B'%20stroke-width='6'%20/%3e%3c/svg%3e"
+  />
+
+  Name "Ứng dụng Nghe nhạc":
+  <img
+    alt="Ứng dụng Nghe nhạc"
+    class="child-activity-card__img"
+    src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Ứng%20dụng%20Nghe%20nhạc'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23F0FDF4'%20/%3e%3c!--%20Tai%20nghe%20êm%20dịu%20--%3e%3cpath%20d='M62%20128a58%2058%200%200%201%20116%200'%20fill='none'%20stroke='%2310B981'%20stroke-width='12'%20stroke-linecap='round'%20/%3e%3cpath%20d='M62%20128a58%2058%200%200%201%20116%200'%20fill='none'%20stroke='%231E293B'%20stroke-width='3.5'%20stroke-linecap='round'%20/%3e%3crect%20x='44'%20y='114'%20width='28'%20height='58'%20rx='14'%20fill='%2334D399'%20stroke='%231E293B'%20stroke-width='4'%20/%3e%3crect%20x='168'%20y='114'%20width='28'%20height='58'%20rx='14'%20fill='%2334D399'%20stroke='%231E293B'%20stroke-width='4'%20/%3e%3c!--%20Nốt%20nhạc%20vui%20nhộn%20--%3e%3cg%20fill='%23F59E0B'%20stroke='%231E293B'%20stroke-width='3.5'%20stroke-linejoin='round'%3e%3cpath%20d='M104%20144V98l40-10v44'%20fill='none'%20stroke='%231E293B'%20stroke-width='5'%20stroke-linecap='round'%20/%3e%3cpath%20d='M104%2098l40-10v12l-40%2010Z'%20fill='%23F59E0B'%20/%3e%3ccircle%20cx='96'%20cy='146'%20r='11'%20/%3e%3ccircle%20cx='136'%20cy='136'%20r='11'%20/%3e%3c/g%3e%3c/svg%3e"
+  />
+
+  Name "Ứng dụng Vẽ tranh":
+  <img
+    alt="Ứng dụng Vẽ tranh"
+    class="child-activity-card__img"
+    src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20240%20240'%20role='img'%20aria-label='Ứng%20dụng%20Vẽ%20tranh'%3e%3crect%20width='240'%20height='240'%20rx='28'%20fill='%23FFFBEB'%20/%3e%3c!--%20Bảng%20vẽ%20màu%20--%3e%3cpath%20d='M120%2048c44%200%2076%2030%2076%2068%200%2020-12%2032-28%2032-10%200-16%206-16%2014%200%2016-14%2028-36%2028-44%200-72-32-72-72%200-40%2032-70%2076-70Z'%20fill='%23FFFFFF'%20stroke='%231E293B'%20stroke-width='4.5'%20stroke-linejoin='round'%20/%3e%3ccircle%20cx='90'%20cy='90'%20r='12'%20fill='%23EF4444'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='128'%20cy='78'%20r='12'%20fill='%23FACC15'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='160'%20cy='100'%20r='12'%20fill='%2310B981'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='84'%20cy='126'%20r='12'%20fill='%2338BDF8'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3ccircle%20cx='118'%20cy='160'%20r='11'%20fill='%23E2E8F0'%20stroke='%231E293B'%20stroke-width='3'%20/%3e%3c!--%20Bút%20cọ%20vẽ%20--%3e%3cg%20transform='rotate(28%20166%20154)'%20stroke='%231E293B'%20stroke-width='3.5'%20stroke-linejoin='round'%3e%3crect%20x='158'%20y='108'%20width='14'%20height='72'%20rx='7'%20fill='%23F59E0B'%20/%3e%3cpath%20d='M158%20108c0-14%2014-18%2014-24%206%208%204%2018%200%2024Z'%20fill='%230284C7'%20/%3e%3c/g%3e%3c/svg%3e"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Góc của con":
+  <h1 />
+
+  Name "Hôm nay con muốn chơi gì?":
+  <h2
+    class="child-home__prompt"
+  />
+
+  Name "Lịch tập của con":
+  <h2
+    class="roadmap-top-header__title"
+  />
+
+  Name "Trò chơi kiếm sao & Tư duy":
+  <h3
+    style="font-size: 1.15rem; font-weight: 800;"
+  />
+
+  Name "Giờ giải trí":
+  <h3
+    style="font-size: 1.15rem; font-weight: 800;"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="child-home__hint"
+  />
+
+  Name "":
+  <p
+    style="font-size: 0.84rem; color: var(--text-secondary); font-weight: 600;"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Dành cho bố mẹ":
+  <button
+    class="btn btn-secondary child-parent-switch-btn"
+    type="button"
+  />
+
+  Name "Chơi ngay: Chọn đồ chơi":
+  <button
+    aria-label="Chơi ngay: Chọn đồ chơi"
+    class="child-activity-card"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Chơi ngay: Xin món thích":
+  <button
+    aria-label="Chơi ngay: Xin món thích"
+    class="child-activity-card"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Chơi ngay: Chào bố mẹ":
+  <button
+    aria-label="Chơi ngay: Chào bố mẹ"
+    class="child-activity-card"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Chọn trò khác":
+  <button
+    class="btn btn-secondary activity-start-btn"
+    type="button"
+  />
+
+  Name "Bảng tuần":
+  <button
+    aria-pressed="false"
+    class="roadmap-compact-pill "
+    type="button"
+  />
+
+  Name "T2 • Hôm nay":
+  <button
+    aria-label="T2 • Hôm nay"
+    aria-pressed="true"
+    class="roadmap-day-pill roadmap-day-pill--active"
+    type="button"
+  />
+
+  Name "T3":
+  <button
+    aria-label="T3"
+    aria-pressed="false"
+    class="roadmap-day-pill "
+    type="button"
+  />
+
+  Name "T4":
+  <button
+    aria-label="T4"
+    aria-pressed="false"
+    class="roadmap-day-pill "
+    type="button"
+  />
+
+  Name "T5":
+  <button
+    aria-label="T5"
+    aria-pressed="false"
+    class="roadmap-day-pill "
+    type="button"
+  />
+
+  Name "T6":
+  <button
+    aria-label="T6"
+    aria-pressed="false"
+    class="roadmap-day-pill "
+    type="button"
+  />
+
+  Name "T7":
+  <button
+    aria-label="T7"
+    aria-pressed="false"
+    class="roadmap-day-pill "
+    type="button"
+  />
+
+  Name "CN":
+  <button
+    aria-label="CN"
+    aria-pressed="false"
+    class="roadmap-day-pill "
+    type="button"
+  />
+
+  Name "Buổi Chiều Rửa tay sạch":
+  <button
+    class="child-visual-schedule__btn"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Ghép chữ theo hình":
+  <button
+    aria-label="Bắt đầu trò: Ghép chữ theo hình"
+    class="child-activity-card kid-game-card domain-communication"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Điền chữ còn thiếu":
+  <button
+    aria-label="Bắt đầu trò: Điền chữ còn thiếu"
+    class="child-activity-card kid-game-card domain-repetitive"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Chọn hình theo gợi ý":
+  <button
+    aria-label="Bắt đầu trò: Chọn hình theo gợi ý"
+    class="child-activity-card kid-game-card domain-sensory"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Tìm hình khác biệt":
+  <button
+    aria-label="Bắt đầu trò: Tìm hình khác biệt"
+    class="child-activity-card kid-game-card domain-feeding-gi"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Đếm số đồ vật":
+  <button
+    aria-label="Bắt đầu trò: Đếm số đồ vật"
+    class="child-activity-card kid-game-card domain-emotion-sleep"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Chọn màu & hình khối":
+  <button
+    aria-label="Bắt đầu trò: Chọn màu & hình khối"
+    class="child-activity-card kid-game-card domain-communication"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Tìm quy luật tiếp theo":
+  <button
+    aria-label="Bắt đầu trò: Tìm quy luật tiếp theo"
+    class="child-activity-card kid-game-card domain-repetitive"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Phân loại cùng nhóm":
+  <button
+    aria-label="Bắt đầu trò: Phân loại cùng nhóm"
+    class="child-activity-card kid-game-card domain-sensory"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Nhiều hơn hay ít hơn?":
+  <button
+    aria-label="Bắt đầu trò: Nhiều hơn hay ít hơn?"
+    class="child-activity-card kid-game-card domain-emotion-sleep"
+    type="button"
+  />
+
+  Name "Bắt đầu trò: Ghép cặp liên hệ":
+  <button
+    aria-label="Bắt đầu trò: Ghép cặp liên hệ"
+    class="child-activity-card kid-game-card domain-feeding-gi"
+    type="button"
+  />
+
+  Name "Xem hoạt hình":
+  <button
+    aria-label="Xem hoạt hình"
+    class="child-activity-card child-reward-card domain-emotion-sleep"
+    type="button"
+  />
+
+  Name "Nghe nhạc":
+  <button
+    aria-label="Nghe nhạc"
+    class="child-activity-card child-reward-card domain-feeding-gi"
+    type="button"
+  />
+
+  Name "Vẽ tranh":
+  <button
+    aria-label="Vẽ tranh"
+    class="child-activity-card child-reward-card domain-sensory"
+    type="button"
+  />
+
+  Name "Con cần…":
+  <button
+    class="quick-need-fab"
+    type="button"
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "Bộ lọc thời gian lịch tập của con":
+  <div
+    aria-label="Bộ lọc thời gian lịch tập của con"
+    class="roadmap-toolbar-row"
+    role="group"
+  />
+
+  Name "Chọn ngày tập của con":
+  <div
+    aria-label="Chọn ngày tập của con"
+    class="roadmap-day-strip"
+    role="group"
+  />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Chọn tuần tập của con":
+  <select
+    aria-label="Chọn tuần tập của con"
+    class="roadmap-week-select"
+  />
+
+  --------------------------------------------------
+  option:
+
+  Name "Tuần 1":
+  <option
+    value="1"
+  />
+
+  Name "Tuần 2":
+  <option
+    value="2"
+  />
+
+  Name "Tuần 3":
+  <option
+    value="3"
+  />
+
+  Name "Tuần 4":
+  <option
+    value="4"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <main
+      class="app-shell child-mode-shell"
+    >
+      <div
+        aria-hidden="true"
+        class="child-shell-ambient"
+      >
+        <span
+          class="child-shell-blob child-shell-blob--primary"
+        />
+        <span
+          class="child-shell-blob child-shell-blob--secondary"
+        />
+        <span
+          class="child-shell-blob child-shell-blob--accent"
+        />
+      </div>
+      <section
+        aria-label="Góc của con"
+        class="child-home"
+      >
+        <header
+          class="child-home__topbar"
+        >
+          <div
+            class="topbar__brand"
+          >
+            <img
+              alt="Linh vật App Cầu Vồng"
+              class="brand-mascot"
+              src="/src/assets/illustrations/rainbow-mascot.jpg"
+            />
+            <div
+              class="topbar__title"
+            >
+              <h1>
+                Góc của con
+              </h1>
+              <p>
+                Chơi vui cùng Cầu Vồng
+              </p>
+            </div>
+          </div>
+          <div
+            style="display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap;"
+          >
+            <span
+              class="ui-badge ui-badge--warning"
+            >
+              <svg
+                aria-hidden="true"
+                class="playful-sticker-3d"
+                height="16"
+                viewBox="0 0 48 48"
+                width="16"
+              >
+                <defs>
+                  <radialgradient
+                    cx="35%"
+                    cy="28%"
+                    id="ps-star-3d"
+                    r="72%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#FEF9C3"
+                    />
+                    <stop
+                      offset="55%"
+                      stop-color="#FDE047"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#D97706"
+                    />
+                  </radialgradient>
+                </defs>
+                <path
+                  d="M24 7l5.2 10.4 11.4 1.6-8.2 8 1.9 11.3L24 33l-10.3 5.3 1.9-11.3-8.2-8 11.4-1.6Z"
+                  fill="url(#ps-star-3d)"
+                  stroke="#B45309"
+                  stroke-linejoin="round"
+                  stroke-width="2.1"
+                />
+                <circle
+                  cx="20.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <circle
+                  cx="27.5"
+                  cy="23"
+                  fill="#78350F"
+                  r="1.4"
+                />
+                <path
+                  d="M21 26.5c1.5 1.5 4.5 1.5 6 0"
+                  fill="none"
+                  stroke="#78350F"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                />
+              </svg>
+              0
+               sao
+            </span>
+            <button
+              class="btn btn-secondary child-parent-switch-btn"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-lock"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="11"
+                  rx="2"
+                  ry="2"
+                  width="18"
+                  x="3"
+                  y="11"
+                />
+                <path
+                  d="M7 11V7a5 5 0 0 1 10 0v4"
+                />
+              </svg>
+              Dành cho bố mẹ
+            </button>
+          </div>
+        </header>
+        <div
+          class="child-home__hero"
+        >
+          <div
+            aria-hidden="true"
+            class="animated-scene animated-scene--child-home"
+            data-testid="animated-scene-child-home"
+          >
+            <svg
+              class="animated-scene__svg"
+              fill="none"
+              viewBox="0 0 220 88"
+            >
+              <ellipse
+                cx="110"
+                cy="50"
+                fill="#E0F2FE"
+                opacity="0.72"
+                rx="94"
+                ry="32"
+              />
+              <path
+...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:208:28
+    206|     // Switch to Child Mode -> start Buổi Sáng Cất giày -> step 1 -> s…
+    207|     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của c…
+    208|     fireEvent.click(screen.getByRole('button', { name: /Buổi Sáng.*Cất…
+       |                            ^
+    209|     fireEvent.click(screen.getByRole('button', { name: /^Bắt đầu$/i })…
+    210|     expect(screen.getByRole('heading', { name: /^Tháo giày$/i })).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 69 passed (70)
+      Tests  1 failed | 326 passed (327)
+   Start at  20:31:48
+   Duration  59.75s (transform 15.81s, setup 16.33s, collect 90.95s, tests 126.09s, environment 129.86s, prepare 15.17s)
+
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+npm run verify exit: 1
+?? "docs/\304\221a\314\201nh thu\314\233\314\201c 1.pdf"
+?? "docs/\304\221\303\241nh th\341\273\251c 2.pdf"
+?? vault/02-Specs/goc-hoc-tap-16-bai.md
+?? vault/06-User-Stories/goc-hoc-tap-16-bai.md

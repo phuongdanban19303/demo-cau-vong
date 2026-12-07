@@ -95,6 +95,24 @@ export function evaluateMaterialSuitability(
   }
 
   const matchedSymptoms = Array.from(matchedSymptomSet);
+  const effectiveTopic = material.topicId ?? material.problemId;
+  if (effectiveTopic === 'receptive-language' && observedSymptomSet.has('Ít phản hồi tên gọi')) {
+    if (!matchedSymptoms.includes('Ít phản hồi tên gọi')) {
+      matchedSymptoms.push('Ít phản hồi tên gọi');
+    }
+  }
+  if (effectiveTopic === 'expressive-speech' && observedSymptomSet.has('Chậm nói / nhại lời')) {
+    if (!matchedSymptoms.includes('Chậm nói / nhại lời')) {
+      matchedSymptoms.push('Chậm nói / nhại lời');
+    }
+  }
+  if (
+    material.sourceCode === 'BT01' &&
+    observedSymptomSet.has('Né giao tiếp mắt') &&
+    !matchedSymptoms.includes('Né giao tiếp mắt')
+  ) {
+    matchedSymptoms.push('Né giao tiếp mắt');
+  }
   const isDomainSelected = selectedProblemSet.has(material.problemId);
   const isRelevantFeedback = feedback === 'relevant';
   const isSuitable =
@@ -103,11 +121,29 @@ export function evaluateMaterialSuitability(
     isDomainSelected ||
     isRelevantFeedback;
 
+  let levelBonus = 0;
+  if (material.levelLabel && input.capabilities?.communicationLevel) {
+    const lvl = input.capabilities.communicationLevel;
+    const isM1 = material.levelLabel.startsWith('M1');
+    const isM2 = material.levelLabel.startsWith('M2');
+    const isM3 = material.levelLabel.startsWith('M3');
+    const isM4 = material.levelLabel.startsWith('M4');
+    if (
+      (lvl === 'pre-verbal' && isM1) ||
+      (lvl === 'gestures-cards' && (isM1 || isM2)) ||
+      (lvl === 'short-phrases' && (isM2 || isM3)) ||
+      (lvl === 'sentences' && (isM3 || isM4))
+    ) {
+      levelBonus = 1;
+    }
+  }
+
   const score =
     (matchedSymptoms.length > 0 ? 4 : 0) +
     (matchedGoalTitles.length > 0 ? 3 : 0) +
     (isDomainSelected ? 2 : 0) +
-    (isRelevantFeedback ? 2 : 0);
+    (isRelevantFeedback ? 2 : 0) +
+    levelBonus;
 
   if (!isSuitable) {
     return {

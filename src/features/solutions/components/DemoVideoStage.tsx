@@ -363,12 +363,14 @@ function renderGroupSceneIllustration(
 }
 
 export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
+  const hasRealVideo = Boolean(material.video.src);
   const totalSeconds = Math.max(30, parseMmSsToSeconds(material.video.duration));
   const chapterOffsets = material.video.chapters.map((ch) => parseMmSsToSeconds(ch.time));
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const videoElRef = useRef<HTMLVideoElement>(null);
   const lastSpokenChapterRef = useRef<number | null>(null);
   const completedNotifiedRef = useRef(false);
 
@@ -382,7 +384,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
   }, [elapsedSeconds, totalSeconds, onComplete]);
 
   useEffect(() => {
-    if (!isPlaying) {
+    if (!isPlaying || hasRealVideo) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -395,7 +397,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, totalSeconds]);
+  }, [isPlaying, totalSeconds, hasRealVideo]);
 
   const activeChapterIdx = chapterOffsets.reduce(
     (bestIdx, startSec, idx) => (elapsedSeconds >= startSec ? idx : bestIdx),
@@ -409,7 +411,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
 
   // Automatically narrate each chapter in Vietnamese as the demo video plays across milestones.
   useEffect(() => {
-    if (!isPlaying || !voiceEnabled) {
+    if (hasRealVideo || !isPlaying || !voiceEnabled) {
       lastSpokenChapterRef.current = null;
       return;
     }
@@ -420,7 +422,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
     if (activeChapter) {
       speakVietnamese(`${activeChapter.label}. ${currentStepHint}`, { enabled: true });
     }
-  }, [isPlaying, voiceEnabled, activeChapterIdx, activeChapter, currentStepHint]);
+  }, [hasRealVideo, isPlaying, voiceEnabled, activeChapterIdx, activeChapter, currentStepHint]);
 
   const progressPercent = Math.min(100, Math.round((elapsedSeconds / totalSeconds) * 100));
 
@@ -441,6 +443,14 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
   const handleSelectChapter = (idx: number) => {
     const startSec = chapterOffsets[idx] ?? 0;
     setElapsedSeconds(startSec);
+    if (hasRealVideo) {
+      const el = videoElRef.current;
+      if (el) {
+        el.currentTime = startSec;
+        void el.play().catch(() => {});
+      }
+      return;
+    }
     if (!isPlaying && voiceEnabled) {
       const ch = material.video.chapters[idx];
       const hint = material.steps[idx] ?? material.steps[0] ?? material.video.keyTakeaway;
@@ -468,7 +478,9 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       <div className="video-player__head">
         <div className="video-player__title-wrap">
           <div className="video-player__badges">
-            <Badge tone="info">Bài minh họa • {domainLabel}</Badge>
+            <Badge tone="info">
+              {hasRealVideo ? 'Video ca lâm sàng' : 'Bài minh họa'} • {domainLabel}
+            </Badge>
             <Badge tone="warning">
               {formatSecondsMmSs(elapsedSeconds)} / {material.video.duration}
             </Badge>
@@ -476,45 +488,72 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
           <div className="video-player__title">{material.video.title}</div>
         </div>
 
-        <div className="video-player__actions">
-          <Button variant="secondary" onClick={handleToggleVoice}>
-            {voiceEnabled ? (
-              <Volume2 size={15} aria-hidden="true" />
-            ) : (
-              <VolumeX size={15} aria-hidden="true" />
-            )}
-            {voiceEnabled ? 'Thuyết minh: Bật' : 'Nghe thuyết minh'}
-          </Button>
-          <Button variant={isPlaying ? 'secondary' : 'primary'} onClick={handleTogglePlay}>
-            {elapsedSeconds >= totalSeconds ? (
-              <>
-                <RotateCcw size={15} aria-hidden="true" />
-                Phát lại bài minh họa
-              </>
-            ) : isPlaying ? (
-              <>
-                <Pause size={15} aria-hidden="true" />
-                Tạm dừng
-              </>
-            ) : (
-              <>
-                <Play size={15} aria-hidden="true" />
-                Phát bài minh họa
-              </>
-            )}
-          </Button>
-        </div>
+        {!hasRealVideo ? (
+          <div className="video-player__actions">
+            <Button variant="secondary" onClick={handleToggleVoice}>
+              {voiceEnabled ? (
+                <Volume2 size={15} aria-hidden="true" />
+              ) : (
+                <VolumeX size={15} aria-hidden="true" />
+              )}
+              {voiceEnabled ? 'Thuyết minh: Bật' : 'Nghe thuyết minh'}
+            </Button>
+            <Button variant={isPlaying ? 'secondary' : 'primary'} onClick={handleTogglePlay}>
+              {elapsedSeconds >= totalSeconds ? (
+                <>
+                  <RotateCcw size={15} aria-hidden="true" />
+                  Phát lại bài minh họa
+                </>
+              ) : isPlaying ? (
+                <>
+                  <Pause size={15} aria-hidden="true" />
+                  Tạm dừng
+                </>
+              ) : (
+                <>
+                  <Play size={15} aria-hidden="true" />
+                  Phát bài minh họa
+                </>
+              )}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <div className={`demo-video-stage ${isPlaying ? 'demo-video-stage--playing' : ''}`}>
-        <svg
-          viewBox="0 0 480 220"
-          role="img"
-          aria-label={`Minh họa bài học nhóm ${domainLabel}`}
-          className="demo-video-stage__svg"
-        >
-          {renderGroupSceneIllustration(material.problemId, activeChapterIdx, isPlaying)}
-        </svg>
+        {hasRealVideo ? (
+          <video
+            ref={videoElRef}
+            className="demo-video-stage__mp4"
+            controls
+            playsInline
+            preload="metadata"
+            src={material.video.src}
+            aria-label={material.video.title}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onTimeUpdate={(event) => {
+              setElapsedSeconds(Math.floor(event.currentTarget.currentTime));
+            }}
+            onEnded={() => {
+              setIsPlaying(false);
+              setElapsedSeconds(totalSeconds);
+              if (!completedNotifiedRef.current) {
+                completedNotifiedRef.current = true;
+                onComplete?.();
+              }
+            }}
+          />
+        ) : (
+          <svg
+            viewBox="0 0 480 220"
+            role="img"
+            aria-label={`Minh họa bài học nhóm ${domainLabel}`}
+            className="demo-video-stage__svg"
+          >
+            {renderGroupSceneIllustration(material.problemId, activeChapterIdx, isPlaying)}
+          </svg>
+        )}
         {activeChapter ? (
           <div className="demo-video-subtitle" role="status">
             <strong>
