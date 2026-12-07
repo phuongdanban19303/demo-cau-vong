@@ -46,7 +46,12 @@ import {
   snoozePrompt72h,
   type PersonalizationPromptTrigger,
 } from '@/features/parent-onboarding';
-import { SolutionsView, type SolutionsRoadmapPayload } from '@/features/solutions';
+import {
+  clearStudyLesson,
+  SolutionsView,
+  useStudyLessonId,
+  type SolutionsRoadmapPayload,
+} from '@/features/solutions';
 import {
   DEMO_PARENT_ACCOUNTS,
   DEMO_SESSION_STORAGE_KEY,
@@ -231,7 +236,11 @@ export function DemoShell() {
   const [calendarDay, setCalendarDay] = useState(() => new Date().toDateString());
 
   const navigationMode = getParentNavigationMode(state.parentJourney);
-  const effectiveParentTab = normalizeParentTabForMode(state.parentTab, navigationMode);
+  const studyLessonId = useStudyLessonId();
+  const effectiveParentTab = normalizeParentTabForMode(
+    studyLessonId !== null ? 'materials' : state.parentTab,
+    navigationMode
+  );
   const journeyReadiness = getJourneyReadiness({
     journey: state.parentJourney,
     onboarding: state.onboardingState,
@@ -730,6 +739,14 @@ export function DemoShell() {
     }));
   };
 
+  const handlePassStudyQuiz = (lessonId: string) => {
+    setState((prev) =>
+      prev.passedMaterialQuizIds.includes(lessonId)
+        ? prev
+        : { ...prev, passedMaterialQuizIds: [...prev.passedMaterialQuizIds, lessonId] }
+    );
+  };
+
   const handleBuildRoadmapFromMaterials = ({ problemIds }: SolutionsRoadmapPayload) => {
     setTrainingHintProblems(problemIds);
     setIsConfiguringTraining(true);
@@ -1090,6 +1107,7 @@ export function DemoShell() {
   );
 
   const setParentTab = (tab: ParentTab) => {
+    if (tab !== 'materials') clearStudyLesson();
     setActiveOverlay(null);
     setIsPreviewingHome(false);
     setSettingsSubPage('main');
@@ -1808,6 +1826,10 @@ export function DemoShell() {
   const resolvedAgeMeta = resolvedDraftBirthDate
     ? calculateChildAgeFromBirthDate(resolvedDraftBirthDate)
     : null;
+  const effectiveStudyBirthDate = state.childProfile.birthDate || resolvedDraftBirthDate;
+  const savedStudyAge = effectiveStudyBirthDate
+    ? calculateChildAgeFromBirthDate(effectiveStudyBirthDate)
+    : null;
   const resolvedDraftCompanion =
     (state.onboardingState.profileDraft.companionName.trim() &&
     state.onboardingState.profileDraft.companionName.trim() !== 'Bố mẹ'
@@ -1957,7 +1979,11 @@ export function DemoShell() {
           navigationMode={navigationMode}
           accountLabel={accountLabel}
           isPreviewingHome={isPreviewingHome}
-          onSelectTab={setParentTab}
+          onSelectTab={(tab) => {
+            if (tab === 'materials' && effectiveParentTab !== 'materials')
+              setMaterialFilterRequest('all');
+            setParentTab(tab);
+          }}
           onOpenProfileEditor={() => setActiveOverlay('profile-editor')}
           onSwitchToChild={canAccessChildMode ? handleSwitchToChildMode : undefined}
           onOpenSos={() => setSosOpen(true)}
@@ -2084,12 +2110,24 @@ export function DemoShell() {
           {activeOverlay === null && effectiveParentTab === 'materials' ? (
             hasSavedProfile ? (
               <SolutionsView
+                key={`${getFamilyWorkspaceKey(workspace)}-${materialFilterRequest}`}
+                studyCatalog={{
+                  workspaceKey: getFamilyWorkspaceKey(workspace),
+                  ageInMonths: savedStudyAge?.valid
+                    ? savedStudyAge.years * 12 + savedStudyAge.months
+                    : undefined,
+                  onPassed: handlePassStudyQuiz,
+                  onReturnToCatalog: () => setParentTab('materials'),
+                }}
                 context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
                 selectedProblemIds={materialProblems}
                 observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
                 selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
                 childAgeGroup={
-                  state.childProfile.ageGroup ?? state.onboardingState.profileDraft.ageGroup
+                  resolvedAgeMeta?.ageGroup ??
+                  state.childProfile.ageGroup ??
+                  state.onboardingState.profileDraft.ageGroup ??
+                  accountRecord?.child.ageGroup
                 }
                 autismSupportLevel={
                   state.childProfile.autismSupportLevel ??

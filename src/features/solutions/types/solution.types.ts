@@ -3,6 +3,8 @@ import type { MaterialFeedbackValue } from '@/types/parentJourney';
 
 export type SolutionsContext = 'discovery' | 'personalized';
 
+export type StudyTopicId = ProblemId | 'receptive-language' | 'expressive-speech';
+
 export type MaterialRelevanceFeedback = MaterialFeedbackValue;
 
 export interface VideoChapter {
@@ -25,6 +27,11 @@ export interface VideoQuizQuestion {
 export interface LearningMaterial {
   id: string;
   problemId: ProblemId;
+  topicId?: StudyTopicId;
+  sourceCode?: string;
+  levelLabel?: string;
+  targetSkillLabel?: string;
+  sourceRef?: string;
   title: string;
   displayTitle?: string;
   shortDescription?: string;
@@ -32,6 +39,7 @@ export interface LearningMaterial {
   durationLabel: string;
   summary: string;
   video: {
+    src?: string;
     title: string;
     duration: string;
     keyTakeaway: string;

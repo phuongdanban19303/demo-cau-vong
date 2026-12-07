@@ -1,0 +1,114 @@
+
+> app-cau-vong-demo-front-end@0.1.0 test
+> vitest run src/App.test.tsx -t combines study filters|scoped to the saved profile|allows signed-in parent
+
+
+ RUN  v3.2.7 D:/Trung/Code/demo-cau-vong
+
+ ❯ src/App.test.tsx (23 tests | 3 failed | 20 skipped) 815ms
+   ↓ App Demo Flow > shows the welcome story on cold start, completes 3-step registration with age classification, and enters child profile creation (Hiểu con)
+   ↓ App Demo Flow > renders 4-tab mobile menu (Trang chủ / Góc Học Tập / Lịch tập / Cài đặt) in Parent Mode and walks through tabs cleanly
+   ↓ App Demo Flow > shows empty state when unconfigured and filters suitable child activities when assessment problems exist
+   ↓ App Demo Flow > preserves turn-taking state across mid-session switch between Child Mode and Parent Mode with Chơi tiếp
+   ↓ App Demo Flow > completes full acceptance flow: child plays Cất giày & stops after step 2 -> parent confirms pending session once -> Tiến bộ shows 1 log
+   ↓ App Demo Flow > launches Con muốn chơi gì? from Child Mode, deduplicates double save, and persists across reload and timetable regeneration
+   ↓ App Demo Flow > migrates legacy v3 localStorage without activeMode or activityLogs while preserving old timetable and stars
+   ↓ App Demo Flow > Star Rewards End-to-End Acceptance > runs full 1-minute drawing reward cycle: cancel -> redeem -> leave & resume at 00:40 -> reload -> expire at 00:00 -> need 1 more star, plus free mode & 2-tab dedup
+   ↓ App Demo Flow > Star Rewards End-to-End Acceptance > shows 00:30 and 00:10 pre-expiry warnings during 1-minute drawing, persists shown milestones across reload, and preserves drawing at 00:00
+   ↓ App Demo Flow > earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet
+   ↓ App Demo Flow > keeps parent-interactive activities inside Child Mode and awards +1 star when parent logs pending interactive sessions, while self-play games need no parent confirmation
+   ↓ App Demo Flow > separates scheduled parent-child slots from flexible daily tasks in Lịch tập and keeps Child Mode visual schedule
+   ↓ App Demo Flow > guides parent through 2-step Training Setup (symptoms + preset selection without clock-window lock-in) and separates meal tasks as flexible daily routines
+   × App Demo Flow > allows signed-in parent with saved profile to explore Góc Học Tập, filter, complete optional quiz, and persist study progress on reload 259ms
+     → expect(element).toHaveValue(all)
+
+Expected the element to have value:
+  all
+Received:
+  4-6
+   ↓ App Demo Flow > keeps app free of teacher/specialist roles, ABC, grandparent, and showcase controls while exposing discovery Hiểu con & Tài khoản
+   ↓ App Demo Flow > updates 3-level evaluation via Tiến bộ edit flow without duplicating stars
+   ↓ App Demo Flow > evaluates a session in Lịch tập with 3 simple levels and syncs directly to symptom analysis in Tiến bộ without double stars
+   ↓ App Demo Flow > keeps feeding lessons highlighted in Học liệu, separates feeding routines as flexible in Lịch tập, and analyzes feeding symptoms directly in Tiến bộ
+   × App Demo Flow > combines study filters, opens the same lesson address across ages, and restores the list 480ms
+     → expect(element).toHaveValue(6-8)
+
+Expected the element to have value:
+  6-8
+Received:
+  all
+   × App Demo Flow > keeps a study attempt scoped to the saved profile after a session storage update 75ms
+     → expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <input
+  name="_r_5_-q-0"
+  type="radio"
+/> instead
+   ↓ App Demo Flow > keeps a direct study link behind the saved-profile gate
+   ↓ App Demo Flow > keeps synchronous input value during rapid Vietnamese IME typing even when async storage lock is pending
+   ↓ App Demo Flow > removes Tùy chỉnh & thêm lịch and Cả tuần/Tháng from Lịch tập, supports Tuần dropdown + Bảng tuần, and restricts edits to Chỉnh giờ or Xóa inside [⋯]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > allows signed-in parent with saved profile to explore Góc Học Tập, filter, complete optional quiz, and persist study progress on reload
+Error: expect(element).toHaveValue(all)
+
+Expected the element to have value:
+  all
+Received:
+  4-6
+ ❯ src/App.test.tsx:714:46
+    712|     );
+    713|     expect(screen.queryByLabelText(/Tên gọi của bé/i)).not.toBeInTheDo…
+    714|     expect(screen.getByLabelText('Độ tuổi')).toHaveValue('all');
+       |                                              ^
+    715|     fireEvent.click(screen.getByRole('button', { name: 'Học liệu theo …
+    716|     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > combines study filters, opens the same lesson address across ages, and restores the list
+Error: expect(element).toHaveValue(6-8)
+
+Expected the element to have value:
+  6-8
+Received:
+  all
+ ❯ src/App.test.tsx:916:53
+    914|     expect(screen.getByText('Đã đạt trắc nghiệm')).toBeInTheDocument();
+    915|     fireEvent.click(screen.getByRole('button', { name: 'Về danh mục' }…
+    916|     expect(await screen.findByLabelText('Độ tuổi')).toHaveValue('6-8');
+       |                                                     ^
+    917|     expect(screen.getByRole('button', { name: 'Hành vi & tham gia' }))…
+    918|       'aria-pressed',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/App.test.tsx > App Demo Flow > keeps a study attempt scoped to the saved profile after a session storage update
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <input
+  name="_r_5_-q-0"
+  type="radio"
+/> instead
+ ❯ src/App.test.tsx:947:64
+    945|     expect(await screen.findByText('Đồng hành cùng Bé Hai')).toBeInThe…
+    946|     fireEvent.click(screen.getByRole('tab', { name: 'Trắc nghiệm' }));
+    947|     expect(screen.queryByRole('radio', { checked: true })).not.toBeInT…
+       |                                                                ^
+    948|   });
+    949| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 20 skipped (23)
+   Start at  20:47:39
+   Duration  4.95s (transform 1.43s, setup 199ms, collect 2.53s, tests 815ms, environment 975ms, prepare 122ms)
+
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

@@ -5,7 +5,7 @@ import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import { getAgeGroupLabel } from '@/features/auth';
 import { Badge, Button, PlayfulSticker } from '@/components/ui';
 import type { ChildAgeGroup } from '@/types/care';
-import type { ParentNavigationMode } from '../services/parentNavigation';
+import { normalizeParentTabForMode, type ParentNavigationMode } from '../services/parentNavigation';
 import type { ParentNavTab, ParentTab } from '../types/familyState.types';
 
 export interface ParentMobileShellProps {
@@ -54,6 +54,10 @@ export function ParentMobileShell({
   const ageGroupText = getAgeGroupLabel(childAgeGroup);
   const showStars = !isDiscovery || hasCompletedProfile;
   const trimmedChildName = childName?.trim();
+  const normalizedNavTab = normalizeParentTabForMode(activeTab, navigationMode);
+  const activeNavItem =
+    MOBILE_NAV_TABS.find((item) => item.id === normalizedNavTab) ?? MOBILE_NAV_TABS[0]!;
+  const ActiveNavIcon = activeNavItem.icon;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -72,21 +76,30 @@ export function ParentMobileShell({
               </div>
             </div>
 
-            {ageGroupText || showStars ? (
-              <div className="mobile-header-meta mobile-header-meta--status">
-                {ageGroupText ? (
-                  <Badge tone="info" className="mobile-age-pill">
-                    {ageGroupText}
-                  </Badge>
-                ) : null}
-                {showStars ? (
-                  <Badge tone="warning" className="mobile-stars-badge">
-                    <PlayfulSticker name="star" size={14} />
-                    {stars} sao
-                  </Badge>
-                ) : null}
-              </div>
-            ) : null}
+            <div className="mobile-header-meta mobile-header-meta--status">
+              <motion.span
+                key={activeNavItem.id}
+                initial={{ opacity: 0.72, y: -2 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                className="mobile-active-page-pill"
+                aria-label={`Trang hiện tại: ${activeNavItem.label}`}
+              >
+                <ActiveNavIcon size={13} aria-hidden="true" />
+                <span>{activeNavItem.label}</span>
+              </motion.span>
+              {ageGroupText ? (
+                <Badge tone="info" className="mobile-age-pill">
+                  {ageGroupText}
+                </Badge>
+              ) : null}
+              {showStars ? (
+                <Badge tone="warning" className="mobile-stars-badge">
+                  <PlayfulSticker name="star" size={14} />
+                  {stars} sao
+                </Badge>
+              ) : null}
+            </div>
 
             {onSwitchToChild ? (
               <Button
@@ -126,18 +139,22 @@ export function ParentMobileShell({
           <nav className="bottom-nav no-print" aria-label="Menu điều hướng chính">
             <div className="bottom-nav__inner">
               {MOBILE_NAV_TABS.map((item) => {
-                const isActive = activeTab === item.id;
+                const isActive = normalizedNavTab === item.id;
                 const Icon = item.icon;
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    aria-label={item.label}
+                    title={item.label}
                     aria-current={isActive ? 'page' : undefined}
                     className={`bottom-nav__item ${isActive ? 'bottom-nav__item--active' : ''}`}
                     onClick={() => onSelectTab(item.id)}
                   >
-                    <Icon size={20} aria-hidden="true" />
-                    <span>{item.label}</span>
+                    <span className="bottom-nav__icon-wrap" aria-hidden="true">
+                      <Icon size={22} strokeWidth={isActive ? 2.4 : 2} />
+                    </span>
+                    {isActive ? <span className="bottom-nav__dot" aria-hidden="true" /> : null}
                   </button>
                 );
               })}

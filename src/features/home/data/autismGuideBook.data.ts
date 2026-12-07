@@ -2,6 +2,12 @@ import { APP_ILLUSTRATIONS, CARD_ILLUSTRATIONS, HOME_ILLUSTRATIONS } from '@/ass
 
 export type AutismGuideAccent = 'sky' | 'peach' | 'mint' | 'lavender' | 'butter';
 
+export interface AutismGuideMethod {
+  name: string;
+  focus: string;
+  source: string;
+}
+
 export interface AutismGuideChapter {
   id: string;
   pageNumber: number;
@@ -10,6 +16,7 @@ export interface AutismGuideChapter {
   accent: AutismGuideAccent;
   illustration: string;
   milestones?: readonly { age: string; observation: string }[];
+  methods?: readonly AutismGuideMethod[];
   paragraphs: readonly string[];
   nextStep?: string;
   example: string;
@@ -129,6 +136,53 @@ export const AUTISM_GUIDE_CHAPTERS: readonly AutismGuideChapter[] = [
     evidenceNote:
       'Cơ sở khoa học: CDC & Bộ Y tế khuyến nghị theo dõi mốc phát triển và trao đổi sớm.',
   },
+  {
+    id: 'education-methods',
+    pageNumber: 7,
+    title: 'Phương pháp giáo dục trẻ',
+    shortLabel: 'Phương pháp chuẩn',
+    accent: 'lavender',
+    illustration: HOME_ILLUSTRATIONS.hero,
+    methods: [
+      {
+        name: 'NDBIs & ESDM (Can thiệp tự nhiên)',
+        focus:
+          'Lồng ghép kỹ thuật hành vi vào trò chơi và sinh hoạt hằng ngày theo hứng thú của trẻ, phụ huynh cùng tham gia trực tiếp.',
+        source: 'Schreibman & Dawson (2015, PubMed 25737021) · AAP (2020)',
+      },
+      {
+        name: 'ABA & PRT (Phân tích hành vi ứng dụng)',
+        focus:
+          'Chia nhỏ kỹ năng thành từng bước rõ ràng, củng cố tích cực hành vi phù hợp và khơi gợi động lực tự khởi xướng.',
+        source: 'CDC Hoa Kỳ · Bộ Y tế QĐ 1862/QĐ-BYT',
+      },
+      {
+        name: 'PECS & AAC (Giao tiếp qua tranh / cử chỉ)',
+        focus:
+          'Dùng thẻ hình, cử chỉ hoặc bảng chọn giúp trẻ chưa nói chủ động bày tỏ nhu cầu và giảm bực bội khi giao tiếp.',
+        source: 'CDC · Bộ Y tế QĐ 1862/QĐ-BYT',
+      },
+      {
+        name: 'TEACCH (Giáo dục có cấu trúc)',
+        focus:
+          'Sắp xếp góc học yên tĩnh, lịch trình hình ảnh Trước – Nay – Sau dễ đoán để trẻ bình tĩnh và tăng tính tự lập.',
+        source: 'Sổ tay OHSU · CDC Educational Approaches',
+      },
+      {
+        name: 'SLP & OT (Âm ngữ & Hoạt động trị liệu)',
+        focus:
+          'Phát triển ngôn ngữ hiểu – diễn đạt, chơi qua lượt, điều hòa giác quan và kỹ năng tự phục vụ trong sinh hoạt.',
+        source: 'NIH/NICHD · AAP Pediatrics (2020)',
+      },
+    ],
+    paragraphs: [
+      'Không có một phương pháp duy nhất cho mọi trẻ. Các hướng dẫn y khoa khuyên kết hợp linh hoạt theo thế mạnh, độ tuổi và mục tiêu ưu tiên của từng gia đình.',
+    ],
+    example:
+      'Sáng dùng lịch ảnh TEACCH chuẩn bị đi học, chiều chơi bóng gợi giao tiếp theo NDBI và để thẻ PECS ở bàn ăn cho con chọn món.',
+    evidenceNote:
+      'Cơ sở khoa học: Đồng thuận NDBI (PubMed 25737021), Báo cáo AAP Pediatrics (2020), CDC & Bộ Y tế QĐ 1862.',
+  },
 ] as const;
 
 export const AUTISM_GUIDE_REFERENCES: readonly AutismGuideReference[] = [
@@ -173,5 +227,21 @@ export const AUTISM_GUIDE_REFERENCES: readonly AutismGuideReference[] = [
     label: 'WHO — Tổng quan khoa học về phổ tự kỷ',
     description: 'Tổng hợp bằng chứng nghiên cứu cập nhật từ Tổ chức Y tế Thế giới.',
     url: 'https://www.who.int/en/news-room/fact-sheets/detail/autism-spectrum-disorders',
+  },
+  {
+    id: 'ndbi-consensus-2015',
+    badge: 'Khoa học',
+    label: 'Schreibman & Dawson (2015) — Can thiệp phát triển hành vi tự nhiên (NDBIs)',
+    description:
+      'Bài tổng quan được bình duyệt công nhận khung NDBIs (ESDM, PRT, JASPER) trên Tạp chí JADD (PubMed).',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/25737021/',
+  },
+  {
+    id: 'aap-2020-report',
+    badge: 'Khoa học',
+    label: 'Hyman et al., AAP Pediatrics (2020) — Sàng lọc, đánh giá và can thiệp trẻ tự kỷ',
+    description:
+      'Báo cáo lâm sàng của Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP) khuyến nghị các phương pháp dựa trên bằng chứng (PubMed).',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31843857/',
   },
 ] as const;

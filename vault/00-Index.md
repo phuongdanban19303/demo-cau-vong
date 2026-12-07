@@ -48,6 +48,14 @@
 - [[05-Plans/plan-giao-dien-theo-gioi-tinh-va-icon-3d|Plan: Giao diện Theo Giới tính (Bé trai / Bé gái), Icon 3D & Tối ưu Bố cục]]
 - [[04-Checkpoints/2026-12-04-giao-dien-theo-gioi-tinh-va-icon-3d|Checkpoint: Giao diện Theo Giới tính (Bé trai / Bé gái), Icon 3D & Tối ưu Tràn viền]]
 
+## Nâng cấp Video 2D & Sách tranh Ca 16 V5 — 2026-12-07
+
+- [[06-User-Stories/ca-16-v5-chuyen-dong-va-dong-bo-bai-doc|User Stories: Sửa Chuyển động 2D & Đồng bộ Bài đọc Ca 16 V5]]
+- [[02-Specs/ca-16-v5-chuyen-dong-va-dong-bo-bai-doc|Spec: Nâng cấp Chuyển động 2D & Đồng bộ Video – Sách tranh Ca 16 V5]]
+- [[05-Plans/plan-ca-16-v5-chuyen-dong-va-dong-bo-bai-doc|Plan: Nâng cấp Chuyển động 2D & Đồng bộ Bài đọc Ca 16 V5]]
+- [[05-Plans/prompt-antigravity-ca-16-video-bai-doc-v5|Prompt Antigravity sửa chuyển động Ca 16 V5]]
+- [[04-Checkpoints/2026-12-07-ca-16-v5-chuyen-dong-va-bai-doc|Checkpoint: Nâng cấp Chuyển động 2D & Đồng bộ Video – Bài đọc Ca 16 V5]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

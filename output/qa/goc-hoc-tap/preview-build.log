@@ -1,0 +1,54 @@
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2874 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         0.82 kB │ gzip:   0.47 kB
+dist/assets/sensory-step-2-D29nj7_P.webp               40.88 kB
+dist/assets/caps-step-3-C9ta4o6p.webp                  49.69 kB
+dist/assets/schedule-step-1-CCT8-_t3.webp              54.28 kB
+dist/assets/clock-morning-noon-night-DJEP528v.webp     55.13 kB
+dist/assets/cover-eUSLkeG0.webp                        66.76 kB
+dist/assets/pecs-step-2-D6dZDA0v.webp                  72.29 kB
+dist/assets/page-4-tired-CmRw4oQI.jpg                 124.19 kB
+dist/assets/03-cach-bat-dau-Cq-uKQDl.webp             136.32 kB
+dist/assets/01-pho-tu-ky-Bd-S_KAB.webp                187.31 kB
+dist/assets/03-cham-soc-suc-khoe-D28CI-1G.webp        192.40 kB
+dist/assets/01-hieu-hanh-vi-BYzBm1Pr.webp             195.01 kB
+dist/assets/02-ho-tro-giao-tiep-DssRfGkD.webp         198.79 kB
+dist/assets/02-cung-con-giup-bo-me-q4DC_v1z.webp      203.01 kB
+dist/assets/05-dong-hanh-cung-con-C7l62m5r.webp       260.57 kB
+dist/assets/04-hieu-ve-pho-tu-ky-B5a4liRC.webp        300.79 kB
+dist/assets/journey-video-2d-BRPdFFqh.jpg             372.91 kB
+dist/assets/journey-schedule-2d-CHTCEMPM.jpg          404.61 kB
+dist/assets/journey-progress-2d-v-jr7EbZ.jpg          407.50 kB
+dist/assets/domain-loud-force-gi8kaQn0.jpg            428.43 kB
+dist/assets/journey-observe-2d-CZb60GYb.jpg           431.71 kB
+dist/assets/hero-rainbow-2d-DZ7maba-.jpg              436.87 kB
+dist/assets/domain-self-injury-DDoV0cTR.jpg           456.18 kB
+dist/assets/domain-emotion-sleep-afaJwskE.jpg         466.38 kB
+dist/assets/celebration-rainbow-T02mO0rY.jpg          573.63 kB
+dist/assets/domain-communication-B5o2-Dn9.jpg         583.54 kB
+dist/assets/rainbow-mascot-DckvWodl.jpg               589.87 kB
+dist/assets/domain-feeding-gi-LeyPIOp5.jpg            667.81 kB
+dist/assets/domain-repetitive-DLr5b0YK.jpg            672.17 kB
+dist/assets/domain-sensory-BFxqA9HK.jpg               762.55 kB
+dist/assets/01-hieu-pho-tu-ky-s4fikES6.png          1,734.01 kB
+dist/assets/03-tien-bo-cua-con-D6POQm-H.png         1,757.42 kB
+dist/assets/04-lich-tap-va-hoc-lieu-COlEhoTR.png    1,779.67 kB
+dist/assets/02-chuyen-gia-y-te-Bl85bg9V.png         1,877.14 kB
+dist/assets/video-ca-16-v5-BD0DSZZn.mp4             6,889.26 kB
+dist/assets/index-NQGX7atJ.css                        292.65 kB │ gzip:  50.51 kB
+dist/assets/react-CQPh9hDp.js                         221.28 kB │ gzip:  68.84 kB
+dist/assets/index-C0-G_RFU.js                       1,609.67 kB │ gzip: 429.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.43s
+npm notice
+npm notice New minor version of npm available! 11.13.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

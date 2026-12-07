@@ -1,4 +1,5 @@
 import type { LearningMaterial, VideoQuizQuestion } from '../types/solution.types';
+import caLamSang2Video from '../../../../output/pdf/ca-16/v5/Lark20261207-210046.mp4';
 
 export const MATERIAL_CARD_COPY: Record<
   string,
@@ -91,6 +92,10 @@ export const MATERIAL_CARD_COPY: Record<
   'sol-sib-2': {
     displayTitle: 'Dấu hiệu sớm Rumbling và đau ẩn',
     shortDescription: 'Kiểm tra đau răng, tai, bụng và hỗ trợ nghỉ sớm.',
+  },
+  'sol-speech-ca2': {
+    displayTitle: 'Gợi âm ngắn với bong bóng',
+    shortDescription: 'Chờ 2–3 giây và gợi "bù", "nữa" khi thổi bong bóng.',
   },
 };
 
@@ -776,6 +781,52 @@ export const LEARNING_MATERIALS: LearningMaterial[] = [
     visualCards: [
       { title: 'Kiểm tra đau ẩn', cue: 'Răng • Tai • Tiêu hóa' },
       { title: 'Thấy Rumbling → Nghỉ', cue: 'Can thiệp trước khi bùng nổ' },
+    ],
+  },
+  {
+    id: 'sol-speech-ca2',
+    problemId: 'communication',
+    topicId: 'expressive-speech',
+    levelLabel: 'M1 · Gợi âm & từ đơn',
+    sourceRef: 'Ca lâm sàng 2 · Bé A. 2 tuổi · 5–10 phút/lần',
+    title: 'Ca lâm sàng 2: Gợi âm ngắn với thổi bong bóng',
+    methodTag: 'Video ca lâm sàng · NDBI',
+    durationLabel: '5–10 phút/lần',
+    summary:
+      'Hướng dẫn gợi âm đầu ("Bù...", "Nữa...") cho trẻ chậm nói chỉ kéo tay qua trò thổi bong bóng.',
+    video: {
+      src: caLamSang2Video,
+      title: 'Ca lâm sàng 2: Bé A., 2 tuổi – chậm nói, chỉ dùng cử chỉ',
+      duration: '03:45',
+      keyTakeaway:
+        'Trẻ không nói không có nghĩa là không giao tiếp — tạo cơ hội, chờ 2–3 giây, gợi âm ngắn rồi củng cố ngay.',
+      chapters: [
+        { time: '00:00', label: 'Vấn đề & nguyên nhân kéo tay' },
+        { time: '01:25', label: 'Chờ 2–3s & gợi âm “Bù / Nữa”' },
+        { time: '02:20', label: 'Bài tập 5 bước & mở rộng từ' },
+      ],
+    },
+    steps: [
+      'Thổi bong bóng vài lượt đầu để bé thích thú và chú ý.',
+      'Ngừng thổi, cầm chai nhìn bé và chờ yên lặng 2–3 giây.',
+      'Nếu bé chỉ kéo tay, nhắc một âm ngắn dễ thử: “Bù...” hoặc “Nữa...”.',
+      'Khi bé bật âm gần đúng, thổi bong bóng ngay kèm lời khen: “Đúng rồi, con nói bù!”.',
+      'Lặp 5–7 lượt trong 5–10 phút; khi quen hãy mở rộng sang “nữa bánh”, “nữa xe”.',
+    ],
+    doList: [
+      'Đợi 2–3 giây trước khi gợi âm mẫu',
+      'Củng cố ngay cả khi bé mới ê a gần đúng',
+      'Duy trì phiên ngắn 5–10 phút, 2–3 lần/ngày',
+    ],
+    dontList: [
+      'Không thổi ngay khi bé chỉ kéo tay hoặc khóc',
+      'Không ép bé nói cả câu dài (“Con muốn thổi bóng nữa”)',
+      'Không kéo dài quá lâu khiến bé chán',
+    ],
+    visualCards: [
+      { title: 'Bù... / Nữa...', cue: 'Gợi một âm ngắn' },
+      { title: 'Nữa bóng', cue: 'Ghép cụm 2 từ' },
+      { title: 'Nữa bánh · Nữa xe', cue: 'Mở rộng hằng ngày' },
     ],
   },
 ];
@@ -2066,6 +2117,59 @@ export const MATERIAL_VIDEO_TESTS: Record<string, VideoQuizQuestion[]> = {
       correctIndex: 0,
       explanation:
         'Nhiều trường hợp tự đập đầu/cắn tay giảm hẳn ngay sau khi điều trị dứt điểm sâu răng, viêm tai giữa hoặc táo bón.',
+    },
+  ],
+  'sol-speech-ca2': [
+    {
+      question: 'Vì sao trẻ chậm nói thường chỉ kéo tay hoặc khóc khi muốn thứ gì?',
+      options: [
+        'Vì trẻ hoàn toàn không có nhu cầu giao tiếp với người lớn.',
+        'Vì người lớn hiểu và đáp ứng quá nhanh nên lời nói chưa cần thiết.',
+        'Vì trẻ chỉ thích chơi một mình và tránh mọi đồ chơi.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Khi kéo tay hoặc khóc luôn được đáp ứng ngay, trẻ chưa gắn lời nói với kết quả thực tế.',
+    },
+    {
+      question: 'Khi bé nhìn chai bong bóng, bước đầu tiên người lớn nên làm là gì?',
+      options: [
+        'Ngừng thổi, cầm chai nhìn bé và chờ 2–3 giây.',
+        'Thổi liên tục không nghỉ để giữ bé vui.',
+        'Cất chai bong bóng đi ngay khi bé lại gần.',
+      ],
+      correctIndex: 0,
+      explanation: 'Khoảng dừng chờ 2–3 giây tạo không gian để bé chủ động phát tín hiệu.',
+    },
+    {
+      question: 'Nếu bé chỉ kéo tay sau khi chờ, nên gợi ý bằng cách nào?',
+      options: [
+        'Đưa ngay chai cho bé mở tự chơi.',
+        'Yêu cầu bé nói đủ cả câu “Con muốn thổi bong bóng nữa”.',
+        'Nhắc một âm ngắn dễ thử như “Bù...” hoặc “Nữa...”.',
+      ],
+      correctIndex: 2,
+      explanation: 'Âm ngắn vừa sức giúp bé dễ thử hơn nhiều so với câu dài gây áp lực.',
+    },
+    {
+      question: 'Khi bé mới phát ra âm gần đúng (“bù”), bố mẹ nên làm gì?',
+      options: [
+        'Chờ tới khi phát âm chuẩn 100% mới thổi bóng.',
+        'Thổi bong bóng ngay và khen cụ thể: “Đúng rồi, con nói bù!”.',
+        'Đổi sang trò chơi khác để thử lại từ đầu.',
+      ],
+      correctIndex: 1,
+      explanation: 'Đáp ứng và khen ngay giúp bé hiểu âm mình phát ra mang lại kết quả.',
+    },
+    {
+      question: 'Khi bé đã quen nói “nữa” lúc chơi bong bóng, bước mở rộng đúng là gì?',
+      options: [
+        'Chỉ cho bé dùng từ “nữa” với duy nhất chai bong bóng.',
+        'Dừng luyện giao tiếp trong 3 tháng tiếp theo.',
+        'Áp dụng sang sinh hoạt hằng ngày như “nữa bánh”, “nữa xe”.',
+      ],
+      correctIndex: 2,
+      explanation: 'Khái quát hóa từ đơn sang nhiều bối cảnh giúp tăng vốn từ và ghép cụm 2–3 từ.',
     },
   ],
 };
