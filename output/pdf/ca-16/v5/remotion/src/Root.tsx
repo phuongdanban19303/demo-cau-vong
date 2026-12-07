@@ -31,8 +31,18 @@ export const RemotionRoot: React.FC = () => {
       <Still id="StillPage4Tired" component={StillPage4Tired} width={1280} height={720} />
       <Still id="StillPage5Rest" component={StillPage5Rest} width={1280} height={720} />
       <Still id="StillPractice1Recall" component={StillPractice1Recall} width={1280} height={720} />
-      <Still id="StillPractice2YourTurn" component={StillPractice2YourTurn} width={1280} height={720} />
-      <Still id="StillPractice3WalkHome" component={StillPractice3WalkHome} width={1280} height={720} />
+      <Still
+        id="StillPractice2YourTurn"
+        component={StillPractice2YourTurn}
+        width={1280}
+        height={720}
+      />
+      <Still
+        id="StillPractice3WalkHome"
+        component={StillPractice3WalkHome}
+        width={1280}
+        height={720}
+      />
     </>
   );
 };

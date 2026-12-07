@@ -34,7 +34,9 @@ export const TIMELINE_V4 = {
   sitStart: 414, // 13.80s
   sitEnd: 430, // 14.33s
   placeBallStart: 432, // 14.40s
-  placeBallEnd: 452, // 15.07s (ball rests beside An's orange sneakers!)
+  ballTouchFloorFrame: 446, // 14.87s (exact frame ball touches ground beside An's sneakers!)
+  placeBallEnd: 452, // 15.07s (hands open & begin retracting after ball touches floor)
+  placeBallRetractEnd: 460, // 15.33s (hands settled calmly on An's lap)
 
   // Scene 5: Calm steady bench frame — closing invitation + ~4s quiet thinking time
   closingCutFrame: 462, // 15.40s

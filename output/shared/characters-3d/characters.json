@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "style": "3D Pixar / Disney CGI, pastel dịu mắt, da mềm, mắt nâu to có hồn, bàn tay 5 ngón thật, không chữ/watermark",
+  "characters": [
+    {
+      "id": "an-nam-6tuoi",
+      "name": "Bé An (Nam, 6 tuổi)",
+      "role": "child_boy",
+      "status": "ready",
+      "file": "an-nam-6tuoi.jpg",
+      "appearance": "Tóc nâu hạt dẻ có 1 lọn vểnh trên đỉnh đầu, áo polo xanh ngọc cổ & viền tay màu kem, quần short xanh xám, tất trắng cổ thấp, giày thể thao cam nhạt đế kem."
+    },
+    {
+      "id": "be-gai-6tuoi",
+      "name": "Bé gái (6 tuổi)",
+      "role": "child_girl",
+      "status": "pending_quota",
+      "file": "be-gai-6tuoi.jpg",
+      "appearance": "Tóc bob nâu hạt dẻ ngang vai kèm băng đô hồng san hô nhạt, áo sơ mi cổ sen hồng nhạt dưới váy yếm denim xanh dịu, tất trắng, giày thể thao hồng kem.",
+      "prompt": "Generate 1 full-body 16:9 3D Pixar / Disney CGI character turnaround sheet matching the exact 3D Pixar art style, soft pastel lighting, subsurface skin shading, glossy big brown eyes, and lifelike 5-finger hands of an-nam-6tuoi.jpg and co-giao.jpg: cute 6-year-old Vietnamese girl shown side-by-side in front view (left) and 3/4 view (right) on a clean soft warm cream background (#FAF0DA), shoulder-length chestnut-brown bob hair with gentle bangs and pastel coral-pink headband, pastel coral-pink collared shirt under a soft denim-blue pinafore overall dress, neat white ankle socks, pastel cream-pink sneakers, natural child proportions, zero text/watermark."
+    },
+    {
+      "id": "co-giao",
+      "name": "Cô giáo",
+      "role": "teacher",
+      "status": "ready",
+      "file": "co-giao.jpg",
+      "appearance": "Tóc nâu đậm buộc búi thấp sau gáy, áo cardigan len màu mơ mở ngoài áo blouse kem, quần tây xanh xám dịu, giày bệt nâu."
+    },
+    {
+      "id": "me",
+      "name": "Mẹ",
+      "role": "mother",
+      "status": "ready",
+      "file": "me.jpg",
+      "appearance": "Tóc nâu hạt dẻ dài ngang vai, áo len dệt màu xanh xô thơm dịu lộ cổ áo kem, quần dài xanh xám thoải mái, dép đi trong nhà màu be nâu."
+    },
+    {
+      "id": "bac-si-chuyen-gia",
+      "name": "Bác sĩ / Chuyên gia",
+      "role": "doctor_specialist",
+      "status": "pending_quota",
+      "file": "bac-si-chuyen-gia.jpg",
+      "appearance": "Tóc ngắn gọn gàng, gương mặt hiền hòa thân thiện, áo blouse trắng ngà khoác ngoài áo sơ mi xanh da trời nhạt, ống nghe nhỏ màu pastel, quần tây tối màu, giày da nâu mềm.",
+      "prompt": "Generate 1 full-body 16:9 3D Pixar / Disney CGI character turnaround sheet matching the exact 3D Pixar art style, soft pastel lighting, subsurface skin shading, glossy expressive eyes, and lifelike 5-finger hands of co-giao.jpg and me.jpg: friendly Vietnamese pediatric therapist / doctor (~35yo) shown side-by-side in front view (left) and 3/4 view (right) on a clean soft warm cream background (#FAF0DA), neat short dark hair, kind reassuring smile, clean ivory medical coat open over light sky-blue collared shirt, small pastel stethoscope around neck, charcoal-navy trousers, soft brown leather shoes, natural adult proportions, zero text/watermark."
+    }
+  ],
+  "environments": [
+    {
+      "id": "bg-san-truong",
+      "name": "Sân trường & Ghế gỗ",
+      "status": "ready",
+      "file": "bg-san-truong.jpg"
+    }
+  ]
+}

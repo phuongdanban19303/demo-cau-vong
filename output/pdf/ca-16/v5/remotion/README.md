@@ -5,7 +5,7 @@ Bản **V5** nâng cấp đồng thời **video hoạt hình 2D** và **bài đ�
 ## Thành phần bàn giao trong `output/pdf/ca-16/v5/`
 
 - `video-ca-16-v5.mp4`: Video hoạt hình 2D 1080p (16:9, 30 fps, 22 giây), có hai giọng Việt liền mạch, phụ đề đồng bộ và thẻ biểu tượng `Hơi mệt`, `Ngồi nghỉ` hiện đúng nhịp từ khóa.
-- `bai-doc-v5.html`: Sách tranh 5 trang + bài thực hành 3 bước (*Nhớ lại chuyện của An* → *Đến lượt con* → *Thử nói cùng ba mẹ*), nhúng sẵn toàn bộ 20 tệp giọng tiếng Việt để mở ngoại tuyến ngay từ máy.
+- `bai-doc-v5.html`: Sách tranh 5 trang + bài thực hành 3 bước (_Nhớ lại chuyện của An_ → _Đến lượt con_ → _Thử nói cùng ba mẹ_), nhúng sẵn toàn bộ 20 tệp giọng tiếng Việt để mở ngoại tuyến ngay từ máy.
 - `assets/images/`: 8 tranh 16:9 xuất trực tiếp từ cùng rig nhân vật V5 (`page-1-play.jpg` .. `page-5-rest.jpg`, `practice-1-recall.jpg`, `practice-2-yourturn.jpg`, `practice-3-walkhome.jpg`).
 - `assets/characters/`: Bảng nhân vật mẫu chính diện – 3/4, bảng tư thế/biểu cảm và nền sân trường V5.
 - `remotion/`: Mã nguồn Remotion đầy đủ (`AnRig.tsx`, `TeacherRig.tsx`, `PropsAndIcons.tsx`, `BookStillsV5.tsx`, `VideoV4.tsx`, `timeline.ts`).

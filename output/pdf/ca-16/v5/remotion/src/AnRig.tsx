@@ -1,5 +1,24 @@
 import React from 'react';
 import { BallV4, INK } from './PropsAndIcons';
+import {
+  AN_LIMB_LENGTHS,
+  ArmJoints,
+  CharacterLegsState,
+  LegJoints,
+  Vec2,
+  evaluateAnStaticStride,
+  lerpVec2,
+  rotateAround,
+  solveTwoBoneIK,
+  solveTwoBoneIKWithPole,
+} from './motionKinematics';
+
+export interface HeldBallLocal {
+  x: number;
+  y: number;
+  radius: number;
+  rotation: number;
+}
 
 export interface AnRigProps {
   x: number;
@@ -7,10 +26,16 @@ export interface AnRigProps {
   scale?: number;
   /** -1 = facing left, 1 = facing right, 0.35 = soft 3/4 right */
   facing?: number;
-  /** Continuous walk phase in radians (0 = standing still) */
+  /** Legacy/standalone walk pose phase (used when articulatedLegs is not provided) */
   walkPhase?: number;
   /** 0 = standing, 1 = sitting on bench */
   seated?: number;
+  /** Optional explicit bodyDrop override from motionKinematics */
+  bodyDropOverride?: number;
+  /** Optional explicit torsoLean override from motionKinematics */
+  torsoLeanOverride?: number;
+  /** Optional explicit cowlickSpring override from motionKinematics */
+  cowlickSpringOverride?: number;
   /** 0 = upright energetic, 1 = shoulders relaxed/dropped when tired */
   shoulderDrop?: number;
   /** Degrees head tilt (+ leans gently forward/down, - tilts up) */
@@ -26,22 +51,271 @@ export interface AnRigProps {
   mouthMood?: 'happy' | 'polite' | 'think' | 'tired' | 'calm';
   /** 0..1 audio-driven lip-sync opening */
   mouthOpen?: number;
-  /** Arm & ball interaction mode */
-  armMode?: 'catch' | 'hugBall' | 'placeBall' | 'restSeated' | 'idle';
+  /** Standalone arm & ball interaction mode (used when articulatedArms is not provided) */
+  armMode?: 'catch' | 'hugBall' | 'placeBall' | 'restSeated' | 'idle' | 'holdLeaf';
   /** 0..1 progress for placing ball onto ground beside sneakers */
   placeProgress?: number;
   /** Subtle tiny sheen drop when tired */
   showSweat?: number;
   /** Subtle breathing phase */
   breath?: number;
+  /** Articulated 2-bone IK legs from motionKinematics */
+  articulatedLegs?: CharacterLegsState;
+  /** Articulated 2-bone IK arms from motionKinematics */
+  articulatedArms?: { front: ArmJoints; back: ArmJoints };
+  /** Exact local ball coordinates when An is holding/lowering the ball */
+  heldBallLocal?: HeldBallLocal | null;
+}
+
+function renderAnLeg(
+  leg: LegJoints,
+  skinColor: string,
+  shoeDir: number,
+  seated: number,
+  keyPrefix: string
+) {
+  const { hip, knee, ankle, footAngle } = leg;
+  // White sock occupies lower 36% of shin (knee -> ankle)
+  const sockTop = lerpVec2(knee, ankle, 0.62);
+  // Subtle knee shadow crease when seated
+  const shoeFlip = shoeDir < -0.25 ? -1 : 1;
+
+  return (
+    <g key={keyPrefix}>
+      {/* Seamless 2-bone thigh + shin (double-pass ink + skin fill -> zero knee seam!) */}
+      <path
+        d={`M ${hip.x.toFixed(2)} ${hip.y.toFixed(2)} L ${knee.x.toFixed(2)} ${knee.y.toFixed(2)} L ${ankle.x.toFixed(2)} ${ankle.y.toFixed(2)}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="22.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${hip.x.toFixed(2)} ${hip.y.toFixed(2)} L ${knee.x.toFixed(2)} ${knee.y.toFixed(2)} L ${ankle.x.toFixed(2)} ${ankle.y.toFixed(2)}`}
+        fill="none"
+        stroke={skinColor}
+        strokeWidth="17.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Soft rounded knee contour when sitting so knee bend reads clearly at phone size */}
+      {seated > 0.25 && (
+        <path
+          d={`M ${(knee.x - 6).toFixed(2)} ${(knee.y - 3).toFixed(2)} Q ${knee.x.toFixed(2)} ${(knee.y + 4).toFixed(2)} ${(knee.x + 6).toFixed(2)} ${(knee.y - 3).toFixed(2)}`}
+          fill="none"
+          stroke="#D7A17D"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          opacity={seated * 0.65}
+        />
+      )}
+
+      {/* White sock along lower shin (stays 100% locked to ankle!) */}
+      <path
+        d={`M ${sockTop.x.toFixed(2)} ${sockTop.y.toFixed(2)} L ${ankle.x.toFixed(2)} ${ankle.y.toFixed(2)}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="23.4"
+        strokeLinecap="butt"
+      />
+      <path
+        d={`M ${sockTop.x.toFixed(2)} ${sockTop.y.toFixed(2)} L ${ankle.x.toFixed(2)} ${ankle.y.toFixed(2)}`}
+        fill="none"
+        stroke="#FFFDF7"
+        strokeWidth="18.4"
+        strokeLinecap="butt"
+      />
+      {/* Crisp sock top rim */}
+      <circle cx={sockTop.x} cy={sockTop.y} r="8.6" fill="#FFFDF7" />
+      <line
+        x1={sockTop.x - 9}
+        y1={sockTop.y}
+        x2={sockTop.x + 9}
+        y2={sockTop.y}
+        stroke={INK}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+
+      {/* Light-orange sneaker anchored at ankle, sole bottom at y = +11 */}
+      <g
+        transform={`translate(${ankle.x.toFixed(2)} ${ankle.y.toFixed(2)}) rotate(${footAngle.toFixed(2)}) scale(${shoeFlip} 1)`}
+      >
+        <path
+          d="M-13 -3 C-13 -9 -3 -10 11 -7 C21 -5 24 0 23 6 C22 10 16 11 -9 11 C-15 11 -16 4 -13 -3 Z"
+          fill="#F3A876"
+          stroke={INK}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <path d="M-12 7 H22" stroke="#FAF2DA" strokeWidth="4" strokeLinecap="round" />
+        <path d="M11 -4 C17 -3 21 1 21 5 H10 Z" fill="#FAF2DA" />
+        <line
+          x1="-1"
+          y1="-5"
+          x2="5"
+          y2="-3"
+          stroke="#FFFDF7"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </g>
+    </g>
+  );
+}
+
+function renderAnShortsCuff(hip: Vec2, knee: Vec2, fillColor: string, keyPrefix: string) {
+  // Shorts leg covers upper 56% of hip->knee segment so shorts move continuously across stand, walk & sit!
+  const cuffEnd = lerpVec2(hip, knee, 0.58);
+  return (
+    <g key={keyPrefix}>
+      <path
+        d={`M ${hip.x.toFixed(2)} ${hip.y.toFixed(2)} L ${cuffEnd.x.toFixed(2)} ${cuffEnd.y.toFixed(2)}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="33"
+        strokeLinecap="round"
+      />
+      <path
+        d={`M ${hip.x.toFixed(2)} ${hip.y.toFixed(2)} L ${cuffEnd.x.toFixed(2)} ${cuffEnd.y.toFixed(2)}`}
+        fill="none"
+        stroke={fillColor}
+        strokeWidth="27.6"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+function renderAnArm(
+  arm: ArmJoints,
+  skinColor: string,
+  sleeveColor: string,
+  isFront: boolean,
+  showLeaf = false
+) {
+  const { shoulder, elbow, wrist, handAngle, handOpen } = arm;
+  // Sleeve extends 46% along shoulder -> elbow
+  const sleeveEnd = lerpVec2(shoulder, elbow, 0.46);
+  const dx = elbow.x - shoulder.x;
+  const dy = elbow.y - shoulder.y;
+  const len = Math.max(0.01, Math.hypot(dx, dy));
+  const nx = (-dy / len) * 10.5;
+  const ny = (dx / len) * 10.5;
+
+  return (
+    <g>
+      {/* Seamless 2-bone upper arm + forearm */}
+      <path
+        d={`M ${shoulder.x.toFixed(2)} ${shoulder.y.toFixed(2)} L ${elbow.x.toFixed(2)} ${elbow.y.toFixed(2)} L ${wrist.x.toFixed(2)} ${wrist.y.toFixed(2)}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="20.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${shoulder.x.toFixed(2)} ${shoulder.y.toFixed(2)} L ${elbow.x.toFixed(2)} ${elbow.y.toFixed(2)} L ${wrist.x.toFixed(2)} ${wrist.y.toFixed(2)}`}
+        fill="none"
+        stroke={skinColor}
+        strokeWidth="15.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Short jade-teal polo sleeve anchored smoothly at shoulder along upper-arm direction */}
+      <path
+        d={`M ${shoulder.x.toFixed(2)} ${shoulder.y.toFixed(2)} L ${sleeveEnd.x.toFixed(2)} ${sleeveEnd.y.toFixed(2)}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="28.4"
+        strokeLinecap="round"
+      />
+      <path
+        d={`M ${shoulder.x.toFixed(2)} ${shoulder.y.toFixed(2)} L ${sleeveEnd.x.toFixed(2)} ${sleeveEnd.y.toFixed(2)}`}
+        fill="none"
+        stroke={sleeveColor}
+        strokeWidth="23.2"
+        strokeLinecap="round"
+      />
+      {/* Cream sleeve cuff trim */}
+      <line
+        x1={(sleeveEnd.x - nx).toFixed(2)}
+        y1={(sleeveEnd.y - ny).toFixed(2)}
+        x2={(sleeveEnd.x + nx).toFixed(2)}
+        y2={(sleeveEnd.y + ny).toFixed(2)}
+        stroke="#FAF2DA"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+      />
+
+      {/* Optional cute green leaf held naturally in hand (Practice Step 3: walk home) */}
+      {showLeaf && (
+        <g
+          transform={`translate(${(wrist.x + 4).toFixed(2)} ${(wrist.y - 2).toFixed(2)}) rotate(-26)`}
+        >
+          <path d="M-2 3 L4 -4" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <path
+            d="M3 -3 C9 -20 26 -22 30 -13 C24 0 11 6 3 -3 Z"
+            fill="#8EBD9E"
+            stroke={INK}
+            strokeWidth="2.3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M7 -5 Q16 -12 24 -12"
+            stroke="#5E8F72"
+            strokeWidth="1.6"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+
+      {/* Soft rounded child hand connected cleanly at wrist */}
+      <g
+        transform={`translate(${wrist.x.toFixed(2)} ${wrist.y.toFixed(2)}) rotate(${handAngle.toFixed(2)})`}
+      >
+        {handOpen > 0.55 ? (
+          <>
+            <ellipse
+              cx="4"
+              cy="0"
+              rx="10.2"
+              ry="8.2"
+              fill={skinColor}
+              stroke={INK}
+              strokeWidth="2.5"
+            />
+            <path
+              d={`M 3 ${isFront ? -6 : 6} Q 8 ${isFront ? -12 : 12} 12 ${isFront ? -8 : 8}`}
+              fill={skinColor}
+              stroke={INK}
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+          </>
+        ) : (
+          <ellipse
+            cx="3"
+            cy="0"
+            rx="9.4"
+            ry="8.4"
+            fill={skinColor}
+            stroke={INK}
+            strokeWidth="2.5"
+          />
+        )}
+      </g>
+    </g>
+  );
 }
 
 /**
  * Articulated modern 2D picture-book rig for An (~6 years old).
- * Matches character-turnaround-v4.jpg:
- * - Signature playful sticking-up cowlick tuft ("một lọn tóc vểnh")
- * - Calm jade-teal polo shirt (#4BB5A2) with cream collar & sleeve trim (#FAF2DA)
- * - Slate-navy shorts (#566A7F), white socks, light pastel-orange sneakers (#F3A876)
+ * Matches character-turnaround-v4.jpg with seamless 2-bone IK limbs and continuous stand-to-sit geometry.
  */
 export const AnRig: React.FC<AnRigProps> = ({
   x,
@@ -50,6 +324,9 @@ export const AnRig: React.FC<AnRigProps> = ({
   facing = 1,
   walkPhase = 0,
   seated = 0,
+  bodyDropOverride,
+  torsoLeanOverride,
+  cowlickSpringOverride,
   shoulderDrop = 0,
   headTilt = 0,
   eyeX = 1.5,
@@ -63,31 +340,173 @@ export const AnRig: React.FC<AnRigProps> = ({
   placeProgress = 0,
   showSweat = 0,
   breath = 0,
+  articulatedLegs,
+  articulatedArms,
+  heldBallLocal,
 }) => {
-  const isWalking = Math.abs(walkPhase) > 0.001 && seated < 0.2;
-  const walkSin = isWalking ? Math.sin(walkPhase) : 0;
-  const walkBob = isWalking ? Math.abs(Math.sin(walkPhase)) * -6 : Math.sin(breath) * 1.4;
-  const cowlickSpring = isWalking ? Math.sin(walkPhase * 2) * 7 : Math.sin(breath * 1.2) * 2.5 - shoulderDrop * 6;
+  // Compute standalone defaults if articulatedLegs / articulatedArms are not passed (e.g. PoseSheetV4 or Practice Stills)
+  const standaloneStride =
+    !articulatedLegs && Math.abs(walkPhase) > 0.001 && seated < 0.2
+      ? evaluateAnStaticStride(x, y, scale, 21, 7)
+      : null;
 
-  // Seated vertical shift (feet rest comfortably near bench floor, hips snug on seat plank)
-  const bodyDrop = seated * 42 + shoulderDrop * 5 + walkBob;
-  const torsoLean = shoulderDrop * 4 + (armMode === 'placeBall' ? placeProgress * 14 : 0);
+  const bodyDrop =
+    bodyDropOverride ??
+    (standaloneStride
+      ? standaloneStride.bodyDrop + shoulderDrop * 3
+      : seated * 10 + shoulderDrop * 2.5 + Math.sin(breath) * 1.1);
 
-  // Leg kinematics (standing / walking vs sitting on bench)
-  const leftLegAngle = seated > 0.1 ? 0 : walkSin * 20;
-  const rightLegAngle = seated > 0.1 ? 0 : -walkSin * 20;
+  const torsoLean =
+    torsoLeanOverride ?? shoulderDrop * 3.2 + (armMode === 'placeBall' ? placeProgress * 36 : 0);
 
-  // Ball position when held inside An's arms
-  const showHeldBall = armMode === 'hugBall' || armMode === 'placeBall';
-  const ballLocalX =
-    armMode === 'placeBall' ? 28 + placeProgress * 36 : 20 + shoulderDrop * 2;
-  const ballLocalY =
-    armMode === 'placeBall' ? -136 + placeProgress * 108 : -140 + shoulderDrop * 6;
+  const cowlickSpring =
+    cowlickSpringOverride ??
+    (Math.abs(walkPhase) > 0.001 && seated < 0.2
+      ? Math.sin(walkPhase * 2) * 5
+      : Math.sin(breath * 1.2) * 2.2 - shoulderDrop * 5.5);
+
+  const hipY = AN_LIMB_LENGTHS.hipBaseY + bodyDrop;
+  const hipPivot: Vec2 = { x: 0, y: hipY };
+
+  // Fallback articulated legs for standalone Stills/PoseSheet
+  const legs: CharacterLegsState =
+    articulatedLegs ??
+    standaloneStride?.legs ??
+    (() => {
+      const sitT = seated;
+      const lHip: Vec2 = { x: -13.5, y: hipY };
+      const rHip: Vec2 = { x: 13.5, y: hipY };
+      const kneeDir: 1 | -1 = facing >= 0 ? -1 : 1;
+      const lStand = solveTwoBoneIK(
+        lHip,
+        { x: -13.5, y: -AN_LIMB_LENGTHS.footHeight },
+        AN_LIMB_LENGTHS.thigh,
+        AN_LIMB_LENGTHS.shin,
+        kneeDir
+      );
+      const rStand = solveTwoBoneIK(
+        rHip,
+        { x: 13.5, y: -AN_LIMB_LENGTHS.footHeight },
+        AN_LIMB_LENGTHS.thigh,
+        AN_LIMB_LENGTHS.shin,
+        kneeDir
+      );
+      const lKnee = lerpVec2(lStand.mid, { x: -23, y: -53 }, sitT);
+      const rKnee = lerpVec2(rStand.mid, { x: 21, y: -53 }, sitT);
+      const lAnkle = lerpVec2(lStand.end, { x: -24, y: -14 }, sitT);
+      const rAnkle = lerpVec2(rStand.end, { x: 22, y: -14 }, sitT);
+      return {
+        left: {
+          hip: lHip,
+          knee: lKnee,
+          ankle: lAnkle,
+          footAngle: 0,
+          worldSole: { x: x + lAnkle.x * scale, y: y + (lAnkle.y + 11) * scale },
+          planted: true,
+        },
+        right: {
+          hip: rHip,
+          knee: rKnee,
+          ankle: rAnkle,
+          footAngle: 0,
+          worldSole: { x: x + rAnkle.x * scale, y: y + (rAnkle.y + 11) * scale },
+          planted: true,
+        },
+      };
+    })();
+
+  // Fallback articulated arms & ball for standalone Stills/PoseSheet
+  const defaultFrontShoulder = rotateAround(
+    { x: -26, y: -156 + bodyDrop + shoulderDrop * 4.5 },
+    hipPivot,
+    torsoLean
+  );
+  const defaultBackShoulder = rotateAround(
+    { x: 24, y: -156 + bodyDrop + shoulderDrop * 4.5 },
+    hipPivot,
+    torsoLean
+  );
+
+  const fallbackShowBall =
+    heldBallLocal === undefined && (armMode === 'hugBall' || armMode === 'placeBall');
+  const fallbackBallPos: HeldBallLocal | null = fallbackShowBall
+    ? {
+        x: armMode === 'placeBall' ? 20 + placeProgress * 36 : 18 + shoulderDrop * 1.5,
+        y:
+          armMode === 'placeBall'
+            ? -134 + bodyDrop + placeProgress * 96
+            : -135 + bodyDrop + shoulderDrop * 5,
+        radius: 34,
+        rotation: -18 + placeProgress * 42,
+      }
+    : null;
+
+  const activeBall = heldBallLocal !== undefined ? heldBallLocal : fallbackBallPos;
+
+  const arms: { front: ArmJoints; back: ArmJoints } =
+    articulatedArms ??
+    (() => {
+      let fTarget: Vec2 = { x: -28, y: -88 + bodyDrop };
+      let bTarget: Vec2 = { x: 28, y: -90 + bodyDrop };
+      let fOpen = 0.25;
+      let bOpen = 0.25;
+
+      if (armMode === 'hugBall' && activeBall) {
+        fTarget = { x: activeBall.x - 4, y: activeBall.y + 6 };
+        bTarget = { x: activeBall.x + 24, y: activeBall.y + 18 };
+      } else if (armMode === 'placeBall' && activeBall) {
+        fTarget = { x: activeBall.x - 12, y: activeBall.y - 12 };
+        bTarget = { x: activeBall.x + 12, y: activeBall.y - 14 };
+      } else if (armMode === 'restSeated') {
+        fTarget = { x: -20, y: -68 };
+        bTarget = { x: 20, y: -68 };
+      } else if (armMode === 'catch') {
+        fTarget = { x: -52, y: -136 + bodyDrop };
+        bTarget = { x: -20, y: -138 + bodyDrop };
+        fOpen = 0.85;
+        bOpen = 0.85;
+      } else if (armMode === 'holdLeaf') {
+        fTarget = { x: -28, y: -79 + bodyDrop };
+        bTarget = { x: 46, y: -92 + bodyDrop };
+        fOpen = 0.2;
+        bOpen = 0.3;
+      }
+
+      const fIK = solveTwoBoneIKWithPole(
+        defaultFrontShoulder,
+        fTarget,
+        AN_LIMB_LENGTHS.upperArm,
+        AN_LIMB_LENGTHS.forearm,
+        { x: defaultFrontShoulder.x - 36, y: defaultFrontShoulder.y + 115 }
+      );
+      const bIK = solveTwoBoneIKWithPole(
+        defaultBackShoulder,
+        bTarget,
+        AN_LIMB_LENGTHS.upperArm,
+        AN_LIMB_LENGTHS.forearm,
+        { x: defaultBackShoulder.x + 12, y: defaultBackShoulder.y + 125 }
+      );
+      return {
+        front: {
+          shoulder: fIK.root,
+          elbow: fIK.mid,
+          wrist: fIK.end,
+          handAngle: (Math.atan2(fIK.end.y - fIK.mid.y, fIK.end.x - fIK.mid.x) * 180) / Math.PI,
+          handOpen: fOpen,
+        },
+        back: {
+          shoulder: bIK.root,
+          elbow: bIK.mid,
+          wrist: bIK.end,
+          handAngle: (Math.atan2(bIK.end.y - bIK.mid.y, bIK.end.x - bIK.mid.x) * 180) / Math.PI,
+          handOpen: bOpen,
+        },
+      };
+    })();
 
   // Slight 3/4 horizontal eye/nose shift based on facing
   const faceShift = facing * 6;
 
-  // Brow path offsets
   const leftBrowPath =
     browMood === 'tired'
       ? 'M-25 -15 Q-17 -19 -10 -14'
@@ -105,178 +524,72 @@ export const AnRig: React.FC<AnRigProps> = ({
           ? 'M10 -18 Q17 -23 25 -18'
           : 'M10 -16 Q17 -20 25 -16';
 
+  const gradSuffix = `${Math.round(x)}_${Math.round(y)}`;
+
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale})`}>
       <defs>
-        <radialGradient id="anSkinGrad" cx="42%" cy="35%" r="65%">
+        <radialGradient id={`anSkinGrad_${gradSuffix}`} cx="42%" cy="35%" r="65%">
           <stop offset="0%" stopColor="#FCDAC0" />
           <stop offset="80%" stopColor="#F7C9A5" />
           <stop offset="100%" stopColor="#ECBA94" />
         </radialGradient>
-        <linearGradient id="anShirtGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient id={`anShirtGrad_${gradSuffix}`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#58C3B0" />
           <stop offset="100%" stopColor="#43A694" />
         </linearGradient>
       </defs>
 
-      {/* Soft ground shadow */}
-      {seated < 0.7 && (
+      {/* Soft ground shadow when standing/walking; subtle bench seat contact shadow when seated */}
+      {seated < 0.85 && (
         <ellipse
           cx="0"
           cy="4"
           rx={44 - seated * 10}
           ry="10"
           fill="#8E967E"
-          opacity={0.26 * (1 - seated * 0.6)}
+          opacity={0.26 * (1 - seated)}
         />
       )}
-
-      {/* === LEGS & LIGHT-ORANGE SNEAKERS === */}
-      {seated < 0.5 ? (
-        <g>
-          {/* Back leg */}
-          <g transform={`translate(-14 -82) rotate(${leftLegAngle})`}>
-            <rect x="-11" y="28" width="20" height="40" rx="9" fill="#F5C5A0" stroke={INK} strokeWidth="2.6" />
-            {/* White sock */}
-            <rect x="-11.5" y="54" width="21" height="16" rx="4" fill="#FFFDF7" stroke={INK} strokeWidth="2.4" />
-            {/* Light-orange sneaker */}
-            <path
-              d="M-14 68 C-14 62 -4 60 12 63 C22 65 25 71 24 77 C23 81 17 83 -10 83 C-16 83 -17 75 -14 68 Z"
-              fill="#F3A876"
-              stroke={INK}
-              strokeWidth="2.6"
-              strokeLinejoin="round"
-            />
-            <path d="M-13 78 H23" stroke="#FAF2DA" strokeWidth="4.2" strokeLinecap="round" />
-            <path d="M12 67 C18 68 22 72 22 76 H10 Z" fill="#FAF2DA" />
-            <line x1="0" y1="66" x2="6" y2="68" stroke="#FFFDF7" strokeWidth="2.2" strokeLinecap="round" />
-          </g>
-
-          {/* Front leg */}
-          <g transform={`translate(14 -82) rotate(${rightLegAngle})`}>
-            <rect x="-9" y="28" width="20" height="40" rx="9" fill="#F7CAA6" stroke={INK} strokeWidth="2.6" />
-            <rect x="-9.5" y="54" width="21" height="16" rx="4" fill="#FFFDF7" stroke={INK} strokeWidth="2.4" />
-            <path
-              d="M-12 68 C-12 62 -2 60 14 63 C24 65 27 71 26 77 C25 81 19 83 -8 83 C-14 83 -15 75 -12 68 Z"
-              fill="#F3A876"
-              stroke={INK}
-              strokeWidth="2.6"
-              strokeLinejoin="round"
-            />
-            <path d="M-11 78 H25" stroke="#FAF2DA" strokeWidth="4.2" strokeLinecap="round" />
-            <path d="M14 67 C20 68 24 72 24 76 H12 Z" fill="#FAF2DA" />
-            <line x1="2" y1="66" x2="8" y2="68" stroke="#FFFDF7" strokeWidth="2.2" strokeLinecap="round" />
-          </g>
-        </g>
-      ) : (
-        /* Seated legs bent comfortably forward off the bench */
-        <g transform={`translate(0 ${bodyDrop - 32})`}>
-          {/* Left seated thigh + shin + orange sneaker */}
-          <path
-            d="M-24 -68 C-34 -66 -38 -50 -32 -14"
-            fill="none"
-            stroke="#F5C5A0"
-            strokeWidth="20"
-            strokeLinecap="round"
-          />
-          <path
-            d="M-24 -68 C-34 -66 -38 -50 -32 -14"
-            fill="none"
-            stroke={INK}
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            opacity="0"
-          />
-          <rect x="-39" y="-54" width="19" height="44" rx="9" fill="#F5C5A0" stroke={INK} strokeWidth="2.6" />
-          <rect x="-39.5" y="-26" width="20" height="15" rx="4" fill="#FFFDF7" stroke={INK} strokeWidth="2.4" />
-          <path
-            d="M-43 -12 C-43 -18 -31 -20 -18 -17 C-10 -15 -7 -9 -8 -3 C-9 1 -15 3 -39 3 C-45 3 -46 -5 -43 -12 Z"
-            fill="#F3A876"
-            stroke={INK}
-            strokeWidth="2.6"
-          />
-          <path d="M-42 -2 H-9" stroke="#FAF2DA" strokeWidth="4" strokeLinecap="round" />
-
-          {/* Right seated shin + orange sneaker */}
-          <rect x="14" y="-54" width="19" height="44" rx="9" fill="#F7CAA6" stroke={INK} strokeWidth="2.6" />
-          <rect x="13.5" y="-26" width="20" height="15" rx="4" fill="#FFFDF7" stroke={INK} strokeWidth="2.4" />
-          <path
-            d="M10 -12 C10 -18 22 -20 35 -17 C43 -15 46 -9 45 -3 C44 1 38 3 14 3 C8 3 7 -5 10 -12 Z"
-            fill="#F3A876"
-            stroke={INK}
-            strokeWidth="2.6"
-          />
-          <path d="M11 -2 H44" stroke="#FAF2DA" strokeWidth="4" strokeLinecap="round" />
-        </g>
+      {seated > 0.2 && (
+        <ellipse cx="0" cy={hipY + 21} rx={38} ry="8.5" fill="#7D5436" opacity={0.26 * seated} />
       )}
 
-      {/* === UPPER BODY (SHORTS, JADE-TEAL SHIRT, ARMS, HEAD) === */}
-      <g transform={`translate(0 ${bodyDrop}) rotate(${torsoLean} 0 -100)`}>
-        {/* Back arm (behind ball when hugging) */}
-        {armMode === 'catch' ? (
-          <g transform="translate(22 -164)">
-            <path
-              d="M0 4 Q28 -6 46 8"
-              fill="none"
-              stroke="#F4C39D"
-              strokeWidth="17"
-              strokeLinecap="round"
-            />
-            <path
-              d="M0 4 Q28 -6 46 8"
-              fill="none"
-              stroke={INK}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              opacity="0.35"
-            />
-            <circle cx="48" cy="9" r="9.5" fill="#F7CAA6" stroke={INK} strokeWidth="2.5" />
-          </g>
-        ) : armMode === 'hugBall' ? (
-          <g transform="translate(24 -162)">
-            <path
-              d="M0 6 Q24 18 18 32"
-              fill="none"
-              stroke="#F4C39D"
-              strokeWidth="17"
-              strokeLinecap="round"
-            />
-          </g>
-        ) : null}
+      {/* === BACK ARM (behind torso when standing/holding ball; rendered in front of torso when resting on lap) === */}
+      {(activeBall || seated <= 0.35) &&
+        renderAnArm(arms.back, '#F4C39D', '#43A694', false, armMode === 'holdLeaf')}
 
-        {/* Slate-navy shorts */}
+      {/* === ARTICULATED LEGS & LIGHT-ORANGE SNEAKERS (Zero binary swap!) === */}
+      {renderAnLeg(legs.left, '#F5C5A0', facing, seated, 'an-left-leg')}
+      {renderAnLeg(legs.right, '#F7CAA6', facing, seated, 'an-right-leg')}
+
+      {/* Articulated shorts cuffs following thigh angles smoothly across stand, walk & sit */}
+      {renderAnShortsCuff(legs.left.hip, legs.left.knee, '#4F6276', 'an-shorts-l')}
+      {renderAnShortsCuff(legs.right.hip, legs.right.knee, '#566A7F', 'an-shorts-r')}
+
+      {/* === UPPER BODY (SHORTS WAISTBAND, JADE-TEAL POLO, NECK, HEAD) === */}
+      <g
+        transform={`translate(0 ${bodyDrop.toFixed(2)}) rotate(${torsoLean.toFixed(2)} 0 ${AN_LIMB_LENGTHS.hipBaseY})`}
+      >
+        {/* Shorts pelvis core seamlessly bridging both thigh cuffs */}
         <path
-          d={
-            seated > 0.5
-              ? 'M-35 -106 H35 C40 -86 42 -66 36 -56 H6 L0 -70 L-6 -56 H-36 C-42 -66 -40 -86 -35 -106 Z'
-              : 'M-33 -106 H33 L37 -60 C37 -56 32 -54 26 -54 H6 L0 -68 L-6 -54 H-26 C-32 -54 -37 -56 -37 -60 Z'
-          }
+          d={`M-33 -108 H33 C36 -94 35 -78 30 -72 H-30 C-35 -78 -36 -94 -33 -108 Z`}
           fill="#566A7F"
           stroke={INK}
-          strokeWidth="2.7"
+          strokeWidth="2.6"
           strokeLinejoin="round"
         />
 
         {/* Rounded soft jade-teal polo shirt (#4BB5A2) */}
         <path
           d={`M-32 -172 C-20 ${-184 + shoulderDrop * 5} 20 ${-184 + shoulderDrop * 5} 32 -172 C42 -152 40 -122 36 -102 C14 -96 -14 -96 -36 -102 C-40 -122 -42 -152 -32 -172 Z`}
-          fill="url(#anShirtGrad)"
+          fill={`url(#anShirtGrad_${gradSuffix})`}
           stroke={INK}
           strokeWidth="2.7"
           strokeLinejoin="round"
         />
 
-        {/* Back sleeve */}
-        <path
-          d={`M26 ${-170 + shoulderDrop * 4} C40 -164 46 -146 42 -136 L28 -138 Z`}
-          fill="#43A694"
-          stroke={INK}
-          strokeWidth="2.6"
-          strokeLinejoin="round"
-        />
-        <line x1="29" y1="-139" x2="42" y2="-137" stroke="#FAF2DA" strokeWidth="4" strokeLinecap="round" />
-
-        {/* Cream polo collar & short placket (exact match to turnaround sheet!) */}
+        {/* Cream polo collar & short placket */}
         <path
           d={`M-14 ${-179 + shoulderDrop * 4} L0 ${-164 + shoulderDrop * 4} L14 ${-179 + shoulderDrop * 4}`}
           fill="none"
@@ -321,18 +634,37 @@ export const AnRig: React.FC<AnRigProps> = ({
           strokeWidth="2.4"
         />
 
-        {/* === HEAD WITH SIGNATURE PLAYFUL COWLICK ("MỘT LỌN VỂNH") === */}
-        <g transform={`translate(0 ${-234 + shoulderDrop * 5}) rotate(${headTilt})`}>
-          {/* Ears */}
+        {/* === HEAD WITH SIGNATURE PLAYFUL COWLICK === */}
+        <g
+          transform={`translate(0 ${(-234 + shoulderDrop * 5).toFixed(2)}) rotate(${headTilt.toFixed(2)})`}
+        >
           <circle cx="-46" cy="4" r="10.5" fill="#F7C9A5" stroke={INK} strokeWidth="2.6" />
           <circle cx="46" cy="4" r="10.5" fill="#F7C9A5" stroke={INK} strokeWidth="2.6" />
-          <path d="M-48 2 Q-45 5 -47 8" stroke="#D39C79" strokeWidth="2" fill="none" strokeLinecap="round" />
-          <path d="M48 2 Q45 5 47 8" stroke="#D39C79" strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path
+            d="M-48 2 Q-45 5 -47 8"
+            stroke="#D39C79"
+            strokeWidth="2"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M48 2 Q45 5 47 8"
+            stroke="#D39C79"
+            strokeWidth="2"
+            fill="none"
+            strokeLinecap="round"
+          />
 
-          {/* Soft rounded child head */}
-          <ellipse cx="0" cy="0" rx="46" ry="44" fill="url(#anSkinGrad)" stroke={INK} strokeWidth="2.8" />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="46"
+            ry="44"
+            fill={`url(#anSkinGrad_${gradSuffix})`}
+            stroke={INK}
+            strokeWidth="2.8"
+          />
 
-          {/* Warm chestnut-brown hair cap + soft layered bangs */}
           <path
             d="M-47 -2 C-50 -36 -26 -54 2 -52 C32 -52 50 -32 47 -2 C41 -14 34 -24 22 -26 C18 -14 6 -16 -2 -24 C-10 -14 -24 -14 -32 -22 C-37 -14 -42 -8 -47 -2 Z"
             fill="#54392C"
@@ -340,7 +672,6 @@ export const AnRig: React.FC<AnRigProps> = ({
             strokeWidth="2.8"
             strokeLinejoin="round"
           />
-          {/* Subtle hair shine */}
           <path
             d="M-24 -38 Q0 -44 22 -36"
             stroke="#735343"
@@ -349,8 +680,7 @@ export const AnRig: React.FC<AnRigProps> = ({
             fill="none"
             opacity="0.55"
           />
-          {/* Signature bouncing cowlick hair tuft ("lọn tóc vểnh") */}
-          <g transform={`translate(6 -49) rotate(${cowlickSpring})`}>
+          <g transform={`translate(6 -49) rotate(${cowlickSpring.toFixed(2)})`}>
             <path
               d="M-4 3 C-6 -14 4 -25 17 -24 C10 -17 11 -7 12 2 Z"
               fill="#54392C"
@@ -360,27 +690,48 @@ export const AnRig: React.FC<AnRigProps> = ({
             />
           </g>
 
-          {/* Facial features shifted subtly for 3/4 charm */}
-          <g transform={`translate(${faceShift} 4)`}>
-            {/* Rosy cheeks */}
+          <g transform={`translate(${faceShift.toFixed(2)} 4)`}>
             <ellipse cx="-24" cy="11" rx="8.5" ry="5.2" fill="#F2A28D" opacity="0.68" />
             <ellipse cx="22" cy="11" rx="8.5" ry="5.2" fill="#F2A28D" opacity="0.68" />
 
-            {/* Eyebrows */}
-            <path d={leftBrowPath} stroke="#4D3327" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-            <path d={rightBrowPath} stroke="#4D3327" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+            <path
+              d={leftBrowPath}
+              stroke="#4D3327"
+              strokeWidth="2.8"
+              fill="none"
+              strokeLinecap="round"
+            />
+            <path
+              d={rightBrowPath}
+              stroke="#4D3327"
+              strokeWidth="2.8"
+              fill="none"
+              strokeLinecap="round"
+            />
 
-            {/* Eyes (with gaze tracking + gentle tired eyelids + natural blink) */}
             {[-17, 17].map((ex) => (
               <g key={ex} transform={`translate(${ex} 0)`}>
                 {blink ? (
-                  <path d="M-6 1 Q0 5 6 1" stroke={INK} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+                  <path
+                    d="M-6 1 Q0 5 6 1"
+                    stroke={INK}
+                    strokeWidth="2.8"
+                    fill="none"
+                    strokeLinecap="round"
+                  />
                 ) : (
                   <>
-                    <ellipse cx="0" cy="0" rx="6.5" ry="7.2" fill="#FFFDF9" stroke={INK} strokeWidth="2" />
+                    <ellipse
+                      cx="0"
+                      cy="0"
+                      rx="6.5"
+                      ry="7.2"
+                      fill="#FFFDF9"
+                      stroke={INK}
+                      strokeWidth="2"
+                    />
                     <circle cx={eyeX * 0.7} cy={eyeY * 0.75} r="4.5" fill="#3C2920" />
                     <circle cx={eyeX * 0.7 - 1.5} cy={eyeY * 0.75 - 1.7} r="1.7" fill="#FFFFFF" />
-                    {/* Soft upper eyelid lowering when tired */}
                     {eyelidTired > 0.05 && (
                       <path
                         d={`M-7.5 ${-8 + eyelidTired * 7} Q0 ${-6 + eyelidTired * 8} 7.5 ${-8 + eyelidTired * 7} L7.5 -9 L-7.5 -9 Z`}
@@ -401,10 +752,14 @@ export const AnRig: React.FC<AnRigProps> = ({
               </g>
             ))}
 
-            {/* Cute tiny button nose */}
-            <path d="M-1.5 9 Q1 12 3 9.5" stroke="#B67E5D" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <path
+              d="M-1.5 9 Q1 12 3 9.5"
+              stroke="#B67E5D"
+              strokeWidth="2.2"
+              fill="none"
+              strokeLinecap="round"
+            />
 
-            {/* Expressive animated mouth (warm gentle lip-sync!) */}
             {mouthOpen > 0.08 ? (
               <g transform="translate(0 19)">
                 <path
@@ -423,17 +778,39 @@ export const AnRig: React.FC<AnRigProps> = ({
                 />
               </g>
             ) : mouthMood === 'happy' ? (
-              <path d="M-10 17 Q0 27 10 17" stroke={INK} strokeWidth="2.8" fill="#D97B72" strokeLinecap="round" />
+              <path
+                d="M-10 17 Q0 27 10 17"
+                stroke={INK}
+                strokeWidth="2.8"
+                fill="#D97B72"
+                strokeLinecap="round"
+              />
             ) : mouthMood === 'polite' || mouthMood === 'calm' ? (
-              <path d="M-8 19 Q0 24.5 8 19" stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+              <path
+                d="M-8 19 Q0 24.5 8 19"
+                stroke={INK}
+                strokeWidth="2.6"
+                fill="none"
+                strokeLinecap="round"
+              />
             ) : mouthMood === 'think' ? (
-              <path d="M-5 20 Q1 19 6 20.5" stroke={INK} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <path
+                d="M-5 20 Q1 19 6 20.5"
+                stroke={INK}
+                strokeWidth="2.5"
+                fill="none"
+                strokeLinecap="round"
+              />
             ) : (
-              /* Gently tired small calm mouth */
-              <path d="M-6 21.5 Q0 18.8 6 21.5" stroke={INK} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <path
+                d="M-6 21.5 Q0 18.8 6 21.5"
+                stroke={INK}
+                strokeWidth="2.5"
+                fill="none"
+                strokeLinecap="round"
+              />
             )}
 
-            {/* Tiny subtle sweat drop when tired */}
             {showSweat > 0.05 && (
               <path
                 d="M-36 -10 C-36 -10 -31 -3 -31 0.5 C-31 3 -33.2 5 -36 5 C-38.8 5 -41 3 -41 0.5 C-41 -3 -36 -10 -36 -10 Z"
@@ -445,91 +822,23 @@ export const AnRig: React.FC<AnRigProps> = ({
             )}
           </g>
         </g>
-
-        {/* === HELD BALL (right against An's chest / lowering to ground when placing!) === */}
-        {showHeldBall && <BallV4 radius={35} cx={ballLocalX} cy={ballLocalY} rotation={-18 + placeProgress * 45} />}
-
-        {/* === FRONT ARM & SLEEVE (wraps around the ball, catches, places, or rests!) === */}
-        <path
-          d={`M-28 ${-170 + shoulderDrop * 4} C-42 -162 -47 -144 -42 -134 L-27 -136 Z`}
-          fill="#4BB5A2"
-          stroke={INK}
-          strokeWidth="2.6"
-          strokeLinejoin="round"
-        />
-        <line x1="-42" y1="-135" x2="-28" y2="-137" stroke="#FAF2DA" strokeWidth="4" strokeLinecap="round" />
-
-        {armMode === 'catch' ? (
-          <g>
-            <path d="M-32 -140 Q0 -132 32 -148" fill="none" stroke="#F7CAA6" strokeWidth="18" strokeLinecap="round" />
-            <path d="M-32 -140 Q0 -132 32 -148" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" opacity="0.28" />
-            <circle cx="34" cy="-149" r="10" fill="#F7CAA6" stroke={INK} strokeWidth="2.6" />
-          </g>
-        ) : armMode === 'hugBall' ? (
-          <g>
-            {/* Front arm hugging the ball warmly against chest */}
-            <path
-              d={`M-32 ${-140 + shoulderDrop * 5} Q-14 ${-116 + shoulderDrop * 6} ${14} ${-134 + shoulderDrop * 6}`}
-              fill="none"
-              stroke={INK}
-              strokeWidth="22"
-              strokeLinecap="round"
-            />
-            <path
-              d={`M-32 ${-140 + shoulderDrop * 5} Q-14 ${-116 + shoulderDrop * 6} ${14} ${-134 + shoulderDrop * 6}`}
-              fill="none"
-              stroke="#F7CAA6"
-              strokeWidth="16.5"
-              strokeLinecap="round"
-            />
-            <circle cx="16" cy={-135 + shoulderDrop * 6} r="9.5" fill="#F7CAA6" stroke={INK} strokeWidth="2.5" />
-          </g>
-        ) : armMode === 'placeBall' ? (
-          <g>
-            <path
-              d={`M-30 -140 Q-12 ${-110 + placeProgress * 45} ${ballLocalX - 10} ${ballLocalY - 4}`}
-              fill="none"
-              stroke={INK}
-              strokeWidth="21"
-              strokeLinecap="round"
-            />
-            <path
-              d={`M-30 -140 Q-12 ${-110 + placeProgress * 45} ${ballLocalX - 10} ${ballLocalY - 4}`}
-              fill="none"
-              stroke="#F7CAA6"
-              strokeWidth="15.5"
-              strokeLinecap="round"
-            />
-            <circle cx={ballLocalX - 10} cy={ballLocalY - 4} r="9.5" fill="#F7CAA6" stroke={INK} strokeWidth="2.5" />
-          </g>
-        ) : armMode === 'restSeated' ? (
-          <g>
-            <path d="M-32 -138 Q-34 -102 -18 -88" fill="none" stroke={INK} strokeWidth="21" strokeLinecap="round" />
-            <path d="M-32 -138 Q-34 -102 -18 -88" fill="none" stroke="#F7CAA6" strokeWidth="15.5" strokeLinecap="round" />
-            <circle cx="-17" cy="-87" r="9" fill="#F7CAA6" stroke={INK} strokeWidth="2.4" />
-            <path d="M32 -138 Q34 -102 20 -88" fill="none" stroke={INK} strokeWidth="21" strokeLinecap="round" />
-            <path d="M32 -138 Q34 -102 20 -88" fill="none" stroke="#F7CAA6" strokeWidth="15.5" strokeLinecap="round" />
-            <circle cx="19" cy="-87" r="9" fill="#F7CAA6" stroke={INK} strokeWidth="2.4" />
-          </g>
-        ) : (
-          <g>
-            <path
-              d={`M-32 -138 Q${-36 - walkSin * 12} -106 ${-28 - walkSin * 18} -86`}
-              fill="none"
-              stroke={INK}
-              strokeWidth="21"
-              strokeLinecap="round"
-            />
-            <path
-              d={`M-32 -138 Q${-36 - walkSin * 12} -106 ${-28 - walkSin * 18} -86`}
-              fill="none"
-              stroke="#F7CAA6"
-              strokeWidth="15.5"
-              strokeLinecap="round"
-            />
-          </g>
-        )}
       </g>
+
+      {/* === HELD BALL (sandwiched cleanly between An's chest/back arm and front arm!) === */}
+      {activeBall && (
+        <BallV4
+          radius={activeBall.radius}
+          cx={activeBall.x}
+          cy={activeBall.y}
+          rotation={activeBall.rotation}
+        />
+      )}
+
+      {/* === FRONT ARTICULATED ARM (plus back arm when seated at rest so both hands rest visibly on lap!) === */}
+      {!activeBall &&
+        seated > 0.35 &&
+        renderAnArm(arms.back, '#F4C39D', '#43A694', false, armMode === 'holdLeaf')}
+      {renderAnArm(arms.front, '#F7CAA6', '#4BB5A2', true)}
     </g>
   );
 };
