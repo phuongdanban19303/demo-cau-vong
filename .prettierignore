@@ -3,3 +3,12 @@ node_modules/
 coverage/
 output/pdf/ca-16/v5/bai-doc-v5.html
 BÁO CÁO TỔNG THỂ GIẢI PHÁP VÀ ĐẶC TẢ NGHIỆP VỤ_ NỀN TẢNG KHOA GIÁO CAN THIỆP PHỔ TỰ KỶ TƯƠNG TÁC ĐA CHIỀU (ASD INTERACTIVE COMPANION PLATFORM).md
+.agents/skills/figma/
+.agents/skills/hyperframes/
+.agents/skills/hyperframes-cli/
+.agents/skills/hyperframes-registry/
+.agents/skills/media-use/
+.agents/skills/remotion-to-hyperframes/
+.agents/skills/reverse-any-video/
+.agents/skills/slideshow/
+.agents/skills/style-sampling/
