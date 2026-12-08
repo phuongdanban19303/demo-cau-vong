@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Hiểu lời và làm theo hướng dẫn">
+  <rect width="240" height="240" rx="28" fill="#EFF6FF" />
+  <ellipse cx="120" cy="200" rx="82" ry="12" fill="#DBEAFE" />
+  <!-- Vòng sóng âm nhẹ -->
+  <circle cx="88" cy="112" r="44" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4" />
+  <path d="M78 96a18 18 0 0 1 28 14c0 11-12 14-12 24" fill="none" stroke="#0284C7" stroke-width="5" stroke-linecap="round" />
+  <circle cx="94" cy="146" r="4" fill="#0284C7" />
+  <path d="M144 90c8 12 8 32 0 44" fill="none" stroke="#60A5FA" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M160 78c12 18 12 50 0 68" fill="none" stroke="#93C5FD" stroke-width="4" stroke-linecap="round" />
+  <!-- Ba thẻ bước nhỏ -->
+  <rect x="46" y="162" width="42" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="3" />
+  <rect x="99" y="162" width="42" height="28" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="3" />
+  <rect x="152" y="162" width="42" height="28" rx="8" fill="#FCE7F3" stroke="#DB2777" stroke-width="3" />
+</svg>

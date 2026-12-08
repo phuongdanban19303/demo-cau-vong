@@ -132,6 +132,7 @@ export function createInitialFamilyState(): FamilyState {
     selectedProblems: [],
     viewedMaterialIds: [],
     completedVideoIds: [],
+    completedReadingIds: [],
     passedMaterialQuizIds: [],
     savedMaterialIds: [],
     materialFeedback: {},
@@ -416,7 +417,16 @@ function normalizeOnboardingState(
     draftAnswers: obj.draftAnswers && typeof obj.draftAnswers === 'object' ? obj.draftAnswers : {},
     draftCapabilities:
       obj.draftCapabilities && typeof obj.draftCapabilities === 'object'
-        ? { ...fallback.draftCapabilities, ...obj.draftCapabilities }
+        ? {
+            ...fallback.draftCapabilities,
+            ...obj.draftCapabilities,
+            communicationLevels: Array.isArray(obj.draftCapabilities.communicationLevels)
+              ? obj.draftCapabilities.communicationLevels.filter(
+                  (item): item is ChildCapabilities['communicationLevel'] =>
+                    typeof item === 'string' && item !== 'unknown'
+                )
+              : undefined,
+          }
         : fallback.draftCapabilities,
     draftObservedSymptoms: Array.isArray(obj.draftObservedSymptoms)
       ? obj.draftObservedSymptoms
@@ -579,6 +589,7 @@ export function normalizeToFamilyState(
     selectedProblems,
     viewedMaterialIds: normalizeStringList(source.viewedMaterialIds),
     completedVideoIds: normalizeStringList(source.completedVideoIds),
+    completedReadingIds: normalizeStringList(source.completedReadingIds),
     passedMaterialQuizIds: normalizeStringList(source.passedMaterialQuizIds),
     savedMaterialIds: normalizeStringList(source.savedMaterialIds),
     materialFeedback: normalizeMaterialFeedback(source.materialFeedback),
@@ -683,6 +694,7 @@ export function hasMeaningfulFamilyData(state: FamilyState): boolean {
     state.selectedProblems.length > 0 ||
     state.viewedMaterialIds.length > 0 ||
     state.completedVideoIds.length > 0 ||
+    (state.completedReadingIds?.length ?? 0) > 0 ||
     state.passedMaterialQuizIds.length > 0 ||
     state.savedMaterialIds.length > 0 ||
     Object.keys(state.materialFeedback).length > 0 ||

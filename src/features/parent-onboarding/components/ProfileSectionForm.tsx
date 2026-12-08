@@ -9,6 +9,8 @@ import {
   VISUAL_SUPPORT_OPTIONS,
   deriveAssessmentSummary,
   getGoalDefinitionById,
+  getSelectedCommunicationLevels,
+  toggleCommunicationLevel,
 } from '@/features/assessment';
 import { Badge, Button, Card, DateDdMmYyyyInput, ImeInput } from '@/components/ui';
 import type {
@@ -376,8 +378,10 @@ export function ProfileSectionForm({
     const complete = areCapabilitiesComplete(caps);
     const companionSummary = getCompanionSummaryFromCapabilities(caps);
 
+    const selectedCommLevels = getSelectedCommunicationLevels(caps);
+
     const setCommunication = (communicationLevel: CommunicationLevel) =>
-      onChange(updateCapabilitiesDraft(input, { ...caps, communicationLevel }));
+      onChange(updateCapabilitiesDraft(input, toggleCommunicationLevel(caps, communicationLevel)));
     const setVisual = (visualSupport: VisualSupportLevel) =>
       onChange(updateCapabilitiesDraft(input, { ...caps, visualSupport }));
     const setAdult = (adultSupport: AdultSupportPreference) =>
@@ -392,21 +396,27 @@ export function ProfileSectionForm({
           </div>
 
           <div className="understand-cap-group">
-            <span className="activity-log-field__label">1. Cách con giao tiếp hiện nay</span>
+            <span className="activity-log-field__label">
+              1. Cách con giao tiếp hiện nay (có thể chọn nhiều)
+            </span>
             <div className="understand-cap-options">
-              {COMMUNICATION_LEVEL_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={caps.communicationLevel === opt.value}
-                  className={`pill-btn pill-btn--sm ${
-                    caps.communicationLevel === opt.value ? 'pill-btn--active' : ''
-                  }`}
-                  onClick={() => setCommunication(opt.value)}
-                >
-                  {opt.label}
-                </button>
-              ))}
+              {COMMUNICATION_LEVEL_OPTIONS.map((opt) => {
+                const active =
+                  opt.value === 'unknown'
+                    ? selectedCommLevels.length === 0
+                    : selectedCommLevels.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={active}
+                    className={`pill-btn pill-btn--sm ${active ? 'pill-btn--active' : ''}`}
+                    onClick={() => setCommunication(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

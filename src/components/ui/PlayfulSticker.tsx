@@ -7,6 +7,7 @@ export type StickerName =
   | CategoryIconName
   | 'receptive-language'
   | 'expressive-speech'
+  | 'visual-cognition'
   | 'morning'
   | 'noon'
   | 'afternoon'
@@ -438,6 +439,39 @@ export function PlayfulSticker({ name, size = 36, className, gender }: PlayfulSt
           <circle cx="19" cy="21" r="2" fill="#9D174D" />
           <circle cx="25" cy="21" r="2" fill="#9D174D" />
           <circle cx="31" cy="21" r="2" fill="#9D174D" />
+        </svg>
+      );
+    case 'visual-cognition':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 48 48"
+          className={stickerClass}
+          aria-hidden="true"
+        >
+          <rect
+            x="7"
+            y="10"
+            width="16"
+            height="24"
+            rx="5"
+            fill="#CCFBF1"
+            stroke="#0D9488"
+            strokeWidth="2.1"
+          />
+          <rect
+            x="25"
+            y="14"
+            width="16"
+            height="24"
+            rx="5"
+            fill="#E0F2FE"
+            stroke="#0284C7"
+            strokeWidth="2.1"
+          />
+          <circle cx="15" cy="22" r="4" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
+          <circle cx="33" cy="26" r="4" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
         </svg>
       );
     case 'star':

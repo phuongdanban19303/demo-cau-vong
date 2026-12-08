@@ -2,6 +2,7 @@ import {
   GOAL_DEFINITIONS,
   PROBLEM_DOMAINS,
   RECOMMENDATION_RULES,
+  getSelectedCommunicationLevels,
   type ProblemId,
 } from '@/features/assessment';
 import { getAgeGroupLabel } from '@/features/auth';
@@ -14,6 +15,7 @@ import type {
 } from '@/types/care';
 import type { MaterialFeedbackValue } from '@/types/parentJourney';
 import type { LearningMaterial } from '../types/solution.types';
+import type { StudyAge, UnifiedLesson } from '../types/studyLesson.types';
 
 export interface ChildMaterialMatchInput {
   selectedProblemIds: ProblemId[];
@@ -22,6 +24,7 @@ export interface ChildMaterialMatchInput {
   capabilities?: ChildCapabilities;
   autismSupportLevel?: AutismSupportLevel;
   childAgeGroup?: ChildAgeGroup;
+  studyAge?: StudyAge | 'all';
   materialFeedback?: Record<string, MaterialFeedbackValue>;
   childName?: string;
 }
@@ -35,9 +38,9 @@ export interface MaterialSuitabilityResult {
 }
 
 const COMMUNICATION_HINT_MAP: Partial<Record<CommunicationLevel, string>> = {
-  'pre-verbal': 'hợp trẻ giao tiếp bằng cử chỉ/kéo tay',
+  'pre-verbal': 'hợp trẻ giao tiếp cử chỉ/kéo tay',
   'gestures-cards': 'hợp trẻ dùng chỉ tay, thẻ hình',
-  'short-phrases': 'hợp trẻ đang tập từ đơn, cụm ngắn',
+  'short-phrases': 'hợp trẻ tập từ đơn, cụm ngắn',
   sentences: 'hợp trẻ nói câu ngắn tăng tương tác',
 };
 
@@ -122,17 +125,22 @@ export function evaluateMaterialSuitability(
     isRelevantFeedback;
 
   let levelBonus = 0;
-  if (material.levelLabel && input.capabilities?.communicationLevel) {
-    const lvl = input.capabilities.communicationLevel;
+  const selectedCommLevels = input.capabilities
+    ? getSelectedCommunicationLevels(input.capabilities)
+    : [];
+  if (material.levelLabel && selectedCommLevels.length > 0) {
     const isM1 = material.levelLabel.startsWith('M1');
     const isM2 = material.levelLabel.startsWith('M2');
     const isM3 = material.levelLabel.startsWith('M3');
     const isM4 = material.levelLabel.startsWith('M4');
     if (
-      (lvl === 'pre-verbal' && isM1) ||
-      (lvl === 'gestures-cards' && (isM1 || isM2)) ||
-      (lvl === 'short-phrases' && (isM2 || isM3)) ||
-      (lvl === 'sentences' && (isM3 || isM4))
+      selectedCommLevels.some(
+        (lvl) =>
+          (lvl === 'pre-verbal' && isM1) ||
+          (lvl === 'gestures-cards' && (isM1 || isM2)) ||
+          (lvl === 'short-phrases' && (isM2 || isM3)) ||
+          (lvl === 'sentences' && (isM3 || isM4))
+      )
     ) {
       levelBonus = 1;
     }
@@ -169,9 +177,9 @@ export function evaluateMaterialSuitability(
     reasonParts.push('Bố mẹ đánh dấu gần nhu cầu');
   }
 
-  const commHint = input.capabilities?.communicationLevel
-    ? COMMUNICATION_HINT_MAP[input.capabilities.communicationLevel]
-    : undefined;
+  const commHint = selectedCommLevels
+    .map((lvl) => COMMUNICATION_HINT_MAP[lvl])
+    .find((hint): hint is string => Boolean(hint));
   const visualHint = input.capabilities?.visualSupport
     ? VISUAL_HINT_MAP[input.capabilities.visualSupport]
     : undefined;
@@ -193,6 +201,214 @@ export function evaluateMaterialSuitability(
     matchedSymptoms,
     matchedGoalTitles,
     fitSummaryText: reasonParts.join(' · '),
+  };
+}
+
+const LESSON_SYMPTOM_MAP: Record<string, readonly string[]> = {
+  'lesson-attention-sharing': ['Né giao tiếp mắt'],
+  'lesson-express-wants': ['Chậm nói / nhại lời'],
+  'lesson-conversation-turns': [
+    'Né giao tiếp mắt',
+    'Chậm nói / nhại lời',
+    'Chen giọng / giật đồ bạn',
+  ],
+  'lesson-greeting-initiation': ['Né giao tiếp mắt', 'Ít phản hồi tên gọi'],
+  'lesson-respond-when-called': ['Ít phản hồi tên gọi'],
+  'lesson-follow-instructions': ['Ít phản hồi tên gọi'],
+  'lesson-understand-first-then': ['Ít phản hồi tên gọi', 'Căng thẳng khi đổi việc'],
+  'lesson-understand-answer-questions': ['Chậm nói / nhại lời'],
+  'lesson-imitate-sounds-play': ['Chậm nói / nhại lời'],
+  'lesson-single-words': ['Chậm nói / nhại lời'],
+  'lesson-phrases-short-sentences': ['Chậm nói / nhại lời'],
+  'lesson-retell-recent-event': ['Chậm nói / nhại lời'],
+  'lesson-transition-prep': ['Căng thẳng khi đổi việc', 'Lo âu nơi lạ'],
+  'lesson-expand-play': ['Xếp hàng / xoay bánh', 'Vẫy tay / nhón chân'],
+  'lesson-respectful-stim-support': ['Vẫy tay / nhón chân', 'Xếp hàng / xoay bánh'],
+  'lesson-flexible-daily-changes': ['Căng thẳng khi đổi việc', 'Lo âu nơi lạ'],
+  'lesson-recognize-match-pairs': ['Xếp hàng / xoay bánh'],
+  'lesson-sort-familiar-groups': ['Xếp hàng / xoay bánh'],
+  'lesson-find-hidden-memory': ['Né giao tiếp mắt'],
+  'lesson-visual-daily-sequence': ['Căng thẳng khi đổi việc', 'Ít phản hồi tên gọi'],
+  'lesson-notice-sensory-overload': [
+    'Bịt tai vì tiếng ồn',
+    'Khó chịu mác vải',
+    'Nhìn đèn / ít cảm giác đau',
+  ],
+  'lesson-choose-regulation-activity': [
+    'Bịt tai vì tiếng ồn',
+    'Khó chịu mác vải',
+    'Nhìn đèn / ít cảm giác đau',
+    'Vẫy tay / nhón chân',
+    'Ôm siết / xô đẩy mạnh tay',
+  ],
+  'lesson-tactile-desensitization': ['Khó chịu mác vải', 'Bịt tai vì tiếng ồn'],
+  'lesson-create-calm-corner': [
+    'Bịt tai vì tiếng ồn',
+    'Khó chịu mác vải',
+    'Cơn Meltdown / Shutdown',
+  ],
+  'lesson-introduce-new-foods': ['Kén ăn theo màu/vị', 'Sợ kết cấu / nôn ọe'],
+  'lesson-track-eating-digestion': ['Táo bón / đầy hơi', 'Cáu gắt / tỳ bụng'],
+  'lesson-food-chaining-steps': ['Kén ăn theo màu/vị', 'Sợ kết cấu / nôn ọe'],
+  'lesson-calm-mealtime-routine': [
+    'Kén ăn theo màu/vị',
+    'Sợ kết cấu / nôn ọe',
+    'Cáu gắt / tỳ bụng',
+  ],
+  'lesson-signal-needs-break': [
+    'Cơn Meltdown / Shutdown',
+    'Căng thẳng khi đổi việc',
+    'Dấu hiệu sắp bùng nổ (Rumbling)',
+  ],
+  'lesson-support-during-overload': ['Cơn Meltdown / Shutdown', 'Lo âu nơi lạ'],
+  'lesson-build-sleep-routine': ['Khó ngủ / tỉnh đêm', 'Chống đối giờ ngủ / dậy sớm'],
+  'lesson-prepare-unfamiliar-places': ['Lo âu nơi lạ', 'Cơn Meltdown / Shutdown'],
+  'lesson-adjust-voice-volume': ['Nói hét quá to nơi yên tĩnh', 'Chen giọng / giật đồ bạn'],
+  'lesson-gentle-touch-ask': ['Ôm siết / xô đẩy mạnh tay', 'Chen giọng / giật đồ bạn'],
+  'lesson-heavy-work-regulation': ['Ôm siết / xô đẩy mạnh tay', 'Vẫy tay / nhón chân'],
+  'lesson-ask-share-not-grab': ['Chen giọng / giật đồ bạn', 'Ôm siết / xô đẩy mạnh tay'],
+  'lesson-spot-early-signs': ['Dấu hiệu sắp bùng nổ (Rumbling)', 'Cắn tay / cấu xé da'],
+  'lesson-keep-immediate-safety': ['Đập đầu / tự tát mặt', 'Cắn tay / cấu xé da'],
+  'lesson-check-hidden-pain-needs': [
+    'Đập đầu / tự tát mặt',
+    'Cắn tay / cấu xé da',
+    'Cáu gắt / tỳ bụng',
+  ],
+  'lesson-safe-sensory-replacement': [
+    'Đập đầu / tự tát mặt',
+    'Cắn tay / cấu xé da',
+    'Dấu hiệu sắp bùng nổ (Rumbling)',
+  ],
+};
+
+const LESSON_COMM_LEVELS_MAP: Record<string, readonly CommunicationLevel[]> = {
+  'lesson-attention-sharing': ['pre-verbal', 'gestures-cards'],
+  'lesson-express-wants': ['pre-verbal', 'gestures-cards', 'short-phrases'],
+  'lesson-conversation-turns': ['short-phrases', 'sentences'],
+  'lesson-greeting-initiation': ['pre-verbal', 'gestures-cards', 'short-phrases', 'sentences'],
+  'lesson-respond-when-called': ['pre-verbal', 'gestures-cards'],
+  'lesson-follow-instructions': ['pre-verbal', 'gestures-cards', 'short-phrases', 'sentences'],
+  'lesson-understand-first-then': ['pre-verbal', 'gestures-cards', 'short-phrases', 'sentences'],
+  'lesson-understand-answer-questions': ['short-phrases', 'sentences'],
+  'lesson-imitate-sounds-play': ['pre-verbal', 'gestures-cards'],
+  'lesson-single-words': ['pre-verbal', 'gestures-cards', 'short-phrases'],
+  'lesson-phrases-short-sentences': ['short-phrases', 'sentences'],
+  'lesson-retell-recent-event': ['sentences'],
+};
+
+export function evaluateUnifiedLessonSuitability(
+  lesson: UnifiedLesson,
+  input: ChildMaterialMatchInput
+): MaterialSuitabilityResult {
+  const feedback =
+    input.materialFeedback?.[lesson.id] ??
+    lesson.sourceIds.map((sid) => input.materialFeedback?.[sid]).find((val) => val !== undefined);
+
+  if (feedback === 'not-relevant') {
+    return {
+      isSuitable: false,
+      score: -100,
+      matchedSymptoms: [],
+      matchedGoalTitles: [],
+      fitSummaryText: '',
+    };
+  }
+
+  const observedList = input.observedSymptoms ?? [];
+  const observedSymptomSet = new Set(observedList);
+  const selectedProblemSet = new Set(input.selectedProblemIds);
+  const selectedGoalSet = new Set(input.selectedGoalIds ?? []);
+  const lessonIdSet = new Set([lesson.id, ...lesson.sourceIds]);
+
+  const directLessonSymptoms = LESSON_SYMPTOM_MAP[lesson.id] ?? [];
+  const matchedSymptoms = directLessonSymptoms.filter((tag) => observedSymptomSet.has(tag));
+
+  const matchedGoalTitles: string[] = [];
+  for (const goal of GOAL_DEFINITIONS) {
+    if (!goal.materialIds.some((id) => lessonIdSet.has(id))) {
+      continue;
+    }
+    if (selectedGoalSet.has(goal.id) && !matchedGoalTitles.includes(goal.title)) {
+      matchedGoalTitles.push(goal.title);
+    }
+  }
+
+  const isDomainSelected = lesson.matchedProblemIds.some((pid) => selectedProblemSet.has(pid));
+  const isRelevantFeedback = feedback === 'relevant';
+  const ageMatches =
+    !input.studyAge || input.studyAge === 'all' || lesson.ages.includes(input.studyAge);
+
+  const selectedCommLevels = input.capabilities
+    ? getSelectedCommunicationLevels(input.capabilities)
+    : [];
+  const allowedCommLevels = LESSON_COMM_LEVELS_MAP[lesson.id];
+  const commMatched =
+    selectedCommLevels.length === 0 ||
+    !allowedCommLevels ||
+    selectedCommLevels.some((lvl) => allowedCommLevels.includes(lvl));
+
+  // When parent selected specific symptoms, strictly prioritize lessons matching those symptoms or chosen goals
+  const hasSpecificSymptoms = observedList.length > 0;
+  const contentMatches = hasSpecificSymptoms
+    ? (matchedSymptoms.length > 0 && commMatched) ||
+      matchedGoalTitles.length > 0 ||
+      isRelevantFeedback
+    : (isDomainSelected && commMatched) || matchedGoalTitles.length > 0 || isRelevantFeedback;
+
+  const isSuitable = contentMatches && (ageMatches || isRelevantFeedback);
+
+  const commBonus =
+    selectedCommLevels.length > 0 &&
+    allowedCommLevels &&
+    selectedCommLevels.some((lvl) => allowedCommLevels.includes(lvl))
+      ? 1
+      : 0;
+
+  const score =
+    (matchedSymptoms.length > 0 ? 4 + Math.min(2, matchedSymptoms.length - 1) : 0) +
+    (matchedGoalTitles.length > 0 ? 3 : 0) +
+    (isDomainSelected ? 2 : 0) +
+    (isRelevantFeedback ? 2 : 0) +
+    (ageMatches ? 1 : 0) +
+    commBonus;
+
+  if (!isSuitable) {
+    return {
+      isSuitable: false,
+      score,
+      matchedSymptoms,
+      matchedGoalTitles,
+      fitSummaryText: '',
+    };
+  }
+
+  const primaryDomainLabel =
+    PROBLEM_DOMAINS.find((d) => d.id === lesson.primaryProblemId)?.shortTitle ??
+    lesson.primaryProblemId;
+
+  let shortReason: string;
+  if (matchedSymptoms.length > 0) {
+    shortReason = `Khớp dấu hiệu ${matchedSymptoms[0]}`;
+  } else if (matchedGoalTitles.length > 0) {
+    shortReason = `Theo mục tiêu ${matchedGoalTitles[0]}`;
+  } else if (isDomainSelected) {
+    const commHint =
+      commBonus > 0
+        ? selectedCommLevels.map((lvl) => COMMUNICATION_HINT_MAP[lvl]).find(Boolean)
+        : undefined;
+    shortReason = commHint
+      ? `${primaryDomainLabel} · ${commHint}`
+      : `Ưu tiên nhóm ${primaryDomainLabel}`;
+  } else {
+    shortReason = 'Gần nhu cầu gia đình đã chọn';
+  }
+
+  return {
+    isSuitable: true,
+    score,
+    matchedSymptoms,
+    matchedGoalTitles,
+    fitSummaryText: shortReason,
   };
 }
 

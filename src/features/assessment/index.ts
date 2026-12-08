@@ -15,7 +15,9 @@ export {
   OBSERVATION_QUESTIONS,
   VISUAL_SUPPORT_OPTIONS,
   deriveAssessmentSummary,
+  getSelectedCommunicationLevels,
   isCapabilitiesStarted,
+  toggleCommunicationLevel,
   type ObservationQuestion,
 } from './data/assessmentQuestions.data';
 export { DEMO_PRESETS, PROBLEM_DOMAINS } from './data/problems.data';

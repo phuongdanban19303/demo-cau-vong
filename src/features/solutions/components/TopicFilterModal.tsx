@@ -126,7 +126,10 @@ export function TopicFilterModal({
             </Button>
             <Button
               onClick={() => {
-                onApply({ topics: draftTopics, savedOnly: draftSavedOnly });
+                onApply({
+                  topics: draftTopics,
+                  savedOnly: draftSavedOnly,
+                });
                 onClose();
               }}
             >

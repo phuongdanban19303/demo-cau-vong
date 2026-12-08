@@ -33,6 +33,7 @@ export type AdultSupportPreference =
 
 export interface ChildCapabilities {
   communicationLevel: CommunicationLevel;
+  communicationLevels?: CommunicationLevel[];
   visualSupport: VisualSupportLevel;
   adultSupport: AdultSupportPreference;
 }

@@ -3,7 +3,8 @@ import type { MaterialFeedbackValue } from '@/types/parentJourney';
 
 export type SolutionsContext = 'discovery' | 'personalized';
 
-export type StudyTopicId = ProblemId | 'receptive-language' | 'expressive-speech';
+export type StudyTopicId =
+  ProblemId | 'receptive-language' | 'expressive-speech' | 'visual-cognition';
 
 export type MaterialRelevanceFeedback = MaterialFeedbackValue;
 

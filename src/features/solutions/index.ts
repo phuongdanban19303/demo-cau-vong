@@ -16,6 +16,14 @@ export {
 } from './data/solutions.data';
 export { SHEET_EXERCISES, SHEET_EXERCISE_QUIZZES } from './data/sheetExercises.data';
 export { STUDY_TOPICS, type StudyTopicOption } from './data/studyTopics.data';
+export { UNIFIED_LESSONS } from './data/unifiedLessons.data';
+export { LEGACY_SOURCE_TARGETS, LEGACY_SOURCE_BY_ID } from './data/legacySourceMap.data';
+export {
+  consolidateSavedLessonIds,
+  resolveTargetLessonId,
+  resolveUnifiedLessonTarget,
+  toggleSavedLessonIds,
+} from './services/unifiedCatalog';
 export type {
   LearningMaterial,
   MaterialRelevanceFeedback,
@@ -25,3 +33,10 @@ export type {
   VideoQuizQuestion,
   VisualCardItem,
 } from './types/solution.types';
+export type {
+  LessonExample,
+  LessonSourceCitation,
+  LegacySourceTarget,
+  StudyAge,
+  UnifiedLesson,
+} from './types/studyLesson.types';

@@ -3,10 +3,18 @@ import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
 import { Badge, Button, ProgressBar } from '@/components/ui';
 import { speakVietnamese, stopVietnameseSpeech } from '@/utils/vietnameseSpeech';
-import type { LearningMaterial } from '../types/solution.types';
+import { STUDY_TOPICS } from '../data/studyTopics.data';
+import type { LearningMaterial, VideoChapter } from '../types/solution.types';
+import type { UnifiedLesson } from '../types/studyLesson.types';
 
 export interface DemoVideoStageProps {
   material: LearningMaterial;
+  onComplete?: () => void;
+}
+
+export interface UnifiedDemoStageProps {
+  lesson: UnifiedLesson;
+  isTabActive?: boolean;
   onComplete?: () => void;
 }
 
@@ -25,6 +33,201 @@ function formatSecondsMmSs(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function renderSimulationScene(
+  simulationKey: string,
+  fallbackProblemId: ProblemId,
+  activeChapterIdx: number,
+  isPlaying: boolean
+) {
+  switch (simulationKey) {
+    case 'match-pairs':
+      return (
+        <g>
+          <rect width="480" height="220" rx="18" fill="#F0FDFA" />
+          {/* Sample basket at top */}
+          <rect
+            x="168"
+            y="20"
+            width="144"
+            height="68"
+            rx="16"
+            fill="#FFFFFF"
+            stroke="#0D9488"
+            strokeWidth="3.5"
+          />
+          <text x="240" y="38" textAnchor="middle" fill="#0F766E" fontSize="12" fontWeight="800">
+            Mẫu trong giỏ
+          </text>
+          {/* Blue stripe sock sample */}
+          <rect
+            x="220"
+            y="46"
+            width="40"
+            height="32"
+            rx="8"
+            fill="#BAE6FD"
+            stroke="#0284C7"
+            strokeWidth="2.5"
+          />
+          <line x1="224" y1="56" x2="256" y2="56" stroke="#0284C7" strokeWidth="3" />
+          <line x1="224" y1="65" x2="256" y2="65" stroke="#0284C7" strokeWidth="3" />
+
+          {/* Left choice (matching blue stripe sock) */}
+          <rect
+            x="84"
+            y="114"
+            width="132"
+            height="84"
+            rx="14"
+            fill="#FFFFFF"
+            stroke={activeChapterIdx >= 1 ? '#0284C7' : '#94A3B8'}
+            strokeWidth={activeChapterIdx >= 1 ? 4 : 2.5}
+          />
+          <rect
+            x="128"
+            y="128"
+            width="44"
+            height="36"
+            rx="9"
+            fill="#BAE6FD"
+            stroke="#0284C7"
+            strokeWidth="2.5"
+          />
+          <line x1="132" y1="140" x2="168" y2="140" stroke="#0284C7" strokeWidth="3" />
+          <line x1="132" y1="150" x2="168" y2="150" stroke="#0284C7" strokeWidth="3" />
+          <text x="150" y="184" textAnchor="middle" fill="#1E293B" fontSize="13" fontWeight="700">
+            Tất sọc xanh
+          </text>
+
+          {/* Right choice (yellow dot sock) */}
+          <rect
+            x="264"
+            y="114"
+            width="132"
+            height="84"
+            rx="14"
+            fill="#FFFBEB"
+            stroke="#F59E0B"
+            strokeWidth="2.5"
+          />
+          <rect
+            x="308"
+            y="128"
+            width="44"
+            height="36"
+            rx="9"
+            fill="#FEF08A"
+            stroke="#D97706"
+            strokeWidth="2.5"
+          />
+          <circle cx="322" cy="142" r="4" fill="#D97706" />
+          <circle cx="338" cy="150" r="4" fill="#D97706" />
+          <text x="330" y="184" textAnchor="middle" fill="#1E293B" fontSize="13" fontWeight="700">
+            Tất chấm vàng
+          </text>
+
+          {activeChapterIdx >= 2 ? (
+            <path d="M210 92L160 112" stroke="#0D9488" strokeWidth="3.5" strokeDasharray="6 4" />
+          ) : null}
+          {isPlaying ? <circle cx="426" cy="40" r="9" fill="#2DD4BF" fillOpacity="0.7" /> : null}
+        </g>
+      );
+
+    case 'follow-instructions':
+      return (
+        <g>
+          <rect width="480" height="220" rx="18" fill="#EFF6FF" />
+          {['1 bước', '2 bước', '3 bước'].map((label, idx) => {
+            const x = 44 + idx * 140;
+            const active = idx === Math.min(2, activeChapterIdx);
+            return (
+              <g key={label}>
+                <rect
+                  x={x}
+                  y="44"
+                  width="112"
+                  height="126"
+                  rx="16"
+                  fill={active ? '#FFFFFF' : '#F8FAFC'}
+                  stroke={active ? '#0284C7' : '#BAE6FD'}
+                  strokeWidth={active ? 4 : 2.5}
+                />
+                <circle
+                  cx={x + 56}
+                  cy="86"
+                  r="24"
+                  fill={idx === 0 ? '#FEF3C7' : idx === 1 ? '#DCFCE7' : '#FCE7F3'}
+                  stroke="#1E293B"
+                  strokeWidth="2.5"
+                />
+                <text
+                  x={x + 56}
+                  y="92"
+                  textAnchor="middle"
+                  fill="#1E293B"
+                  fontSize="16"
+                  fontWeight="800"
+                >
+                  {idx + 1}
+                </text>
+                <text
+                  x={x + 56}
+                  y="142"
+                  textAnchor="middle"
+                  fill="#0F172A"
+                  fontSize="14"
+                  fontWeight="800"
+                >
+                  {label}
+                </text>
+              </g>
+            );
+          })}
+          {isPlaying ? <circle cx="436" cy="34" r="8" fill="#38BDF8" /> : null}
+        </g>
+      );
+
+    case 'answer-questions':
+    case 'single-words':
+    case 'phrases-sentences':
+    case 'retell-event':
+    case 'respond-called':
+    case 'conversation-turns':
+    case 'express-wants':
+    case 'attention-sharing':
+      return renderGroupSceneIllustration('communication', activeChapterIdx, isPlaying);
+
+    case 'transition-prep':
+    case 'expand-play':
+      return renderGroupSceneIllustration('repetitive', activeChapterIdx, isPlaying);
+
+    case 'sensory-overload':
+      return renderGroupSceneIllustration('sensory', activeChapterIdx, isPlaying);
+
+    case 'regulation-activity':
+      return renderGroupSceneIllustration('loud-force', activeChapterIdx, isPlaying);
+
+    case 'introduce-foods':
+    case 'track-digestion':
+      return renderGroupSceneIllustration('feeding-gi', activeChapterIdx, isPlaying);
+
+    case 'support-overload':
+    case 'sleep-routine':
+      return renderGroupSceneIllustration('emotion-sleep', activeChapterIdx, isPlaying);
+
+    case 'adjust-volume':
+    case 'gentle-touch':
+      return renderGroupSceneIllustration('loud-force', activeChapterIdx, isPlaying);
+
+    case 'spot-early-signs':
+    case 'immediate-safety':
+      return renderGroupSceneIllustration('self-injury', activeChapterIdx, isPlaying);
+
+    default:
+      return renderGroupSceneIllustration(fallbackProblemId, activeChapterIdx, isPlaying);
+  }
+}
+
 function renderGroupSceneIllustration(
   problemId: ProblemId,
   activeChapterIdx: number,
@@ -35,7 +238,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#E0F2FE" />
-          {/* Parent and child sitting eye-to-eye */}
           <circle cx="135" cy="105" r="32" fill="#FDE68A" stroke="#1E293B" strokeWidth="3.5" />
           <path
             d="M98 186c0-28 20-44 37-44s37 16 37 44"
@@ -50,7 +252,6 @@ function renderGroupSceneIllustration(
             stroke="#1E293B"
             strokeWidth="3.5"
           />
-          {/* Eye-level dotted line */}
           <line
             x1="175"
             y1="110"
@@ -60,7 +261,6 @@ function renderGroupSceneIllustration(
             strokeWidth="3"
             strokeDasharray="6 6"
           />
-          {/* Floating bubble / PECS card highlight by chapter */}
           <circle
             cx="240"
             cy={activeChapterIdx >= 1 ? 68 : 88}
@@ -90,7 +290,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#F3E8FF" />
-          {/* TEACCH 3 visual schedule slots */}
           {['Trước', 'Bây giờ', 'Đã xong'].map((slot, idx) => {
             const x = 44 + idx * 140;
             const highlighted = idx === Math.min(2, activeChapterIdx);
@@ -127,7 +326,6 @@ function renderGroupSceneIllustration(
               </g>
             );
           })}
-          {/* Visual timer bar */}
           <rect x="44" y="172" width="392" height="16" rx="8" fill="#E2E8F0" />
           <rect
             x="44"
@@ -143,7 +341,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#FEF3C7" />
-          {/* Cozy Calm Corner cushion & lamp */}
           <path
             d="M56 184h180l-16-48H72z"
             fill="#38BDF8"
@@ -170,7 +367,6 @@ function renderGroupSceneIllustration(
             strokeWidth="3"
           />
           <rect x="348" y="110" width="16" height="74" rx="6" fill="#78350F" />
-          {/* Noise-canceling headphones */}
           <path
             d="M236 116a42 42 0 0 1 84 0"
             fill="none"
@@ -204,7 +400,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#DCFCE7" />
-          {/* Divided familiar plate (70%) + tasting side dish */}
           <circle cx="176" cy="112" r="68" fill="#FFFFFF" stroke="#1E293B" strokeWidth="4" />
           <path d="M176 44v136" stroke="#CBD5E1" strokeWidth="3" />
           <circle cx="142" cy="108" r="20" fill="#FACC15" stroke="#1E293B" strokeWidth="2.5" />
@@ -225,7 +420,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#E0E7FF" />
-          {/* Warm moon, calm stars, breathing wave */}
           <path
             d="M126 52a44 44 0 1 0 20 82 34 34 0 0 1-20-82Z"
             fill="#FDE047"
@@ -260,7 +454,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#ECFDF5" />
-          {/* 5-level visual volume rainbow meter + soft ball */}
           <rect
             x="64"
             y="134"
@@ -324,7 +517,6 @@ function renderGroupSceneIllustration(
       return (
         <g>
           <rect width="480" height="220" rx="18" fill="#F5F3FF" />
-          {/* Protective pillow cushion & low-light calm badge */}
           <rect
             x="92"
             y="84"
@@ -362,10 +554,40 @@ function renderGroupSceneIllustration(
   }
 }
 
-export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
-  const hasRealVideo = Boolean(material.video.src);
-  const totalSeconds = Math.max(30, parseMmSsToSeconds(material.video.duration));
-  const chapterOffsets = material.video.chapters.map((ch) => parseMmSsToSeconds(ch.time));
+interface StageCoreProps {
+  title: string;
+  duration: string;
+  keyTakeaway: string;
+  chapters: VideoChapter[];
+  subtitles: string[];
+  badgeLabel: string;
+  videoSrc?: string;
+  videoPoster?: string;
+  videoLabel?: string;
+  simulationKey: string;
+  problemId: ProblemId;
+  isTabActive?: boolean;
+  onComplete?: () => void;
+}
+
+function SharedDemoStage({
+  title,
+  duration,
+  keyTakeaway,
+  chapters,
+  subtitles,
+  badgeLabel,
+  videoSrc,
+  videoPoster,
+  videoLabel,
+  simulationKey,
+  problemId,
+  isTabActive = true,
+  onComplete,
+}: StageCoreProps) {
+  const hasRealVideo = Boolean(videoSrc);
+  const totalSeconds = Math.max(15, parseMmSsToSeconds(duration));
+  const chapterOffsets = chapters.map((ch) => parseMmSsToSeconds(ch.time));
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -377,6 +599,17 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
   useEffect(() => () => stopVietnameseSpeech(), []);
 
   useEffect(() => {
+    if (!isTabActive) {
+      setIsPlaying(false);
+      stopVietnameseSpeech();
+      const video = videoElRef.current;
+      if (video && !video.paused) {
+        video.pause();
+      }
+    }
+  }, [isTabActive]);
+
+  useEffect(() => {
     if (elapsedSeconds >= totalSeconds && !completedNotifiedRef.current) {
       completedNotifiedRef.current = true;
       onComplete?.();
@@ -384,7 +617,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
   }, [elapsedSeconds, totalSeconds, onComplete]);
 
   useEffect(() => {
-    if (!isPlaying || hasRealVideo) {
+    if (!isPlaying || hasRealVideo || !isTabActive) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -397,21 +630,17 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, totalSeconds, hasRealVideo]);
+  }, [isPlaying, totalSeconds, hasRealVideo, isTabActive]);
 
   const activeChapterIdx = chapterOffsets.reduce(
     (bestIdx, startSec, idx) => (elapsedSeconds >= startSec ? idx : bestIdx),
     0
   );
-  const activeChapter = material.video.chapters[activeChapterIdx] ?? material.video.chapters[0];
-  const problemDomain = PROBLEM_DOMAINS.find((d) => d.id === material.problemId);
-  const domainLabel = problemDomain?.shortTitle ?? material.problemId;
-  const currentStepHint =
-    material.steps[activeChapterIdx] ?? material.steps[0] ?? material.video.keyTakeaway;
+  const activeChapter = chapters[activeChapterIdx] ?? chapters[0];
+  const currentSubtitle = subtitles[activeChapterIdx] ?? subtitles[0] ?? keyTakeaway;
 
-  // Automatically narrate each chapter in Vietnamese as the demo video plays across milestones.
   useEffect(() => {
-    if (hasRealVideo || !isPlaying || !voiceEnabled) {
+    if (hasRealVideo || !isPlaying || !voiceEnabled || !isTabActive) {
       lastSpokenChapterRef.current = null;
       return;
     }
@@ -420,9 +649,17 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
     }
     lastSpokenChapterRef.current = activeChapterIdx;
     if (activeChapter) {
-      speakVietnamese(`${activeChapter.label}. ${currentStepHint}`, { enabled: true });
+      speakVietnamese(`${activeChapter.label}. ${currentSubtitle}`, { enabled: true });
     }
-  }, [hasRealVideo, isPlaying, voiceEnabled, activeChapterIdx, activeChapter, currentStepHint]);
+  }, [
+    hasRealVideo,
+    isPlaying,
+    voiceEnabled,
+    isTabActive,
+    activeChapterIdx,
+    activeChapter,
+    currentSubtitle,
+  ]);
 
   const progressPercent = Math.min(100, Math.round((elapsedSeconds / totalSeconds) * 100));
 
@@ -452,8 +689,8 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       return;
     }
     if (!isPlaying && voiceEnabled) {
-      const ch = material.video.chapters[idx];
-      const hint = material.steps[idx] ?? material.steps[0] ?? material.video.keyTakeaway;
+      const ch = chapters[idx];
+      const hint = subtitles[idx] ?? subtitles[0] ?? keyTakeaway;
       if (ch) {
         speakVietnamese(`${ch.label}. ${hint}`, { enabled: true });
       }
@@ -469,7 +706,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
     }
     if (activeChapter) {
       lastSpokenChapterRef.current = activeChapterIdx;
-      speakVietnamese(`${activeChapter.label}. ${currentStepHint}`, { enabled: true });
+      speakVietnamese(`${activeChapter.label}. ${currentSubtitle}`, { enabled: true });
     }
   };
 
@@ -478,14 +715,12 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       <div className="video-player__head">
         <div className="video-player__title-wrap">
           <div className="video-player__badges">
-            <Badge tone="info">
-              {hasRealVideo ? 'Video ca lâm sàng' : 'Bài minh họa'} • {domainLabel}
-            </Badge>
+            <Badge tone="info">{badgeLabel}</Badge>
             <Badge tone="warning">
-              {formatSecondsMmSs(elapsedSeconds)} / {material.video.duration}
+              {formatSecondsMmSs(elapsedSeconds)} / {duration}
             </Badge>
           </div>
-          <div className="video-player__title">{material.video.title}</div>
+          <div className="video-player__title">{title}</div>
         </div>
 
         {!hasRealVideo ? (
@@ -502,7 +737,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
               {elapsedSeconds >= totalSeconds ? (
                 <>
                   <RotateCcw size={15} aria-hidden="true" />
-                  Phát lại bài minh họa
+                  Phát lại mô phỏng
                 </>
               ) : isPlaying ? (
                 <>
@@ -512,7 +747,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
               ) : (
                 <>
                   <Play size={15} aria-hidden="true" />
-                  Phát bài minh họa
+                  Phát mô phỏng
                 </>
               )}
             </Button>
@@ -528,8 +763,9 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
             controls
             playsInline
             preload="metadata"
-            src={material.video.src}
-            aria-label={material.video.title}
+            poster={videoPoster}
+            src={videoSrc}
+            aria-label={videoLabel ?? title}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onTimeUpdate={(event) => {
@@ -548,10 +784,10 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
           <svg
             viewBox="0 0 480 220"
             role="img"
-            aria-label={`Minh họa bài học nhóm ${domainLabel}`}
+            aria-label={`Mô phỏng 2D: ${title}`}
             className="demo-video-stage__svg"
           >
-            {renderGroupSceneIllustration(material.problemId, activeChapterIdx, isPlaying)}
+            {renderSimulationScene(simulationKey, problemId, activeChapterIdx, isPlaying)}
           </svg>
         )}
         {activeChapter ? (
@@ -559,7 +795,7 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
             <strong>
               {activeChapter.time} • {activeChapter.label}:
             </strong>{' '}
-            <span>{currentStepHint}</span>
+            <span>{currentSubtitle}</span>
           </div>
         ) : null}
       </div>
@@ -567,10 +803,10 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
       <ProgressBar value={Math.max(4, progressPercent)} />
 
       <div className="video-player__chapters-hint">
-        Mốc thời gian video (bấm để tua nhanh từng phần):
+        Mốc nội dung (bấm để chuyển nhanh từng phần):
       </div>
       <div className="video-chapters">
-        {material.video.chapters.map((chapter, idx) => (
+        {chapters.map((chapter, idx) => (
           <button
             key={chapter.time}
             type="button"
@@ -582,5 +818,55 @@ export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
         ))}
       </div>
     </div>
+  );
+}
+
+export function UnifiedDemoStage({
+  lesson,
+  isTabActive = true,
+  onComplete,
+}: UnifiedDemoStageProps) {
+  const topic = STUDY_TOPICS.find((item) => item.id === lesson.topicId);
+  const topicLabel = topic?.shortTitle ?? lesson.topicId;
+  const isRealVideo = lesson.demo.mode === 'video' && Boolean(lesson.demo.videoSrc);
+
+  return (
+    <SharedDemoStage
+      title={lesson.demo.title}
+      duration={lesson.demo.duration}
+      keyTakeaway={lesson.demo.keyTakeaway}
+      chapters={lesson.demo.chapters}
+      subtitles={lesson.demo.subtitles}
+      badgeLabel={isRealVideo ? `Video ca minh họa • ${topicLabel}` : `Mô phỏng • ${topicLabel}`}
+      videoSrc={isRealVideo ? lesson.demo.videoSrc : undefined}
+      videoPoster={lesson.demo.videoPoster}
+      videoLabel={lesson.demo.videoLabel}
+      simulationKey={lesson.simulationKey}
+      problemId={lesson.primaryProblemId}
+      isTabActive={isTabActive}
+      onComplete={onComplete}
+    />
+  );
+}
+
+export function DemoVideoStage({ material, onComplete }: DemoVideoStageProps) {
+  const domainLabel =
+    PROBLEM_DOMAINS.find((d) => d.id === material.problemId)?.shortTitle ?? material.problemId;
+  const hasRealVideo = Boolean(material.video.src);
+
+  return (
+    <SharedDemoStage
+      title={material.video.title}
+      duration={material.video.duration}
+      keyTakeaway={material.video.keyTakeaway}
+      chapters={material.video.chapters}
+      subtitles={material.steps}
+      badgeLabel={hasRealVideo ? `Video ca lâm sàng • ${domainLabel}` : `Mô phỏng • ${domainLabel}`}
+      videoSrc={material.video.src}
+      videoLabel={material.video.title}
+      simulationKey={material.id === 'sol-cog-socks' ? 'match-pairs' : material.problemId}
+      problemId={material.problemId}
+      onComplete={onComplete}
+    />
   );
 }

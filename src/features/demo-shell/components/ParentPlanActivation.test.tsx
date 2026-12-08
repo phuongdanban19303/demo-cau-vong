@@ -84,10 +84,8 @@ describe('Child Profile 5-Question Completion -> Unlock Góc Học Tập & Sched
     fireEvent.click(within(studyCorner).getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
     const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
     fireEvent.click(within(filterDialog).getByRole('button', { name: /Giao tiếp & Xã hội/i }));
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng/i }));
-    expect(
-      within(studyCorner).getAllByRole('link', { name: /Mở bài học:/i }).length
-    ).toBeGreaterThanOrEqual(2);
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng \(4 bài\)/i }));
+    expect(within(studyCorner).getAllByRole('button', { name: /Mở học liệu:/i }).length).toBe(4);
   });
 
   it('preserves registered child nickname, birthDate, and parent name when opening or resetting profile', async () => {

@@ -49,6 +49,7 @@ import {
 import {
   clearStudyLesson,
   SolutionsView,
+  toggleSavedLessonIds,
   useStudyLessonId,
   type SolutionsRoadmapPayload,
 } from '@/features/solutions';
@@ -697,14 +698,19 @@ export function DemoShell() {
   };
 
   const handleToggleSavedMaterial = (materialId: string) => {
+    setState((prev) => ({
+      ...prev,
+      savedMaterialIds: toggleSavedLessonIds(prev.savedMaterialIds, materialId),
+    }));
+  };
+
+  const handleMarkReadingCompleted = (materialId: string) => {
     setState((prev) => {
-      const exists = prev.savedMaterialIds.includes(materialId);
-      return {
-        ...prev,
-        savedMaterialIds: exists
-          ? prev.savedMaterialIds.filter((id) => id !== materialId)
-          : [...prev.savedMaterialIds, materialId],
-      };
+      const current = prev.completedReadingIds ?? [];
+      if (current.includes(materialId)) {
+        return prev;
+      }
+      return { ...prev, completedReadingIds: [...current, materialId] };
     });
   };
 
@@ -2142,12 +2148,14 @@ export function DemoShell() {
                 childName={childProfileDisplayName}
                 viewedMaterialIds={state.viewedMaterialIds}
                 completedVideoIds={state.completedVideoIds}
+                completedReadingIds={state.completedReadingIds ?? []}
                 passedMaterialQuizIds={state.passedMaterialQuizIds}
                 savedMaterialIds={state.savedMaterialIds}
                 materialFeedback={state.materialFeedback}
                 initialFilterProblem={materialFilterRequest}
                 onMarkViewed={handleMarkViewed}
                 onMarkVideoCompleted={handleMarkVideoCompleted}
+                onMarkReadingCompleted={handleMarkReadingCompleted}
                 onPassVideoQuiz={handlePassVideoQuiz}
                 onToggleSaved={handleToggleSavedMaterial}
                 onMaterialFeedback={handleMaterialFeedback}
@@ -2156,11 +2164,8 @@ export function DemoShell() {
                 onBuildRoadmap={
                   navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
                 }
-                onStartActivity={
-                  navigationMode === 'active'
-                    ? (activityId) =>
-                        startActivitySession(activityId, 'solutions', undefined, 'parent')
-                    : undefined
+                onStartActivity={(activityId) =>
+                  startActivitySession(activityId, 'solutions', undefined, 'parent')
                 }
                 onBack={() => setParentTab('home')}
                 onNext={() => setParentTab('schedule')}

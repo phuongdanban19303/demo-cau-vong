@@ -2,6 +2,7 @@ import {
   ADULT_SUPPORT_OPTIONS,
   COMMUNICATION_LEVEL_OPTIONS,
   VISUAL_SUPPORT_OPTIONS,
+  getSelectedCommunicationLevels,
   isCapabilitiesStarted,
 } from '@/features/assessment';
 import type { ChildCapabilities, ChildProfile, ProblemId } from '@/types/care';
@@ -164,9 +165,11 @@ export function getProfileSectionStatus(
 export function getCompanionSummaryFromCapabilities(
   capabilities: ChildCapabilities
 ): Array<{ label: string; value: string }> {
-  const comm =
-    COMMUNICATION_LEVEL_OPTIONS.find((item) => item.value === capabilities.communicationLevel)
-      ?.label ?? 'Chưa rõ';
+  const selectedLevels = getSelectedCommunicationLevels(capabilities);
+  const commLabels = selectedLevels
+    .map((lvl) => COMMUNICATION_LEVEL_OPTIONS.find((item) => item.value === lvl)?.label)
+    .filter((label): label is string => Boolean(label));
+  const comm = commLabels.length > 0 ? commLabels.join(' · ') : 'Chưa rõ';
   const visual =
     VISUAL_SUPPORT_OPTIONS.find((item) => item.value === capabilities.visualSupport)?.label ??
     'Chưa rõ';

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Nhận thức trực quan và ghép đôi">
+  <rect width="240" height="240" rx="28" fill="#F0FDFA" />
+  <ellipse cx="120" cy="198" rx="82" ry="12" fill="#CCFBF1" />
+  <!-- Thẻ mẫu bên trái -->
+  <rect x="34" y="48" width="76" height="96" rx="16" fill="#FFFFFF" stroke="#0D9488" stroke-width="4" />
+  <circle cx="72" cy="88" r="20" fill="#FDE047" stroke="#1E293B" stroke-width="3.5" />
+  <path d="M56 124h32" stroke="#14B8A6" stroke-width="5" stroke-linecap="round" />
+  <!-- Mũi tên nối mềm -->
+  <path d="M114 96h12" stroke="#0F766E" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6" />
+  <!-- Thẻ ghép đôi bên phải -->
+  <rect x="130" y="48" width="76" height="96" rx="16" fill="#ECFEFF" stroke="#0284C7" stroke-width="4" />
+  <circle cx="168" cy="88" r="20" fill="#FDE047" stroke="#1E293B" stroke-width="3.5" />
+  <path d="M152 124h32" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" />
+  <!-- Hai chiếc tất nhỏ phía dưới -->
+  <path d="M62 162h22v22c0 4 2 7 6 9l10 5c4 2 5 8 2 11-3 4-8 5-12 3l-22-8c-4-2-6-5-6-10v-32Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round" />
+  <path d="M142 162h22v22c0 4 2 7 6 9l10 5c4 2 5 8 2 11-3 4-8 5-12 3l-22-8c-4-2-6-5-6-10v-32Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round" />
+</svg>

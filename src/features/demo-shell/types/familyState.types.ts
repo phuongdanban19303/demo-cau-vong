@@ -55,6 +55,7 @@ export interface FamilyState {
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
   completedVideoIds: string[];
+  completedReadingIds?: string[];
   passedMaterialQuizIds: string[];
   savedMaterialIds: string[];
   materialFeedback: Record<string, MaterialFeedbackValue>;

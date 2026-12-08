@@ -153,9 +153,42 @@ export function deriveAssessmentSummary(answers: Record<string, AssessmentAnswer
   };
 }
 
+export function getSelectedCommunicationLevels(
+  capabilities: ChildCapabilities
+): CommunicationLevel[] {
+  const fromArray = Array.isArray(capabilities.communicationLevels)
+    ? capabilities.communicationLevels.filter((level) => level !== 'unknown')
+    : [];
+  if (fromArray.length > 0) {
+    return Array.from(new Set(fromArray));
+  }
+  return capabilities.communicationLevel !== 'unknown' ? [capabilities.communicationLevel] : [];
+}
+
+export function toggleCommunicationLevel(
+  capabilities: ChildCapabilities,
+  target: CommunicationLevel
+): ChildCapabilities {
+  if (target === 'unknown') {
+    return {
+      ...capabilities,
+      communicationLevel: 'unknown',
+      communicationLevels: [],
+    };
+  }
+  const current = getSelectedCommunicationLevels(capabilities);
+  const exists = current.includes(target);
+  const nextList = exists ? current.filter((item) => item !== target) : [...current, target];
+  return {
+    ...capabilities,
+    communicationLevel: nextList[nextList.length - 1] ?? 'unknown',
+    communicationLevels: nextList,
+  };
+}
+
 export function isCapabilitiesStarted(capabilities: ChildCapabilities): boolean {
   return (
-    capabilities.communicationLevel !== 'unknown' ||
+    getSelectedCommunicationLevels(capabilities).length > 0 ||
     capabilities.visualSupport !== 'unknown' ||
     capabilities.adultSupport !== 'unknown'
   );

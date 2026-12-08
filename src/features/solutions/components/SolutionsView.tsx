@@ -1,59 +1,56 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Award,
   Bookmark,
   BookmarkCheck,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Film,
+  Pin,
   Play,
   Search,
   SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
-import { DOMAIN_ILLUSTRATIONS } from '@/assets/illustrations';
-import { getActivityByMaterialId } from '@/features/activities';
-import { isReferenceOnlyMaterial, type ProblemId } from '@/features/assessment';
+import { type ProblemId } from '@/features/assessment';
 import { Badge, Button, Card, ImeInput, PlayfulSticker, ZdogIcon3D } from '@/components/ui';
 import type { AutismSupportLevel, ChildAgeGroup, ChildCapabilities } from '@/types/care';
 import type { MaterialFeedbackValue } from '@/types/parentJourney';
-import { SHEET_EXERCISES, SHEET_EXERCISE_QUIZZES } from '../data/sheetExercises.data';
-import {
-  LEARNING_MATERIALS,
-  MATERIAL_VIDEO_TESTS,
-  getMaterialCardCopy,
-} from '../data/solutions.data';
 import { STUDY_TOPICS } from '../data/studyTopics.data';
+import { UNIFIED_LESSONS } from '../data/unifiedLessons.data';
 import {
-  evaluateMaterialSuitability,
+  evaluateUnifiedLessonSuitability,
   getChildFocusTags,
   type MaterialSuitabilityResult,
 } from '../services/materialSuitability';
-import { filterStudyLessons, resolveChildStudyAge, STUDY_GROUPS } from '../services/studyCatalog';
+import { resolveChildStudyAge } from '../services/studyCatalog';
 import {
   clearStudyLesson,
   openStudyLesson,
   readStudyCatalogPosition,
-  studyLessonHref,
+  type StudyCatalogFilterTab,
 } from '../services/studyLessonRoute';
-import type { LearningMaterial, SolutionsContext, StudyTopicId } from '../types/solution.types';
-import type { StudyLesson } from '../types/studyLesson.types';
-import { CuteFunnel3DIcon } from './CuteFunnel3DIcon';
 import {
-  COMPLETE_STUDY_LESSONS,
-  MaterialLessonPage,
-  StudyLessonRouteView,
+  computeUnifiedProgress,
+  consolidateSavedLessonIds,
+  lessonMatchesAge,
+  lessonMatchesSearch,
+  resolveUnifiedLessonTarget,
+} from '../services/unifiedCatalog';
+import {
   useStudyCatalogController,
-  type MaterialLessonPageProps,
   type StudyCatalogConfig,
-} from './StudyCatalog';
+} from '../services/useStudyCatalogController';
+import type { SolutionsContext, StudyTopicId } from '../types/solution.types';
+import type { UnifiedLesson } from '../types/studyLesson.types';
+import { CuteFunnel3DIcon } from './CuteFunnel3DIcon';
+import { StudyLessonRouteView } from './StudyCatalog';
 import { StudyIcon3D } from './StudyIcon3D';
+import { StudyLessonPage } from './StudyLessonPage';
 import { TopicFilterModal } from './TopicFilterModal';
 
 export interface SolutionsRoadmapPayload {
@@ -61,7 +58,7 @@ export interface SolutionsRoadmapPayload {
   materialIds: string[];
 }
 
-export type SolutionsFilterKey = 'suitable' | 'all' | 'saved' | StudyTopicId;
+export type SolutionsFilterKey = 'suitable' | 'pinned' | 'all' | 'saved' | StudyTopicId;
 
 export interface SolutionsViewProps {
   studyCatalog?: StudyCatalogConfig;
@@ -77,12 +74,14 @@ export interface SolutionsViewProps {
   childName?: string;
   viewedMaterialIds: string[];
   completedVideoIds?: string[];
+  completedReadingIds?: string[];
   passedMaterialQuizIds?: string[];
   savedMaterialIds?: string[];
   materialFeedback?: Record<string, MaterialFeedbackValue>;
   initialFilterProblem?: SolutionsFilterKey;
   onMarkViewed: (materialId: string) => void;
   onMarkVideoCompleted?: (materialId: string) => void;
+  onMarkReadingCompleted?: (materialId: string) => void;
   onPassVideoQuiz?: (materialId: string) => void;
   onToggleSaved?: (materialId: string) => void;
   onMaterialFeedback?: (materialId: string, value: MaterialFeedbackValue) => void;
@@ -94,28 +93,14 @@ export interface SolutionsViewProps {
   onNext: () => void;
 }
 
-const ALL_MATERIALS: LearningMaterial[] = [...LEARNING_MATERIALS, ...SHEET_EXERCISES];
-const ALL_QUIZZES = { ...MATERIAL_VIDEO_TESTS, ...SHEET_EXERCISE_QUIZZES };
 const PAGE_SIZE = 6;
 
-type CatalogEntry =
-  | {
-      kind: 'material';
-      id: string;
-      topicId: StudyTopicId;
-      suitability: MaterialSuitabilityResult;
-      material: LearningMaterial;
-      rankTier: number;
-    }
-  | {
-      kind: 'study-lesson';
-      id: string;
-      topicId: 'communication';
-      isSuitable: boolean;
-      score: number;
-      lesson: StudyLesson;
-      rankTier: number;
-    };
+interface CatalogEntry {
+  id: string;
+  topicId: StudyTopicId;
+  lesson: UnifiedLesson;
+  suitability: MaterialSuitabilityResult;
+}
 
 function buildPageNumbers(currentPage: number, totalPages: number): Array<number | 'ellipsis'> {
   if (totalPages <= 5) {
@@ -147,12 +132,14 @@ export function SolutionsView({
   childName,
   viewedMaterialIds,
   completedVideoIds = [],
+  completedReadingIds = [],
   passedMaterialQuizIds = [],
   savedMaterialIds = [],
   materialFeedback = {},
   initialFilterProblem = 'all',
   onMarkViewed,
   onMarkVideoCompleted,
+  onMarkReadingCompleted,
   onPassVideoQuiz,
   onToggleSaved,
   onMaterialFeedback,
@@ -166,9 +153,6 @@ export function SolutionsView({
   const controller = useStudyCatalogController(studyCatalog);
   const childDisplayName = childName?.trim() || 'bé';
   const resolvedAge = resolveChildStudyAge(studyCatalog?.ageInMonths, childAgeGroup);
-  const ageLessons = studyCatalog
-    ? filterStudyLessons(COMPLETE_STUDY_LESSONS, resolvedAge.studyAge, 'all')
-    : [];
 
   const matchInput = {
     selectedProblemIds,
@@ -181,67 +165,31 @@ export function SolutionsView({
       (resolvedAge.studyAge !== 'all' && resolvedAge.studyAge !== 'over-8'
         ? resolvedAge.studyAge
         : undefined),
+    studyAge: resolvedAge.studyAge,
     materialFeedback,
     childName: childDisplayName,
   };
 
-  const suitabilityById = new Map(
-    ALL_MATERIALS.map((item) => [item.id, evaluateMaterialSuitability(item, matchInput)])
+  const ageMatchedLessons = UNIFIED_LESSONS.filter((lesson) =>
+    lessonMatchesAge(lesson, resolvedAge.studyAge)
   );
 
-  const isCommunicationChild =
-    selectedProblemIds.includes('communication') ||
-    observedSymptoms.some((s) =>
-      ['Ít phản hồi tên gọi', 'Né giao tiếp mắt', 'Chậm nói / nhại lời'].includes(s)
-    );
+  const allEntries: CatalogEntry[] = ageMatchedLessons.map((lesson) => ({
+    id: lesson.id,
+    topicId: lesson.topicId,
+    lesson,
+    suitability: evaluateUnifiedLessonSuitability(lesson, matchInput),
+  }));
 
-  const allEntries: CatalogEntry[] = [
-    ...ALL_MATERIALS.map((material): CatalogEntry => {
-      const suitability = suitabilityById.get(material.id)!;
-      return {
-        kind: 'material',
-        id: material.id,
-        topicId: material.topicId ?? material.problemId,
-        suitability,
-        material,
-        rankTier: material.sourceCode ? 2 : 0,
-      };
-    }),
-    ...ageLessons.map((lesson): CatalogEntry => {
-      const fb = materialFeedback[lesson.id];
-      const suitable = fb !== 'not-relevant' && (isCommunicationChild || fb === 'relevant');
-      const score =
-        fb === 'not-relevant' ? -100 : (isCommunicationChild ? 2 : 0) + (fb === 'relevant' ? 2 : 0);
-      return {
-        kind: 'study-lesson',
-        id: lesson.id,
-        topicId: 'communication',
-        isSuitable: suitable,
-        score,
-        lesson,
-        rankTier: 1,
-      };
-    }),
-  ];
-
-  const isEntrySuitable = (entry: CatalogEntry) =>
-    entry.kind === 'material' ? entry.suitability.isSuitable : entry.isSuitable;
-  const getEntryScore = (entry: CatalogEntry) =>
-    entry.kind === 'material' ? entry.suitability.score : entry.score;
-  const getEntrySortScore = (entry: CatalogEntry) => {
-    const base = getEntryScore(entry);
-    if (base < 0) return base;
-    return base + (entry.rankTier === 0 ? 4 : entry.rankTier === 1 ? 2 : 0);
-  };
-
-  const suitableEntries = allEntries.filter(isEntrySuitable);
+  const suitableEntries = allEntries.filter((entry) => entry.suitability.isSuitable);
   const hasSuitableTab = context === 'personalized' || suitableEntries.length > 0;
 
   const savedPosition = studyCatalog ? readStudyCatalogPosition(controller.workspaceKey) : null;
 
-  const [filterTab, setFilterTab] = useState<'suitable' | 'all'>(() => {
+  const [filterTab, setFilterTab] = useState<StudyCatalogFilterTab>(() => {
     if (savedPosition?.filterTab) return savedPosition.filterTab;
     if (initialFilterProblem === 'suitable') return 'suitable';
+    if (initialFilterProblem === 'pinned') return 'pinned';
     if (
       initialFilterProblem === 'all' &&
       context === 'personalized' &&
@@ -259,6 +207,7 @@ export function SolutionsView({
     if (
       initialFilterProblem !== 'all' &&
       initialFilterProblem !== 'suitable' &&
+      initialFilterProblem !== 'pinned' &&
       initialFilterProblem !== 'saved'
     ) {
       return [initialFilterProblem];
@@ -271,33 +220,46 @@ export function SolutionsView({
     return initialFilterProblem === 'saved';
   });
 
+  const [searchQuery, setSearchQuery] = useState<string>(() => savedPosition?.searchQuery ?? '');
   const [currentPage, setCurrentPage] = useState<number>(() => savedPosition?.page ?? 1);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [localCompletedIds, setLocalCompletedIds] = useState<string[]>([]);
+
+  const [localCompletedVideoIds, setLocalCompletedVideoIds] = useState<string[]>([]);
   const [localCompletedReadingIds, setLocalCompletedReadingIds] = useState<string[]>([]);
   const [localPassedIds, setLocalPassedIds] = useState<string[]>([]);
-  const [localActiveMaterialId, setLocalActiveMaterialId] = useState<string | null>(null);
+  const [localActiveLessonId, setLocalActiveLessonId] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [showAllStudied, setShowAllStudied] = useState(false);
 
-  const routeMaterial =
+  const activeRouteTarget =
     studyCatalog && controller.lessonId !== null
-      ? (ALL_MATERIALS.find((item) => item.id === controller.lessonId) ?? null)
-      : null;
-  const activeMaterial = studyCatalog
-    ? routeMaterial
-    : localActiveMaterialId
-      ? (ALL_MATERIALS.find((item) => item.id === localActiveMaterialId) ?? null)
-      : null;
+      ? resolveUnifiedLessonTarget(controller.lessonId, UNIFIED_LESSONS)
+      : !studyCatalog && localActiveLessonId !== null
+        ? resolveUnifiedLessonTarget(localActiveLessonId, UNIFIED_LESSONS)
+        : null;
+
+  const activeLesson = activeRouteTarget?.lesson ?? null;
 
   useEffect(() => {
     setQuizAnswers({});
     setQuizSubmitted(false);
-  }, [activeMaterial?.id]);
+  }, [activeLesson?.id]);
 
   const hasStudyCatalog = Boolean(studyCatalog);
+  useEffect(() => {
+    if (hasStudyCatalog && controller.lessonId === null) {
+      const pos = readStudyCatalogPosition(controller.workspaceKey);
+      if (pos) {
+        if (pos.filterTab) setFilterTab(pos.filterTab);
+        if (pos.selectedTopics) setSelectedTopics(pos.selectedTopics as StudyTopicId[]);
+        if (typeof pos.savedOnly === 'boolean') setSavedOnly(pos.savedOnly);
+        if (typeof pos.searchQuery === 'string') setSearchQuery(pos.searchQuery);
+        if (typeof pos.page === 'number') setCurrentPage(pos.page);
+      }
+    }
+  }, [hasStudyCatalog, controller.lessonId, controller.workspaceKey]);
+
   useEffect(() => {
     const pos = hasStudyCatalog ? readStudyCatalogPosition(controller.workspaceKey) : null;
     if (pos) return;
@@ -305,6 +267,13 @@ export function SolutionsView({
       setFilterTab('all');
       setSelectedTopics([]);
       setSavedOnly(true);
+      setCurrentPage(1);
+      return;
+    }
+    if (initialFilterProblem === 'pinned') {
+      setFilterTab('pinned');
+      setSelectedTopics([]);
+      setSavedOnly(false);
       setCurrentPage(1);
       return;
     }
@@ -332,87 +301,54 @@ export function SolutionsView({
     controller.workspaceKey,
   ]);
 
-  const completedVideoSet = new Set([...completedVideoIds, ...localCompletedIds]);
+  const completedVideoSet = new Set([...completedVideoIds, ...localCompletedVideoIds]);
   const passedQuizSet = new Set(
     [...passedMaterialQuizIds, ...localPassedIds].filter((id) =>
-      ALL_MATERIALS.some((material) => material.id === id)
+      UNIFIED_LESSONS.some((lesson) => lesson.id === id)
     )
   );
-  const completedReadingSet = new Set([...localCompletedReadingIds, ...Array.from(passedQuizSet)]);
-  const passedStudySet = new Set([...passedMaterialQuizIds, ...controller.passedHere]);
-  const learnedCount = allEntries.filter((entry) =>
-    entry.kind === 'material'
-      ? completedVideoSet.has(entry.id) || passedQuizSet.has(entry.id)
-      : Boolean(controller.attempts[entry.id]?.videoCompleted) ||
-        completedVideoSet.has(entry.id) ||
-        passedStudySet.has(entry.id)
-  ).length;
-  const passedTotalCount = allEntries.filter((entry) =>
-    entry.kind === 'material' ? passedQuizSet.has(entry.id) : passedStudySet.has(entry.id)
-  ).length;
-  const savedSet = new Set(savedMaterialIds);
+  const completedReadingSet = new Set([
+    ...completedReadingIds,
+    ...localCompletedReadingIds,
+    ...Array.from(passedQuizSet),
+  ]);
+
+  const { learnedCount, passedCount: passedTotalCount } = computeUnifiedProgress(
+    ageMatchedLessons,
+    Array.from(completedVideoSet),
+    Array.from(completedReadingSet),
+    Array.from(passedQuizSet)
+  );
+
+  const savedSet = consolidateSavedLessonIds(savedMaterialIds, UNIFIED_LESSONS);
 
   const sortedEntries = [...allEntries].sort((a, b) => {
-    const scoreDiff = getEntrySortScore(b) - getEntrySortScore(a);
-    if (scoreDiff !== 0) return scoreDiff;
-    return a.rankTier - b.rankTier;
+    const aPinned = a.lesson.demo.mode === 'video' ? 1 : 0;
+    const bPinned = b.lesson.demo.mode === 'video' ? 1 : 0;
+    if (bPinned !== aPinned) return bPinned - aPinned;
+    return b.suitability.score - a.suitability.score;
   });
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const entryMatchesSearch = (entry: CatalogEntry) => {
-    if (!normalizedQuery) return true;
-    if (entry.kind === 'material') {
-      const m = entry.material;
-      const copy = getMaterialCardCopy(m);
-      const topic = STUDY_TOPICS.find((t) => t.id === entry.topicId);
-      const haystack = [
-        m.title,
-        m.summary,
-        m.sourceCode ?? '',
-        m.levelLabel ?? '',
-        m.targetSkillLabel ?? '',
-        copy.displayTitle,
-        copy.shortDescription,
-        entry.suitability.fitSummaryText,
-        m.methodTag,
-        topic?.shortTitle ?? '',
-        ...m.steps,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(normalizedQuery);
-    }
-
-    const l = entry.lesson;
-    const haystack = [
-      l.title,
-      l.cardTitle ?? '',
-      l.goal,
-      STUDY_GROUPS[l.group],
-      ...l.reading.paragraphs,
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(normalizedQuery);
-  };
+  const pinnedEntries = sortedEntries.filter((entry) => entry.lesson.demo.mode === 'video');
 
   const hasCustomFilter = selectedTopics.length > 0 || savedOnly;
 
   const filterEntries = (
     topics: StudyTopicId[],
     onlySaved: boolean,
-    tab: 'suitable' | 'all'
+    tab: StudyCatalogFilterTab
   ): CatalogEntry[] => {
     const useCustom = topics.length > 0 || onlySaved;
     return sortedEntries.filter((entry) => {
       if (useCustom) {
         if (onlySaved && !savedSet.has(entry.id)) return false;
         if (topics.length > 0 && !topics.includes(entry.topicId)) return false;
-      } else if (tab === 'suitable' && !isEntrySuitable(entry)) {
+      } else if (tab === 'suitable' && !entry.suitability.isSuitable) {
+        return false;
+      } else if (tab === 'pinned' && entry.lesson.demo.mode !== 'video') {
         return false;
       }
-      return entryMatchesSearch(entry);
+      return lessonMatchesSearch(entry.lesson, searchQuery);
     });
   };
 
@@ -430,10 +366,10 @@ export function SolutionsView({
 
   const activeFilterCount = selectedTopics.length + (savedOnly ? 1 : 0);
 
-  const handleOpenMaterial = (material: LearningMaterial) => {
+  const handleOpenLesson = (lesson: UnifiedLesson) => {
     setQuizAnswers({});
     setQuizSubmitted(false);
-    onMarkViewed(material.id);
+    onMarkViewed(lesson.id);
     if (studyCatalog) {
       openStudyLesson({
         workspaceKey: controller.workspaceKey,
@@ -441,61 +377,43 @@ export function SolutionsView({
         filterTab,
         selectedTopics,
         savedOnly,
+        searchQuery,
         page: safePage,
-        lessonId: material.id,
+        lessonId: lesson.id,
         scrollY: window.scrollY,
       });
       return;
     }
-    setLocalActiveMaterialId(material.id);
+    setLocalActiveLessonId(lesson.id);
   };
 
-  const handleOpenStudyLesson = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    event.preventDefault();
-    openStudyLesson({
-      workspaceKey: controller.workspaceKey,
-      age: resolvedAge.studyAge,
-      filterTab,
-      selectedTopics,
-      savedOnly,
-      page: safePage,
-      lessonId: id,
-      scrollY: window.scrollY,
-    });
-  };
-
-  const handleCloseMaterialById = (materialId: string) => {
+  const handleCloseLessonById = (lessonId: string) => {
     onMaterialClose?.({
-      materialId,
-      completed: completedVideoSet.has(materialId),
+      materialId: lessonId,
+      completed: completedVideoSet.has(lessonId),
     });
-    setLocalActiveMaterialId(null);
+    setLocalActiveLessonId(null);
     setQuizAnswers({});
     setQuizSubmitted(false);
   };
 
-  const handleCompleteVideo = (materialId: string) => {
-    setLocalCompletedIds((prev) => (prev.includes(materialId) ? prev : [...prev, materialId]));
-    onMarkVideoCompleted?.(materialId);
+  const handleCompleteVideo = (lessonId: string) => {
+    setLocalCompletedVideoIds((prev) => (prev.includes(lessonId) ? prev : [...prev, lessonId]));
+    onMarkVideoCompleted?.(lessonId);
   };
 
-  const handleCompleteReading = (materialId: string) => {
-    setLocalCompletedReadingIds((prev) =>
-      prev.includes(materialId) ? prev : [...prev, materialId]
-    );
+  const handleCompleteReading = (lessonId: string) => {
+    setLocalCompletedReadingIds((prev) => (prev.includes(lessonId) ? prev : [...prev, lessonId]));
+    onMarkReadingCompleted?.(lessonId);
   };
 
-  const activeQuizQuestions = activeMaterial ? (ALL_QUIZZES[activeMaterial.id] ?? []) : [];
-  const isActiveVideoCompleted = activeMaterial
-    ? completedVideoSet.has(activeMaterial.id) || passedQuizSet.has(activeMaterial.id)
+  const activeQuizQuestions = activeLesson ? activeLesson.quiz : [];
+  const isActiveVideoCompleted = activeLesson
+    ? completedVideoSet.has(activeLesson.id) || passedQuizSet.has(activeLesson.id)
     : false;
-  const isActiveReadingCompleted = activeMaterial
-    ? completedReadingSet.has(activeMaterial.id)
-    : false;
-  const isActiveQuizPassed = activeMaterial ? passedQuizSet.has(activeMaterial.id) : false;
+  const isActiveReadingCompleted = activeLesson ? completedReadingSet.has(activeLesson.id) : false;
+  const isActiveQuizPassed = activeLesson ? passedQuizSet.has(activeLesson.id) : false;
+
   const allQuestionsAnswered =
     activeQuizQuestions.length > 0 &&
     activeQuizQuestions.every((_, idx) => typeof quizAnswers[idx] === 'number');
@@ -506,7 +424,7 @@ export function SolutionsView({
 
   const handleSubmitQuiz = () => {
     if (
-      !activeMaterial ||
+      !activeLesson ||
       !allQuestionsAnswered ||
       !isActiveVideoCompleted ||
       !isActiveReadingCompleted
@@ -516,9 +434,9 @@ export function SolutionsView({
     setQuizSubmitted(true);
     if (quizCorrectCount === activeQuizQuestions.length) {
       setLocalPassedIds((prev) =>
-        prev.includes(activeMaterial.id) ? prev : [...prev, activeMaterial.id]
+        prev.includes(activeLesson.id) ? prev : [...prev, activeLesson.id]
       );
-      onPassVideoQuiz?.(activeMaterial.id);
+      onPassVideoQuiz?.(activeLesson.id);
     }
   };
 
@@ -527,25 +445,26 @@ export function SolutionsView({
     setQuizSubmitted(false);
   };
 
-  const studiedMaterials = ALL_MATERIALS.filter(
-    (m) =>
-      completedVideoSet.has(m.id) || passedQuizSet.has(m.id) || viewedMaterialIds.includes(m.id)
+  const studiedLessons = UNIFIED_LESSONS.filter(
+    (lesson) =>
+      completedVideoSet.has(lesson.id) ||
+      completedReadingSet.has(lesson.id) ||
+      passedQuizSet.has(lesson.id) ||
+      viewedMaterialIds.includes(lesson.id)
   );
-  const orderedStudiedMaterials = [...studiedMaterials].sort((a, b) => {
+  const orderedStudiedLessons = [...studiedLessons].sort((a, b) => {
     const aPassed = passedQuizSet.has(a.id) ? 1 : 0;
     const bPassed = passedQuizSet.has(b.id) ? 1 : 0;
     return aPassed - bPassed;
   });
   const STUDIED_PREVIEW_LIMIT = 3;
-  const displayedStudiedMaterials = showAllStudied
-    ? orderedStudiedMaterials
-    : orderedStudiedMaterials.slice(0, STUDIED_PREVIEW_LIMIT);
-  const hiddenStudiedCount = Math.max(0, orderedStudiedMaterials.length - STUDIED_PREVIEW_LIMIT);
-  const studiedPassCount = studiedMaterials.filter((m) => passedQuizSet.has(m.id)).length;
+  const displayedStudiedLessons = showAllStudied
+    ? orderedStudiedLessons
+    : orderedStudiedLessons.slice(0, STUDIED_PREVIEW_LIMIT);
+  const hiddenStudiedCount = Math.max(0, orderedStudiedLessons.length - STUDIED_PREVIEW_LIMIT);
+  const studiedPassCount = studiedLessons.filter((l) => passedQuizSet.has(l.id)).length;
   const studiedPassPercent =
-    studiedMaterials.length > 0
-      ? Math.round((studiedPassCount / studiedMaterials.length) * 100)
-      : 0;
+    studiedLessons.length > 0 ? Math.round((studiedPassCount / studiedLessons.length) * 100) : 0;
 
   const handleTriggerPersonalizedAction = () => {
     if (context === 'discovery') {
@@ -553,7 +472,7 @@ export function SolutionsView({
       return;
     }
     if (onBuildRoadmap) {
-      const studiedMaterialIds = Array.from(
+      const studiedIds = Array.from(
         new Set([
           ...Array.from(passedQuizSet),
           ...Array.from(completedVideoSet),
@@ -563,7 +482,7 @@ export function SolutionsView({
       if (selectedProblemIds.length > 0) {
         onBuildRoadmap({
           problemIds: selectedProblemIds,
-          materialIds: studiedMaterialIds,
+          materialIds: studiedIds,
         });
         return;
       }
@@ -582,43 +501,39 @@ export function SolutionsView({
         ? 'Theo thông tin đã chia sẻ'
         : 'Theo mối quan tâm'
       : 'Khám phá';
-  const activeMaterialPageProps: Omit<MaterialLessonPageProps, 'onBack'> | undefined =
-    activeMaterial
+
+  const getFeedbackForLesson = (lesson: UnifiedLesson): MaterialFeedbackValue | undefined =>
+    materialFeedback[lesson.id] ??
+    lesson.sourceIds.map((sid) => materialFeedback[sid]).find((val) => val !== undefined);
+
+  const activeLessonPageProps =
+    activeLesson && activeRouteTarget
       ? {
-          material: activeMaterial,
-          context,
-          isSaved: savedSet.has(activeMaterial.id),
-          feedback: materialFeedback[activeMaterial.id],
-          isVideoCompleted: isActiveVideoCompleted,
-          isReadingCompleted: isActiveReadingCompleted,
-          isQuizPassed: isActiveQuizPassed,
-          quizQuestions: activeQuizQuestions,
+          lesson: activeLesson,
+          initialSection: activeRouteTarget.targetSection,
+          initialExampleId: activeRouteTarget.exampleId,
+          isSaved: savedSet.has(activeLesson.id),
+          feedback: getFeedbackForLesson(activeLesson),
+          videoCompleted: isActiveVideoCompleted,
+          readingCompleted: isActiveReadingCompleted,
+          passed: isActiveQuizPassed,
           quizAnswers,
           quizSubmitted,
-          onSelectQuizOption: (questionIdx, optionIdx) => {
+          onSelectQuizOption: (questionIdx: number, optionIdx: number) => {
             setQuizSubmitted(false);
             setQuizAnswers((prev) => ({ ...prev, [questionIdx]: optionIdx }));
           },
           onSubmitQuiz: handleSubmitQuiz,
           onRetryQuiz: handleRetryQuiz,
-          onToggleSaved: onToggleSaved ? () => onToggleSaved(activeMaterial.id) : undefined,
+          onVideoComplete: () => handleCompleteVideo(activeLesson.id),
+          onReadingComplete: () => handleCompleteReading(activeLesson.id),
+          onToggleSaved: onToggleSaved ? () => onToggleSaved(activeLesson.id) : undefined,
           onMaterialFeedback: onMaterialFeedback
-            ? (val) => onMaterialFeedback(activeMaterial.id, val)
+            ? (val: MaterialFeedbackValue) => onMaterialFeedback(activeLesson.id, val)
             : undefined,
-          onRequestPersonalization: onRequestPersonalization
-            ? () => {
-                handleCloseMaterialById(activeMaterial.id);
-                if (studyCatalog) {
-                  clearStudyLesson();
-                }
-                onRequestPersonalization();
-              }
-            : undefined,
-          onVideoComplete: () => handleCompleteVideo(activeMaterial.id),
-          onReadingComplete: () => handleCompleteReading(activeMaterial.id),
           onStartActivity: onStartActivity
-            ? (activityId) => {
-                handleCloseMaterialById(activeMaterial.id);
+            ? (activityId: string) => {
+                handleCloseLessonById(activeLesson.id);
                 if (studyCatalog) {
                   clearStudyLesson();
                 }
@@ -634,22 +549,19 @@ export function SolutionsView({
     return (
       <StudyLessonRouteView
         lessonId={controller.lessonId}
-        passedIds={passedMaterialQuizIds}
         onViewed={onMarkViewed}
-        onPassed={studyCatalog.onPassed}
         onReturnToCatalog={studyCatalog.onReturnToCatalog}
         controller={controller}
-        materialPage={activeMaterialPageProps}
-        onCloseMaterialPage={handleCloseMaterialById}
+        lessonPage={activeLessonPageProps}
       />
     );
   }
 
-  if (activeMaterialPageProps) {
+  if (activeLessonPageProps) {
     return (
-      <MaterialLessonPage
-        {...activeMaterialPageProps}
-        onBack={() => handleCloseMaterialById(activeMaterialPageProps.material.id)}
+      <StudyLessonPage
+        {...activeLessonPageProps}
+        onBack={() => handleCloseLessonById(activeLessonPageProps.lesson.id)}
       />
     );
   }
@@ -704,7 +616,7 @@ export function SolutionsView({
                 type="text"
                 className="solutions-search-input"
                 aria-label="Tìm học liệu theo vấn đề"
-                placeholder="Tìm học liệu theo chủ đề, mã BT hoặc từ khóa..."
+                placeholder="Tìm bài giảng, tên cũ, không dấu hoặc mã BT..."
                 value={searchQuery}
                 onValueChange={(value) => {
                   setSearchQuery(value);
@@ -762,6 +674,24 @@ export function SolutionsView({
             >
               Tất cả ({allEntries.length})
             </button>
+
+            {pinnedEntries.length > 0 ? (
+              <button
+                type="button"
+                className={`pill-btn pill-btn--sm solutions-filter-pill solutions-filter-pill--pinned ${
+                  !hasCustomFilter && filterTab === 'pinned' ? 'pill-btn--active' : ''
+                }`}
+                onClick={() => {
+                  setFilterTab('pinned');
+                  setSelectedTopics([]);
+                  setSavedOnly(false);
+                  setCurrentPage(1);
+                }}
+              >
+                <Pin size={13} aria-hidden="true" />
+                <span>Video ghim ({pinnedEntries.length})</span>
+              </button>
+            ) : null}
 
             <button
               type="button"
@@ -856,8 +786,8 @@ export function SolutionsView({
         <Card className="solutions-empty-card">
           <p className="solutions-empty-card__text">
             {!hasCustomFilter && filterTab === 'suitable'
-              ? `Chưa có bài lọc riêng nào cho ${childDisplayName}. Bố mẹ hãy cập nhật hồ sơ hoặc xem toàn bộ ${allEntries.length} học liệu.`
-              : 'Không tìm thấy học liệu phù hợp bộ lọc hiện tại.'}
+              ? `Chưa có bài lọc riêng nào cho ${childDisplayName}. Bố mẹ hãy cập nhật hồ sơ hoặc xem toàn bộ ${allEntries.length} bài giảng.`
+              : 'Không tìm thấy bài giảng phù hợp bộ lọc hiện tại.'}
           </p>
           <div className="solutions-empty-card__actions">
             <Button
@@ -884,123 +814,39 @@ export function SolutionsView({
 
       <div className="solutions-cards-grid">
         {pagedEntries.map((entry) => {
-          if (entry.kind === 'study-lesson') {
-            const { lesson } = entry;
-            const isPassed = passedStudySet.has(lesson.id);
-            const isSaved = savedSet.has(lesson.id);
-            return (
-              <Card
-                key={lesson.id}
-                selected={isPassed}
-                className="solution-card cartoon-card domain-communication"
-              >
-                <div className="solution-card__head">
-                  <div className="solution-card__thumb-wrap">
-                    <img
-                      src={lesson.illustration}
-                      alt={lesson.cardTitle ?? lesson.title}
-                      className="solution-card__thumb solution-card__thumb--contain"
-                    />
-                    <span className="solution-card__sticker-badge" aria-hidden="true">
-                      <PlayfulSticker name="communication" size={22} />
-                    </span>
-                  </div>
-                  <div className="solution-card__head-info">
-                    <div className="solution-card__badges">
-                      <Badge tone="info">Giao tiếp &amp; Xã hội</Badge>
-                      <Badge tone={isPassed ? 'success' : 'warning'}>
-                        {isPassed ? 'Đã đạt trắc nghiệm' : STUDY_GROUPS[lesson.group]}
-                      </Badge>
-                    </div>
-                    <h3 className="solution-card__title">{lesson.cardTitle ?? lesson.title}</h3>
-                    <div className="solution-card__meta">
-                      <span className="solution-card__meta-item">
-                        <Film size={11} aria-hidden="true" />
-                        Video · Đọc · Quiz
-                      </span>
-                      <span className="solution-card__meta-item" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="solution-card__meta-item">{resolvedAge.bracketLabel}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="solution-card__summary">{lesson.goal}</p>
-
-                <div className="solution-card__actions">
-                  <a
-                    data-lesson-id={lesson.id}
-                    href={studyLessonHref(lesson.id)}
-                    className="btn btn-secondary solution-card__action-btn solution-card__lesson-link"
-                    onClick={(event) => handleOpenStudyLesson(event, lesson.id)}
-                  >
-                    <BookOpen size={14} aria-hidden="true" />
-                    Mở bài học: {lesson.cardTitle ?? lesson.title}
-                  </a>
-                  {onToggleSaved ? (
-                    <Button
-                      variant="secondary"
-                      className="solution-card__save-btn"
-                      aria-label={`${isSaved ? 'Bỏ lưu' : 'Lưu'}: ${lesson.cardTitle ?? lesson.title}`}
-                      aria-pressed={isSaved}
-                      onClick={() => onToggleSaved(lesson.id)}
-                    >
-                      {isSaved ? (
-                        <BookmarkCheck size={14} aria-hidden="true" />
-                      ) : (
-                        <Bookmark size={14} aria-hidden="true" />
-                      )}
-                      <span>{isSaved ? 'Đã lưu' : 'Lưu'}</span>
-                    </Button>
-                  ) : null}
-                </div>
-              </Card>
-            );
-          }
-
-          const { material, suitability, topicId } = entry;
+          const { lesson, suitability, topicId } = entry;
           const topic = STUDY_TOPICS.find((t) => t.id === topicId);
-          const cardCopy = getMaterialCardCopy(material);
-          const isViewed = viewedMaterialIds.includes(material.id);
-          const isCompleted = completedVideoSet.has(material.id);
-          const isPassed = passedQuizSet.has(material.id);
-          const isSaved = savedSet.has(material.id);
-          const linkedActivity = getActivityByMaterialId(material.id);
-          const referenceOnly = isReferenceOnlyMaterial(material.id) && !linkedActivity;
+          const isViewed = viewedMaterialIds.includes(lesson.id);
+          const isCompleted =
+            completedVideoSet.has(lesson.id) || completedReadingSet.has(lesson.id);
+          const isPassed = passedQuizSet.has(lesson.id);
+          const isSaved = savedSet.has(lesson.id);
+          const itemFeedback = getFeedbackForLesson(lesson);
 
           const statusLabel = isPassed
-            ? 'Đã qua câu hỏi'
+            ? 'Đã đạt trắc nghiệm'
             : isCompleted
-              ? 'Đã học'
+              ? 'Đang hoàn thiện'
               : isViewed
-                ? 'Đang học'
-                : referenceOnly
-                  ? 'Tài liệu tham khảo'
-                  : material.methodTag;
+                ? 'Đã mở xem'
+                : lesson.methodTag;
 
-          const statusTone = isPassed
-            ? 'success'
-            : isCompleted || isViewed || referenceOnly
-              ? 'warning'
-              : 'neutral';
-
-          const itemFeedback = materialFeedback[material.id];
+          const statusTone = isPassed ? 'success' : isCompleted || isViewed ? 'warning' : 'neutral';
 
           return (
             <Card
-              key={material.id}
+              key={lesson.id}
               selected={isPassed}
-              className={`solution-card cartoon-card domain-${material.problemId} ${
+              className={`solution-card cartoon-card domain-${lesson.primaryProblemId} ${
                 itemFeedback === 'not-relevant' ? 'solution-card--not-relevant' : ''
               }`}
             >
               <div className="solution-card__head">
                 <div className="solution-card__thumb-wrap">
                   <img
-                    src={DOMAIN_ILLUSTRATIONS[material.problemId]}
-                    alt={cardCopy.displayTitle}
-                    className="solution-card__thumb"
+                    src={lesson.illustration}
+                    alt={lesson.title}
+                    className="solution-card__thumb solution-card__thumb--contain"
                   />
                   <span className="solution-card__sticker-badge" aria-hidden="true">
                     <PlayfulSticker name={topicId} size={22} />
@@ -1008,32 +854,30 @@ export function SolutionsView({
                 </div>
                 <div className="solution-card__head-info">
                   <div className="solution-card__badges">
-                    <Badge tone="info">{topic?.shortTitle ?? material.problemId}</Badge>
+                    <Badge tone="info">{topic?.shortTitle ?? topicId}</Badge>
                     <Badge tone={statusTone}>{statusLabel}</Badge>
+                    {lesson.demo.mode === 'video' ? (
+                      <Badge tone="info" className="solution-card__pinned-badge">
+                        <Pin size={11} aria-hidden="true" />
+                        Video mẫu
+                      </Badge>
+                    ) : null}
                     {itemFeedback === 'relevant' ? <Badge tone="success">Gần nhu cầu</Badge> : null}
                     {itemFeedback === 'not-relevant' ? (
                       <Badge tone="neutral">Chưa phù hợp</Badge>
                     ) : null}
-                    {itemFeedback === 'unsure' ? <Badge tone="warning">Chưa rõ</Badge> : null}
                   </div>
-                  <h3 className="solution-card__title">{cardCopy.displayTitle}</h3>
+                  <h3 className="solution-card__title">{lesson.title}</h3>
                   <div className="solution-card__meta">
                     <span className="solution-card__meta-item">
-                      <Film size={11} aria-hidden="true" />
-                      {material.sourceCode ? `Bài tập ${material.sourceCode}` : 'Bài minh họa'}
-                    </span>
-                    <span className="solution-card__meta-item" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="solution-card__meta-item">
                       <Clock size={11} aria-hidden="true" />
-                      {material.durationLabel}
+                      {lesson.durationLabel}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <p className="solution-card__summary">{cardCopy.shortDescription}</p>
+              <p className="solution-card__summary">{lesson.shortDescription}</p>
 
               {suitability.isSuitable ? (
                 <div
@@ -1043,20 +887,7 @@ export function SolutionsView({
                 >
                   <Sparkles size={14} aria-hidden="true" />
                   <span>
-                    {suitability.matchedSymptoms.length > 0 ? (
-                      <>
-                        <strong>Phù hợp · Khớp dấu hiệu của {childDisplayName}:</strong>{' '}
-                        {suitability.matchedSymptoms.join(', ')}
-                        {suitability.fitSummaryText.includes(' · ')
-                          ? ` · ${suitability.fitSummaryText.split(' · ').slice(1).join(' · ')}`
-                          : ''}
-                      </>
-                    ) : (
-                      <>
-                        <strong>Phù hợp với {childDisplayName}:</strong>{' '}
-                        {suitability.fitSummaryText}
-                      </>
-                    )}
+                    <strong>Phù hợp:</strong> {suitability.fitSummaryText}
                   </span>
                 </div>
               ) : null}
@@ -1065,8 +896,9 @@ export function SolutionsView({
                 <Button
                   variant="secondary"
                   className="solution-card__action-btn"
-                  data-lesson-id={material.id}
-                  onClick={() => handleOpenMaterial(material)}
+                  data-lesson-id={lesson.id}
+                  aria-label={`Mở học liệu: ${lesson.title}`}
+                  onClick={() => handleOpenLesson(lesson)}
                 >
                   <Play size={14} aria-hidden="true" />
                   Mở học liệu
@@ -1075,9 +907,9 @@ export function SolutionsView({
                   <Button
                     variant="secondary"
                     className="solution-card__save-btn"
-                    aria-label={`${isSaved ? 'Bỏ lưu' : 'Lưu'}: ${cardCopy.displayTitle}`}
+                    aria-label={`${isSaved ? 'Bỏ lưu' : 'Lưu'}: ${lesson.title}`}
                     aria-pressed={isSaved}
-                    onClick={() => onToggleSaved(material.id)}
+                    onClick={() => onToggleSaved(lesson.id)}
                   >
                     {isSaved ? (
                       <BookmarkCheck size={14} aria-hidden="true" />
@@ -1085,15 +917,6 @@ export function SolutionsView({
                       <Bookmark size={14} aria-hidden="true" />
                     )}
                     <span>{isSaved ? 'Đã lưu' : 'Lưu'}</span>
-                  </Button>
-                ) : null}
-                {context === 'personalized' && onStartActivity && linkedActivity ? (
-                  <Button
-                    className="solution-card__practice-btn"
-                    onClick={() => onStartActivity(linkedActivity.id)}
-                  >
-                    <Sparkles size={14} aria-hidden="true" />
-                    Bắt đầu cùng con
                   </Button>
                 ) : null}
               </div>
@@ -1148,12 +971,12 @@ export function SolutionsView({
         </nav>
       ) : null}
 
-      {studiedMaterials.length > 0 ? (
+      {studiedLessons.length > 0 ? (
         <Card className="solutions-quiz-summary-card">
           <div className="progress-card-head">
             <strong className="solutions-quiz-summary-card__title">Ôn tập bài đã mở</strong>
             <Badge tone="info">
-              {studiedPassCount}/{studiedMaterials.length} đã qua
+              {studiedPassCount}/{studiedLessons.length} đã qua
             </Badge>
           </div>
           <div className="solutions-studied-progress-track" aria-hidden="true">
@@ -1163,15 +986,14 @@ export function SolutionsView({
             />
           </div>
           <div className="solutions-studied-list">
-            {displayedStudiedMaterials.map((m) => {
-              const passed = passedQuizSet.has(m.id);
-              const copy = getMaterialCardCopy(m);
+            {displayedStudiedLessons.map((lesson) => {
+              const passed = passedQuizSet.has(lesson.id);
               return (
                 <button
-                  key={m.id}
+                  key={lesson.id}
                   type="button"
                   className={`solutions-studied-row ${passed ? 'is-passed' : ''}`}
-                  onClick={() => handleOpenMaterial(m)}
+                  onClick={() => handleOpenLesson(lesson)}
                 >
                   <span className="solutions-studied-row__icon" aria-hidden="true">
                     {passed ? (
@@ -1180,7 +1002,7 @@ export function SolutionsView({
                       <span className="solutions-studied-row__dot" />
                     )}
                   </span>
-                  <span className="solutions-studied-row__title">{copy.displayTitle}</span>
+                  <span className="solutions-studied-row__title">{lesson.title}</span>
                   <span className="solutions-studied-row__meta">
                     <span>{passed ? 'Đã qua' : 'Ôn lại'}</span>
                     <ChevronRight size={14} aria-hidden="true" />
