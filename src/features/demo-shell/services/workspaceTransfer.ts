@@ -52,6 +52,7 @@ export function buildWorkspaceSummary(state: FamilyState): WorkspaceTransferSumm
   const materialIds = new Set([
     ...state.viewedMaterialIds,
     ...state.completedVideoIds,
+    ...(state.completedReadingIds ?? []),
     ...state.passedMaterialQuizIds,
     ...state.savedMaterialIds,
     ...Object.keys(state.materialLastOpenedAt),

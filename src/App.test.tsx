@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateTimetable, getRoadmapStartDate } from '@/features/roadmap';
-import { MATERIAL_VIDEO_TESTS } from '@/features/solutions';
+import { UNIFIED_LESSONS } from '@/features/solutions';
 import { App } from './App';
 
 function seedReturningParent(withDefaultCommunication = true) {
@@ -722,20 +722,20 @@ describe('App Demo Flow', () => {
     );
     expect(screen.queryByLabelText(/Tên gọi của bé/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: /Độ tuổi/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Tất cả \(74\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tất cả \(39\)/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(6);
 
-    // Filter by Feeding & GI problem via 3D funnel modal (4 materials)
+    // Filter by Feeding & GI topic via modal (4 unified lessons)
     fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
     const giFilterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
     fireEvent.click(within(giFilterDialog).getByRole('button', { name: /Ăn uống & Tiêu hóa/i }));
     fireEvent.click(within(giFilterDialog).getByRole('button', { name: /Áp dụng \(4 bài\)/i }));
     expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(4);
 
-    // Open material in unified full page (?bai=sol-gi-1), complete BOTH Video & Bài đọc to unlock 5-question quiz
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
+    // Open lesson in unified full page (?bai=lesson-introduce-new-foods), complete BOTH Video & Bài đọc to unlock 3-question quiz
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Làm quen món ăn mới/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(window.location.search).toBe('?bai=sol-gi-1');
+    expect(window.location.search).toBe('?bai=lesson-introduce-new-foods');
     fireEvent.click(screen.getByRole('button', { name: /Đã xem xong Video/i }));
     fireEvent.click(screen.getByRole('button', { name: /Sang tab Bài đọc/i }));
     fireEvent.click(screen.getByRole('button', { name: /Đã đọc xong bài/i }));
@@ -744,8 +744,8 @@ describe('App Demo Flow', () => {
     const quizSection = screen.getByRole('region', {
       name: /Câu hỏi củng cố kiến thức/i,
     });
-    expect(within(quizSection).getAllByRole('tab')).toHaveLength(5);
-    const giQuiz = MATERIAL_VIDEO_TESTS['sol-gi-1']!;
+    const giQuiz = UNIFIED_LESSONS.find((l) => l.id === 'lesson-introduce-new-foods')!.quiz;
+    expect(within(quizSection).getAllByRole('tab')).toHaveLength(giQuiz.length);
     giQuiz.forEach((q, idx) => {
       fireEvent.click(
         within(quizSection).getByRole('button', { name: q.options[q.correctIndex]! })
@@ -755,18 +755,18 @@ describe('App Demo Flow', () => {
       }
     });
     fireEvent.click(within(quizSection).getByRole('button', { name: /Kiểm tra kết quả/i }));
-    expect(within(quizSection).getByText(/Đã qua \(5\/5\)/i)).toBeInTheDocument();
+    expect(within(quizSection).getByText(/Đã qua \(3\/3\)/i)).toBeInTheDocument();
     expect(
       within(quizSection).queryByRole('button', { name: /Kiểm tra kết quả/i })
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Về danh mục/i }));
     await screen.findByRole('region', { name: 'Góc Học Tập' });
-    expect(screen.getAllByText(/Đã qua câu hỏi/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Đã đạt trắc nghiệm/i).length).toBeGreaterThanOrEqual(1);
 
-    // Reopen and reload directly onto ?bai=sol-gi-1; returning preserves filter & progress
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
-    expect(window.location.search).toBe('?bai=sol-gi-1');
+    // Reopen and reload directly onto ?bai=lesson-introduce-new-foods; returning preserves filter & progress
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Làm quen món ăn mới/i }));
+    expect(window.location.search).toBe('?bai=lesson-introduce-new-foods');
     unmount();
     const afterMaterialReload = render(<App />);
     expect(screen.getByRole('button', { name: /Về danh mục/i })).toBeInTheDocument();
@@ -775,7 +775,7 @@ describe('App Demo Flow', () => {
     expect(within(restoredAfterReload).getByLabelText('Bộ lọc đang áp dụng')).toHaveTextContent(
       'Ăn uống & Tiêu hóa'
     );
-    expect(screen.getAllByText(/Đã qua câu hỏi/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Đã đạt trắc nghiệm/i).length).toBeGreaterThanOrEqual(1);
     afterMaterialReload.unmount();
 
     // Fresh reload from root persists study & quiz progress via localStorage
@@ -788,7 +788,7 @@ describe('App Demo Flow', () => {
       within(reloadFilterDialog).getByRole('button', { name: /Ăn uống & Tiêu hóa/i })
     );
     fireEvent.click(within(reloadFilterDialog).getByRole('button', { name: /Áp dụng \(4 bài\)/i }));
-    expect(screen.getAllByText(/Đã qua câu hỏi/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Đã đạt trắc nghiệm/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('keeps app free of teacher/specialist roles, ABC, grandparent, and showcase controls while exposing discovery Hiểu con & Tài khoản', () => {
@@ -807,7 +807,9 @@ describe('App Demo Flow', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /^Góc Học Tập$/i }));
-    fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Bày tỏ mong muốn/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Bài đọc/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
     fireEvent.click(screen.getByRole('button', { name: /Con chỉ vào đồ thật/i }));
     fireEvent.click(screen.getByRole('button', { name: /Lưu kết quả/i }));
@@ -876,11 +878,11 @@ describe('App Demo Flow', () => {
       screen.getAllByText((_, el) =>
         Boolean(
           el?.classList.contains('solution-card__symptom-match') &&
-          /Khớp dấu hiệu của Bé Bi:\s*Kén ăn theo màu\/vị/i.test(el.textContent ?? '')
+          /Phù hợp:.*Kén ăn theo màu\/vị/i.test(el.textContent ?? '')
         )
       ).length
     ).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Nối chuỗi món quen sang rau củ/i)).toBeInTheDocument();
+    expect(screen.getByText(/Làm quen món ăn mới/i)).toBeInTheDocument();
 
     // Lịch tập places feeding routines in Flexible section (not forced into evening slot)
     fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
@@ -922,63 +924,63 @@ describe('App Demo Flow', () => {
       'Độ tuổi học liệu: Trên 8 tuổi'
     );
     fireEvent.click(within(studyCorner).getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
-    const commModal = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
-    fireEvent.click(within(commModal).getByRole('button', { name: /Giao tiếp & Xã hội/i }));
-    fireEvent.click(within(commModal).getByRole('button', { name: /Áp dụng \(16 bài\)/i }));
+    const emotionModal = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
+    fireEvent.click(within(emotionModal).getByRole('button', { name: /Cảm xúc & Giấc ngủ/i }));
+    fireEvent.click(within(emotionModal).getByRole('button', { name: /Áp dụng \(4 bài\)/i }));
 
-    const entry = screen.getByRole('link', { name: /Từ chối hoặc xin nghỉ/i });
-    const address = entry.getAttribute('href');
-    expect(address).toContain('?bai=study-tu-choi-xin-nghi');
+    const entry = screen.getByRole('button', { name: /Mở học liệu: Báo nhu cầu và xin nghỉ/i });
     fireEvent.click(entry);
-    expect(window.location.search).toBe('?bai=study-tu-choi-xin-nghi');
-    expect(screen.getByRole('heading', { name: 'Từ chối hoặc xin nghỉ' })).toBeInTheDocument();
+    expect(window.location.search).toBe('?bai=lesson-signal-needs-break');
+    expect(screen.getByRole('heading', { name: 'Báo nhu cầu và xin nghỉ' })).toBeInTheDocument();
 
     // Trắc nghiệm is locked until BOTH Video & Bài đọc are completed
     fireEvent.click(screen.getByRole('tab', { name: /Trắc nghiệm/i }));
     expect(screen.getByText(/Hoàn thành Video và Bài đọc để mở Trắc nghiệm/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /Video/i }));
-    expect(screen.getByText('Video demo', { exact: true })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Ca 16 V5: An mệt khi chơi bóng và được cô gợi ý nói “Con muốn nghỉ”/i)
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đã xem xong Video/i }));
     fireEvent.click(screen.getByRole('button', { name: /Sang tab Bài đọc/i }));
-    expect(screen.getByText(/Cảnh 1/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Đánh thức ngôn ngữ/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mục tiêu' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đã đọc xong bài/i }));
     fireEvent.click(screen.getByRole('button', { name: /Sang tab Trắc nghiệm/i }));
 
     const quizRegion = screen.getByRole('region', { name: /Câu hỏi củng cố kiến thức/i });
-    expect(within(quizRegion).getAllByRole('tab')).toHaveLength(2);
+    expect(within(quizRegion).getAllByRole('tab')).toHaveLength(3);
     const chooseOption = (pattern: RegExp) =>
       fireEvent.click(within(quizRegion).getByRole('button', { name: pattern }));
-    chooseOption(/Con khỏe\./i);
+    chooseOption(/Cho chơi tiếp cho tới khi An khóc\./i);
+    fireEvent.click(within(quizRegion).getByRole('button', { name: /Câu tiếp/i }));
+    chooseOption(/Cất món đồ đi để con thấy lời từ chối được tôn trọng\./i);
     fireEvent.click(within(quizRegion).getByRole('button', { name: /Câu tiếp/i }));
     expect(within(quizRegion).getByRole('button', { name: /Kiểm tra kết quả/i })).toBeDisabled();
-    chooseOption(/Cất món đồ đi và ghi nhận lời từ chối của bé\./i);
+    chooseOption(/Gợi con chỉ tay hoặc gật đầu rồi đáp ứng ngay lập tức\./i);
     fireEvent.click(within(quizRegion).getByRole('button', { name: /Kiểm tra kết quả/i }));
-    expect(within(quizRegion).getByText(/Đúng 1\/2 câu/i)).toBeInTheDocument();
-    fireEvent.click(within(quizRegion).getByRole('tab', { name: /Đến câu 1/i }));
-    expect(within(quizRegion).getByText(/Gợi ý:/i)).toBeInTheDocument();
-    expect(within(quizRegion).queryByText(/Tập 1, trang in/i)).not.toBeInTheDocument();
+    expect(within(quizRegion).getByText(/Đúng 2\/3 câu/i)).toBeInTheDocument();
 
     fireEvent.click(within(quizRegion).getByRole('button', { name: /Làm lại quiz/i }));
-    expect(within(quizRegion).getByRole('button', { name: /Con khỏe\./i })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
-    chooseOption(/Con muốn nghỉ\./i);
+    expect(
+      within(quizRegion).getByRole('button', { name: /Cho chơi tiếp cho tới khi An khóc\./i })
+    ).toHaveAttribute('aria-pressed', 'false');
+    chooseOption(/Hỏi chậm, đưa lựa chọn rõ và làm mẫu “Con muốn nghỉ” bằng tranh hoặc lời\./i);
     fireEvent.click(within(quizRegion).getByRole('button', { name: /Câu tiếp/i }));
-    chooseOption(/Cất món đồ đi và ghi nhận lời từ chối của bé\./i);
+    chooseOption(/Cất món đồ đi để con thấy lời từ chối được tôn trọng\./i);
+    fireEvent.click(within(quizRegion).getByRole('button', { name: /Câu tiếp/i }));
+    chooseOption(/Gợi con chỉ tay hoặc gật đầu rồi đáp ứng ngay lập tức\./i);
     fireEvent.click(within(quizRegion).getByRole('button', { name: /Kiểm tra kết quả/i }));
-    expect(within(quizRegion).getByText(/Hoàn thành \(2\/2\)/i)).toBeInTheDocument();
-    expect(within(quizRegion).getByText(/Đã qua \(2\/2\)/i)).toBeInTheDocument();
+    expect(within(quizRegion).getByText(/Hoàn thành \(3\/3\)/i)).toBeInTheDocument();
+    expect(within(quizRegion).getByText(/Đã qua \(3\/3\)/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Về danh mục' }));
     const restoredCorner = await screen.findByRole('region', { name: 'Góc Học Tập' });
     expect(within(restoredCorner).getByLabelText('Bộ lọc đang áp dụng')).toHaveTextContent(
-      'Giao tiếp & Xã hội'
+      'Cảm xúc & Giấc ngủ'
     );
-    const sameLesson = screen.getByRole('link', { name: /Từ chối hoặc xin nghỉ/i });
+    const sameLesson = screen.getByRole('button', {
+      name: /Mở học liệu: Báo nhu cầu và xin nghỉ/i,
+    });
     expect(sameLesson).toHaveFocus();
-    expect(sameLesson).toHaveAttribute('href', address);
     expect(
       within(sameLesson.closest('.solution-card') as HTMLElement).getByText('Đã đạt trắc nghiệm')
     ).toBeInTheDocument();
@@ -986,7 +988,7 @@ describe('App Demo Flow', () => {
     expect(screen.getByText('Đã đạt trắc nghiệm')).toBeInTheDocument();
     unmount();
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Từ chối hoặc xin nghỉ' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Báo nhu cầu và xin nghỉ' })).toBeInTheDocument();
     expect(screen.getByText('Đã đạt trắc nghiệm')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Trắc nghiệm \(Đã hoàn thành\)/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Trắc nghiệm \(Đã hoàn thành\)/i }));
@@ -994,7 +996,7 @@ describe('App Demo Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Về danh mục' }));
     const cornerAfterReload = await screen.findByRole('region', { name: 'Góc Học Tập' });
     expect(within(cornerAfterReload).getByLabelText('Bộ lọc đang áp dụng')).toHaveTextContent(
-      'Giao tiếp & Xã hội'
+      'Cảm xúc & Giấc ngủ'
     );
   });
 
@@ -1019,11 +1021,15 @@ describe('App Demo Flow', () => {
     localStorage.setItem(sessionKey, JSON.stringify({ accountId: 'demo-parent-a', signedInAt }));
     window.history.replaceState(null, '', '/?bai=study-tu-choi-xin-nghi');
     render(<App />);
+    expect(screen.getByRole('heading', { name: 'Báo nhu cầu và xin nghỉ' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Đã đọc xong bài/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Video/i }));
     fireEvent.click(screen.getByRole('button', { name: /Đã xem xong Video/i }));
     fireEvent.click(screen.getByRole('button', { name: /Sang tab Bài đọc/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Đã đọc xong bài/i }));
     fireEvent.click(screen.getByRole('button', { name: /Sang tab Trắc nghiệm/i }));
-    const optionBtn = screen.getByRole('button', { name: /Con muốn nghỉ\./i });
+    const optionBtn = screen.getByRole('button', {
+      name: /Hỏi chậm, đưa lựa chọn rõ và làm mẫu “Con muốn nghỉ” bằng tranh hoặc lời\./i,
+    });
     fireEvent.click(optionBtn);
     expect(optionBtn).toHaveAttribute('aria-pressed', 'true');
 
@@ -1033,6 +1039,169 @@ describe('App Demo Flow', () => {
     expect(await screen.findByText('Đồng hành cùng Bé Hai')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Trắc nghiệm/i }));
     expect(screen.getByText(/Hoàn thành Video và Bài đọc để mở Trắc nghiệm/i)).toBeInTheDocument();
+  });
+
+  it('launches cog-match-socks from both Nhận biết và ghép đôi and Lịch tập', () => {
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'parent',
+        parentTab: 'materials',
+        onboardingState: { step: 'completed', completed: true },
+        roadmapStartDate: getRoadmapStartDate(),
+        selectedProblems: [{ id: 'repetitive', priority: 'moderate' }],
+        tasks: [
+          {
+            id: 'task-socks-check',
+            problemId: 'repetitive',
+            dayIndex: 1,
+            slot: 'morning',
+            title: 'Tìm chiếc tất giống nhau',
+            goal: 'Trẻ ghép hai chiếc tất cùng màu sắc và họa tiết thành một đôi.',
+            durationMinutes: 8,
+            timingMode: 'scheduled',
+            materialId: 'sol-cog-socks',
+            done: false,
+          },
+        ],
+      })
+    );
+
+    const { unmount } = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
+    const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Nhận thức trực quan/i }));
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng \(4 bài\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Nhận biết và ghép đôi/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Bài đọc/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu cùng con/i }));
+    expect(screen.getByRole('heading', { name: /Tìm chiếc tất giống nhau/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Chiếc tất sọc xanh' })).toBeInTheDocument();
+    unmount();
+
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+    localStorage.setItem(
+      'app-cau-vong-demo-state-v3',
+      JSON.stringify({
+        schemaVersion: 4,
+        activeMode: 'parent',
+        parentTab: 'schedule',
+        onboardingState: { step: 'completed', completed: true },
+        roadmapStartDate: getRoadmapStartDate(),
+        selectedProblems: [{ id: 'repetitive', priority: 'moderate' }],
+        tasks: generateTimetable(['repetitive'], '1m'),
+      })
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Lịch học$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^T4/i }));
+    const socksButtons = screen.getAllByRole('button', { name: /Bắt đầu cùng con/i });
+    const socksCard = screen
+      .getAllByText(/Tìm chiếc tất giống nhau/i)
+      .map((el) => el.closest('tr, article, div'))
+      .find(
+        (container) =>
+          container &&
+          within(container as HTMLElement).queryByRole('button', { name: /Bắt đầu cùng con/i })
+      );
+    expect(socksCard || socksButtons.length > 0).toBeTruthy();
+    if (socksCard) {
+      fireEvent.click(
+        within(socksCard as HTMLElement).getAllByRole('button', { name: /Bắt đầu cùng con/i })[0]!
+      );
+    } else {
+      fireEvent.click(socksButtons[0]!);
+    }
+    expect(screen.getByRole('heading', { name: /Tìm chiếc tất giống nhau/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Chiếc tất sọc xanh' })).toBeInTheDocument();
+  });
+
+  it('consolidates legacy saved material IDs and clears all mapped legacy IDs on unsave reload', () => {
+    const signedInAt = '2026-12-03T09:00:00Z';
+    const accountKey = 'app-cau-vong-family-v5:demo-parent-a';
+    localStorage.setItem(
+      'app-cau-vong-demo-session-v1',
+      JSON.stringify({ accountId: 'demo-parent-a', signedInAt })
+    );
+    localStorage.setItem(
+      accountKey,
+      JSON.stringify({
+        schemaVersion: 5,
+        activeMode: 'parent',
+        parentTab: 'materials',
+        profileSavedAt: signedInAt,
+        childProfile: { name: 'Bé Cam', birthYear: 2021, companionName: 'Mẹ' },
+        savedMaterialIds: ['sol-comm-1', 'sheet-bt03'],
+      })
+    );
+
+    const { unmount } = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
+    const savedModal = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
+    fireEvent.click(within(savedModal).getByRole('button', { name: /Đã lưu \(1\)/i }));
+    fireEvent.click(within(savedModal).getByRole('button', { name: /Áp dụng \(1 bài\)/i }));
+    expect(screen.getByRole('button', { name: /Bỏ lưu: Chú ý và chia sẻ/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Bỏ lưu: Chú ý và chia sẻ/i }));
+    expect(screen.getByRole('button', { name: /Đã lưu \(0\)/i })).toBeInTheDocument();
+    const persisted = JSON.parse(localStorage.getItem(accountKey) ?? '{}') as {
+      savedMaterialIds?: string[];
+    };
+    expect(persisted.savedMaterialIds ?? []).toEqual([]);
+    unmount();
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
+    const reloadSavedModal = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
+    expect(
+      within(reloadSavedModal).getByRole('button', { name: /Đã lưu \(0\)/i })
+    ).toBeInTheDocument();
+  });
+
+  it('preserves legacy viewed and quiz history per profile while counting new unified progress', () => {
+    const signedInAt = '2026-12-03T09:00:00Z';
+    const accountKey = 'app-cau-vong-family-v5:demo-parent-b';
+    const attemptKey = 'app-cau-vong-study-attempts-v1:demo-parent-b';
+    localStorage.setItem(
+      'app-cau-vong-demo-session-v1',
+      JSON.stringify({ accountId: 'demo-parent-b', signedInAt })
+    );
+    localStorage.setItem(
+      accountKey,
+      JSON.stringify({
+        schemaVersion: 5,
+        activeMode: 'parent',
+        parentTab: 'materials',
+        profileSavedAt: signedInAt,
+        childProfile: { name: 'Bé Sóc', birthYear: 2021, companionName: 'Bố' },
+        viewedMaterialIds: ['sol-gi-1'],
+        passedMaterialQuizIds: ['sol-gi-1'],
+      })
+    );
+    localStorage.setItem(
+      attemptKey,
+      JSON.stringify({
+        'sol-gi-1': { answers: { 0: 0 }, checked: true, videoCompleted: true },
+      })
+    );
+
+    render(<App />);
+    expect(screen.getByText(/Đã học 0\/39/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đạt quiz 0\/39/i)).toBeInTheDocument();
+    const stored = JSON.parse(localStorage.getItem(accountKey) ?? '{}') as {
+      viewedMaterialIds?: string[];
+      passedMaterialQuizIds?: string[];
+    };
+    expect(stored.viewedMaterialIds).toContain('sol-gi-1');
+    expect(stored.passedMaterialQuizIds).toContain('sol-gi-1');
+    const storedAttempts = JSON.parse(localStorage.getItem(attemptKey) ?? '{}') as Record<
+      string,
+      unknown
+    >;
+    expect(storedAttempts['sol-gi-1']).toBeDefined();
   });
 
   it('keeps a direct study link behind the saved-profile gate', () => {

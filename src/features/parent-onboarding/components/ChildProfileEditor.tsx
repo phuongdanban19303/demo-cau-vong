@@ -17,6 +17,8 @@ import {
   COMMUNICATION_LEVEL_OPTIONS,
   PROBLEM_DOMAINS,
   VISUAL_SUPPORT_OPTIONS,
+  getSelectedCommunicationLevels,
+  toggleCommunicationLevel,
 } from '@/features/assessment';
 import {
   calculateChildAgeFromBirthDate,
@@ -171,9 +173,10 @@ export function ChildProfileEditor({
   const hasValidIdentity =
     profile.name.trim().length > 0 &&
     ((ageSummary?.valid && ageSummary.isSupportedAge) || isValidBirthYear(profile.birthYear));
+  const selectedCommLevels = getSelectedCommunicationLevels(onboarding.draftCapabilities);
   const q1Done = Boolean(profile.autismSupportLevel);
   const q2Done = journey.concernIds.length > 0;
-  const q3Done = onboarding.draftCapabilities.communicationLevel !== 'unknown';
+  const q3Done = selectedCommLevels.length > 0;
   const q4Done =
     onboarding.draftCapabilities.visualSupport !== 'unknown' &&
     onboarding.draftCapabilities.adultSupport !== 'unknown';
@@ -463,9 +466,14 @@ export function ChildProfileEditor({
           {activeStep === 3 ? (
             <Card className="profile-editor-card">
               <QuestionHeader step={3} title="Cách con giao tiếp hiện nay?" done={q3Done} />
-              <div className="profile-editor-pills">
+              <p className="understand-hint">Có thể chọn nhiều mức phù hợp với con:</p>
+              <div
+                className="profile-editor-pills"
+                role="group"
+                aria-label="Cách con giao tiếp hiện nay"
+              >
                 {COMMUNICATION_LEVEL_OPTIONS.filter((opt) => opt.value !== 'unknown').map((opt) => {
-                  const active = onboarding.draftCapabilities.communicationLevel === opt.value;
+                  const active = selectedCommLevels.includes(opt.value);
                   return (
                     <button
                       key={opt.value}
@@ -474,10 +482,13 @@ export function ChildProfileEditor({
                       className={`pill-btn ${active ? 'pill-btn--active' : ''}`}
                       onClick={() =>
                         setDraft((prev) =>
-                          updateCapabilitiesDraft(prev, {
-                            ...prev.onboarding.draftCapabilities,
-                            communicationLevel: opt.value as CommunicationLevel,
-                          })
+                          updateCapabilitiesDraft(
+                            prev,
+                            toggleCommunicationLevel(
+                              prev.onboarding.draftCapabilities,
+                              opt.value as CommunicationLevel
+                            )
+                          )
                         )
                       }
                     >

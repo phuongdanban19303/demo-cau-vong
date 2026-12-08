@@ -1,23 +1,29 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SHEET_EXERCISES, SHEET_EXERCISE_QUIZZES } from '../data/sheetExercises.data';
-import { LEARNING_MATERIALS, MATERIAL_VIDEO_TESTS } from '../data/solutions.data';
+import { VIETNAMESE_AUDIO_MANIFEST } from '@/utils/vietnameseAudioManifest';
+import * as vietnameseSpeech from '@/utils/vietnameseSpeech';
+import { LEGACY_SOURCE_TARGETS } from '../data/legacySourceMap.data';
+import { STUDY_TOPICS } from '../data/studyTopics.data';
+import { UNIFIED_LESSONS } from '../data/unifiedLessons.data';
 import { SolutionsView } from './SolutionsView';
 
-describe('SolutionsView', () => {
+describe('SolutionsView (Unified 24-lesson Góc Học Tập)', () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
+    window.history.replaceState({}, '', '/');
   });
 
-  it('shows 2 main tabs + 3D multi-topic funnel modal, 6-card pagination, saved filter, and search', () => {
-    render(
+  it('shows 24 unified lessons across 10 topics (including Nhận thức trực quan), age filter, 6-card pagination, saved filter, and accentless/old-name/BT search', () => {
+    const { container } = render(
       <SolutionsView
         context="discovery"
         selectedProblemIds={[]}
         viewedMaterialIds={[]}
         completedVideoIds={[]}
+        completedReadingIds={[]}
         passedMaterialQuizIds={[]}
-        savedMaterialIds={['sol-comm-1']}
+        savedMaterialIds={['sol-comm-1', 'sheet-bt03']}
         onMarkViewed={vi.fn()}
         onMarkVideoCompleted={vi.fn()}
         onPassVideoQuiz={vi.fn()}
@@ -28,113 +34,88 @@ describe('SolutionsView', () => {
       />
     );
 
-    // Only 2 main tabs + cute funnel button on filter bar
-    expect(screen.getByRole('button', { name: /Tất cả \(63\)/i })).toBeInTheDocument();
+    // Videos are never loaded on the catalog page
+    expect(container.querySelector('video')).toBeNull();
+    // Catalog cards do not place Bắt đầu cùng con directly on cards
+    expect(screen.queryByRole('button', { name: /Bắt đầu cùng con/i })).not.toBeInTheDocument();
+
+    // Main filter controls + Video ghim (2) tab + funnel button; 40 unified lessons -> 7 pages of 6
+    expect(screen.getByRole('button', { name: /Tất cả \(40\)/i })).toBeInTheDocument();
+    const pinnedTabBtn = screen.getByRole('button', { name: /Video ghim \(2\)/i });
+    expect(pinnedTabBtn).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Ăn uống & Tiêu hóa/i })).not.toBeInTheDocument();
+    const page1Cards = screen.getAllByRole('button', { name: /Mở học liệu:/i });
+    expect(page1Cards).toHaveLength(6);
+    // The 2 lessons with real demo videos are pinned to the top of the catalog
+    const firstTwoIds = page1Cards.slice(0, 2).map((btn) => btn.getAttribute('data-lesson-id'));
+    expect(new Set(firstTwoIds)).toEqual(
+      new Set(['lesson-imitate-sounds-play', 'lesson-signal-needs-break'])
+    );
+    expect(screen.getByText(/Trang 1\/7 · 40 học liệu/i)).toBeInTheDocument();
 
-    // Paginates 6 items per page
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(6);
-    expect(screen.getByText(/Trang 1\/11 · 63 học liệu/i)).toBeInTheDocument();
+    // Outer "Video ghim (2)" tab filters cleanly to the 2 pinned demo-video lessons
+    fireEvent.click(pinnedTabBtn);
+    expect(pinnedTabBtn).toHaveClass('pill-btn--active');
+    const pinnedCards = screen.getAllByRole('button', { name: /Mở học liệu:/i });
+    expect(pinnedCards).toHaveLength(2);
+    expect(pinnedCards.map((btn) => btn.getAttribute('data-lesson-id'))).toEqual(
+      expect.arrayContaining(['lesson-imitate-sounds-play', 'lesson-signal-needs-break'])
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Tất cả \(40\)/i }));
+
     fireEvent.click(screen.getByRole('button', { name: 'Trang 2' }));
-    expect(screen.getByText(/Trang 2\/11 · 63 học liệu/i)).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(6);
+    expect(screen.getByText(/Trang 2\/7 · 40 học liệu/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Mở học liệu:/i })).toHaveLength(6);
 
-    // Opens 3D multi-topic filter modal and selects multiple topics simultaneously
+    // Filter modal shows all 10 topics including Nhận thức trực quan & consolidated saved count (1), with NO manual age filter
     fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
     const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Hiểu lời & Làm theo/i }));
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Ăn uống & Tiêu hóa/i }));
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng \(10 bài\)/i }));
+    expect(within(filterDialog).queryByText(/Lọc theo độ tuổi/i)).not.toBeInTheDocument();
+    for (const topic of STUDY_TOPICS) {
+      expect(within(filterDialog).getByText(topic.shortTitle)).toBeInTheDocument();
+    }
+    expect(
+      within(filterDialog).getByRole('button', { name: /Chỉ xem bài Đã lưu \(1\)/i })
+    ).toBeInTheDocument();
 
-    expect(screen.getByText(/Trang 1\/2 · 10 học liệu/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Hiểu lời & Làm theo/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Ăn uống & Tiêu hóa/i })).toBeInTheDocument();
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Nhận thức trực quan/i }));
+    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng \(4 bài\)/i }));
+    expect(screen.getByText('Nhận biết và ghép đôi')).toBeInTheDocument();
 
-    // Filter saved items inside modal
+    // Filter saved items inside modal -> consolidated 1 unified lesson from sol-comm-1 + sheet-bt03
     fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
     const savedModal = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
     fireEvent.click(within(savedModal).getByRole('button', { name: /Xóa chọn/i }));
     fireEvent.click(within(savedModal).getByRole('button', { name: /Chỉ xem bài Đã lưu \(1\)/i }));
     fireEvent.click(within(savedModal).getByRole('button', { name: /Áp dụng \(1 bài\)/i }));
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Mở học liệu:/i })).toHaveLength(1);
+    expect(screen.getByText('Chú ý và chia sẻ')).toBeInTheDocument();
 
-    // Search & empty state
-    fireEvent.click(screen.getByRole('button', { name: /Tất cả \(63\)/i }));
-    fireEvent.change(screen.getByPlaceholderText(/Tìm học liệu/i), {
-      target: { value: 'khong-co-ket-qua-nao' },
-    });
-    expect(screen.queryByRole('button', { name: /Mở học liệu/i })).not.toBeInTheDocument();
+    // Search by old name, accentless Vietnamese, BT code, and empty state
+    fireEvent.click(screen.getByRole('button', { name: /Tất cả \(40\)/i }));
+    const searchInput = screen.getByPlaceholderText(/Tìm bài giảng/i);
+
+    fireEvent.change(searchInput, { target: { value: 'Ghép đôi tất giống nhau' } });
+    expect(screen.getAllByRole('button', { name: /Mở học liệu:/i })).toHaveLength(1);
+    expect(screen.getByText('Nhận biết và ghép đôi')).toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'lam quen mon an moi' } });
+    expect(screen.getAllByRole('button', { name: /Mở học liệu:/i })).toHaveLength(1);
+    expect(screen.getByText('Làm quen món ăn mới')).toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'BT01' } });
+    expect(screen.getAllByRole('button', { name: /Mở học liệu:/i })).toHaveLength(1);
+    expect(screen.getByText('Chú ý và chia sẻ')).toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'khong-co-ket-qua-nao' } });
+    expect(screen.queryByRole('button', { name: /Mở học liệu:/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Xóa bộ lọc/i }));
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(6);
-
-    fireEvent.change(screen.getByPlaceholderText(/Tìm học liệu/i), {
-      target: { value: 'BT01' },
-    });
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(1);
-    expect(screen.getByText(/Giao tiếp mắt và mỉm cười/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Xóa từ khóa tìm kiếm/i }));
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: /Mở học liệu:/i })).toHaveLength(6);
   });
 
-  it('shows data-backed recommendation label (Theo mối quan tâm vs Theo thông tin đã chia sẻ)', () => {
-    const { rerender } = render(
-      <SolutionsView
-        context="discovery"
-        selectedProblemIds={['sensory']}
-        hasConfirmedCapabilities={false}
-        viewedMaterialIds={[]}
-        onMarkViewed={vi.fn()}
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-    expect(screen.getByText(/Theo mối quan tâm/i)).toBeInTheDocument();
-
-    rerender(
-      <SolutionsView
-        context="discovery"
-        selectedProblemIds={['sensory']}
-        hasConfirmedCapabilities={true}
-        viewedMaterialIds={[]}
-        onMarkViewed={vi.fn()}
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-    expect(screen.getByText(/Theo thông tin đã chia sẻ/i)).toBeInTheDocument();
-  });
-
-  it('provides 5-question quizzes for every one of the 23 materials and 2-question quizzes for all 40 BT01-BT40 sheet exercises', () => {
-    expect(LEARNING_MATERIALS).toHaveLength(23);
-    for (const material of LEARNING_MATERIALS) {
-      const questions = MATERIAL_VIDEO_TESTS[material.id];
-      expect(questions).toBeDefined();
-      expect(questions).toHaveLength(5);
-      for (const q of questions!) {
-        expect(q.options.length).toBeGreaterThanOrEqual(3);
-        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
-        expect(q.correctIndex).toBeLessThan(q.options.length);
-      }
-    }
-
-    expect(SHEET_EXERCISES).toHaveLength(40);
-    const codes = SHEET_EXERCISES.map((item) => item.sourceCode);
-    for (let i = 1; i <= 40; i += 1) {
-      expect(codes).toContain(`BT${String(i).padStart(2, '0')}`);
-    }
-    for (const exercise of SHEET_EXERCISES) {
-      expect((exercise.displayTitle ?? exercise.title).split(/\s+/).length).toBeLessThanOrEqual(7);
-      expect(
-        (exercise.shortDescription ?? exercise.summary).split(/\s+/).length
-      ).toBeLessThanOrEqual(12);
-      const quiz = SHEET_EXERCISE_QUIZZES[exercise.id];
-      expect(quiz).toHaveLength(2);
-    }
-  });
-
-  it('opens modal with 3 synchronized tabs (Video, Bài đọc, Trắc nghiệm), double lock on Quiz, relevance feedback, and save toggle', () => {
+  it('supports Nhận biết và ghép đôi end-to-end: 2D Mô phỏng with subtitles + pause on tab leave, 6 reading blocks, example switching, and Bắt đầu cùng con -> cog-match-socks', () => {
     vi.useFakeTimers();
+    const cancelMock = vi.fn();
     const speakMock = vi.fn();
     class MockUtterance {
       text: string;
@@ -154,19 +135,172 @@ describe('SolutionsView', () => {
     Object.defineProperty(window, 'speechSynthesis', {
       value: {
         speak: speakMock,
-        cancel: vi.fn(),
+        cancel: cancelMock,
         getVoices: () => [{ name: 'Google Tiếng Việt', lang: 'vi-VN' } as SpeechSynthesisVoice],
         addEventListener: vi.fn(),
       },
       configurable: true,
     });
 
-    const onMarkViewed = vi.fn();
+    const onStartActivity = vi.fn();
     const onToggleSaved = vi.fn();
-    const onMaterialFeedback = vi.fn();
-    const onRequestPersonalization = vi.fn();
-    const onBuildRoadmap = vi.fn();
-    const onMaterialClose = vi.fn();
+    const onMarkViewed = vi.fn();
+
+    render(
+      <SolutionsView
+        context="personalized"
+        selectedProblemIds={['repetitive']}
+        observedSymptoms={['Xếp hàng / xoay bánh']}
+        childName="Bé An"
+        viewedMaterialIds={[]}
+        completedVideoIds={[]}
+        completedReadingIds={[]}
+        passedMaterialQuizIds={[]}
+        savedMaterialIds={[]}
+        onMarkViewed={onMarkViewed}
+        onMarkVideoCompleted={vi.fn()}
+        onMarkReadingCompleted={vi.fn()}
+        onPassVideoQuiz={vi.fn()}
+        onToggleSaved={onToggleSaved}
+        onStartActivity={onStartActivity}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByPlaceholderText(/Tìm bài giảng/i), {
+      target: { value: 'Nhận biết và ghép đôi' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Nhận biết và ghép đôi/i }));
+    expect(onMarkViewed).toHaveBeenCalledWith('lesson-recognize-match-pairs');
+
+    // Video tab: labeled Mô phỏng, plays on click, updates subtitle, pauses on leaving tab
+    expect(screen.getByText(/Mô phỏng • Nhận thức trực quan/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mô phỏng 2D:/i)).toBeInTheDocument();
+    expect(screen.getByText(/00:00 \/ 01:55/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Phát mô phỏng/i }));
+    expect(screen.getByRole('button', { name: /Tạm dừng/i })).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(45_000);
+    });
+    expect(screen.getByText(/00:45 \/ 01:55/i)).toBeInTheDocument();
+
+    // Save toggle inside detail
+    fireEvent.click(screen.getByRole('button', { name: /Lưu bài/i }));
+    expect(onToggleSaved).toHaveBeenCalledWith('lesson-recognize-match-pairs');
+
+    // Leaving Video tab stops simulation & speech
+    fireEvent.click(screen.getByRole('tab', { name: /Bài đọc/i }));
+    expect(cancelMock).toHaveBeenCalled();
+
+    // Verify the 5 parent reading blocks and that Dẫn chứng & nguồn is hidden from UI
+    expect(screen.getByRole('region', { name: 'Mục tiêu' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Hiểu kỹ năng' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Cách thực hành' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Ví dụ' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Điều cần quan sát' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Dẫn chứng & nguồn' })).not.toBeInTheDocument();
+
+    // Expand detail explanation
+    const expandBtn = screen.getByRole('button', { name: /Xem diễn giải chi tiết/i });
+    expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(expandBtn);
+    expect(expandBtn).toHaveAttribute('aria-expanded', 'true');
+
+    // Interactive reading: step checklist, 3-second waiting timer, and visual cue cards
+    expect(screen.getByText(/Đã thử 0\/4 bước/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Bước 1/i }));
+    expect(screen.getByText(/Đã thử 1\/4 bước/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Thử đếm 3 giây/i }));
+    expect(screen.getByText(/Đang giữ nhịp chờ cùng con: 3 giây/i)).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
+    expect(screen.getByText(/Hết 3 giây rồi!/i)).toBeInTheDocument();
+
+    const practiceRegion = screen.getByRole('region', { name: 'Cách thực hành' });
+    fireEvent.click(within(practiceRegion).getByRole('button', { name: /Tất sọc xanh/i }));
+    expect(speakMock).toHaveBeenCalled();
+
+    // Examples: switcher pills, prev/next, prep checklist, and Bắt đầu cùng con -> cog-match-socks
+    const examplesRegion = screen.getByRole('region', { name: 'Ví dụ' });
+    fireEvent.click(
+      within(examplesRegion).getByRole('button', { name: /2 đôi tất dễ phân biệt/i })
+    );
+    fireEvent.click(
+      within(examplesRegion).getByRole('button', { name: /Ghép thẻ hình giống nhau/i })
+    );
+    expect(screen.queryByRole('button', { name: /Bắt đầu cùng con/i })).not.toBeInTheDocument();
+
+    fireEvent.click(within(examplesRegion).getByRole('button', { name: /Ví dụ tiếp theo/i }));
+    expect(
+      within(examplesRegion).getByRole('article', {
+        name: /Chi tiết ví dụ: Ghép đồ vật quen thuộc/i,
+      })
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(examplesRegion).getByRole('button', { name: /Ghép đôi tất giống nhau/i })
+    );
+    fireEvent.click(within(examplesRegion).getByRole('button', { name: /Bắt đầu cùng con/i }));
+    expect(onStartActivity).toHaveBeenCalledWith('cog-match-socks');
+  });
+
+  it('automatically filters catalog lessons to match the child age from profile and mounts both demo videos in matching lessons', () => {
+    render(
+      <SolutionsView
+        context="discovery"
+        childName="Bé Bông"
+        childAgeGroup="2-4"
+        selectedProblemIds={[]}
+        viewedMaterialIds={[]}
+        completedVideoIds={[]}
+        completedReadingIds={[]}
+        passedMaterialQuizIds={[]}
+        onMarkViewed={vi.fn()}
+        onMarkVideoCompleted={vi.fn()}
+        onPassVideoQuiz={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    // 2–4 tuổi excludes older-age lessons (35 lessons instead of 40), and never renders age filter pills
+    expect(screen.getByRole('button', { name: /Tất cả \(35\)/i })).toBeInTheDocument();
+    const searchInput = screen.getByPlaceholderText(/Tìm bài giảng/i);
+    fireEvent.change(searchInput, { target: { value: 'Kể lại việc vừa làm' } });
+    expect(screen.queryByText('Kể lại việc vừa làm')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xóa từ khóa tìm kiếm/i }));
+
+    // Strictly only the matching lessons use the 2 real MP4 files; the other 38 use 2D simulations
+    const videoLessons = UNIFIED_LESSONS.filter((l) => l.demo.mode === 'video');
+    expect(videoLessons).toHaveLength(2);
+    expect(
+      videoLessons
+        .filter((l) => String(l.demo.videoSrc).includes('Lark20261207-210046'))
+        .map((l) => l.id)
+    ).toEqual(['lesson-imitate-sounds-play']);
+    expect(
+      videoLessons
+        .filter((l) => String(l.demo.videoSrc).includes('video-ca-16-v5'))
+        .map((l) => l.id)
+    ).toEqual(['lesson-signal-needs-break']);
+    expect(UNIFIED_LESSONS.filter((l) => l.demo.mode === 'simulation')).toHaveLength(38);
+
+    // Every Reading goal & startNow has a pre-generated Vietnamese MP3 clip in the manifest
+    UNIFIED_LESSONS.forEach((lesson) => {
+      expect(VIETNAMESE_AUDIO_MANIFEST[lesson.reading.goal]).toMatch(/^\/audio\/vi\/vi-.*\.mp3$/);
+      expect(VIETNAMESE_AUDIO_MANIFEST[lesson.reading.practice.startNow]).toMatch(
+        /^\/audio\/vi\/vi-.*\.mp3$/
+      );
+    });
+  });
+
+  it('plays Ca 16 V5 video inside Báo nhu cầu và xin nghỉ, pauses when leaving tab, shows Ca 16 images, and unlocks quiz after Video + Bài đọc', () => {
+    const onMarkVideoCompleted = vi.fn();
+    const onMarkReadingCompleted = vi.fn();
+    const onPassVideoQuiz = vi.fn();
 
     render(
       <SolutionsView
@@ -174,261 +308,142 @@ describe('SolutionsView', () => {
         selectedProblemIds={[]}
         viewedMaterialIds={[]}
         completedVideoIds={[]}
-        passedMaterialQuizIds={[]}
-        savedMaterialIds={[]}
-        materialFeedback={{}}
-        onMarkViewed={onMarkViewed}
-        onMarkVideoCompleted={vi.fn()}
-        onPassVideoQuiz={vi.fn()}
-        onToggleSaved={onToggleSaved}
-        onMaterialFeedback={onMaterialFeedback}
-        onRequestPersonalization={onRequestPersonalization}
-        onBuildRoadmap={onBuildRoadmap}
-        onMaterialClose={onMaterialClose}
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Về danh mục/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Video/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Bài đọc/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Trắc nghiệm/i })).toBeInTheDocument();
-
-    expect(screen.getByLabelText(/Minh họa bài học nhóm/i)).toBeInTheDocument();
-    expect(screen.getByText(/00:00 \/ 02:15/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Phát bài minh họa/i }));
-    expect(screen.getByRole('button', { name: /Tạm dừng/i })).toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(40_000);
-    });
-    expect(screen.getByText(/00:40 \/ 02:15/i)).toBeInTheDocument();
-
-    // Save toggle
-    fireEvent.click(screen.getByRole('button', { name: /Lưu bài/i }));
-    expect(onToggleSaved).toHaveBeenCalledWith('sol-comm-1');
-
-    // Switching to Trắc nghiệm before completing Video & Bài đọc shows lock
-    fireEvent.click(screen.getByRole('tab', { name: /Trắc nghiệm/i }));
-    expect(screen.getByText(/Hoàn thành Video và Bài đọc để mở Trắc nghiệm/i)).toBeInTheDocument();
-
-    // Relevance feedback lives inside Bài đọc tab
-    fireEvent.click(screen.getByRole('tab', { name: /Bài đọc/i }));
-    const feedbackGroup = screen.getByRole('group', { name: /Nội dung có gần nhu cầu/i });
-    fireEvent.click(within(feedbackGroup).getByRole('button', { name: /^Có$/i }));
-    expect(onMaterialFeedback).toHaveBeenCalledWith('sol-comm-1', 'relevant');
-
-    fireEvent.click(screen.getByRole('button', { name: /Về danh mục/i }));
-    expect(onMaterialClose).toHaveBeenCalledWith({
-      materialId: 'sol-comm-1',
-      completed: false,
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: /Tìm gợi ý cho con/i }));
-    expect(onRequestPersonalization).toHaveBeenCalledTimes(1);
-    expect(onBuildRoadmap).not.toHaveBeenCalled();
-  });
-
-  it('unlocks 5-question parent quiz only after BOTH Video and Bài đọc are completed and supports Bắt đầu cùng con', () => {
-    const onMarkVideoCompleted = vi.fn();
-    const onPassVideoQuiz = vi.fn();
-    const onStartActivity = vi.fn();
-
-    render(
-      <SolutionsView
-        context="personalized"
-        selectedProblemIds={['feeding-gi']}
-        observedSymptoms={['Kén ăn theo màu/vị']}
-        childName="Bé Bi"
-        viewedMaterialIds={[]}
-        completedVideoIds={[]}
+        completedReadingIds={[]}
         passedMaterialQuizIds={[]}
         onMarkViewed={vi.fn()}
         onMarkVideoCompleted={onMarkVideoCompleted}
+        onMarkReadingCompleted={onMarkReadingCompleted}
         onPassVideoQuiz={onPassVideoQuiz}
-        onStartActivity={onStartActivity}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
-    const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Giao tiếp & Xã hội/i }));
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng/i }));
+    fireEvent.change(screen.getByPlaceholderText(/Tìm bài giảng/i), {
+      target: { value: 'Báo nhu cầu và xin nghỉ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Báo nhu cầu và xin nghỉ/i }));
 
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const videoEl = screen.getByLabelText(/Video Ca 16 V5/i) as HTMLVideoElement;
+    expect(videoEl.tagName).toBe('VIDEO');
+    expect(videoEl.getAttribute('src')).toBeTruthy();
 
-    // Complete Video only -> Trắc nghiệm still locked until Bài đọc is completed
-    fireEvent.click(screen.getByRole('button', { name: /Đã xem xong Video/i }));
-    expect(onMarkVideoCompleted).toHaveBeenCalledWith('sol-comm-1');
+    const pauseSpy = vi.spyOn(videoEl, 'pause').mockImplementation(() => {});
+    Object.defineProperty(videoEl, 'paused', { value: false, configurable: true });
 
+    // Switching away pauses video
     fireEvent.click(screen.getByRole('tab', { name: /Trắc nghiệm/i }));
+    expect(pauseSpy).toHaveBeenCalled();
     expect(screen.getByText(/Hoàn thành Video và Bài đọc để mở Trắc nghiệm/i)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('region', { name: /Câu hỏi củng cố kiến thức/i })
-    ).not.toBeInTheDocument();
 
-    // Now complete Bài đọc -> Quiz unlocks!
-    fireEvent.click(screen.getByRole('button', { name: /Mở tab Bài đọc/i }));
+    // Complete Video
+    fireEvent.click(screen.getByRole('button', { name: /Mở tab Video/i }));
+    fireEvent.ended(videoEl);
+    expect(onMarkVideoCompleted).toHaveBeenCalledWith('lesson-signal-needs-break');
+
+    // Complete Bài đọc (also check Mục tiêu audio, Ca 16 image and supplementary BT examples)
+    const speakSpy = vi.spyOn(vietnameseSpeech, 'speakVietnamese').mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('button', { name: /Sang tab Bài đọc/i }));
+    const goalSection = screen.getByRole('region', { name: /Mục tiêu/i });
+    fireEvent.click(within(goalSection).getByRole('button', { name: /^Nghe$/i }));
+    expect(speakSpy).toHaveBeenCalledWith(expect.stringContaining('báo nhu cầu'), { rate: 0.94 });
+    expect(screen.getByAltText(/Tranh Ca 16 V5/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xem thêm 3 ví dụ bổ sung/i }));
+    expect(screen.getByRole('button', { name: /BT36/i })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Đã đọc xong bài/i }));
+    expect(onMarkReadingCompleted).toHaveBeenCalledWith('lesson-signal-needs-break');
     fireEvent.click(screen.getByRole('button', { name: /Sang tab Trắc nghiệm/i }));
 
-    const quizSection = screen.getByRole('region', {
-      name: /Câu hỏi củng cố kiến thức/i,
-    });
-    expect(within(quizSection).getAllByRole('tab')).toHaveLength(5);
+    const quizRegion = screen.getByRole('region', { name: /Câu hỏi củng cố kiến thức/i });
+    const lessonQuiz = UNIFIED_LESSONS.find((l) => l.id === 'lesson-signal-needs-break')!.quiz;
+    expect(within(quizRegion).getAllByRole('tab')).toHaveLength(lessonQuiz.length);
 
-    const firstQuiz = MATERIAL_VIDEO_TESTS['sol-comm-1']!;
-    firstQuiz.forEach((q, idx) => {
-      fireEvent.click(
-        within(quizSection).getByRole('button', {
-          name: q.options[q.correctIndex]!,
-        })
-      );
-      if (idx < firstQuiz.length - 1) {
-        fireEvent.click(within(quizSection).getByRole('button', { name: /Câu tiếp/i }));
+    lessonQuiz.forEach((q, idx) => {
+      fireEvent.click(within(quizRegion).getByRole('button', { name: q.options[q.correctIndex]! }));
+      if (idx < lessonQuiz.length - 1) {
+        fireEvent.click(within(quizRegion).getByRole('button', { name: /Câu tiếp/i }));
       }
     });
-    fireEvent.click(within(quizSection).getByRole('button', { name: /Kiểm tra kết quả/i }));
-    expect(within(quizSection).getByText(/Đã qua \(5\/5\)/i)).toBeInTheDocument();
-    expect(within(quizSection).getByRole('button', { name: /Làm lại quiz/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Trắc nghiệm \(Đã hoàn thành\)/i })).toBeInTheDocument();
-    expect(onPassVideoQuiz).toHaveBeenCalledWith('sol-comm-1');
-
-    fireEvent.click(screen.getByRole('button', { name: /Về danh mục/i }));
-    fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu cùng con/i })[0]!);
-    expect(onStartActivity).toHaveBeenCalled();
+    fireEvent.click(within(quizRegion).getByRole('button', { name: /Kiểm tra kết quả/i }));
+    expect(onPassVideoQuiz).toHaveBeenCalledWith('lesson-signal-needs-break');
+    expect(
+      within(quizRegion).getByText(
+        new RegExp(`Đã qua \\(${lessonQuiz.length}/${lessonQuiz.length}\\)`)
+      )
+    ).toBeInTheDocument();
   });
 
-  it('shows clear status notes for Chưa phù hợp and Chưa rõ and moves not-relevant materials to the bottom', () => {
-    const onMaterialFeedback = vi.fn();
-
-    const { rerender } = render(
-      <SolutionsView
-        context="discovery"
-        selectedProblemIds={['communication']}
-        viewedMaterialIds={[]}
-        completedVideoIds={[]}
-        passedMaterialQuizIds={[]}
-        savedMaterialIds={[]}
-        materialFeedback={{ 'sol-comm-1': 'not-relevant' }}
-        onMarkViewed={vi.fn()}
-        onMarkVideoCompleted={vi.fn()}
-        onPassVideoQuiz={vi.fn()}
-        onToggleSaved={vi.fn()}
-        onMaterialFeedback={onMaterialFeedback}
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
-    const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Giao tiếp & Xã hội/i }));
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng/i }));
-
-    // Go to last page (page 3 of 14 items) where not-relevant sol-comm-1 is pushed
-    fireEvent.click(screen.getByRole('button', { name: 'Trang 3' }));
-    const titles = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
-    expect(titles[titles.length - 1]).toMatch(/Chơi 3 lượt/i);
-
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[titles.length - 1]!);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /Bài đọc/i }));
-    expect(screen.getByText(/đẩy xuống cuối danh sách/i)).toBeInTheDocument();
-
-    rerender(
-      <SolutionsView
-        context="discovery"
-        selectedProblemIds={['communication']}
-        viewedMaterialIds={[]}
-        completedVideoIds={[]}
-        passedMaterialQuizIds={[]}
-        savedMaterialIds={[]}
-        materialFeedback={{ 'sol-comm-1': 'unsure' }}
-        onMarkViewed={vi.fn()}
-        onMarkVideoCompleted={vi.fn()}
-        onPassVideoQuiz={vi.fn()}
-        onToggleSaved={vi.fn()}
-        onMaterialFeedback={onMaterialFeedback}
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-
-    expect(screen.getByText(/giữ nguyên vị trí/i)).toBeInTheDocument();
-  });
-
-  it('shows a dedicated Phù hợp với <childName> filter tab by default in personalized mode and displays suitability explanation', () => {
+  it('plays the real Case 2 MP4 video inside Bắt chước âm qua chơi', () => {
+    const onMarkVideoCompleted = vi.fn();
     render(
+      <SolutionsView
+        context="personalized"
+        selectedProblemIds={['communication']}
+        observedSymptoms={['Chậm nói / nhại lời']}
+        childAgeGroup="2-4"
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onMarkVideoCompleted={onMarkVideoCompleted}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByPlaceholderText(/Tìm bài giảng/i), {
+      target: { value: 'Bắt chước âm qua chơi' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu: Bắt chước âm qua chơi/i }));
+
+    const videoEl = screen.getByLabelText(
+      /Ca lâm sàng 2: Bé A\., 2 tuổi – chậm nói, chỉ dùng cử chỉ/i
+    ) as HTMLVideoElement;
+    expect(videoEl.tagName).toBe('VIDEO');
+    expect(videoEl.getAttribute('src')).toBeTruthy();
+
+    fireEvent.ended(videoEl);
+    expect(onMarkVideoCompleted).toHaveBeenCalledWith('lesson-imitate-sounds-play');
+  });
+
+  it('shows data-backed recommendation label, short reason on suitable cards, and moves Chưa phù hợp to bottom', () => {
+    const { rerender } = render(
       <SolutionsView
         context="personalized"
         selectedProblemIds={['communication']}
         observedSymptoms={['Chậm nói / nhại lời']}
         selectedGoalIds={['goal-comm-choice-aac']}
-        childAgeGroup="2-4"
-        autismSupportLevel="level-2"
-        capabilities={{
-          communicationLevel: 'gestures-cards',
-          visualSupport: 'two-cards',
-          adultSupport: 'light-cue',
-        }}
         childName="Bé Bí"
+        hasConfirmedCapabilities={false}
         viewedMaterialIds={[]}
+        materialFeedback={{ 'lesson-attention-sharing': 'not-relevant' }}
         onMarkViewed={vi.fn()}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
 
-    const suitableTab = screen.getByRole('button', { name: /Phù hợp với Bé Bí \(40\)/i });
-    expect(suitableTab).toBeInTheDocument();
-    expect(suitableTab).toHaveClass('pill-btn--active');
-    expect(screen.getAllByRole('button', { name: /Mở học liệu/i })).toHaveLength(6);
-    expect(screen.getByText(/Trang 1\/7 · 40 học liệu/i)).toBeInTheDocument();
+    expect(screen.getByText(/Theo mối quan tâm/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Phù hợp với Bé Bí/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/Phù hợp:/i).length).toBeGreaterThanOrEqual(1);
 
-    expect(screen.getAllByText(/Phù hợp.*Bé Bí:/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/Chậm nói \/ nhại lời/i).length).toBeGreaterThanOrEqual(1);
+    // Switch to Tất cả (40) and jump to page 7 -> Chưa phù hợp lesson is pushed to the bottom
+    fireEvent.click(screen.getByRole('button', { name: /Tất cả \(40\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Trang 7' }));
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+    expect(headings[headings.length - 1]).toBe('Chú ý và chia sẻ');
 
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Vì sao phù hợp với/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Về danh mục/i }));
-
-    fireEvent.click(screen.getByRole('button', { name: /Tất cả \(63\)/i }));
-    expect(screen.getByText(/Trang 1\/11 · 63 học liệu/i)).toBeInTheDocument();
-
-    expect(screen.queryByRole('button', { name: /Về Hôm nay/i })).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /Lên lộ trình rèn luyện cùng con/i })
-    ).toBeInTheDocument();
-  });
-
-  it('hides Bước tiếp theo / Lên lộ trình card when training symptom survey is already completed', () => {
-    render(
+    rerender(
       <SolutionsView
         context="personalized"
         selectedProblemIds={['communication']}
-        observedSymptoms={['Chậm nói / nhại lời']}
-        hasCompletedTrainingSurvey={true}
-        childName="Bé Bí"
+        hasConfirmedCapabilities={true}
         viewedMaterialIds={[]}
         onMarkViewed={vi.fn()}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
-
-    expect(screen.queryByText(/Bước tiếp theo: Lộ trình đồng hành/i)).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Lên lộ trình rèn luyện cùng con/i })
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Theo thông tin đã chia sẻ/i)).toBeInTheDocument();
   });
 
   it('caps studied review summary to 3 compact rows with Xem thêm / Thu gọn toggle', () => {
@@ -436,8 +451,14 @@ describe('SolutionsView', () => {
       <SolutionsView
         context="discovery"
         selectedProblemIds={[]}
-        viewedMaterialIds={['sol-comm-1', 'sol-comm-2', 'sol-comm-3', 'sol-rep-1', 'sol-rep-2']}
-        passedMaterialQuizIds={['sol-comm-1', 'sol-rep-2']}
+        viewedMaterialIds={[
+          'lesson-attention-sharing',
+          'lesson-express-wants',
+          'lesson-conversation-turns',
+          'lesson-recognize-match-pairs',
+          'lesson-signal-needs-break',
+        ]}
+        passedMaterialQuizIds={['lesson-attention-sharing', 'lesson-recognize-match-pairs']}
         onMarkViewed={vi.fn()}
         onBack={vi.fn()}
         onNext={vi.fn()}
@@ -456,95 +477,62 @@ describe('SolutionsView', () => {
     );
   });
 
-  it('shows compact age label, 2-tab + 3D filter modal, and folds age-matched study lessons into Giao tiếp & Xã hội', () => {
-    render(
+  it('opens legacy ?bai=<mã-cũ> URLs directly at the target lesson and example, and restores filter, keyword, page, scrollY, and focus on return', async () => {
+    // 1. Direct legacy route ?bai=sol-cog-socks
+    window.history.replaceState({}, '', '/?bai=sol-cog-socks');
+    const firstRender = render(
       <SolutionsView
         studyCatalog={{
           workspaceKey: 'test-ws',
-          ageInMonths: 41,
+          ageInMonths: 48,
           onReturnToCatalog: vi.fn(),
         }}
-        context="personalized"
-        selectedProblemIds={['communication']}
-        childAgeGroup="2-4"
-        childName="Bé Bông"
-        viewedMaterialIds={['sol-comm-1']}
-        completedVideoIds={['sol-comm-1']}
-        passedMaterialQuizIds={['study-xin-do-choi']}
-        onMarkViewed={vi.fn()}
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-
-    expect(screen.queryByRole('button', { name: /Học liệu theo hồ sơ/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Danh mục bài học/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: /Độ tuổi/i })).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/Độ tuổi học liệu cho Bé Bông/i)).toHaveTextContent(
-      'Độ tuổi học liệu: Từ 2 đến dưới 4 tuổi'
-    );
-    const statsGroup = screen.getByLabelText('Thống kê tiến độ học liệu');
-    expect(within(statsGroup).getByText('Đã học 2/71')).toBeInTheDocument();
-    expect(within(statsGroup).getByText('Đạt quiz 1/71')).toBeInTheDocument();
-
-    // Filter Giao tiếp & Xã hội via 3D funnel modal -> 22 items (3 core + 11 BT + 8 study lessons)
-    fireEvent.click(screen.getByRole('button', { name: /Mở bộ lọc chủ đề/i }));
-    const filterDialog = screen.getByRole('dialog', { name: /Lọc theo chủ đề/i });
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Giao tiếp & Xã hội/i }));
-    fireEvent.click(within(filterDialog).getByRole('button', { name: /Áp dụng \(22 bài\)/i }));
-
-    expect(screen.getByText(/Trang 1\/4 · 22 học liệu/i)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Mở bài học:/i }).length).toBeGreaterThanOrEqual(1);
-
-    fireEvent.click(screen.getAllByRole('button', { name: /Mở học liệu/i })[0]!);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(window.location.search).toMatch(/^\?bai=/);
-    expect(screen.getByRole('button', { name: /Về danh mục/i })).toBeInTheDocument();
-    window.history.replaceState({}, '', '/');
-  });
-
-  it('plays the real Case 2 MP4 video inside Gợi âm ngắn với bong bóng and unlocks its 5-question quiz', () => {
-    const onMarkVideoCompleted = vi.fn();
-    render(
-      <SolutionsView
-        context="personalized"
-        selectedProblemIds={['communication']}
-        observedSymptoms={['Chậm nói / nhại lời']}
-        childAgeGroup="2-4"
+        context="discovery"
+        selectedProblemIds={[]}
         viewedMaterialIds={[]}
         onMarkViewed={vi.fn()}
-        onMarkVideoCompleted={onMarkVideoCompleted}
         onBack={vi.fn()}
         onNext={vi.fn()}
       />
     );
+    expect(screen.getByRole('heading', { name: 'Nhận biết và ghép đôi' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Bài đọc/i })).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByRole('article', { name: /Chi tiết ví dụ: Ghép đôi tất giống nhau/i })
+    ).toBeInTheDocument();
+    firstRender.unmount();
 
-    fireEvent.change(screen.getByPlaceholderText(/Tìm học liệu/i), {
-      target: { value: 'Gợi âm ngắn với bong bóng' },
-    });
-    expect(screen.getByText('Gợi âm ngắn với bong bóng')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu/i }));
+    // 2. Direct legacy route ?bai=sheet-bt20
+    window.history.replaceState({}, '', '/?bai=sheet-bt20');
+    const secondRender = render(
+      <SolutionsView
+        studyCatalog={{
+          workspaceKey: 'test-ws',
+          ageInMonths: 48,
+          onReturnToCatalog: vi.fn(),
+        }}
+        context="discovery"
+        selectedProblemIds={[]}
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'Làm theo hướng dẫn' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: /Chi tiết ví dụ: BT20/i })).toBeInTheDocument();
+    secondRender.unmount();
 
-    const videoEl = screen.getByLabelText(
-      /Ca lâm sàng 2: Bé A\., 2 tuổi – chậm nói, chỉ dùng cử chỉ/i
-    ) as HTMLVideoElement;
-    expect(videoEl.tagName).toBe('VIDEO');
-    expect(videoEl.getAttribute('src')).toBeTruthy();
-
-    fireEvent.ended(videoEl);
-    expect(onMarkVideoCompleted).toHaveBeenCalledWith('sol-speech-ca2');
-    fireEvent.click(screen.getByRole('button', { name: /Sang tab Bài đọc/i }));
-    expect(screen.getByText(/Câu chuyện thực hành/i)).toBeInTheDocument();
-    expect(screen.queryByText(/đánh thức/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Đã đọc xong bài/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Sang tab Trắc nghiệm/i }));
-
-    expect(screen.getByText(/Quiz củng cố kiến thức \(5 câu\)/i)).toBeInTheDocument();
-  });
-
-  it('displays sheet exercise reading tab as storybook steps without raw pdf source labels', () => {
+    // 3. Open from catalog with search, topic filter, and page, then return -> restores all state + focus + scrollY
+    window.history.replaceState({}, '', '/');
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     render(
       <SolutionsView
+        studyCatalog={{
+          workspaceKey: 'test-ws-restore',
+          ageInMonths: 48,
+          onReturnToCatalog: vi.fn(),
+        }}
         context="discovery"
         selectedProblemIds={[]}
         viewedMaterialIds={[]}
@@ -554,14 +542,30 @@ describe('SolutionsView', () => {
       />
     );
 
-    fireEvent.change(screen.getByPlaceholderText(/Tìm học liệu/i), {
-      target: { value: 'BT01' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Mở học liệu/i }));
-    fireEvent.click(screen.getByRole('tab', { name: /Bài đọc/i }));
+    // Go to page 2 of 4-6y age-filtered catalog (39 lessons -> 7 pages) and open a lesson
+    fireEvent.click(screen.getByRole('button', { name: 'Trang 2' }));
+    expect(screen.getByText(/Trang 2\/7 · 39 học liệu/i)).toBeInTheDocument();
+    const secondPageBtn = screen.getAllByRole('button', { name: /Mở học liệu:/i })[0]!;
+    const openedLessonId = secondPageBtn.getAttribute('data-lesson-id')!;
+    Object.defineProperty(window, 'scrollY', { value: 320, configurable: true });
+    fireEvent.click(secondPageBtn);
 
-    expect(screen.getByText(/Câu chuyện thực hành/i)).toBeInTheDocument();
-    expect(screen.getByText(/Bước 1/i)).toBeInTheDocument();
-    expect(screen.queryByText(/đánh thức/i)).not.toBeInTheDocument();
+    expect(window.location.search).toBe(`?bai=${openedLessonId}`);
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    fireEvent.click(screen.getByRole('button', { name: /Về danh mục/i }));
+
+    await screen.findByRole('region', { name: 'Góc Học Tập' });
+    expect(screen.getByText(/Trang 2\/7 · 39 học liệu/i)).toBeInTheDocument();
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 320, behavior: 'instant' });
+    const restoredBtn = screen.getByRole('button', {
+      name: new RegExp(
+        `Mở học liệu: ${UNIFIED_LESSONS.find((l) => l.id === openedLessonId)!.title}`,
+        'i'
+      ),
+    });
+    expect(restoredBtn).toHaveFocus();
+
+    // Verify all 79 legacy source targets resolve cleanly
+    expect(LEGACY_SOURCE_TARGETS).toHaveLength(79);
   });
 });

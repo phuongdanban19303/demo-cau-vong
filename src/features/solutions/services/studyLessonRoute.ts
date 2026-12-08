@@ -4,14 +4,17 @@ import type { StudyAge, StudyGroup } from '../types/studyLesson.types';
 const LESSON_KEY = 'bai';
 const ROUTE_CHANGED = 'study-lesson-route-changed';
 
-interface StudyCatalogPosition {
+export type StudyCatalogFilterTab = 'suitable' | 'pinned' | 'all';
+
+export interface StudyCatalogPosition {
   workspaceKey: string;
   age?: StudyAge | 'all';
   group?: StudyGroup | 'all';
   filterTopic?: string;
-  filterTab?: 'suitable' | 'all';
+  filterTab?: StudyCatalogFilterTab;
   selectedTopics?: string[];
   savedOnly?: boolean;
+  searchQuery?: string;
   page?: number;
   lessonId: string;
   scrollY: number;

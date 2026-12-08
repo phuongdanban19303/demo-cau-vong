@@ -14661,6 +14661,28 @@ body {
   color: #ffffff;
 }
 
+.solutions-filter-pill--pinned {
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+  color: #5b21b6;
+  font-weight: 800;
+}
+
+.solutions-filter-pill--pinned.pill-btn--active {
+  background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+  border-color: #6d28d9;
+  color: #ffffff;
+}
+
+.solution-card__pinned-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  background: #f5f3ff;
+  border-color: #d8b4fe;
+  color: #5b21b6;
+}
+
 .solutions-focus-strip {
   width: 100%;
   min-width: 0;

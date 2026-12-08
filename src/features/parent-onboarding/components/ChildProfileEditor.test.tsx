@@ -82,9 +82,14 @@ describe('ChildProfileEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: /Giao tiếp & Xã hội/i }));
     fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
 
-    // Step 3: Communication level
+    // Step 3: Communication level (multi-select)
     expect(screen.getByText('Câu 3/5')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Chỉ tay, cử chỉ hoặc dùng thẻ hình/i }));
+    const gestureBtn = screen.getByRole('button', { name: /Chỉ tay, cử chỉ hoặc dùng thẻ hình/i });
+    const singleWordsBtn = screen.getByRole('button', { name: /Nói từ đơn hoặc cụm 2–3 từ/i });
+    fireEvent.click(gestureBtn);
+    fireEvent.click(singleWordsBtn);
+    expect(gestureBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(singleWordsBtn).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: /Tiếp theo/i }));
 
     // Step 4: Visual & Adult support
@@ -118,6 +123,10 @@ describe('ChildProfileEditor', () => {
     ]);
     expect(savedInput.onboarding.profileDraft.autismSupportLevel).toBe('level-1');
     expect(savedInput.journey.concernIds).toContain('communication');
+    expect(savedInput.onboarding.draftCapabilities.communicationLevels).toEqual([
+      'gestures-cards',
+      'short-phrases',
+    ]);
     expect(savedInput.onboarding.profileDraft.preferredSlots).toContain('evening');
   });
 

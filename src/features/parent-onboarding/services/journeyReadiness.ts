@@ -1,5 +1,9 @@
 import { calculateChildAgeFromBirthDate } from '@/features/auth';
-import { GOAL_DEFINITIONS, getGoalDefinitionById } from '@/features/assessment';
+import {
+  GOAL_DEFINITIONS,
+  getGoalDefinitionById,
+  getSelectedCommunicationLevels,
+} from '@/features/assessment';
 import type {
   ChildCapabilities,
   GoalDefinition,
@@ -117,7 +121,7 @@ export function validateSlotTimeWindows(
 
 export function areCapabilitiesComplete(capabilities: ChildCapabilities): boolean {
   return (
-    capabilities.communicationLevel !== 'unknown' &&
+    getSelectedCommunicationLevels(capabilities).length > 0 &&
     capabilities.visualSupport !== 'unknown' &&
     capabilities.adultSupport !== 'unknown'
   );

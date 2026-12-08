@@ -36,6 +36,9 @@ import toyBallImg from './cards/toy-ball.svg';
 import toyCarImg from './cards/toy-car.svg';
 import turnChildImg from './cards/turn-child.svg';
 import turnParentImg from './cards/turn-parent.svg';
+import topicExpressiveSpeechImg from './cards/topic-expressive-speech.svg';
+import topicReceptiveLanguageImg from './cards/topic-receptive-language.svg';
+import topicVisualCognitionImg from './cards/topic-visual-cognition.svg';
 import celebrationRainbowImg from './illustrations/celebration-rainbow.jpg';
 import communicationImg from './illustrations/domain-communication.jpg';
 import emotionSleepImg from './illustrations/domain-emotion-sleep.jpg';
@@ -140,6 +143,9 @@ export const CARD_ILLUSTRATIONS = {
   appCartoon: appCartoonImg,
   appMusic: appMusicImg,
   appDrawing: appDrawingImg,
+  topicVisualCognition: topicVisualCognitionImg,
+  topicReceptiveLanguage: topicReceptiveLanguageImg,
+  topicExpressiveSpeech: topicExpressiveSpeechImg,
 };
 
 export const DOMAIN_ILLUSTRATIONS: Record<CategoryIconName, string> = {

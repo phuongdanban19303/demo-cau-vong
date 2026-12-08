@@ -56,6 +56,13 @@
 - [[05-Plans/prompt-antigravity-ca-16-video-bai-doc-v5|Prompt Antigravity sửa chuyển động Ca 16 V5]]
 - [[04-Checkpoints/2026-12-07-ca-16-v5-chuyen-dong-va-bai-doc|Checkpoint: Nâng cấp Chuyển động 2D & Đồng bộ Video – Bài đọc Ca 16 V5]]
 
+## Biên tập Góc Học Tập 24 bài giảng chung — 2026-12-08
+
+- [[06-User-Stories/goc-hoc-tap-24-bai|User Stories: Biên tập lại Góc Học Tập — 24 Bài giảng chung trong 10 Chủ đề]]
+- [[02-Specs/goc-hoc-tap-24-bai|Spec: Biên tập lại Góc Học Tập — 24 Bài giảng chung trong 10 Chủ đề]]
+- [[05-Plans/plan-goc-hoc-tap-24-bai|Plan: Biên tập lại Góc Học Tập — 24 Bài giảng chung trong 10 Chủ đề]]
+- [[04-Checkpoints/2026-12-08-goc-hoc-tap-24-bai|Checkpoint: Góc Học Tập 24 bài giảng chung (Đã hoàn thành & Verify)]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

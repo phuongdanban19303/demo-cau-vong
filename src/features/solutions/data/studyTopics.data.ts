@@ -31,6 +31,11 @@ export const STUDY_TOPICS: StudyTopicOption[] = [
     description: 'Bắt chước âm, nói từ đơn, ghép cụm 2–3 từ, nói câu 3–5 từ và kể chuyện.',
   },
   BASE_TOPICS['repetitive']!,
+  {
+    id: 'visual-cognition',
+    shortTitle: 'Nhận thức trực quan',
+    description: 'Nhận biết, so sánh và ghép đôi đồ vật, thẻ hình giống nhau.',
+  },
   BASE_TOPICS['sensory']!,
   BASE_TOPICS['feeding-gi']!,
   BASE_TOPICS['emotion-sleep']!,
