@@ -2,15 +2,33 @@
 node_modules/
 .pnpm-store/
 
-# Build outputs
+# Build outputs & caches
 dist/
 dist-ssr/
 coverage/
+.vite/
+*.tsbuildinfo
 *.local
 
 # Environment files
 .env
 .env.*.local
+
+# Video production workspace & media caches (app runtime uses public/videos/)
+/videos/
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+
+# Local logs, export archives & QA scratch artifacts
+*.log
+*.tmp
+/output/*.zip
+/output/qa/
+
+# Python caches
+__pycache__/
+*.py[cod]
 
 # Editor & OS
 .DS_Store

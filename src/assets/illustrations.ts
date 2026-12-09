@@ -48,6 +48,7 @@ import repetitiveImg from './illustrations/domain-repetitive.jpg';
 import selfInjuryImg from './illustrations/domain-self-injury.jpg';
 import sensoryImg from './illustrations/domain-sensory.jpg';
 import heroRainbow2dImg from './illustrations/hero-rainbow-2d.jpg';
+import autismVideoCoverImg from './illustrations/hieu-dung-ve-pho-tu-ky-video-cover.png';
 import journeyObserve2dImg from './illustrations/journey-observe-2d.jpg';
 import journeyProgress2dImg from './illustrations/journey-progress-2d.jpg';
 import journeySchedule2dImg from './illustrations/journey-schedule-2d.jpg';
@@ -99,6 +100,7 @@ export const APP_ILLUSTRATIONS = {
 
 export const HOME_ILLUSTRATIONS = {
   hero: heroRainbow2dImg,
+  autismVideoCover: autismVideoCoverImg,
   observe: journeyObserve2dImg,
   video: journeyVideo2dImg,
   schedule: journeySchedule2dImg,
