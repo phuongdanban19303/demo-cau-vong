@@ -494,14 +494,14 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
       'poster',
       expect.stringContaining('hieu-dung-ve-pho-tu-ky-video-cover.png')
     );
+    // Avoid overlapping custom play button with iOS/Android native video center play control
+    expect(within(dialog).queryByRole('button', { name: /Phát video/i })).not.toBeInTheDocument();
     expect(playSpy).not.toHaveBeenCalled();
 
-    // Play only after explicit parent action
-    fireEvent.click(within(dialog).getByRole('button', { name: /Phát video/i }));
-    expect(playSpy).toHaveBeenCalledOnce();
+    // Parent triggers native playback control, then closes dialog -> pauses & stops video
+    fireEvent.play(video!);
     video!.currentTime = 18;
 
-    // Close dialog -> pauses and stops video, restores focus
     fireEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }));
     expect(pauseSpy).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -514,7 +514,7 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     expect(
       screen.getByRole('dialog', { name: 'Video: Hiểu đúng về phổ tự kỷ' })
     ).toBeInTheDocument();
-    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(playSpy).not.toHaveBeenCalled();
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(pauseSpy).toHaveBeenCalled();
