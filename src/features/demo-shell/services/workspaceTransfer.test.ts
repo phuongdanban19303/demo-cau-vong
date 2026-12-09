@@ -67,6 +67,40 @@ describe('workspaceTransfer', () => {
     });
   });
 
+  it('initializes workspace for an 8-year-old registered child with birthDate intact and undefined practice ageGroup', async () => {
+    const now = new Date(2026, 11, 9, 10);
+    const registered = await registerParentAccount(
+      {
+        phone: '0933998877',
+        password: 'matkhau123',
+        parentName: 'Mẹ Mai',
+        parentEmail: 'mai@example.com',
+        childName: 'Bé An',
+        childFullName: 'Trần Hoàng An',
+        childBirthDate: '2018-12-09',
+      },
+      now
+    );
+    expect(registered.ok).toBe(true);
+    if (!registered.ok) throw new Error(registered.error);
+
+    expect(
+      await initializeAccountWorkspace(
+        registered.account,
+        { isNewRegistration: true, isDemo: false },
+        now
+      )
+    ).toEqual({ ok: true });
+
+    const reloaded = loadAndMigrateFamilyState(getWorkspaceFromSession(registered.session));
+    expect(reloaded.ok).toBe(true);
+    if (!reloaded.ok) throw new Error('Không tải được hồ sơ gia đình.');
+    expect(reloaded.state.childProfile.birthDate).toBe('2018-12-09');
+    expect(reloaded.state.childProfile.ageGroup).toBeUndefined();
+    expect(reloaded.state.onboardingState.profileDraft.birthDate).toBe('2018-12-09');
+    expect(reloaded.state.onboardingState.profileDraft.ageGroup).toBeUndefined();
+  });
+
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();

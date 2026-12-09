@@ -1139,6 +1139,18 @@ export function DemoShell() {
     return result.ok;
   };
 
+  const handleDeleteDailyCheckIn = async (entryId: string) => {
+    const result = await commitState(
+      (prev) => ({
+        ...prev,
+        dailyCheckIns: prev.dailyCheckIns.filter((item) => item.id !== entryId),
+      }),
+      undefined,
+      { keepOpenOnWriteFailure: true }
+    );
+    return result.ok;
+  };
+
   const handleAddBehaviorObservation = (observation: BehaviorObservation) => {
     setState((prev) => ({
       ...prev,
@@ -2058,7 +2070,12 @@ export function DemoShell() {
               remainingTodayCount={todayTasks.filter((task) => !task.completed).length}
               onOpenSchedule={() => setParentTab('today')}
               homeGuidance={state.homeGuidance}
-              dailyCheckIn={{ entries: state.dailyCheckIns, onSave: handleSaveDailyCheckIn }}
+              dailyCheckIn={{
+                entries: state.dailyCheckIns,
+                childBirthDate: effectiveStudyBirthDate,
+                onSave: handleSaveDailyCheckIn,
+                onDelete: handleDeleteDailyCheckIn,
+              }}
               onMarkTopicViewed={(topicId) =>
                 setState((prev) => ({
                   ...prev,

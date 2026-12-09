@@ -21,6 +21,7 @@ describe('ZdogIcon3D & ChildGender theme icons', () => {
     const names = [
       'checkin-food',
       'checkin-sleep',
+      'checkin-urination',
       'checkin-bowel',
       'checkin-mood',
       'checkin-history',

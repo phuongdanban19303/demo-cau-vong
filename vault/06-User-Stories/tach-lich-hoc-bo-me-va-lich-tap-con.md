@@ -26,6 +26,7 @@
 - **Điều kiện hoàn thành (DoD)**:
   - Tab điều hướng dưới cùng của Góc bố mẹ dùng nhãn `Lịch học`.
   - Màn hình lịch tuần (`RoadmapView`) hiển thị tiêu đề `Lịch học của bố mẹ với <tên bé>` và giữ đầy đủ chức năng `Hôm nay / Lịch tuần / Tiến bộ`, `Tuần 1..4`, `Bảng tuần`, kéo-thả, chỉnh giờ, đánh giá, xóa.
+  - Ở chế độ `Bảng tuần` trên điện thoại và máy tính, kéo trực tiếp trên bảng/ô trống (hoặc vuốt ngang trên thẻ bài khi dùng cảm ứng) để cuộn mượt sang các thứ ẩn (trên cảm ứng chỉ tay nắm `⋮⋮` kích hoạt kéo-thả đổi chỗ), kèm dải chọn nhanh `T2..CN` (không nút mũi tên, không thanh trượt `Kéo xem nhanh`) và bóng mờ báo hiệu còn cột ẩn.
 
 ### US-02: Góc của con có Lịch tập của con với giao diện tương tự
 

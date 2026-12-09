@@ -206,6 +206,20 @@
   color: #5b21b6;
 }
 
+.categoryButton[data-category='urination'] {
+  border-color: #bae6fd;
+  background: linear-gradient(165deg, #f0f9ff 0%, #e0f2fe 100%);
+  color: #0c4a6e;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    0 4px 0 #93c5fd,
+    0 10px 18px rgba(56, 189, 248, 0.12);
+}
+
+.categoryButton[data-category='urination'] .todayPill {
+  color: #0369a1;
+}
+
 .categoryButton[data-category='bowel'] {
   border-color: #b3e2cf;
   background: linear-gradient(165deg, #f3fcf8 0%, #dcf5ea 100%);
@@ -270,25 +284,89 @@
 
 /* Sheet Modal Enhancements */
 .sheetModal {
+  height: min(88dvh, 740px);
+  max-height: 90dvh;
   background: linear-gradient(180deg, #ffffff 0%, #fdfbff 100%);
   border-top: 1.5px solid #e6dcf3;
   box-shadow: 0 -16px 40px rgba(30, 20, 52, 0.2);
 }
 
-.form,
-.history {
+.historySheetModal {
+  height: min(88dvh, 740px);
+  max-height: 90dvh;
+}
+
+.formShell,
+.editModalContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0.42rem;
+  overflow: hidden;
+  color: #302441;
+}
+
+.formScrollArea {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  padding: 0.08rem 0.22rem 0.45rem 0.02rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formScrollArea {
+    scroll-behavior: auto;
+  }
+}
+
+.formScrollArea > * {
+  flex-shrink: 0;
+}
+
+.formFooter {
   display: grid;
-  gap: 0.95rem;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  padding: 0.55rem 0 0.35rem;
+  border-top: 1px solid #ece3f6;
+  background: linear-gradient(180deg, rgba(253, 251, 255, 0.92) 0%, #fdfbff 32%);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex-shrink: 0;
   color: #302441;
 }
 
 .sheetHero {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.72rem 0.88rem;
-  border-radius: 1.15rem;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  padding: 0.46rem 0.7rem;
+  border-radius: 0.95rem;
   border: 1.5px solid transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 #ebe3f5;
 }
 
 .sheetHero[data-category='food'] {
@@ -299,6 +377,11 @@
 .sheetHero[data-category='sleep'] {
   background: linear-gradient(135deg, #f6f1ff 0%, #eae0ff 100%);
   border-color: #d7c7f5;
+}
+
+.sheetHero[data-category='urination'] {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #bae6fd;
 }
 
 .sheetHero[data-category='bowel'] {
@@ -314,25 +397,26 @@
 .sheetHeroOrb {
   display: grid;
   place-items: center;
-  width: 4.25rem;
-  height: 4.25rem;
+  width: 3.1rem;
+  height: 3.1rem;
   flex-shrink: 0;
-  border-radius: 1.25rem;
-  background: radial-gradient(circle at 30% 25%, #ffffff 0%, rgba(255, 255, 255, 0.78) 100%);
+  border-radius: 0.95rem;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, rgba(255, 255, 255, 0.82) 100%);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.95),
-    0 6px 14px rgba(48, 36, 65, 0.09);
+    0 3px 0 rgba(218, 204, 238, 0.7),
+    0 6px 14px rgba(48, 36, 65, 0.08);
 }
 
 .sheetHeroCopy {
   display: grid;
-  gap: 0.18rem;
+  gap: 0.14rem;
   min-width: 0;
 }
 
 .sheetHeroKicker {
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.71rem;
+  font-weight: 850;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: #6b5d80;
@@ -340,9 +424,9 @@
 
 .sheetHeroCopy p {
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: 0.84rem;
+  font-weight: 750;
+  line-height: 1.32;
   color: #302441;
 }
 
@@ -570,6 +654,14 @@
     0 10px 20px rgba(109, 40, 217, 0.25);
 }
 
+.submitButton[data-category='urination'] {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 #0369a1,
+    0 10px 20px rgba(2, 132, 199, 0.24);
+}
+
 .submitButton[data-category='bowel'] {
   background: linear-gradient(180deg, #10b981 0%, #059669 100%);
   box-shadow:
@@ -601,15 +693,18 @@
 .historyToolbar {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 12;
   display: grid;
-  gap: 0.45rem;
-  padding: 0.55rem 0.68rem;
+  gap: 0.36rem;
+  padding: 0.48rem 0.6rem;
   border-radius: 1rem;
-  background: rgba(247, 243, 252, 0.96);
-  backdrop-filter: blur(8px);
-  border: 1px solid #e6dcf3;
-  box-shadow: 0 4px 12px rgba(48, 36, 65, 0.05);
+  background: linear-gradient(180deg, rgba(251, 249, 255, 0.98) 0%, rgba(244, 238, 252, 0.97) 100%);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid #e3d6f3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 0 #ebe2f6,
+    0 6px 14px rgba(48, 36, 65, 0.06);
 }
 
 .historyMetaRow {
@@ -642,26 +737,27 @@
 }
 
 .filterPills {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.36rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
 }
 
 .filterPill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  min-height: 36px;
-  padding: 0.18rem 0.4rem;
+  gap: 0.24rem;
+  min-height: 31px;
+  padding: 0.18rem 0.52rem;
   border-radius: 999px;
   border: 1.5px solid #dfd4ef;
   background: #ffffff;
   color: #453463;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 2px 0 #ebe3f5;
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease,
@@ -670,9 +766,11 @@
 
 .filterPill[aria-pressed='true'] {
   border-color: #7c4dff;
-  background: #ede4ff;
+  background: linear-gradient(180deg, #f3edff 0%, #e7dcff 100%);
   color: #3b1d7a;
-  box-shadow: 0 3px 10px rgba(124, 77, 255, 0.16);
+  box-shadow:
+    0 2px 0 #c9b5f8,
+    0 4px 10px rgba(124, 77, 255, 0.14);
 }
 
 .filterCount {
@@ -681,25 +779,25 @@
 
 .dayList {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.38rem;
 }
 
 .dayGroup {
   display: grid;
-  gap: 0.42rem;
+  gap: 0.3rem;
 }
 
 .dayHeaderButton {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
   width: 100%;
-  min-height: 42px;
-  padding: 0.42rem 0.65rem;
-  border: 1px solid #e7ddf3;
-  border-radius: 0.85rem;
-  background: #faf7fe;
+  min-height: 36px;
+  padding: 0.32rem 0.58rem;
+  border: 1px solid #e5daf2;
+  border-radius: 0.8rem;
+  background: linear-gradient(180deg, #fcfaff 0%, #f5effc 100%);
   color: #463266;
   font: inherit;
   text-align: left;
@@ -748,6 +846,10 @@
   background: #8b5cf6;
 }
 
+.dayDot[data-category='urination'] {
+  background: #38bdf8;
+}
+
 .dayDot[data-category='bowel'] {
   background: #10b981;
 }
@@ -778,12 +880,12 @@
 
 .dayPanel {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.32rem;
 }
 
 .recordList {
   display: grid;
-  gap: 0.38rem;
+  gap: 0.32rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -793,14 +895,17 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.48rem 0.64rem;
+  gap: 0.48rem;
+  padding: 0.42rem 0.56rem;
   border: 1px solid #e6dcef;
   border-left-width: 3.5px;
   border-radius: 0.85rem;
   background: #ffffff;
   overflow-wrap: anywhere;
-  box-shadow: 0 2px 6px rgba(48, 36, 65, 0.035);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 #ebe3f5,
+    0 4px 10px rgba(48, 36, 65, 0.04);
 }
 
 .record[data-category='food'] {
@@ -811,6 +916,11 @@
 .record[data-category='sleep'] {
   border-left-color: #8b5cf6;
   background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%);
+}
+
+.record[data-category='urination'] {
+  border-left-color: #38bdf8;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
 }
 
 .record[data-category='bowel'] {
@@ -826,12 +936,55 @@
 .recordIconOrb {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.68rem;
-  background: #f8f5fc;
-  border: 1px solid #ece4f6;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.72rem;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f3ecfc 100%);
+  border: 1px solid #e4d8f5;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #e6dbf4;
   flex-shrink: 0;
+}
+
+.recordIconOrb[data-category='food'] {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #ffedd5 100%);
+  border-color: #fed7aa;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #fed7aa;
+}
+
+.recordIconOrb[data-category='sleep'] {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #ede9fe 100%);
+  border-color: #ddd6fe;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #ddd6fe;
+}
+
+.recordIconOrb[data-category='urination'] {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #e0f2fe 100%);
+  border-color: #bae6fd;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #bae6fd;
+}
+
+.recordIconOrb[data-category='bowel'] {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #a7f3d0;
+}
+
+.recordIconOrb[data-category='mood'] {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #fce7f3 100%);
+  border-color: #fbcfe8;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #fbcfe8;
 }
 
 .recordBody {
@@ -945,7 +1098,1052 @@
   .optionButton,
   .submitButton,
   .filterPill,
-  .noteInput {
+  .noteInput,
+  .mealTypeButton,
+  .amountButton,
+  .choiceChip,
+  .accordionTrigger,
+  .mealFilterPill {
+    transition: none;
+  }
+}
+
+/* Meal Check-In Form & 7-Day Summary */
+.mealTypeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 26rem) {
+  .mealTypeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mealTypeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid #e2d8f0;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  color: #302441;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #eae3f3;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mealTypeButton[aria-pressed='true'] {
+  border-color: #ea580c;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  color: #9a3412;
+  box-shadow: 0 2px 0 #fdba74;
+}
+
+.amountHelp {
+  margin: 0 0 0.48rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6b5d80;
+}
+
+.amountGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+
+.amountButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.42rem;
+  min-height: 44px;
+  padding: 0.42rem 0.64rem;
+  border: 1.5px solid #e2d8f0;
+  border-radius: 0.95rem;
+  background: #ffffff;
+  color: #302441;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #eae3f3;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.amountButtonFull {
+  grid-column: 1 / -1;
+}
+
+.amountButton[aria-pressed='true'] {
+  border-color: #ea580c;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  color: #9a3412;
+  box-shadow: 0 2px 0 #fdba74;
+}
+
+.amountButton[aria-pressed='true'] .optionCheck {
+  border-color: #ea580c;
+}
+
+.amountButton[aria-pressed='true'] .optionCheckFill {
+  background: #ea580c;
+}
+
+.amountButtonText {
+  display: grid;
+  gap: 0.08rem;
+}
+
+.amountCue {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7b6b8d;
+}
+
+.zeroHint {
+  margin: 0.45rem 0 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.75rem;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.accordionBlock {
+  flex-shrink: 0;
+  border: 1.5px solid #e6dcf3;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #fcfaff 0%, #f7f2fd 100%);
+  box-shadow: 0 2px 0 #ebe3f5;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.accordionBlock[data-open='true'] {
+  border-color: #c8b6ee;
+  box-shadow:
+    0 3px 0 #e3d7f4,
+    0 8px 18px rgba(124, 77, 255, 0.08);
+}
+
+.accordionTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 0.95rem;
+  background: transparent;
+  color: #463266;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.accordionTrigger[aria-expanded='true'] {
+  border-radius: 0.95rem 0.95rem 0 0;
+  border-bottom: 1px dashed #e4d8f5;
+  background: rgba(124, 77, 255, 0.055);
+  color: #3b1d7a;
+}
+
+.accordionTitleWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.accordionPanel {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.55rem 0.8rem 0.85rem;
+}
+
+.detailField {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.detailLabel {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #302441;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.choiceChip {
+  min-height: 38px;
+  padding: 0.35rem 0.72rem;
+  border: 1.5px solid #dfd4ef;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #453463;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #eee6f7;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.choiceChip[aria-pressed='true'] {
+  border-color: #7c4dff;
+  background: linear-gradient(180deg, #f3ecff 0%, #e9ddff 100%);
+  color: #3b1d7a;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #c9b5f8;
+}
+
+.referenceBox {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.8rem;
+  background: #ffffff;
+  border: 1px solid #e6dcf3;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #453463;
+}
+
+.referenceSourceTitle {
+  margin: 0;
+  font-weight: 800;
+  color: #5b3e88;
+}
+
+.referenceCopy,
+.referencePortionNote {
+  margin: 0;
+}
+
+.referencePortionNote {
+  font-size: 0.78rem;
+  color: #6b5d80;
+}
+
+.referenceLinks {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+}
+
+.referenceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #5b21b6;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.validationHint {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6b5d80;
+  text-align: center;
+}
+
+.errorBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.58rem 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px solid #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.errorMessageRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.retryButton {
+  min-height: 36px;
+  padding: 0.28rem 0.75rem;
+  border: 1.5px solid #fb7185;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #be123c;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.outOfRangeBox {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.outOfRangeHint {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #554769;
+}
+
+.mealFilterRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  padding-top: 0.25rem;
+  border-top: 1px dashed #e2d7f0;
+}
+
+.mealFilterLabel {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #6b5d80;
+  margin-right: 0.15rem;
+}
+
+.mealFilterPill {
+  min-height: 32px;
+  padding: 0.18rem 0.58rem;
+  border: 1px solid #dfd4ef;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #453463;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mealFilterPill[aria-pressed='true'] {
+  border-color: #ea580c;
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.mealSummaryCard {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.95rem;
+  background: linear-gradient(135deg, #fff8f1 0%, #ffedd5 100%);
+  border: 1px solid #f2d2b4;
+  color: #773d14;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.mealSummaryLine,
+.mealSummaryEmptyKnown,
+.mealSummaryUnknown {
+  margin: 0;
+}
+
+.mealSummaryUnknown {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.recordDetailChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.recordDetailChip {
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: #fff3e6;
+  border: 1px solid #f5d6b8;
+  color: #7c3f14;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+/* Additional Check-In Forms (Sleep, Urination, Mood) */
+.threeColGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.twoColGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+
+.segmentButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.48rem 0.65rem;
+  border: 1.5px solid #e2d8f0;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  color: #302441;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #eae3f3;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.segmentButton[aria-pressed='true'][data-category='sleep'] {
+  border-color: #7c4dff;
+  background: linear-gradient(135deg, #f5f0ff 0%, #ece3ff 100%);
+  color: #3b1d7a;
+  box-shadow: 0 2px 0 #c6b1f8;
+}
+
+.segmentButton[aria-pressed='true'][data-category='urination'] {
+  border-color: #0284c7;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  color: #0c4a6e;
+  box-shadow: 0 2px 0 #7dd3fc;
+}
+
+.segmentButton[aria-pressed='true'][data-category='mood'] {
+  border-color: #db2777;
+  background: linear-gradient(135deg, #fff1f2 0%, #fce7f3 100%);
+  color: #831843;
+  box-shadow: 0 2px 0 #f9a8d4;
+}
+
+.durationRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.durationInputGroup,
+.timeInputGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #453463;
+}
+
+.durationInput,
+.timeInput {
+  min-height: 40px;
+  padding: 0.35rem 0.55rem;
+  border: 1.5px solid #ddd2ec;
+  border-radius: 0.78rem;
+  background: #ffffff;
+  color: #302441;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.durationInput {
+  width: 4.5rem;
+}
+
+.categorySummaryCard {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.95rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.categorySummaryCard[data-category='sleep'] {
+  background: linear-gradient(135deg, #faf7ff 0%, #ede3ff 100%);
+  border: 1px solid #d6c5f4;
+  color: #4b2d83;
+}
+
+.categorySummaryCard[data-category='urination'] {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  color: #0c4a6e;
+}
+
+.categorySummaryCard[data-category='mood'] {
+  background: linear-gradient(135deg, #fff5fa 0%, #fce2ef 100%);
+  border: 1px solid #f0c7dd;
+  color: #773357;
+}
+
+.missingTotalHint {
+  margin: 0 0 0.25rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 0.65rem;
+  background: #f5f0ff;
+  color: #5b3e88;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.otherInputWrap {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+
+.otherInputLabel {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #5b3e88;
+}
+
+.latestEntryCard {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding: 0.72rem 0.82rem;
+  border-radius: 1.05rem;
+  border: 1.5px solid #e7dcf5;
+  background: linear-gradient(135deg, #fcfaff 0%, #f6f1ff 100%);
+  box-shadow: 0 3px 0 #ebe3f6;
+}
+
+.latestEntryCard[data-category='food'] {
+  border-color: #fed7aa;
+  background: linear-gradient(135deg, #fffaf5 0%, #fff4e8 100%);
+  box-shadow: 0 3px 0 #fde3c4;
+}
+
+.latestEntryCard[data-category='sleep'] {
+  border-color: #ddd6fe;
+  background: linear-gradient(135deg, #fcfaff 0%, #f3ecff 100%);
+  box-shadow: 0 3px 0 #e6dcfa;
+}
+
+.latestEntryCard[data-category='urination'] {
+  border-color: #bae6fd;
+  background: linear-gradient(135deg, #f7fcff 0%, #eaf7ff 100%);
+  box-shadow: 0 3px 0 #d4eefc;
+}
+
+.latestEntryCard[data-category='mood'] {
+  border-color: #fbcfe8;
+  background: linear-gradient(135deg, #fff9fc 0%, #fceef6 100%);
+  box-shadow: 0 3px 0 #f7dae9;
+}
+
+.latestEntryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.latestEntryKicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #6f5a8d;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.latestEntryTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6f5a8d;
+}
+
+.latestEntryRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.latestEntryInfo {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.latestEntryNote {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5b4b75;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recordActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+  margin-top: 0.28rem;
+}
+
+.actionEditBtn,
+.actionDeleteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 30px;
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.actionEditBtn {
+  border: 1.5px solid #d7c7f2;
+  background: #ffffff;
+  color: #4f2c8b;
+}
+
+.actionEditBtn:hover {
+  border-color: #a78bfa;
+  background: #f5f0ff;
+}
+
+.actionDeleteBtn {
+  border: 1.5px solid #fecdd3;
+  background: #fff5f7;
+  color: #be123c;
+}
+
+.actionDeleteBtn:hover {
+  border-color: #fda4af;
+  background: #ffe4ea;
+}
+
+/* editModalContent handled above with formShell */
+
+.confirmModal {
+  max-width: 420px;
+}
+
+.confirmBody {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.confirmHero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 1rem;
+  background: #fff5f7;
+  border: 1.5px solid #fecdd3;
+}
+
+.confirmTrashOrb {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.85rem;
+  background: #ffe4e8;
+  color: #be123c;
+  flex-shrink: 0;
+}
+
+.confirmCopy {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #5c2b3c;
+}
+
+.confirmPreview {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.72rem 0.8rem;
+  border-radius: 0.95rem;
+  border: 1.5px solid #e6dcf3;
+  background: #fcfaff;
+}
+
+.confirmTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6f5a8d;
+}
+
+.confirmActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.confirmCancelButton,
+.confirmDeleteButton {
+  min-height: 46px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.95rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.confirmCancelButton {
+  border: 1.5px solid #ddd2ec;
+  background: #ffffff;
+  color: #463266;
+}
+
+.confirmDeleteButton {
+  border: 1.5px solid #e11d48;
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #be123c;
+}
+
+.confirmCancelButton:disabled,
+.confirmDeleteButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.historyHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.calendarTriggerButton {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid #d7c7f2;
+  background: #ffffff;
+  color: #4f2c8b;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.calendarTriggerButton[aria-expanded='true'],
+.calendarTriggerButton:hover {
+  border-color: #7c4dff;
+  background: #ede4ff;
+}
+
+.historyStepRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.navStepButton {
+  min-height: 31px;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid #dfd4ef;
+  background: #ffffff;
+  color: #463266;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #ebe3f5;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.navStepButton:hover:not(:disabled) {
+  border-color: #a78bfa;
+  background: #f5f0ff;
+}
+
+.navStepButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.historyCalendarLayer {
+  position: absolute;
+  top: calc(100% + 0.38rem);
+  left: 0;
+  right: 0;
+  z-index: 30;
+}
+
+.historyToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 0.12rem;
+}
+
+.onlyRecordedToggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 30px;
+  padding: 0.18rem 0.65rem 0.18rem 0.45rem;
+  border-radius: 999px;
+  border: 1.5px solid #dfd4ef;
+  background: #ffffff;
+  color: #463266;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.onlyRecordedToggle[data-checked='true'] {
+  border-color: #8b5cf6;
+  background: linear-gradient(180deg, #f5f0ff 0%, #ede4ff 100%);
+  color: #3b1d7a;
+}
+
+.onlyRecordedCheckboxInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.onlyRecordedCheckboxInput:focus-visible + .onlyRecordedBox {
+  outline: 2px solid #7c4dff;
+  outline-offset: 2px;
+}
+
+.onlyRecordedBox {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 0.38rem;
+  border: 1.5px solid #c4b5fd;
+  background: #faf7ff;
+  color: #ffffff;
+  flex-shrink: 0;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.onlyRecordedToggle[data-checked='true'] .onlyRecordedBox {
+  border-color: #7c4dff;
+  background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+}
+
+.calendarPopover {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.68rem;
+  border-radius: 1.05rem;
+  border: 1.5px solid #cfbfe9;
+  background: linear-gradient(180deg, #ffffff 0%, #faf6ff 100%);
+  box-shadow:
+    0 3px 0 #d9c8f3,
+    0 16px 36px rgba(48, 36, 65, 0.18);
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.calendarMonthLabel {
+  font-size: 0.85rem;
+  font-weight: 850;
+  color: #3b1d7a;
+}
+
+.calendarMonthBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid #e2d8f0;
+  background: #faf7ff;
+  color: #463266;
+  cursor: pointer;
+}
+
+.calendarMonthBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.calendarWeekdays,
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.22rem;
+}
+
+.calendarWeekdayCell {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #7b6b8d;
+  padding: 0.15rem 0;
+}
+
+.calendarDayBtn {
+  min-height: 34px;
+  padding: 0.15rem;
+  border-radius: 0.65rem;
+  border: 1.5px solid transparent;
+  background: #faf8fe;
+  color: #302441;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.calendarDayBtn[data-outside-month='true'] {
+  color: #9e8fb4;
+  background: transparent;
+}
+
+.calendarDayBtn[data-today='true'] {
+  border-color: #c4b5fd;
+  background: #f5f0ff;
+}
+
+.calendarDayBtn[data-selected='true'] {
+  border-color: #7c4dff;
+  background: #7c4dff;
+  color: #ffffff;
+}
+
+.calendarDayBtn:disabled {
+  color: #c7bdd6;
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.dayGroup[data-selected-date='true'] {
+  border-color: #9f7aea;
+  background: linear-gradient(135deg, #fbf9ff 0%, #f3ecff 100%);
+  box-shadow: 0 2px 0 #dfd1fa;
+}
+
+.weekDayTitleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.selectedDayBadge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #ede4ff;
+  color: #4f2c8b;
+  font-size: 0.71rem;
+  font-weight: 800;
+}
+
+.emptyWeekDayRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.34rem 0.62rem;
+  border-radius: 0.75rem;
+  border: 1px dashed #e6dcf3;
+  background: rgba(251, 249, 255, 0.7);
+}
+
+.emptyDayStatus,
+.futureDayStatus {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.emptyDayStatus {
+  background: #f4f1f9;
+  color: #6f5a8d;
+}
+
+.futureDayStatus {
+  background: #eef2ff;
+  color: #64748b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmentButton {
     transition: none;
   }
 }

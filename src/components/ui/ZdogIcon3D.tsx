@@ -14,6 +14,7 @@ export type ZdogIconName =
   | 'rainbow-mascot'
   | 'checkin-food'
   | 'checkin-sleep'
+  | 'checkin-urination'
   | 'checkin-bowel'
   | 'checkin-mood'
   | 'checkin-history'
@@ -926,6 +927,67 @@ function buildCheckinBowelScene(root: Zdog.Anchor): BuiltZdogScene {
   return { spinTarget: bubble, initialRotateX: -0.06, initialRotateY: 0.22 };
 }
 
+function buildCheckinUrinationScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Pastel sky-blue water droplet body
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 34,
+    color: '#38bdf8',
+    translate: { y: 10 },
+  });
+  new Zdog.Cone({
+    addTo: root,
+    diameter: 32,
+    length: 26,
+    stroke: false,
+    color: '#7dd3fc',
+    backface: '#38bdf8',
+    rotate: { x: Zdog.TAU / 4 },
+    translate: { y: 2 },
+  });
+
+  // Soft glossy highlight
+  new Zdog.Shape({
+    addTo: root,
+    path: [
+      { x: -8, y: -2, z: 14 },
+      { x: -10, y: 6, z: 16 },
+    ],
+    stroke: 4.2,
+    color: '#f0f9ff',
+  });
+
+  // Gentle smiling eyes
+  for (const x of [-5.5, 5.5]) {
+    new Zdog.Shape({
+      addTo: root,
+      stroke: 3.4,
+      color: '#0c4a6e',
+      translate: { x, y: 8, z: 17 },
+    });
+  }
+  new Zdog.Ellipse({
+    addTo: root,
+    diameter: 10,
+    quarters: 2,
+    stroke: 2.3,
+    closed: false,
+    color: '#0c4a6e',
+    rotate: { z: Zdog.TAU / 4 },
+    translate: { y: 12, z: 17 },
+  });
+
+  // Floating pastel sun-drop accent
+  const drop = new Zdog.Anchor({ addTo: root, translate: { x: 18, y: -15, z: 6 } });
+  new Zdog.Shape({
+    addTo: drop,
+    stroke: 7.5,
+    color: '#bae6fd',
+  });
+
+  return { spinTarget: drop, initialRotateX: -0.06, initialRotateY: 0.22 };
+}
+
 function buildCheckinMoodScene(root: Zdog.Anchor): BuiltZdogScene {
   // Soft petal aura behind smiling orb
   const halo = new Zdog.Anchor({ addTo: root, translate: { z: -6 } });
@@ -1177,6 +1239,8 @@ function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScen
       return buildCheckinFoodScene(root);
     case 'checkin-sleep':
       return buildCheckinSleepScene(root);
+    case 'checkin-urination':
+      return buildCheckinUrinationScene(root);
     case 'checkin-bowel':
       return buildCheckinBowelScene(root);
     case 'checkin-mood':

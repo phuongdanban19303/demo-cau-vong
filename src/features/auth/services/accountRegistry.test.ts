@@ -151,4 +151,52 @@ describe('accountRegistry', () => {
     expect(readRegisteredAccounts()).toEqual([]);
     expect(readDemoSession()).toBeNull();
   });
+
+  it('accepts registration for an 8-year-old child without forcing a practice ageGroup, and rejects under 2 or 9+', async () => {
+    const regEight = await registerParentAccount(
+      {
+        phone: '0944556677',
+        password: 'matkhau123',
+        parentName: 'Bố Nam',
+        parentEmail: 'nam@example.com',
+        childName: 'Bé Minh',
+        childFullName: 'Nguyễn Hoàng Minh',
+        childBirthDate: '2018-12-03',
+      },
+      fixedNow
+    );
+    expect(regEight.ok).toBe(true);
+    if (regEight.ok) {
+      expect(regEight.account.child.birthDate).toBe('2018-12-03');
+      expect(regEight.account.child.ageGroup).toBeUndefined();
+    }
+
+    const regNine = await registerParentAccount(
+      {
+        phone: '0955667788',
+        password: 'matkhau123',
+        parentName: 'Bố Nam',
+        parentEmail: 'nam@example.com',
+        childName: 'Bé Lớn',
+        childFullName: 'Nguyễn Hoàng Lớn',
+        childBirthDate: '2017-12-03',
+      },
+      fixedNow
+    );
+    expect(regNine.ok).toBe(false);
+
+    const regOne = await registerParentAccount(
+      {
+        phone: '0966778899',
+        password: 'matkhau123',
+        parentName: 'Bố Nam',
+        parentEmail: 'nam@example.com',
+        childName: 'Bé Nhỏ',
+        childFullName: 'Nguyễn Hoàng Nhỏ',
+        childBirthDate: '2025-05-01',
+      },
+      fixedNow
+    );
+    expect(regOne.ok).toBe(false);
+  });
 });

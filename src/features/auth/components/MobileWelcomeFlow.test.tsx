@@ -276,4 +276,55 @@ describe('MobileWelcomeFlow', () => {
       session: { accountId: demo1.id },
     });
   });
+
+  it('registers an 8-year-old child without showing an age-group error and blocks age 9', async () => {
+    const now = new Date();
+    const eightYearsAgo = `${now.getFullYear() - 8}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const nineYearsAgo = `${now.getFullYear() - 9}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const onAuthenticated = vi.fn();
+
+    render(<MobileWelcomeFlow onAuthenticated={onAuthenticated} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/i), { target: { value: '0933888999' } });
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: 'abc12345' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
+
+    fireEvent.change(screen.getByLabelText(/Họ và tên bố\/mẹ/i), {
+      target: { value: 'Mẹ Mai' },
+    });
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'mai@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/i }));
+
+    fireEvent.change(screen.getByLabelText(/Tên thật của con/i), {
+      target: { value: 'Trần Hoàng An' },
+    });
+    fireEvent.change(screen.getByLabelText(/Tên gọi ở nhà của bé/i), {
+      target: { value: 'Bé An' },
+    });
+
+    const birthInput = screen.getByLabelText(/Ngày sinh của bé/i);
+    fireEvent.change(birthInput, { target: { value: nineYearsAgo } });
+    fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
+    expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(1);
+    expect(onAuthenticated).not.toHaveBeenCalled();
+
+    fireEvent.change(birthInput, { target: { value: eightYearsAgo } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hoàn tất đăng ký & tạo hồ sơ con/i }));
+
+    await vi.waitFor(() => {
+      expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    });
+    expect(onAuthenticated.mock.calls[0]?.[0]).toMatchObject({
+      isNewRegistration: true,
+      account: {
+        child: {
+          name: 'Bé An',
+          birthDate: eightYearsAgo,
+        },
+      },
+    });
+  });
 });

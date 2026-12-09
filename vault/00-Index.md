@@ -63,6 +63,13 @@
 - [[05-Plans/plan-goc-hoc-tap-24-bai|Plan: Biên tập lại Góc Học Tập — 24 Bài giảng chung trong 10 Chủ đề]]
 - [[04-Checkpoints/2026-12-08-goc-hoc-tap-24-bai|Checkpoint: Góc Học Tập 24 bài giảng chung (Đã hoàn thành & Verify)]]
 
+## Ghi nhanh và tiêu chuẩn Ăn uống — 2026-12-09
+
+- [[06-User-Stories/ghi-nhanh-an-uong|User Stories: Ghi nhanh và tiêu chuẩn Ăn uống]]
+- [[02-Specs/ghi-nhanh-an-uong|Spec: Ghi nhanh và tiêu chuẩn Ăn uống]]
+- [[05-Plans/plan-ghi-nhanh-an-uong|Plan: Kế hoạch Ghi nhanh và tiêu chuẩn Ăn uống]]
+- [[04-Checkpoints/2026-12-09-ghi-nhanh-an-uong|Checkpoint: Ghi nhanh và tiêu chuẩn Ăn uống]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

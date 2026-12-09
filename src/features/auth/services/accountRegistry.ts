@@ -143,7 +143,7 @@ export async function registerParentAccount(
     return { ok: false, error: 'Vui lòng nhập tên gọi ở nhà của bé.' };
   }
   const ageSummary = calculateChildAgeFromBirthDate(input.childBirthDate, now);
-  if (!ageSummary.valid || !ageSummary.isSupportedAge || !ageSummary.ageGroup) {
+  if (!ageSummary.valid || !ageSummary.isSupportedAge) {
     return { ok: false, error: ageSummary.error ?? 'Ngày sinh của bé chưa phù hợp.' };
   }
 
@@ -172,7 +172,7 @@ export async function registerParentAccount(
           fullName: childFullName,
           gender: input.childGender,
           birthDate: input.childBirthDate,
-          ageGroup: ageSummary.ageGroup!,
+          ageGroup: ageSummary.ageGroup ?? undefined,
         },
         createdAt: now.toISOString(),
       };

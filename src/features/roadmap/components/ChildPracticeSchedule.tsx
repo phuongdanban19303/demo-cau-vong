@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CalendarClock, CheckCircle2, Play } from 'lucide-react';
 import { getActivityForTask } from '@/features/activities';
 import { PROBLEM_DOMAINS } from '@/features/assessment';
@@ -13,6 +13,8 @@ import {
 } from '../data/roadmaps.data';
 import type { TimeSlot, TimetableTask } from '../types/roadmap.types';
 import { ScheduleFilterBar } from './ScheduleFilterBar';
+import { WeekMatrixNavBar } from './WeekMatrixNavBar';
+import { useMatrixScrollControls } from '../hooks/useMatrixScrollControls';
 
 export interface ChildScheduleSlotItem {
   slot: TimeSlot;
@@ -53,12 +55,24 @@ export function ChildPracticeSchedule({
   const [showWeekBoard, setShowWeekBoard] = useState(false);
   const [selectedWeek, setSelectedWeek] = useState<number>(defaultWeek);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
+  const matrixScrollRef = useRef<HTMLDivElement | null>(null);
+  const weekTasks = tasks.filter((t) => t.weekNumber === selectedWeek);
+  const {
+    scrollState: matrixScrollState,
+    activeDayPill: activeMatrixDayPill,
+    isPanning: isMatrixPanning,
+    syncScrollState: syncMatrixScrollState,
+    handleMouseDown: handleMatrixMouseDown,
+    scrollToDay: scrollMatrixToDay,
+  } = useMatrixScrollControls(
+    matrixScrollRef,
+    `${showWeekBoard}-${selectedWeek}-${weekTasks.length}`
+  );
 
   if (tasks.length === 0 && todaySlotSchedule.length === 0) {
     return null;
   }
 
-  const weekTasks = tasks.filter((t) => t.weekNumber === selectedWeek);
   const dayTasks = weekTasks.filter((t) => t.dayIndex === selectedDayIndex);
   const isViewingToday = selectedWeek === defaultWeek && selectedDayIndex === todayDayIndex;
   const trimmedChildName = childName?.trim();
@@ -109,161 +123,188 @@ export function ChildPracticeSchedule({
         <section aria-label="Bảng tuần lịch tập của con" className="roadmap-week-board-wrap">
           <div className="roadmap-week-board-head">
             <h3>Lịch tập Tuần {selectedWeek}</h3>
-            <span>Chạm bài để chơi ngay · Chạm thứ để xem từng ngày</span>
+            <span>Vuốt ngang hoặc bấm T2–CN để xem tuần · Chạm bài để chơi ngay</span>
           </div>
 
-          <div className="roadmap-matrix-scroll">
-            <table className="roadmap-matrix-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="roadmap-matrix-slot-col">
-                    Buổi
-                  </th>
-                  {WEEKDAYS.map((day, idx) => {
-                    const isToday = idx === todayDayIndex;
-                    const shortDay = WEEKDAY_SHORT_LABELS[idx] ?? day;
-                    return (
-                      <th
-                        key={day}
-                        scope="col"
-                        className={`roadmap-matrix-day-col ${
-                          isToday ? 'roadmap-matrix-day-col--today' : ''
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          className="roadmap-matrix-day-btn"
-                          aria-label={`Xem ngày ${day}${isToday ? ' (Hôm nay)' : ''}`}
-                          onClick={() => {
-                            setSelectedDayIndex(idx);
-                            setShowWeekBoard(false);
-                          }}
-                        >
-                          <span>{shortDay}</span>
-                          {isToday ? <small className="roadmap-board-day__nay">Nay</small> : null}
-                        </button>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {TIME_SLOTS.map((slot) => (
-                  <tr key={slot.key}>
-                    <th scope="row" className="roadmap-matrix-slot-cell">
-                      <PlayfulSticker name={slot.key} size={22} />
-                      <span>{slot.label}</span>
-                    </th>
-                    {WEEKDAYS.map((day, dayIdx) => {
-                      const cellTasks = weekTasks.filter(
-                        (t) => t.dayIndex === dayIdx && t.slot === slot.key
-                      );
-                      const fallbackSlot =
-                        tasks.length === 0 &&
-                        selectedWeek === defaultWeek &&
-                        dayIdx === todayDayIndex
-                          ? todaySlotSchedule.find((item) => item.slot === slot.key)
-                          : undefined;
-                      const isToday = dayIdx === todayDayIndex;
+          <WeekMatrixNavBar
+            todayDayIndex={todayDayIndex}
+            weekTasks={weekTasks}
+            activeDayPill={activeMatrixDayPill}
+            onScrollToDay={scrollMatrixToDay}
+          />
 
+          <div
+            className="roadmap-matrix-shell"
+            data-can-left={matrixScrollState.canScrollLeft ? 'true' : undefined}
+            data-can-right={matrixScrollState.canScrollRight ? 'true' : undefined}
+          >
+            <div
+              className={`roadmap-matrix-scroll ${
+                isMatrixPanning ? 'roadmap-matrix-scroll--panning' : ''
+              }`}
+              data-scrollable={matrixScrollState.isScrollable ? 'true' : undefined}
+              ref={matrixScrollRef}
+              onScroll={syncMatrixScrollState}
+              onMouseDown={handleMatrixMouseDown}
+            >
+              <table className="roadmap-matrix-table">
+                <thead>
+                  <tr>
+                    <th scope="col" className="roadmap-matrix-slot-col">
+                      Buổi
+                    </th>
+                    {WEEKDAYS.map((day, idx) => {
+                      const isToday = idx === todayDayIndex;
+                      const shortDay = WEEKDAY_SHORT_LABELS[idx] ?? day;
                       return (
-                        <td
-                          key={`${slot.key}-${day}`}
-                          className={`roadmap-matrix-cell ${
-                            isToday ? 'roadmap-matrix-cell--today' : ''
+                        <th
+                          key={day}
+                          scope="col"
+                          data-day-col={idx}
+                          className={`roadmap-matrix-day-col ${
+                            isToday ? 'roadmap-matrix-day-col--today' : ''
                           }`}
                         >
-                          {cellTasks.length > 0 ? (
-                            <div className="roadmap-matrix-cell__list">
-                              {cellTasks.map((task) => {
-                                const domain = PROBLEM_DOMAINS.find((d) => d.id === task.problemId);
-                                const linked = getActivityForTask(task);
-                                const childTitle = linked?.childTitle ?? task.title;
-
-                                return (
-                                  <div
-                                    key={task.id}
-                                    className={`roadmap-matrix-card domain-${task.problemId} ${
-                                      task.completed ? 'roadmap-matrix-card--done' : ''
-                                    }`}
-                                  >
-                                    <div className="roadmap-matrix-card__top">
-                                      <span className="roadmap-matrix-card__domain">
-                                        {domain ? (
-                                          <>
-                                            <CategoryIcon name={domain.id} size={11} />
-                                            <span>{domain.shortTitle}</span>
-                                          </>
-                                        ) : null}
-                                      </span>
-                                      <span className="roadmap-matrix-card__dur">
-                                        {task.durationMinutes}p
-                                      </span>
-                                    </div>
-                                    <strong className="roadmap-matrix-card__title">
-                                      {childTitle}
-                                    </strong>
-                                    <div className="roadmap-matrix-card__btns">
-                                      {task.completed ? (
-                                        <span className="child-schedule-done-pill">
-                                          <CheckCircle2 size={12} aria-hidden="true" />
-                                          Đã xong
-                                        </span>
-                                      ) : linked ? (
-                                        <button
-                                          type="button"
-                                          className="roadmap-matrix-btn roadmap-matrix-btn--play"
-                                          onClick={() => onStartActivity(linked.id, task.id)}
-                                        >
-                                          <Play size={11} aria-hidden="true" />
-                                          Chơi ngay
-                                        </button>
-                                      ) : (
-                                        <span className="child-schedule-parent-pill">
-                                          Cùng bố mẹ
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          ) : fallbackSlot ? (
-                            <div className="roadmap-matrix-cell__list">
-                              <div
-                                className={`roadmap-matrix-card ${
-                                  fallbackSlot.completed ? 'roadmap-matrix-card--done' : ''
-                                }`}
-                              >
-                                <strong className="roadmap-matrix-card__title">
-                                  {fallbackSlot.title}
-                                </strong>
-                                {fallbackSlot.activityId && !fallbackSlot.completed ? (
-                                  <button
-                                    type="button"
-                                    className="roadmap-matrix-btn roadmap-matrix-btn--play"
-                                    onClick={() =>
-                                      onStartActivity(fallbackSlot.activityId!, fallbackSlot.taskId)
-                                    }
-                                  >
-                                    <Play size={11} aria-hidden="true" />
-                                    Chơi ngay
-                                  </button>
-                                ) : null}
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="roadmap-matrix-empty" aria-hidden="true">
-                              —
-                            </span>
-                          )}
-                        </td>
+                          <button
+                            type="button"
+                            className="roadmap-matrix-day-btn"
+                            aria-label={`Xem ngày ${day}${isToday ? ' (Hôm nay)' : ''}`}
+                            onClick={() => {
+                              setSelectedDayIndex(idx);
+                              setShowWeekBoard(false);
+                            }}
+                          >
+                            <span>{shortDay}</span>
+                            {isToday ? <small className="roadmap-board-day__nay">Nay</small> : null}
+                          </button>
+                        </th>
                       );
                     })}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {TIME_SLOTS.map((slot) => (
+                    <tr key={slot.key}>
+                      <th scope="row" className="roadmap-matrix-slot-cell">
+                        <PlayfulSticker name={slot.key} size={22} />
+                        <span>{slot.label}</span>
+                      </th>
+                      {WEEKDAYS.map((day, dayIdx) => {
+                        const cellTasks = weekTasks.filter(
+                          (t) => t.dayIndex === dayIdx && t.slot === slot.key
+                        );
+                        const fallbackSlot =
+                          tasks.length === 0 &&
+                          selectedWeek === defaultWeek &&
+                          dayIdx === todayDayIndex
+                            ? todaySlotSchedule.find((item) => item.slot === slot.key)
+                            : undefined;
+                        const isToday = dayIdx === todayDayIndex;
+
+                        return (
+                          <td
+                            key={`${slot.key}-${day}`}
+                            className={`roadmap-matrix-cell ${
+                              isToday ? 'roadmap-matrix-cell--today' : ''
+                            }`}
+                          >
+                            {cellTasks.length > 0 ? (
+                              <div className="roadmap-matrix-cell__list">
+                                {cellTasks.map((task) => {
+                                  const domain = PROBLEM_DOMAINS.find(
+                                    (d) => d.id === task.problemId
+                                  );
+                                  const linked = getActivityForTask(task);
+                                  const childTitle = linked?.childTitle ?? task.title;
+
+                                  return (
+                                    <div
+                                      key={task.id}
+                                      className={`roadmap-matrix-card domain-${task.problemId} ${
+                                        task.completed ? 'roadmap-matrix-card--done' : ''
+                                      }`}
+                                    >
+                                      <div className="roadmap-matrix-card__top">
+                                        <span className="roadmap-matrix-card__domain">
+                                          {domain ? (
+                                            <>
+                                              <CategoryIcon name={domain.id} size={11} />
+                                              <span>{domain.shortTitle}</span>
+                                            </>
+                                          ) : null}
+                                        </span>
+                                        <span className="roadmap-matrix-card__dur">
+                                          {task.durationMinutes}p
+                                        </span>
+                                      </div>
+                                      <strong className="roadmap-matrix-card__title">
+                                        {childTitle}
+                                      </strong>
+                                      <div className="roadmap-matrix-card__btns">
+                                        {task.completed ? (
+                                          <span className="child-schedule-done-pill">
+                                            <CheckCircle2 size={12} aria-hidden="true" />
+                                            Đã xong
+                                          </span>
+                                        ) : linked ? (
+                                          <button
+                                            type="button"
+                                            className="roadmap-matrix-btn roadmap-matrix-btn--play"
+                                            onClick={() => onStartActivity(linked.id, task.id)}
+                                          >
+                                            <Play size={11} aria-hidden="true" />
+                                            Chơi ngay
+                                          </button>
+                                        ) : (
+                                          <span className="child-schedule-parent-pill">
+                                            Cùng bố mẹ
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : fallbackSlot ? (
+                              <div className="roadmap-matrix-cell__list">
+                                <div
+                                  className={`roadmap-matrix-card ${
+                                    fallbackSlot.completed ? 'roadmap-matrix-card--done' : ''
+                                  }`}
+                                >
+                                  <strong className="roadmap-matrix-card__title">
+                                    {fallbackSlot.title}
+                                  </strong>
+                                  {fallbackSlot.activityId && !fallbackSlot.completed ? (
+                                    <button
+                                      type="button"
+                                      className="roadmap-matrix-btn roadmap-matrix-btn--play"
+                                      onClick={() =>
+                                        onStartActivity(
+                                          fallbackSlot.activityId!,
+                                          fallbackSlot.taskId
+                                        )
+                                      }
+                                    >
+                                      <Play size={11} aria-hidden="true" />
+                                      Chơi ngay
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="roadmap-matrix-empty" aria-hidden="true">
+                                —
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       ) : (

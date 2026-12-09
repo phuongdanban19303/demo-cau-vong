@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { Button } from './Button';
 
 export interface ModalProps extends PropsWithChildren {
@@ -51,6 +52,59 @@ function extractClientY(
   return null;
 }
 
+function canScrollElementInDirection(el: HTMLElement, deltaX: number, deltaY: number): boolean {
+  const style = window.getComputedStyle(el);
+
+  if (deltaY !== 0) {
+    const isScrollableY =
+      (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+      el.scrollHeight > el.clientHeight;
+    if (isScrollableY) {
+      if (deltaY < 0 && el.scrollTop > 0) {
+        return true;
+      }
+      if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) {
+        return true;
+      }
+    }
+  }
+
+  if (deltaX !== 0) {
+    const isScrollableX =
+      (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+      el.scrollWidth > el.clientWidth;
+    if (isScrollableX) {
+      if (deltaX < 0 && el.scrollLeft > 0) {
+        return true;
+      }
+      if (deltaX > 0 && el.scrollLeft + el.clientWidth < el.scrollWidth - 1) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function hasScrollableAncestorInDirection(
+  target: EventTarget | null,
+  boundaryEl: HTMLElement,
+  deltaX: number,
+  deltaY: number
+): boolean {
+  let current: HTMLElement | null =
+    target instanceof HTMLElement ? target : target instanceof Node ? target.parentElement : null;
+
+  while (current && current !== boundaryEl) {
+    if (canScrollElementInDirection(current, deltaX, deltaY)) {
+      return true;
+    }
+    current = current.parentElement;
+  }
+
+  return false;
+}
+
 export function Modal({
   isOpen,
   title,
@@ -72,6 +126,8 @@ export function Modal({
   onCloseRef.current = onClose;
   const onDismissRef = useRef(onBackdropClose ?? onClose);
   onDismissRef.current = onBackdropClose ?? onClose;
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) {
@@ -141,6 +197,86 @@ export function Modal({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const backdropEl = dialogRef.current;
+    if (!backdropEl) {
+      return;
+    }
+
+    let lastTouchX: number | null = null;
+    let lastTouchY: number | null = null;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) {
+        return;
+      }
+      if (!hasScrollableAncestorInDirection(event.target, backdropEl, event.deltaX, event.deltaY)) {
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+      }
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 1) {
+        const touch = event.touches[0]!;
+        lastTouchX = touch.clientX;
+        lastTouchY = touch.clientY;
+      } else {
+        lastTouchX = null;
+        lastTouchY = null;
+      }
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        return;
+      }
+
+      if (event.target === backdropEl) {
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+        return;
+      }
+
+      const touch = event.touches[0]!;
+      const deltaX = lastTouchX !== null ? lastTouchX - touch.clientX : 0;
+      const deltaY = lastTouchY !== null ? lastTouchY - touch.clientY : 0;
+      lastTouchX = touch.clientX;
+      lastTouchY = touch.clientY;
+
+      if (event.target instanceof HTMLElement && event.target.closest('input[type="range"]')) {
+        return;
+      }
+
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        return;
+      }
+
+      if (
+        deltaY !== 0 &&
+        !hasScrollableAncestorInDirection(event.target, backdropEl, 0, deltaY) &&
+        event.cancelable
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    backdropEl.addEventListener('wheel', handleWheel, { passive: false });
+    backdropEl.addEventListener('touchstart', handleTouchStart, { passive: true });
+    backdropEl.addEventListener('touchmove', handleTouchMove, { passive: false });
+
+    return () => {
+      backdropEl.removeEventListener('wheel', handleWheel);
+      backdropEl.removeEventListener('touchstart', handleTouchStart);
+      backdropEl.removeEventListener('touchmove', handleTouchMove);
     };
   }, [isOpen]);
 

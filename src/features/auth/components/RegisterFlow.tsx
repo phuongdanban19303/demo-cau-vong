@@ -137,7 +137,7 @@ export function RegisterFlow({
     }
     const checkedAge = calculateChildAgeFromBirthDate(childBirthDate);
     if (!checkedAge.valid || !checkedAge.isSupportedAge) {
-      setError(checkedAge.error ?? 'Vui lòng chọn ngày sinh hợp lệ cho bé từ 2 đến dưới 8 tuổi.');
+      setError(checkedAge.error ?? 'Vui lòng chọn ngày sinh hợp lệ cho bé từ 2 đến 8 tuổi.');
       return;
     }
 
@@ -447,6 +447,7 @@ export function RegisterFlow({
                       value={childBirthDate}
                       onFocus={triggerMascotWrite}
                       onValueChange={(nextDate) => {
+                        setError(null);
                         setChildBirthDate(nextDate);
                         triggerMascotWrite();
                       }}
@@ -475,6 +476,14 @@ export function RegisterFlow({
                           <Badge tone="success">
                             <Sparkles size={13} aria-hidden="true" />
                             {ageSummary.ageGroupLabel}
+                          </Badge>
+                        </div>
+                      ) : ageSummary.isSupportedAge ? (
+                        <div className="mobile-age-classification__row">
+                          <span>Phạm vi hồ sơ:</span>
+                          <Badge tone="success">
+                            <Sparkles size={13} aria-hidden="true" />
+                            Hợp lệ (2–8 tuổi)
                           </Badge>
                         </div>
                       ) : (
