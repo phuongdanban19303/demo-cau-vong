@@ -12,6 +12,7 @@ import {
   ExternalLink,
   HeartPulse,
   MessageCircleHeart,
+  Play,
   Scissors,
   ShieldCheck,
   Sparkles,
@@ -20,6 +21,7 @@ import { HOME_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Badge, Button, Card, Modal } from '@/components/ui';
 import { DailyCheckInCard, type DailyCheckInCardProps } from '@/features/family-records';
 import { AutismFlipBookDialog } from '@/features/home/components/AutismFlipBookDialog';
+import { AutismVideoDialog } from '@/features/home/components/AutismVideoDialog';
 import { CraftToolsFlipBookDialog } from '@/features/home/components/CraftToolsFlipBookDialog';
 import styles from '@/features/home/components/HomePage.module.css';
 import type { ProblemId } from '@/types/care';
@@ -90,6 +92,7 @@ export function HomePage({
   onOpenSchedule,
 }: HomePageProps) {
   const [activeTopic, setActiveTopic] = useState<HomeTopicDetail | null>(null);
+  const [autismVideoOpen, setAutismVideoOpen] = useState(false);
   const [autismGuideOpen, setAutismGuideOpen] = useState(false);
   const [craftBookOpen, setCraftBookOpen] = useState(false);
   const [dailyCheckInOpen, setDailyCheckInOpen] = useState(false);
@@ -105,6 +108,7 @@ export function HomePage({
 
   const hasAnyModalOpen =
     Boolean(activeTopic) ||
+    autismVideoOpen ||
     autismGuideOpen ||
     craftBookOpen ||
     dailyCheckInOpen ||
@@ -338,23 +342,64 @@ export function HomePage({
           tabIndex={-1}
         >
           <h2>Hiểu đúng về phổ tự kỷ</h2>
-          <div className={styles.orientationIntro}>
-            <img src={HOME_ILLUSTRATIONS.observe} alt="" loading="lazy" />
-            <div>
-              <h3>{orientationIntro.title}</h3>
-              <p>{orientationIntro.summary}</p>
-            </div>
-          </div>
-          <Button
-            variant="secondary"
-            className={styles.orientationAction}
+          <button
+            type="button"
+            className={styles.orientationCoverButton}
             aria-haspopup="dialog"
-            onClick={() => setAutismGuideOpen(true)}
+            aria-label="Mở video Hiểu đúng về phổ tự kỷ"
+            onClick={() => setAutismVideoOpen(true)}
           >
-            <BookOpen size={17} aria-hidden="true" />
-            Đọc cẩm nang
-            <ChevronRight size={17} aria-hidden="true" />
-          </Button>
+            <span className={styles.orientationCoverFrame}>
+              <img
+                src={HOME_ILLUSTRATIONS.autismVideoCover}
+                alt="Ảnh bìa video Hiểu đúng về phổ tự kỷ"
+                className={styles.orientationCoverImg}
+                width={1672}
+                height={941}
+                loading="lazy"
+              />
+              <span className={styles.orientationCoverSheen} aria-hidden="true" />
+              <span className={styles.orientationCoverScrim} aria-hidden="true" />
+              <span className={styles.orientationCoverDuration} aria-hidden="true">
+                <span className={styles.orientationCoverWave}>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span>02:13</span>
+              </span>
+              <span className={styles.orientationCoverTrack} aria-hidden="true">
+                <span className={styles.orientationCoverTrackFill}>
+                  <span className={styles.orientationCoverTrackDot} />
+                </span>
+              </span>
+            </span>
+          </button>
+          <div className={styles.orientationCopy}>
+            <h3>{orientationIntro.title}</h3>
+            <p>{orientationIntro.summary}</p>
+          </div>
+          <div className={styles.orientationActions}>
+            <Button
+              variant="primary"
+              className={`${styles.primaryAction} ${styles.orientationPrimaryAction}`}
+              aria-haspopup="dialog"
+              onClick={() => setAutismVideoOpen(true)}
+            >
+              <Play size={16} aria-hidden="true" />
+              Xem video
+            </Button>
+            <Button
+              variant="secondary"
+              className={styles.orientationAction}
+              aria-haspopup="dialog"
+              onClick={() => setAutismGuideOpen(true)}
+            >
+              <BookOpen size={15} aria-hidden="true" />
+              Đọc cẩm nang
+              <ChevronRight size={15} aria-hidden="true" />
+            </Button>
+          </div>
         </section>
 
         <section
@@ -498,6 +543,7 @@ export function HomePage({
         aria-hidden="true"
       />
 
+      <AutismVideoDialog isOpen={autismVideoOpen} onClose={() => setAutismVideoOpen(false)} />
       <AutismFlipBookDialog isOpen={autismGuideOpen} onClose={() => setAutismGuideOpen(false)} />
       <CraftToolsFlipBookDialog isOpen={craftBookOpen} onClose={() => setCraftBookOpen(false)} />
 

@@ -70,6 +70,12 @@
 - [[05-Plans/plan-ghi-nhanh-an-uong|Plan: Kế hoạch Ghi nhanh và tiêu chuẩn Ăn uống]]
 - [[04-Checkpoints/2026-12-09-ghi-nhanh-an-uong|Checkpoint: Ghi nhanh và tiêu chuẩn Ăn uống]]
 
+## Video “Hiểu đúng về phổ tự kỷ” trên Trang chủ — 2026-12-09
+
+- [[06-User-Stories/video-hieu-dung-ve-pho-tu-ky-trang-chu|User Stories: Xem Video “Hiểu đúng về phổ tự kỷ” trên Trang chủ Bố mẹ]]
+- [[02-Specs/video-hieu-dung-ve-pho-tu-ky-trang-chu|Spec: Xem Video “Hiểu đúng về phổ tự kỷ” trên Trang chủ Bố mẹ]]
+- [[04-Checkpoints/2026-12-09-video-hieu-dung-ve-pho-tu-ky-trang-chu|Checkpoint: Video “Hiểu đúng về phổ tự kỷ” trên Trang chủ Bố mẹ]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

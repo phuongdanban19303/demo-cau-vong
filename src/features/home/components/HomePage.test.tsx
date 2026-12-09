@@ -457,4 +457,112 @@ describe('HomePage (3 core topics, orientation, why rainbow, and bottom scroll p
     expect(screen.getByText('Tách riêng Góc bố mẹ & Góc của con')).toBeInTheDocument();
     expect(screen.getByText('Nền tảng tham khảo chuẩn y khoa')).toBeInTheDocument();
   });
+
+  it('displays the 16:9 video cover with primary "Xem video" and secondary "Đọc cẩm nang", plays only on parent action, and pauses on close', () => {
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve());
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+
+    render(<HomePage onExploreMaterials={vi.fn()} onOpenProfileEditor={vi.fn()} />);
+
+    const card = within(screen.getByRole('region', { name: 'Định hình kiến thức phổ tự kỷ' }));
+    const coverButton = card.getByRole('button', { name: /Mở video Hiểu đúng về phổ tự kỷ/i });
+    const coverImg = within(coverButton).getByRole('img');
+    expect(coverImg).toHaveAttribute(
+      'src',
+      expect.stringContaining('hieu-dung-ve-pho-tu-ky-video-cover.png')
+    );
+
+    const watchButton = card.getByRole('button', { name: 'Xem video' });
+    const readGuideButton = card.getByRole('button', { name: 'Đọc cẩm nang' });
+    expect(watchButton).toHaveClass('btn-primary');
+    expect(readGuideButton).toHaveClass('btn-secondary');
+    expect(document.querySelector('video')).toBeNull();
+
+    // Open via primary "Xem video" button
+    watchButton.focus();
+    fireEvent.click(watchButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Video: Hiểu đúng về phổ tự kỷ' });
+    const video = dialog.querySelector('video');
+    expect(video).not.toBeNull();
+    expect(video).toHaveAttribute('controls');
+    expect(video).not.toHaveAttribute('autoplay');
+    expect(video).toHaveAttribute('src', '/videos/hieu-dung-ve-pho-tu-ky.mp4');
+    expect(video).toHaveAttribute(
+      'poster',
+      expect.stringContaining('hieu-dung-ve-pho-tu-ky-video-cover.png')
+    );
+    expect(playSpy).not.toHaveBeenCalled();
+
+    // Play only after explicit parent action
+    fireEvent.click(within(dialog).getByRole('button', { name: /Phát video/i }));
+    expect(playSpy).toHaveBeenCalledOnce();
+    video!.currentTime = 18;
+
+    // Close dialog -> pauses and stops video, restores focus
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }));
+    expect(pauseSpy).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(watchButton).toHaveFocus();
+
+    // Open via clicking the 16:9 cover image -> close via Escape
+    pauseSpy.mockClear();
+    coverButton.focus();
+    fireEvent.click(coverButton);
+    expect(
+      screen.getByRole('dialog', { name: 'Video: Hiểu đúng về phổ tự kỷ' })
+    ).toBeInTheDocument();
+    expect(playSpy).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(pauseSpy).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(coverButton).toHaveFocus();
+  });
+
+  it('does not trigger bottom scroll popups while the autism video dialog is open', () => {
+    const callbacks: Array<(entries: IntersectionObserverEntry[]) => void> = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: (entries: IntersectionObserverEntry[]) => void) {
+          callbacks.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      }
+    );
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+
+    const onCompanionPopupShown = vi.fn();
+    render(
+      <HomePage
+        hasCompletedProfile={true}
+        homeGuidance={{
+          viewedTopicIds: ['behavior'],
+          companionPopupShownCount: 0,
+          topicsPopupShownCount: 0,
+          topicsPopupDismissed: false,
+        }}
+        onCompanionPopupShown={onCompanionPopupShown}
+        onExploreMaterials={vi.fn()}
+        onOpenProfileEditor={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem video' }));
+    vi.stubGlobal('scrollY', 200);
+    fireEvent.scroll(window);
+    act(() => {
+      callbacks[callbacks.length - 1]?.([{ isIntersecting: true } as IntersectionObserverEntry]);
+    });
+
+    expect(onCompanionPopupShown).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('dialog', { name: 'Video: Hiểu đúng về phổ tự kỷ' })
+    ).toBeInTheDocument();
+  });
 });
