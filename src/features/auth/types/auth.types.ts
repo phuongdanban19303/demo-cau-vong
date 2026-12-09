@@ -33,7 +33,7 @@ export interface RegisteredAccountRecord {
     fullName?: string;
     gender?: ChildGender;
     birthDate: string;
-    ageGroup: ChildAgeGroup;
+    ageGroup?: ChildAgeGroup;
   };
   createdAt: string;
 }

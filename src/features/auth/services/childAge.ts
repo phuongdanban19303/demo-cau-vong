@@ -113,7 +113,7 @@ export function calculateChildAgeFromBirthDate(
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
   const ageGroup = classifyAgeGroup(years);
-  const isSupportedAge = ageGroup !== null;
+  const isSupportedAge = years >= 2 && years <= 8;
   const ageLabel =
     years === 0
       ? `${months} tháng`
@@ -131,8 +131,6 @@ export function calculateChildAgeFromBirthDate(
     ageGroup,
     ageGroupLabel: getAgeGroupLabel(ageGroup),
     ageLabel,
-    error: isSupportedAge
-      ? undefined
-      : 'Ứng dụng hiện phân loại và thiết kế lộ trình cho bé từ 2 đến dưới 8 tuổi.',
+    error: isSupportedAge ? undefined : 'Ứng dụng hiện hỗ trợ hồ sơ cho bé từ 2 đến 8 tuổi.',
   };
 }

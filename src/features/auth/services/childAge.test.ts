@@ -47,17 +47,36 @@ describe('childAge', () => {
     expect(sevenAndHalf.isSupportedAge).toBe(true);
   });
 
-  it('marks ages under 2 or 8+ as unsupported for age-group classification', () => {
-    const underTwo = calculateChildAgeFromBirthDate('2025-05-01', fixedNow);
-    expect(underTwo.valid).toBe(true);
-    expect(underTwo.isSupportedAge).toBe(false);
-    expect(underTwo.ageGroup).toBeNull();
+  it('supports age 8 (up to day before 9th birthday) while keeping roadmap practice group null, and rejects under 2 or 9+', () => {
+    const dayBeforeTwo = calculateChildAgeFromBirthDate('2024-12-04', fixedNow);
+    expect(dayBeforeTwo.valid).toBe(true);
+    expect(dayBeforeTwo.years).toBe(1);
+    expect(dayBeforeTwo.isSupportedAge).toBe(false);
+    expect(dayBeforeTwo.ageGroup).toBeNull();
 
-    const eightYears = calculateChildAgeFromBirthDate('2018-12-03', fixedNow);
-    expect(eightYears.valid).toBe(true);
-    expect(eightYears.years).toBe(8);
-    expect(eightYears.isSupportedAge).toBe(false);
-    expect(eightYears.ageGroup).toBeNull();
+    const exactTwo = calculateChildAgeFromBirthDate('2024-12-03', fixedNow);
+    expect(exactTwo.valid).toBe(true);
+    expect(exactTwo.years).toBe(2);
+    expect(exactTwo.isSupportedAge).toBe(true);
+    expect(exactTwo.ageGroup).toBe('2-4');
+
+    const exactEight = calculateChildAgeFromBirthDate('2018-12-03', fixedNow);
+    expect(exactEight.valid).toBe(true);
+    expect(exactEight.years).toBe(8);
+    expect(exactEight.isSupportedAge).toBe(true);
+    expect(exactEight.ageGroup).toBeNull();
+
+    const dayBeforeNine = calculateChildAgeFromBirthDate('2017-12-04', fixedNow);
+    expect(dayBeforeNine.valid).toBe(true);
+    expect(dayBeforeNine.years).toBe(8);
+    expect(dayBeforeNine.isSupportedAge).toBe(true);
+    expect(dayBeforeNine.ageGroup).toBeNull();
+
+    const exactNine = calculateChildAgeFromBirthDate('2017-12-03', fixedNow);
+    expect(exactNine.valid).toBe(true);
+    expect(exactNine.years).toBe(9);
+    expect(exactNine.isSupportedAge).toBe(false);
+    expect(exactNine.ageGroup).toBeNull();
   });
 
   it('rejects invalid calendar dates or future dates', () => {

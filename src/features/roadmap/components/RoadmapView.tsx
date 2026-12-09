@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import {
   BookOpen,
@@ -47,6 +47,8 @@ import type {
 import { findLatestTaskLog } from '../services/taskEvaluation';
 import { getTaskPracticeInstruction } from '../services/taskPractice';
 import { ScheduleFilterBar } from './ScheduleFilterBar';
+import { WeekMatrixNavBar } from './WeekMatrixNavBar';
+import { useMatrixScrollControls } from '../hooks/useMatrixScrollControls';
 import { TaskEvaluationPanel, TaskEvaluationSummary } from './TaskEvaluationPanel';
 
 export interface RoadmapViewProps {
@@ -163,6 +165,17 @@ export function RoadmapView({
   const matrixScrollRef = useRef<HTMLDivElement | null>(null);
 
   const weekTasks = tasks.filter((t) => t.weekNumber === selectedWeek);
+  const {
+    scrollState: matrixScrollState,
+    activeDayPill: activeMatrixDayPill,
+    isPanning: isMatrixPanning,
+    syncScrollState: syncMatrixScrollState,
+    handleMouseDown: handleMatrixMouseDown,
+    scrollToDay: scrollMatrixToDay,
+  } = useMatrixScrollControls(
+    matrixScrollRef,
+    `${showWeekBoard}-${selectedWeek}-${weekTasks.length}`
+  );
   const filteredTasks = weekTasks.filter((t) => t.dayIndex === selectedDayIndex);
 
   const scheduledTasks = filteredTasks
@@ -361,6 +374,26 @@ export function RoadmapView({
     };
   }, [isPointerTracking]);
 
+  const startPointerDrag = (e: ReactPointerEvent<HTMLElement>, task: TimetableTask) => {
+    if (!canDragTasks) {
+      return;
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) {
+      return;
+    }
+    const initialDrag = {
+      taskId: task.id,
+      title: task.title,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: e.clientX,
+      y: e.clientY,
+      active: false,
+    };
+    pointerDragRef.current = initialDrag;
+    setPointerDrag(initialDrag);
+  };
+
   const renderPrimaryActions = (task: TimetableTask) => {
     const linked = getActivityForTask(task);
     const taskLog = findLatestTaskLog(activityLogs, task.id);
@@ -497,204 +530,225 @@ export function RoadmapView({
           <div className="roadmap-week-board-head">
             <h3>Thời khóa biểu Tuần {selectedWeek}</h3>
             <span>
-              Lịch học cùng {childDisplayName} · Kéo thả bài để đổi thứ/buổi · Chạm ngày để mở chi
-              tiết
+              Lịch học cùng {childDisplayName} · Vuốt ngang hoặc bấm T2–CN để xem tuần · Nắm ⋮⋮ để
+              đổi chỗ
             </span>
           </div>
 
-          <div className="roadmap-matrix-scroll" ref={matrixScrollRef}>
-            <table className="roadmap-matrix-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="roadmap-matrix-slot-col">
-                    Buổi
-                  </th>
-                  {WEEKDAYS.map((day, idx) => {
-                    const isToday = idx === todayDayIndex;
-                    const shortDay = WEEKDAY_SHORT_LABELS[idx] ?? day;
-                    return (
-                      <th
-                        key={day}
-                        scope="col"
-                        className={`roadmap-matrix-day-col ${
-                          isToday ? 'roadmap-matrix-day-col--today' : ''
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          className="roadmap-matrix-day-btn"
-                          aria-label={`Xem chi tiết ${day}${isToday ? ' (Hôm nay)' : ''}`}
-                          onClick={() => {
-                            setSelectedDayIndex(idx);
-                            setShowWeekBoard(false);
-                          }}
-                        >
-                          <span>{shortDay}</span>
-                          {isToday ? <small className="roadmap-board-day__nay">Nay</small> : null}
-                        </button>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {TIME_SLOTS.map((slot) => (
-                  <tr key={slot.key}>
-                    <th scope="row" className="roadmap-matrix-slot-cell">
-                      <PlayfulSticker name={slot.key} size={22} />
-                      <span>{slot.label}</span>
+          <WeekMatrixNavBar
+            todayDayIndex={todayDayIndex}
+            weekTasks={weekTasks}
+            activeDayPill={activeMatrixDayPill}
+            onScrollToDay={scrollMatrixToDay}
+          />
+
+          <div
+            className="roadmap-matrix-shell"
+            data-can-left={matrixScrollState.canScrollLeft ? 'true' : undefined}
+            data-can-right={matrixScrollState.canScrollRight ? 'true' : undefined}
+          >
+            <div
+              className={`roadmap-matrix-scroll ${
+                isMatrixPanning ? 'roadmap-matrix-scroll--panning' : ''
+              }`}
+              data-scrollable={matrixScrollState.isScrollable ? 'true' : undefined}
+              ref={matrixScrollRef}
+              onScroll={syncMatrixScrollState}
+              onMouseDown={handleMatrixMouseDown}
+            >
+              <table className="roadmap-matrix-table">
+                <thead>
+                  <tr>
+                    <th scope="col" className="roadmap-matrix-slot-col">
+                      Buổi
                     </th>
-                    {WEEKDAYS.map((day, dayIdx) => {
-                      const cellTasks = weekTasks
-                        .filter((t) => t.dayIndex === dayIdx && t.slot === slot.key)
-                        .sort(sortTasksChronologically);
-                      const isToday = dayIdx === todayDayIndex;
-
-                      const cellKey = `${slot.key}-${dayIdx}`;
-                      const isDropTarget = dragOverCellKey === cellKey;
-
+                    {WEEKDAYS.map((day, idx) => {
+                      const isToday = idx === todayDayIndex;
+                      const shortDay = WEEKDAY_SHORT_LABELS[idx] ?? day;
                       return (
-                        <td
-                          key={`${slot.key}-${day}`}
-                          data-slot={slot.key}
-                          data-day-index={dayIdx}
-                          className={`roadmap-matrix-cell ${
-                            isToday ? 'roadmap-matrix-cell--today' : ''
-                          } ${isDropTarget ? 'roadmap-matrix-cell--drop-target' : ''}`}
-                          onDragOver={(e) => {
-                            if (!canDragTasks || !draggedTaskId) {
-                              return;
-                            }
-                            e.preventDefault();
-                            if (dragOverCellKey !== cellKey) {
-                              setDragOverCellKey(cellKey);
-                            }
-                          }}
-                          onDragLeave={() => {
-                            if (dragOverCellKey === cellKey) {
-                              setDragOverCellKey(null);
-                            }
-                          }}
-                          onDrop={(e) => {
-                            if (!canDragTasks) {
-                              return;
-                            }
-                            e.preventDefault();
-                            handleDropOnCell(dayIdx, slot.key);
-                          }}
+                        <th
+                          key={day}
+                          scope="col"
+                          data-day-col={idx}
+                          className={`roadmap-matrix-day-col ${
+                            isToday ? 'roadmap-matrix-day-col--today' : ''
+                          }`}
                         >
-                          {cellTasks.length === 0 ? (
-                            <span className="roadmap-matrix-empty" aria-hidden="true">
-                              —
-                            </span>
-                          ) : (
-                            <div className="roadmap-matrix-cell__list">
-                              {cellTasks.map((task) => {
-                                const domain = PROBLEM_DOMAINS.find((d) => d.id === task.problemId);
-                                const linked = getActivityForTask(task);
-                                const isDragging =
-                                  draggedTaskId === task.id ||
-                                  (pointerDrag?.active && pointerDrag.taskId === task.id);
-                                return (
-                                  <div
-                                    key={task.id}
-                                    data-task-id={task.id}
-                                    className={`roadmap-matrix-card domain-${task.problemId} ${
-                                      task.completed ? 'roadmap-matrix-card--done' : ''
-                                    } ${canDragTasks ? 'roadmap-matrix-card--draggable' : ''} ${
-                                      isDragging ? 'roadmap-matrix-card--dragging' : ''
-                                    }`}
-                                  >
-                                    <div
-                                      className="roadmap-matrix-card__drag-area"
-                                      onPointerDown={(e) => {
-                                        if (!canDragTasks) {
-                                          return;
-                                        }
-                                        if (e.pointerType === 'mouse' && e.button !== 0) {
-                                          return;
-                                        }
-                                        const initialDrag = {
-                                          taskId: task.id,
-                                          title: task.title,
-                                          startX: e.clientX,
-                                          startY: e.clientY,
-                                          x: e.clientX,
-                                          y: e.clientY,
-                                          active: false,
-                                        };
-                                        pointerDragRef.current = initialDrag;
-                                        setPointerDrag(initialDrag);
-                                      }}
-                                    >
-                                      <div className="roadmap-matrix-card__top">
-                                        <span className="roadmap-matrix-card__domain">
-                                          {canDragTasks ? (
-                                            <GripVertical
-                                              size={12}
-                                              className="roadmap-matrix-card__grip"
-                                              aria-hidden="true"
-                                            />
-                                          ) : null}
-                                          {domain ? (
-                                            <>
-                                              <CategoryIcon name={domain.id} size={11} />
-                                              <span>{domain.shortTitle}</span>
-                                            </>
-                                          ) : null}
-                                        </span>
-                                        <span className="roadmap-matrix-card__dur">
-                                          {task.timeWindow?.start && task.timeWindow?.end
-                                            ? `${task.timeWindow.start}–${task.timeWindow.end}`
-                                            : `${task.durationMinutes}p`}
-                                        </span>
-                                      </div>
-                                      <strong className="roadmap-matrix-card__title">
-                                        {task.title}
-                                      </strong>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      className="roadmap-matrix-card__link"
-                                      aria-label={`Tùy chọn: ${task.title}`}
-                                      onClick={() => openTaskMenuSheet(task.id)}
-                                    >
-                                      Xem &amp; đánh giá
-                                    </button>
-                                    <div className="roadmap-matrix-card__btns">
-                                      <button
-                                        type="button"
-                                        className={`roadmap-matrix-btn ${
-                                          task.completed ? 'roadmap-matrix-btn--done' : ''
-                                        }`}
-                                        onClick={() => onToggleTask(task.id)}
-                                      >
-                                        <Check size={12} aria-hidden="true" />
-                                        {task.completed ? 'Đã xong' : 'Hoàn thành'}
-                                      </button>
-                                      {onStartActivity && linked ? (
-                                        <button
-                                          type="button"
-                                          className="roadmap-matrix-btn roadmap-matrix-btn--play"
-                                          onClick={() => onStartActivity(linked.id, task.id)}
-                                        >
-                                          <Play size={11} aria-hidden="true" />
-                                          Bắt đầu cùng con
-                                        </button>
-                                      ) : null}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </td>
+                          <button
+                            type="button"
+                            className="roadmap-matrix-day-btn"
+                            aria-label={`Xem chi tiết ${day}${isToday ? ' (Hôm nay)' : ''}`}
+                            onClick={() => {
+                              setSelectedDayIndex(idx);
+                              setShowWeekBoard(false);
+                            }}
+                          >
+                            <span>{shortDay}</span>
+                            {isToday ? <small className="roadmap-board-day__nay">Nay</small> : null}
+                          </button>
+                        </th>
                       );
                     })}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {TIME_SLOTS.map((slot) => (
+                    <tr key={slot.key}>
+                      <th scope="row" className="roadmap-matrix-slot-cell">
+                        <PlayfulSticker name={slot.key} size={22} />
+                        <span>{slot.label}</span>
+                      </th>
+                      {WEEKDAYS.map((day, dayIdx) => {
+                        const cellTasks = weekTasks
+                          .filter((t) => t.dayIndex === dayIdx && t.slot === slot.key)
+                          .sort(sortTasksChronologically);
+                        const isToday = dayIdx === todayDayIndex;
+
+                        const cellKey = `${slot.key}-${dayIdx}`;
+                        const isDropTarget = dragOverCellKey === cellKey;
+
+                        return (
+                          <td
+                            key={`${slot.key}-${day}`}
+                            data-slot={slot.key}
+                            data-day-index={dayIdx}
+                            className={`roadmap-matrix-cell ${
+                              isToday ? 'roadmap-matrix-cell--today' : ''
+                            } ${isDropTarget ? 'roadmap-matrix-cell--drop-target' : ''}`}
+                            onDragOver={(e) => {
+                              if (!canDragTasks || !draggedTaskId) {
+                                return;
+                              }
+                              e.preventDefault();
+                              if (dragOverCellKey !== cellKey) {
+                                setDragOverCellKey(cellKey);
+                              }
+                            }}
+                            onDragLeave={() => {
+                              if (dragOverCellKey === cellKey) {
+                                setDragOverCellKey(null);
+                              }
+                            }}
+                            onDrop={(e) => {
+                              if (!canDragTasks) {
+                                return;
+                              }
+                              e.preventDefault();
+                              handleDropOnCell(dayIdx, slot.key);
+                            }}
+                          >
+                            {cellTasks.length === 0 ? (
+                              <span className="roadmap-matrix-empty" aria-hidden="true">
+                                —
+                              </span>
+                            ) : (
+                              <div className="roadmap-matrix-cell__list">
+                                {cellTasks.map((task) => {
+                                  const domain = PROBLEM_DOMAINS.find(
+                                    (d) => d.id === task.problemId
+                                  );
+                                  const linked = getActivityForTask(task);
+                                  const isDragging =
+                                    draggedTaskId === task.id ||
+                                    (pointerDrag?.active && pointerDrag.taskId === task.id);
+                                  return (
+                                    <div
+                                      key={task.id}
+                                      data-task-id={task.id}
+                                      className={`roadmap-matrix-card domain-${task.problemId} ${
+                                        task.completed ? 'roadmap-matrix-card--done' : ''
+                                      } ${canDragTasks ? 'roadmap-matrix-card--draggable' : ''} ${
+                                        isDragging ? 'roadmap-matrix-card--dragging' : ''
+                                      }`}
+                                    >
+                                      <div
+                                        className="roadmap-matrix-card__drag-area"
+                                        onPointerDown={(e) => {
+                                          if (e.pointerType === 'touch') {
+                                            return;
+                                          }
+                                          startPointerDrag(e, task);
+                                        }}
+                                      >
+                                        <div className="roadmap-matrix-card__top">
+                                          <span className="roadmap-matrix-card__domain">
+                                            {canDragTasks ? (
+                                              <button
+                                                type="button"
+                                                className="roadmap-matrix-card__grip-btn"
+                                                aria-label={`Kéo đổi lịch: ${task.title}`}
+                                                onPointerDown={(e) => {
+                                                  e.stopPropagation();
+                                                  startPointerDrag(e, task);
+                                                }}
+                                              >
+                                                <GripVertical
+                                                  size={12}
+                                                  className="roadmap-matrix-card__grip"
+                                                  aria-hidden="true"
+                                                />
+                                              </button>
+                                            ) : null}
+                                            {domain ? (
+                                              <>
+                                                <CategoryIcon name={domain.id} size={11} />
+                                                <span>{domain.shortTitle}</span>
+                                              </>
+                                            ) : null}
+                                          </span>
+                                          <span className="roadmap-matrix-card__dur">
+                                            {task.timeWindow?.start && task.timeWindow?.end
+                                              ? `${task.timeWindow.start}–${task.timeWindow.end}`
+                                              : `${task.durationMinutes}p`}
+                                          </span>
+                                        </div>
+                                        <strong className="roadmap-matrix-card__title">
+                                          {task.title}
+                                        </strong>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        className="roadmap-matrix-card__link"
+                                        aria-label={`Tùy chọn: ${task.title}`}
+                                        onClick={() => openTaskMenuSheet(task.id)}
+                                      >
+                                        Xem &amp; đánh giá
+                                      </button>
+                                      <div className="roadmap-matrix-card__btns">
+                                        <button
+                                          type="button"
+                                          className={`roadmap-matrix-btn ${
+                                            task.completed ? 'roadmap-matrix-btn--done' : ''
+                                          }`}
+                                          onClick={() => onToggleTask(task.id)}
+                                        >
+                                          <Check size={12} aria-hidden="true" />
+                                          {task.completed ? 'Đã xong' : 'Hoàn thành'}
+                                        </button>
+                                        {onStartActivity && linked ? (
+                                          <button
+                                            type="button"
+                                            className="roadmap-matrix-btn roadmap-matrix-btn--play"
+                                            onClick={() => onStartActivity(linked.id, task.id)}
+                                          >
+                                            <Play size={11} aria-hidden="true" />
+                                            Bắt đầu cùng con
+                                          </button>
+                                        ) : null}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           {pointerDrag?.active ? (
             <div

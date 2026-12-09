@@ -288,4 +288,203 @@ describe('RoadmapView (Method 1: Tiimo/Structured Timeline, Week Dropdown, Colla
     fireEvent.click(within(confirmDialog).getByRole('button', { name: /Xác nhận xóa/i }));
     expect(onDeleteTask).toHaveBeenCalledWith('t-sched-1');
   });
+
+  it('supports easy horizontal scrolling controls on Bảng tuần and restricts touch drag to grip handle so swiping cards scrolls freely', () => {
+    const onUpdateTask = vi.fn();
+    const originalScrollTo = HTMLElement.prototype.scrollTo;
+    const scrollToSpy = vi.fn();
+    HTMLElement.prototype.scrollTo = scrollToSpy;
+
+    const tasks: TimetableTask[] = [
+      {
+        id: 'touch-swipe-task',
+        problemId: 'communication',
+        materialId: 'sol-comm-1',
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'morning',
+        timeWindow: { start: '08:00', end: '08:15' },
+        timingMode: 'scheduled',
+        title: 'Chào hỏi buổi sáng',
+        goal: 'Tăng giao tiếp',
+        durationMinutes: 10,
+        completed: false,
+      },
+    ];
+
+    try {
+      render(
+        <RoadmapView
+          selectedProblemIds={['communication']}
+          duration="1m"
+          currentWeek={1}
+          tasks={tasks}
+          stars={0}
+          onToggleTask={vi.fn()}
+          onUpdateTask={onUpdateTask}
+          onDeleteTask={vi.fn()}
+          onBack={vi.fn()}
+          onNext={vi.fn()}
+        />
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: /^Bảng tuần$/i }));
+      const boardRegion = screen.getByRole('region', { name: /Thời khóa biểu bảng tuần/i });
+
+      // Quick horizontal day pills without extra left/right arrow buttons or slider
+      const navGroup = within(boardRegion).getByRole('group', { name: /Cuộn ngang bảng tuần/i });
+      const jumpThu6 = within(navGroup).getByRole('button', { name: /Cuộn tới T6/i });
+      fireEvent.click(jumpThu6);
+      expect(scrollToSpy).toHaveBeenCalled();
+
+      expect(
+        within(boardRegion).queryByRole('button', { name: /Cuộn bảng tuần sang phải/i })
+      ).not.toBeInTheDocument();
+      expect(
+        within(boardRegion).queryByRole('button', { name: /Cuộn bảng tuần sang trái/i })
+      ).not.toBeInTheDocument();
+      expect(
+        within(boardRegion).queryByRole('slider', { name: /Thanh kéo ngang thời khóa biểu/i })
+      ).not.toBeInTheDocument();
+
+      // Touch swipe across card body MUST NOT hijack gesture into task move
+      const cardDragArea = within(boardRegion)
+        .getByText('Chào hỏi buổi sáng')
+        .closest('.roadmap-matrix-card__drag-area') as HTMLElement | null;
+      const targetCell = boardRegion.querySelector('td[data-slot="noon"][data-day-index="2"]');
+      expect(cardDragArea).not.toBeNull();
+      expect(targetCell).not.toBeNull();
+
+      const originalElementsFromPoint = document.elementsFromPoint;
+      document.elementsFromPoint = () => [targetCell!];
+      try {
+        const touchStart = new MouseEvent('pointerdown', {
+          bubbles: true,
+          clientX: 200,
+          clientY: 120,
+          button: 0,
+        });
+        Object.defineProperty(touchStart, 'pointerType', { value: 'touch' });
+        fireEvent(cardDragArea!, touchStart);
+
+        const touchMove = new MouseEvent('pointermove', {
+          bubbles: true,
+          clientX: 40,
+          clientY: 120,
+        });
+        Object.defineProperty(touchMove, 'pointerType', { value: 'touch' });
+        fireEvent(window, touchMove);
+
+        const touchEnd = new MouseEvent('pointerup', {
+          bubbles: true,
+          clientX: 40,
+          clientY: 120,
+        });
+        Object.defineProperty(touchEnd, 'pointerType', { value: 'touch' });
+        fireEvent(window, touchEnd);
+
+        expect(onUpdateTask).not.toHaveBeenCalled();
+
+        // Dedicated grip handle allows touch drag-and-drop cleanly
+        const gripHandle = within(boardRegion).getByRole('button', {
+          name: /Kéo đổi lịch: Chào hỏi buổi sáng/i,
+        });
+        const gripDown = new MouseEvent('pointerdown', {
+          bubbles: true,
+          clientX: 10,
+          clientY: 10,
+          button: 0,
+        });
+        Object.defineProperty(gripDown, 'pointerType', { value: 'touch' });
+        fireEvent(gripHandle, gripDown);
+
+        const gripMove = new MouseEvent('pointermove', {
+          bubbles: true,
+          clientX: 120,
+          clientY: 120,
+        });
+        Object.defineProperty(gripMove, 'pointerType', { value: 'touch' });
+        fireEvent(window, gripMove);
+
+        const gripUp = new MouseEvent('pointerup', {
+          bubbles: true,
+          clientX: 120,
+          clientY: 120,
+        });
+        Object.defineProperty(gripUp, 'pointerType', { value: 'touch' });
+        fireEvent(window, gripUp);
+
+        expect(onUpdateTask).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'touch-swipe-task',
+            dayIndex: 2,
+            slot: 'noon',
+          })
+        );
+      } finally {
+        document.elementsFromPoint = originalElementsFromPoint;
+      }
+    } finally {
+      HTMLElement.prototype.scrollTo = originalScrollTo;
+    }
+  });
+
+  it('supports desktop mouse drag-to-pan on empty table cells without rendering a quick-range slider', () => {
+    const onUpdateTask = vi.fn();
+    const tasks: TimetableTask[] = [
+      {
+        id: 'pc-pan-task',
+        problemId: 'communication',
+        materialId: 'sol-comm-1',
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'morning',
+        timeWindow: { start: '08:00', end: '08:15' },
+        timingMode: 'scheduled',
+        title: 'Chào hỏi buổi sáng',
+        goal: 'Tăng giao tiếp',
+        durationMinutes: 10,
+        completed: false,
+      },
+    ];
+
+    render(
+      <RoadmapView
+        selectedProblemIds={['communication']}
+        duration="1m"
+        currentWeek={1}
+        tasks={tasks}
+        stars={0}
+        onToggleTask={vi.fn()}
+        onUpdateTask={onUpdateTask}
+        onDeleteTask={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Bảng tuần$/i }));
+    const boardRegion = screen.getByRole('region', { name: /Thời khóa biểu bảng tuần/i });
+    const scroller = boardRegion.querySelector('.roadmap-matrix-scroll') as HTMLDivElement | null;
+    expect(scroller).not.toBeNull();
+
+    // Simulate desktop overflow container (e.g. narrow 760px PC window)
+    Object.defineProperty(scroller!, 'scrollWidth', { configurable: true, value: 900 });
+    Object.defineProperty(scroller!, 'clientWidth', { configurable: true, value: 360 });
+    fireEvent(window, new Event('resize'));
+
+    expect(
+      within(boardRegion).queryByRole('slider', { name: /Thanh kéo ngang thời khóa biểu/i })
+    ).not.toBeInTheDocument();
+
+    // Clicking and dragging horizontally on an empty cell pans the table cleanly
+    const emptyCell = boardRegion.querySelector('td[data-slot="noon"][data-day-index="1"]');
+    expect(emptyCell).not.toBeNull();
+    fireEvent.mouseDown(emptyCell!, { button: 0, clientX: 300, clientY: 200 });
+    fireEvent.mouseMove(window, { clientX: 200, clientY: 200 });
+    fireEvent.mouseUp(window, { clientX: 200, clientY: 200 });
+
+    expect(scroller!.scrollLeft).toBe(100);
+    expect(onUpdateTask).not.toHaveBeenCalled();
+  });
 });

@@ -34,6 +34,68 @@ describe('familyStateStorage & schema 5 workspaces', () => {
       note: '',
       recordedAt: '2026-12-04T05:00:00.000Z',
     } as const;
+    const structuredMeal = {
+      id: 'food-1',
+      category: 'food',
+      observation: 'Trưa · Hết',
+      note: 'Ăn thêm canh',
+      recordedAt: '2026-12-04T05:30:00.000Z',
+      meal: {
+        mealType: 'lunch',
+        amount: 'all',
+        hadExtra: true,
+        location: 'school',
+        ageYearsAtRecord: 8,
+      },
+    } as const;
+    const urinationCheckIn = {
+      id: 'urination-1',
+      category: 'urination',
+      observation: 'Chưa đi tiểu trong khoảng quan sát',
+      note: '',
+      recordedAt: '2026-12-04T06:00:00.000Z',
+      urination: {
+        status: 'not_urinated',
+        observedDurationMinutes: 60,
+        location: 'home',
+        ageYearsAtRecord: 4,
+      },
+    } as const;
+    const structuredSleep = {
+      id: 'sleep-structured-1',
+      category: 'sleep',
+      observation: 'Giấc đêm · Ngủ dễ',
+      note: '',
+      recordedAt: '2026-12-04T06:30:00.000Z',
+      sleep: {
+        recordType: 'night',
+        quality: 'easy',
+        durationMinutes: 540,
+        sleepStartTime: '21:00',
+        wakeEndTime: '06:00',
+        ageYearsAtRecord: 4,
+      },
+    } as const;
+    const structuredMood = {
+      id: 'mood-structured-1',
+      category: 'mood',
+      observation: 'Buồn',
+      note: '',
+      recordedAt: '2026-12-04T07:00:00.000Z',
+      mood: {
+        emotion: 'sad',
+        source: 'child_expressed',
+        childSignal: 'Con chọn thẻ Buồn',
+        ageYearsAtRecord: 4,
+      },
+    } as const;
+    const legacyBowelCheckIn = {
+      id: 'bowel-1',
+      category: 'bowel',
+      observation: 'Đi tiêu dễ',
+      note: '',
+      recordedAt: '2026-12-03T06:00:00.000Z',
+    } as const;
     localStorage.setItem(
       getFamilyWorkspaceKey(ACCOUNT_A),
       JSON.stringify({ schemaVersion: 5, roadmapStartDate: '2026-11-23' })
@@ -44,14 +106,22 @@ describe('familyStateStorage & schema 5 workspaces', () => {
     });
     expect(hasMeaningfulFamilyData(createInitialFamilyState())).toBe(false);
 
+    const allEntries = [
+      checkIn,
+      structuredMeal,
+      urinationCheckIn,
+      structuredSleep,
+      structuredMood,
+      legacyBowelCheckIn,
+    ];
     const result = await updateFamilyStateAtomically(ACCOUNT_A, (state) => ({
       ...state,
-      dailyCheckIns: [checkIn],
+      dailyCheckIns: allEntries,
     }));
     expect(result.ok && hasMeaningfulFamilyData(result.state)).toBe(true);
     expect(loadAndMigrateFamilyState(ACCOUNT_A)).toMatchObject({
       ok: true,
-      state: { dailyCheckIns: [checkIn] },
+      state: { dailyCheckIns: allEntries },
     });
     expect(loadAndMigrateFamilyState(ACCOUNT_B)).toMatchObject({
       ok: true,

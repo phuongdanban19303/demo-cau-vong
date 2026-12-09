@@ -738,7 +738,12 @@ export function ChildProfileEditor({
             </label>
 
             {modalAgeSummary?.valid ? (
-              <div className="mobile-age-classification is-supported" role="status">
+              <div
+                className={`mobile-age-classification ${
+                  modalAgeSummary.isSupportedAge ? 'is-supported' : 'is-unsupported'
+                }`}
+                role="status"
+              >
                 <div className="mobile-age-classification__row">
                   <span>Tuổi của bé:</span>
                   <strong>{modalAgeSummary.ageLabel}</strong>
@@ -748,6 +753,8 @@ export function ChildProfileEditor({
                     <span>Nhóm phân loại:</span>
                     <Badge tone="info">{modalAgeSummary.ageGroupLabel}</Badge>
                   </div>
+                ) : !modalAgeSummary.isSupportedAge && modalAgeSummary.error ? (
+                  <p className="inline-field-error">{modalAgeSummary.error}</p>
                 ) : null}
               </div>
             ) : null}

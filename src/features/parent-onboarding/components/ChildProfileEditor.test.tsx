@@ -169,4 +169,42 @@ describe('ChildProfileEditor', () => {
     expect(screen.getByText(/Bé Na/)).toBeInTheDocument();
     expect(screen.getByText('Bé trai')).toBeInTheDocument();
   });
+
+  it('allows updating child birth date to exact 8 years old while rejecting age 9', () => {
+    const now = new Date();
+    const eightYearsAgo = `${now.getFullYear() - 8}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const nineYearsAgo = `${now.getFullYear() - 9}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const onSave = vi.fn();
+    const onSaveIdentity = vi.fn();
+
+    render(
+      <ChildProfileEditor
+        initialInput={createPrefilledInput()}
+        isEditing
+        onSave={onSave}
+        onSaveIdentity={onSaveIdentity}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa thông tin bé/i }));
+    const editModal = screen.getByRole('dialog', { name: /Chỉnh sửa thông tin bé/i });
+    const birthDateInput = within(editModal).getByLabelText(/Ngày sinh của bé/i);
+
+    fireEvent.change(birthDateInput, { target: { value: nineYearsAgo } });
+    fireEvent.click(within(editModal).getByRole('button', { name: /Cập nhật/i }));
+    expect(within(editModal).getByRole('alert')).toBeInTheDocument();
+    expect(onSaveIdentity).not.toHaveBeenCalled();
+
+    fireEvent.change(birthDateInput, { target: { value: eightYearsAgo } });
+    fireEvent.click(within(editModal).getByRole('button', { name: /Cập nhật/i }));
+    expect(
+      screen.queryByRole('dialog', { name: /Chỉnh sửa thông tin bé/i })
+    ).not.toBeInTheDocument();
+    expect(onSaveIdentity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        birthDate: eightYearsAgo,
+        ageGroup: undefined,
+      })
+    );
+  });
 });

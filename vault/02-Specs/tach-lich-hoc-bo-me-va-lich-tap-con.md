@@ -20,6 +20,8 @@ Tách rõ hai góc nhìn về lịch trong ứng dụng:
   - Chế độ xem theo ngày: vùng `Lịch trình hôm nay của con` gồm 4 buổi `Buổi Sáng`, `Buổi Trưa`, `Buổi Chiều`, `Buổi Tối`, hiển thị các bài tập trong `(selectedWeek, selectedDayIndex)` (với hôm nay tự bổ sung `todaySlotSchedule` cho các buổi chưa có bài riêng).
   - Chế độ `Bảng tuần`: lưới `Buổi × T2..CN` với thẻ bài tập pastel (`domain-{problemId}`), tên thân thiện với bé (`linkedActivity.childTitle ?? task.title`), nút `Chơi ngay` (nếu có hoạt động tương tác và chưa xong), nhãn `Đã xong` hoặc `Cùng bố mẹ`. Không hiển thị kéo-thả, `Xem & đánh giá`, `Chỉnh giờ`, `Xóa`, `Đổi lộ trình` hay từ khóa `Thời khóa biểu`.
 - [x] `ChildHomeView` nhận prop `childScheduleSection?: ReactNode` và `DemoShell` truyền `<ChildPracticeSchedule />` vào `ChildHomeView`.
+- [x] Tối ưu trải nghiệm cuộn ngang cho `Bảng tuần` trên di động (dùng chung cho `RoadmapView` và `ChildPracticeSchedule`): vùng thẻ giữ `touch-action: pan-x pan-y` để vuốt ngang mượt ở mọi điểm (trên cảm ứng chỉ tay nắm `⋮⋮` dùng `touch-action: none` để kéo đổi ô), bổ sung dải nhảy nhanh `T2..CN` cuộn thẳng tới từng cột thứ (bỏ 2 nút mũi tên `<` `>`), và bóng mờ cạnh bảng báo còn cột ẩn.
+- [x] Tối ưu trải nghiệm kéo/cuộn ngang `Bảng tuần` trên máy tính: kéo chuột trái trực tiếp trên ô trống/cột tiêu đề để lia ngang bảng (`mouse drag-to-pan`), hỗ trợ `Shift + cuộn chuột`, mở rộng breakpoint hiển thị đủ 7 cột từ `>= 900px` và tăng độ dày thanh cuộn đáy (`12px`) — không thêm thanh trượt `Kéo xem nhanh`.
 
 ## 3. Tiêu chí nghiệm thu (Acceptance Criteria / TDD Cases)
 
