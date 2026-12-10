@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Info, Sparkles } from 'lucide-react';
+import { BookOpen, CheckCircle2, Info, PlayCircle, Sparkles } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import { SOCIAL_STORIES } from '../data/socialStories.data';
 import { filterSocialStories } from '../services/socialStoryUtils';
@@ -78,6 +78,7 @@ export function SocialStoriesLibrary({
       <div className={styles.grid}>
         {visibleStories.map((story) => {
           const isCompleted = completedSet.has(story.id);
+          const isPracticeVideo = Boolean(story.practiceVideoSrc);
           return (
             <article
               key={story.id}
@@ -87,17 +88,23 @@ export function SocialStoriesLibrary({
                 type="button"
                 className={styles.coverButton}
                 onClick={() => setReadingStory(story)}
-                aria-label={`Đọc truyện ${story.title}`}
+                aria-label={
+                  isPracticeVideo
+                    ? `Xem video thực hành ${story.title}`
+                    : `Đọc truyện ${story.title}`
+                }
               >
                 <img src={story.coverImage} alt={story.title} className={styles.coverImage} />
                 <span className={styles.categoryTag}>{story.categoryLabel}</span>
                 <span className={styles.pageTag}>
-                  {story.pages.length} tranh • {story.durationLabel}
+                  {isPracticeVideo
+                    ? `Video thực hành • ${story.durationLabel}`
+                    : `${story.pages.length} tranh • ${story.durationLabel}`}
                 </span>
                 {isCompleted ? (
                   <span className={styles.doneTag}>
                     <CheckCircle2 size={14} aria-hidden="true" />
-                    <span>Đã đọc</span>
+                    <span>{isPracticeVideo ? 'Đã xem' : 'Đã đọc'}</span>
                   </span>
                 ) : null}
               </button>
@@ -112,8 +119,17 @@ export function SocialStoriesLibrary({
                     className={styles.readBtn}
                     onClick={() => setReadingStory(story)}
                   >
-                    <BookOpen size={17} aria-hidden="true" />
-                    <span>Đọc cùng con</span>
+                    {isPracticeVideo ? (
+                      <>
+                        <PlayCircle size={17} aria-hidden="true" />
+                        <span>Xem video thực hành</span>
+                      </>
+                    ) : (
+                      <>
+                        <BookOpen size={17} aria-hidden="true" />
+                        <span>Đọc cùng con</span>
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
@@ -142,17 +158,34 @@ export function SocialStoriesLibrary({
 
       <Modal
         isOpen={Boolean(tipStory)}
-        title={tipStory ? `Mẹo đọc: ${tipStory.title}` : 'Mẹo cho bố mẹ'}
+        title={
+          tipStory
+            ? tipStory.practiceVideoSrc
+              ? `Mẹo thực hành: ${tipStory.title}`
+              : `Mẹo đọc: ${tipStory.title}`
+            : 'Mẹo cho bố mẹ'
+        }
         onClose={() => setTipStory(null)}
       >
         {tipStory ? (
           <div className={styles.tipModalBody}>
             <p className={styles.tipLead}>{tipStory.parentPrepTip}</p>
-            <ul className={styles.tipList}>
-              <li>Ngồi ngang tầm mắt, giữ giọng chậm ấm và chỉ tay vào từng tranh.</li>
-              <li>Không ép con trả lời ngay; chỉ cần con nhìn tranh vài giây đã là tiến bộ.</li>
-              <li>Có thể bấm nút “Đọc to” trong trình đọc nếu bố mẹ muốn máy đọc mẫu.</li>
-            </ul>
+            {tipStory.practiceVideoSrc ? (
+              <ul className={styles.tipList}>
+                <li>Ngồi ngang tầm mắt cùng con và xem trước 1–2 lần trước khi đi cắt tóc thật.</li>
+                <li>
+                  Khi hiện thẻ “Chơi cùng An!”, bố mẹ làm mẫu ngay cùng con (vẫy tay, khoác khăn,
+                  giơ tay dừng, đếm 1–2–3).
+                </li>
+                <li>Có thể bấm Tạm dừng bất cứ lúc nào nếu con muốn tập thêm một nhịp.</li>
+              </ul>
+            ) : (
+              <ul className={styles.tipList}>
+                <li>Ngồi ngang tầm mắt, giữ giọng chậm ấm và chỉ tay vào từng tranh.</li>
+                <li>Không ép con trả lời ngay; chỉ cần con nhìn tranh vài giây đã là tiến bộ.</li>
+                <li>Có thể bấm nút “Đọc to” trong trình đọc nếu bố mẹ muốn máy đọc mẫu.</li>
+              </ul>
+            )}
             <button
               type="button"
               className={styles.modalReadBtn}
@@ -162,8 +195,17 @@ export function SocialStoriesLibrary({
                 setReadingStory(target);
               }}
             >
-              <BookOpen size={17} aria-hidden="true" />
-              <span>Mở đọc ngay cùng {safeChildName}</span>
+              {tipStory.practiceVideoSrc ? (
+                <>
+                  <PlayCircle size={17} aria-hidden="true" />
+                  <span>Xem video thực hành cùng {safeChildName}</span>
+                </>
+              ) : (
+                <>
+                  <BookOpen size={17} aria-hidden="true" />
+                  <span>Mở đọc ngay cùng {safeChildName}</span>
+                </>
+              )}
             </button>
           </div>
         ) : null}

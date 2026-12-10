@@ -22,10 +22,10 @@
 - `types/socialStory.types.ts`:
   - `SocialStoryCategory = 'sensory' | 'routine' | 'social'`
   - `SocialStoryPage`: `id`, `stepLabel`, `title`, `textTemplate`, `cueBadge`, `accentTone`
-  - `SocialStory`: `id`, `title`, `shortSummary`, `category`, `categoryLabel`, `durationLabel`, `coverImage`, `parentPrepTip`, `pages: SocialStoryPage[]`
+  - `SocialStory`: `id`, `title`, `shortSummary`, `category`, `categoryLabel`, `durationLabel`, `coverImage`, `accentTone`, `parentPrepTip`, `pages: SocialStoryPage[]`, tùy chọn `practiceVideoSrc?: string` (khi có, thẻ và hộp thoại chuyển sang chế độ **Xem video thực hành cùng con** thay vì trình đọc trang tĩnh).
 - `data/socialStories.data.ts`:
-  - 4 truyện hoàn chỉnh (4–5 trang/truyện):
-    1. `haircut` — **Khi con đi cắt tóc** (`sensory`, 5 trang)
+  - 4 mục hoàn chỉnh:
+    1. `haircut` — **Khi con đi cắt tóc** (`sensory`, **Video thực hành 3 phút** — `/videos/khi-con-di-cat-toc.mp4` thay cho trình đọc 5 trang tĩnh, có sẵn 5 nhịp “Chơi cùng An!” dừng 5–6 giây để bố mẹ thực hành ngay cùng con).
     2. `bedtime` — **Đến giờ đi ngủ** (`routine`, 5 trang)
     3. `loud-noise` — **Khi nghe tiếng ồn lớn** (`sensory`, 4 trang)
     4. `wait-turn` — **Chờ đến lượt chơi** (`social`, 4 trang)
