@@ -65,6 +65,37 @@ function buildBranchRows(
   return rows;
 }
 
+const AGE_STAGE_TOPIC_BOOST: Record<StudyAge, Partial<Record<StudyTopicId, number>>> = {
+  '2-4': {
+    communication: 6,
+    'receptive-language': 5,
+    'expressive-speech': 4,
+    sensory: 3,
+    'feeding-gi': 3,
+  },
+  '4-6': {
+    'receptive-language': 6,
+    'expressive-speech': 5,
+    'visual-cognition': 5,
+    repetitive: 4,
+    communication: 3,
+  },
+  '6-8': {
+    'expressive-speech': 6,
+    'visual-cognition': 5,
+    'emotion-sleep': 5,
+    'loud-force': 4,
+    communication: 3,
+  },
+  'over-8': {
+    'emotion-sleep': 7,
+    'self-injury': 5,
+    'loud-force': 5,
+    repetitive: 4,
+    'expressive-speech': 3,
+  },
+};
+
 export function mapChildAgeGroupToStudyAge(ageGroup?: ChildAgeGroup): StudyAge | 'all' {
   if (!ageGroup) return 'all';
   if (ageGroup === '2-4' || ageGroup === '4-6' || ageGroup === '6-8' || ageGroup === 'over-8') {
@@ -104,7 +135,13 @@ export function buildLearningPathTree(input: BuildLearningPathInput): LearningPa
     }>
   >();
 
-  input.lessons.forEach((lesson, index) => {
+  const ageMatchedLessons =
+    studyAge === 'all'
+      ? input.lessons
+      : input.lessons.filter((lesson) => lessonMatchesAge(lesson, studyAge));
+  const lessonsPool = ageMatchedLessons.length > 0 ? ageMatchedLessons : input.lessons;
+
+  lessonsPool.forEach((lesson, index) => {
     const suitability = evaluateUnifiedLessonSuitability(lesson, resolvedMatchInput);
     const ageMatched = lessonMatchesAge(lesson, studyAge);
     const list = grouped.get(lesson.topicId) ?? [];
@@ -135,6 +172,7 @@ export function buildLearningPathTree(input: BuildLearningPathInput): LearningPa
       Math.max(1, sortedItems.length);
     const ageFitRatio =
       sortedItems.filter((item) => item.ageMatched).length / Math.max(1, sortedItems.length);
+    const ageStageBoost = studyAge === 'all' ? 0 : (AGE_STAGE_TOPIC_BOOST[studyAge][topicId] ?? 0);
 
     const matchesSelectedDomain = sortedItems.some((item) =>
       item.lesson.matchedProblemIds.some((pid) => input.matchInput.selectedProblemIds.includes(pid))
@@ -145,7 +183,8 @@ export function buildLearningPathTree(input: BuildLearningPathInput): LearningPa
       suitableCount * 6 +
       maxScore * 5 +
       avgScore * 3 +
-      ageFitRatio * 4 -
+      ageFitRatio * 4 +
+      ageStageBoost -
       visual.defaultOrder * 0.25;
 
     return {
@@ -240,7 +279,7 @@ export function buildLearningPathTree(input: BuildLearningPathInput): LearningPa
     currentNode,
     currentClusterId,
     completedLessons,
-    totalLessons: input.lessons.length,
+    totalLessons: lessonsPool.length,
     completedClusters,
     isPersonalized: hasProfileSignals,
   };

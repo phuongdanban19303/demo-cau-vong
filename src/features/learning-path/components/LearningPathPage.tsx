@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Compass, SlidersHorizontal, Sparkles, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 import { MotionConfig, motion } from 'framer-motion';
 import mascotCalmImg from '@/assets/illustrations/learning-path/mascot-calm.jpg';
 import mascotConnectImg from '@/assets/illustrations/learning-path/mascot-connect.jpg';
@@ -84,6 +92,7 @@ export function LearningPathPage({
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [showExtraClusters, setShowExtraClusters] = useState(false);
 
   const studyAge = mapChildAgeGroupToStudyAge(childAgeGroup);
   const ageLabel = getAgeGroupLabel(childAgeGroup);
@@ -121,6 +130,28 @@ export function LearningPathPage({
       completedReadingIds,
       passedMaterialQuizIds,
     ]
+  );
+
+  const recommendedClusters = useMemo(
+    () => tree.clusters.filter((cluster) => cluster.isRecommendedForChild),
+    [tree.clusters]
+  );
+  const extraClustersCount = tree.clusters.length - recommendedClusters.length;
+  const hasFocusedView = recommendedClusters.length > 0 && extraClustersCount > 0;
+  const visibleClusters =
+    hasFocusedView && !showExtraClusters ? recommendedClusters : tree.clusters;
+
+  const visibleCompletedLessons = useMemo(
+    () => visibleClusters.reduce((sum, cluster) => sum + cluster.completedCount, 0),
+    [visibleClusters]
+  );
+  const visibleTotalLessons = useMemo(
+    () => visibleClusters.reduce((sum, cluster) => sum + cluster.totalCount, 0),
+    [visibleClusters]
+  );
+  const visibleCompletedClusters = useMemo(
+    () => visibleClusters.filter((cluster) => cluster.milestoneCompleted).length,
+    [visibleClusters]
   );
 
   const activeLesson = useMemo(
@@ -191,11 +222,11 @@ export function LearningPathPage({
           <div className={styles.topStats}>
             <span
               className={styles.starCounter}
-              aria-label={`Đã học ${tree.completedLessons} trên ${tree.totalLessons} bài`}
+              aria-label={`Đã học ${visibleCompletedLessons} trên ${visibleTotalLessons} bài`}
             >
               <Star size={15} fill="currentColor" aria-hidden="true" />
               <strong>
-                {tree.completedLessons}/{tree.totalLessons}
+                {visibleCompletedLessons}/{visibleTotalLessons}
               </strong>
             </span>
             {ageLabel ? <span className={styles.ageChip}>{ageLabel}</span> : null}
@@ -223,7 +254,7 @@ export function LearningPathPage({
         <div className={styles.treeCanvas}>
           <div className={styles.continuousTrunk} aria-hidden="true" />
 
-          {tree.clusters.map((cluster, clusterIndex) => {
+          {visibleClusters.map((cluster, clusterIndex) => {
             const mascotSrc = MASCOT_BY_KEY[cluster.mascotKey];
             const mascotOnRight = clusterIndex % 2 === 0;
 
@@ -390,15 +421,45 @@ export function LearningPathPage({
             );
           })}
 
+          {hasFocusedView ? (
+            <button
+              type="button"
+              className={styles.expandMoreBtn}
+              onClick={() => setShowExtraClusters((prev) => !prev)}
+            >
+              {showExtraClusters ? (
+                <>
+                  <ChevronUp size={16} aria-hidden="true" />
+                  <span>Thu gọn kỹ năng khác</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown size={16} aria-hidden="true" />
+                  <span>Xem thêm {extraClustersCount} kỹ năng khác</span>
+                </>
+              )}
+            </button>
+          ) : null}
+
           <div className={styles.treeFooter}>
             <Compass size={16} aria-hidden="true" />
             <span>
-              {tree.completedClusters}/{tree.clusters.length} chặng
+              {visibleCompletedClusters}/{visibleClusters.length} chặng
             </span>
           </div>
         </div>
 
         <PathMeadowFooter />
+
+        <button
+          type="button"
+          className={styles.floatingBackBtn}
+          onClick={onBack}
+          aria-label="Quay lại trang trước"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+          <span>Quay lại</span>
+        </button>
 
         <PathLessonSheet
           node={selectedSheet?.node ?? null}

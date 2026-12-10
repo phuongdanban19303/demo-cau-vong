@@ -98,4 +98,38 @@ describe('buildLearningPathTree', () => {
     expect(clusterWithThreeOrMore).toBeDefined();
     expect(clusterWithThreeOrMore?.rows.some((row) => row.kind === 'pair')).toBe(true);
   });
+
+  it('filters lessons and adjusts stage order cleanly when childAgeGroup changes', () => {
+    const toddlerTree = buildLearningPathTree({
+      lessons: UNIFIED_LESSONS,
+      matchInput: {
+        selectedProblemIds: [],
+        childAgeGroup: '2-4',
+      },
+      completedVideoIds: [],
+      completedReadingIds: [],
+      passedMaterialQuizIds: [],
+    });
+
+    const olderTree = buildLearningPathTree({
+      lessons: UNIFIED_LESSONS,
+      matchInput: {
+        selectedProblemIds: [],
+        childAgeGroup: '6-8',
+      },
+      completedVideoIds: [],
+      completedReadingIds: [],
+      passedMaterialQuizIds: [],
+    });
+
+    const toddlerIds = toddlerTree.clusters.flatMap((c) => c.nodes.map((n) => n.lesson.id));
+    const olderIds = olderTree.clusters.flatMap((c) => c.nodes.map((n) => n.lesson.id));
+
+    expect(toddlerIds).toContain('lesson-imitate-sounds-play');
+    expect(toddlerIds).not.toContain('lesson-retell-recent-event');
+
+    expect(olderIds).toContain('lesson-retell-recent-event');
+    expect(olderIds).not.toContain('lesson-imitate-sounds-play');
+    expect(toddlerTree.clusters[0]?.id).not.toBe(olderTree.clusters[0]?.id);
+  });
 });

@@ -2036,6 +2036,40 @@ export function DemoShell() {
   const materialProblems =
     state.selectedProblems.length > 0 ? selectedProblemIds : state.parentJourney.concernIds;
 
+  const learningPathSummary = (() => {
+    const previewTree = buildLearningPathTree({
+      lessons: UNIFIED_LESSONS,
+      matchInput: {
+        selectedProblemIds: materialProblems,
+        observedSymptoms,
+        selectedGoalIds: state.selectedGoals.map((g) => g.goalId),
+        capabilities: state.onboardingState.draftCapabilities,
+        autismSupportLevel:
+          state.childProfile.autismSupportLevel ??
+          state.onboardingState.profileDraft.autismSupportLevel,
+        childAgeGroup:
+          state.childProfile.ageGroup ??
+          state.onboardingState.profileDraft.ageGroup ??
+          resolvedAgeMeta?.ageGroup ??
+          accountRecord?.child.ageGroup,
+        materialFeedback: state.materialFeedback,
+        childName: childProfileDisplayName,
+      },
+      completedVideoIds: state.completedVideoIds,
+      completedReadingIds: state.completedReadingIds ?? [],
+      passedMaterialQuizIds: state.passedMaterialQuizIds,
+    });
+    const focusedClusters = previewTree.clusters.filter((c) => c.isRecommendedForChild);
+    const targetClusters = focusedClusters.length > 0 ? focusedClusters : previewTree.clusters;
+    const activeCluster = previewTree.clusters.find((c) => c.id === previewTree.currentClusterId);
+    return {
+      completedCount: targetClusters.reduce((sum, c) => sum + c.completedCount, 0),
+      totalCount: targetClusters.reduce((sum, c) => sum + c.totalCount, 0),
+      nextClusterTitle: activeCluster?.shortTitle,
+      nextLessonLabel: previewTree.currentNode?.shortLabel,
+    };
+  })();
+
   return (
     <>
       {!quickNeedPrintOpen ? (
@@ -2063,9 +2097,9 @@ export function DemoShell() {
             <LearningPathPage
               childName={childProfileDisplayName}
               childAgeGroup={
-                resolvedAgeMeta?.ageGroup ??
                 state.childProfile.ageGroup ??
                 state.onboardingState.profileDraft.ageGroup ??
+                resolvedAgeMeta?.ageGroup ??
                 accountRecord?.child.ageGroup
               }
               autismSupportLevel={
@@ -2074,7 +2108,7 @@ export function DemoShell() {
               }
               capabilities={state.onboardingState.draftCapabilities}
               selectedProblemIds={materialProblems}
-              observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+              observedSymptoms={observedSymptoms}
               selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
               viewedMaterialIds={state.viewedMaterialIds}
               completedVideoIds={state.completedVideoIds}
@@ -2165,44 +2199,17 @@ export function DemoShell() {
                 onSave: handleSaveDailyCheckIn,
                 onDelete: handleDeleteDailyCheckIn,
               }}
-              learningPathEntry={(() => {
-                const previewTree = buildLearningPathTree({
-                  lessons: UNIFIED_LESSONS,
-                  matchInput: {
-                    selectedProblemIds: materialProblems,
-                    observedSymptoms: navigationMode === 'discovery' ? [] : observedSymptoms,
-                    selectedGoalIds: state.selectedGoals.map((g) => g.goalId),
-                    capabilities: state.onboardingState.draftCapabilities,
-                    autismSupportLevel:
-                      state.childProfile.autismSupportLevel ??
-                      state.onboardingState.profileDraft.autismSupportLevel,
-                    childAgeGroup:
-                      resolvedAgeMeta?.ageGroup ??
-                      state.childProfile.ageGroup ??
-                      state.onboardingState.profileDraft.ageGroup ??
-                      accountRecord?.child.ageGroup,
-                    materialFeedback: state.materialFeedback,
-                    childName: childProfileDisplayName,
-                  },
-                  completedVideoIds: state.completedVideoIds,
-                  completedReadingIds: state.completedReadingIds ?? [],
-                  passedMaterialQuizIds: state.passedMaterialQuizIds,
-                });
-                const activeCluster = previewTree.clusters.find(
-                  (c) => c.id === previewTree.currentClusterId
-                );
-                return (
-                  <LearningPathEntryCard
-                    childName={childProfileDisplayName}
-                    completedCount={previewTree.completedLessons}
-                    totalCount={previewTree.totalLessons}
-                    nextClusterTitle={activeCluster?.shortTitle}
-                    nextLessonLabel={previewTree.currentNode?.shortLabel}
-                    variant="home"
-                    onOpen={() => setActiveOverlay('learning-path')}
-                  />
-                );
-              })()}
+              learningPathEntry={
+                <LearningPathEntryCard
+                  childName={childProfileDisplayName}
+                  completedCount={learningPathSummary.completedCount}
+                  totalCount={learningPathSummary.totalCount}
+                  nextClusterTitle={learningPathSummary.nextClusterTitle}
+                  nextLessonLabel={learningPathSummary.nextLessonLabel}
+                  variant="home"
+                  onOpen={() => setActiveOverlay('learning-path')}
+                />
+              }
               weeklyDashboard={{
                 summary: weeklyDashboardSummary,
                 onToggleMission: handleToggleMicroMission,
@@ -2308,14 +2315,10 @@ export function DemoShell() {
                   {studyLessonId === null ? (
                     <LearningPathEntryCard
                       childName={childProfileDisplayName}
-                      completedCount={
-                        new Set([
-                          ...state.completedVideoIds,
-                          ...(state.completedReadingIds ?? []),
-                          ...state.passedMaterialQuizIds,
-                        ]).size
-                      }
-                      totalCount={UNIFIED_LESSONS.length}
+                      completedCount={learningPathSummary.completedCount}
+                      totalCount={learningPathSummary.totalCount}
+                      nextClusterTitle={learningPathSummary.nextClusterTitle}
+                      nextLessonLabel={learningPathSummary.nextLessonLabel}
                       variant="compact"
                       onOpen={() => setActiveOverlay('learning-path')}
                     />

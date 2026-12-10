@@ -24,12 +24,24 @@ describe('LearningPathPage', () => {
       />
     );
 
-    // Top cluster should be Ăn uống (feeding-gi)
+    // Top cluster should be Ăn uống (feeding-gi) and non-matched clusters are collapsed behind expand button
     const clusterHeadings = screen.getAllByRole('heading', { level: 2 });
+    const focusedCount = clusterHeadings.length;
+    expect(focusedCount).toBeGreaterThanOrEqual(1);
+    expect(focusedCount).toBeLessThan(10);
     expect(clusterHeadings[0]?.textContent).toContain('Ăn uống');
+
+    const expandBtn = screen.getByRole('button', { name: /Xem thêm \d+ kỹ năng khác/i });
+    expect(expandBtn).toBeInTheDocument();
 
     // Top-right play/jump button has been removed
     expect(screen.queryByRole('button', { name: /Về bài đang học/i })).not.toBeInTheDocument();
+
+    // Expanding reveals all clusters
+    fireEvent.click(expandBtn);
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(focusedCount);
+    fireEvent.click(screen.getByRole('button', { name: /Thu gọn kỹ năng khác/i }));
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(focusedCount);
 
     // Tap the first lesson node button to open the compact bottom sheet
     const firstNodeBtn = screen.getByRole('button', { name: /Làm quen món/i });
@@ -65,7 +77,10 @@ describe('LearningPathPage', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Quay lại/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
     expect(onBack).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Quay lại trang trước/i }));
+    expect(onBack).toHaveBeenCalledTimes(2);
   });
 });
