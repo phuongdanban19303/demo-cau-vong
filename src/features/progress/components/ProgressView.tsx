@@ -17,6 +17,7 @@ import {
   type SupportLevel,
 } from '@/features/activities';
 import { PROBLEM_DOMAINS, type ProblemId } from '@/features/assessment';
+import type { DailyCheckIn } from '@/features/family-records';
 import type { StarTransaction } from '@/features/rewards';
 import { THREE_LEVEL_OPTIONS, type TimetableTask } from '@/features/roadmap';
 import type { BehaviorObservation } from '@/types/care';
@@ -26,10 +27,14 @@ import {
   buildSymptomProgressSummaries,
   buildThreeLevelBreakdown,
   filterLogsByTimeRange,
+  filterTasksByTimeRange,
   type ProgressTimeRangeFilter,
 } from '../services/progressCalculator';
+import { buildSkillMasterySummary } from '../services/skillMastery';
+import { SkillMasteryMap } from './SkillMasteryMap';
 
 export interface ProgressViewProps {
+  childName?: string;
   selectedProblemIds?: ProblemId[];
   observedSymptoms?: string[];
   stars: number;
@@ -38,6 +43,8 @@ export interface ProgressViewProps {
   tasks?: TimetableTask[];
   roadmapStartDate?: string;
   activityLogs?: ActivitySessionLog[];
+  dailyCheckIns?: DailyCheckIn[];
+  completedSocialStoryIds?: string[];
   starTransactions?: StarTransaction[];
   behaviorObservations?: BehaviorObservation[];
   abcIncidentsCount?: number;
@@ -58,6 +65,37 @@ export interface ProgressViewProps {
 const DEFAULT_LOG_PREVIEW = 3;
 const COMPACT_LOG_LIMIT = 8;
 
+function formatShortDay(ms: number): string {
+  const d = new Date(ms);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mm}`;
+}
+
+function buildRangeCaption(
+  range: ProgressTimeRangeFilter,
+  filteredCount: number,
+  totalCount: number,
+  filteredTasksCount: number,
+  totalTasksCount: number
+): string {
+  const nowMs = Date.now();
+  const dayMs = 86_400_000;
+  if (range === 'week') {
+    const startLabel = formatShortDay(nowMs - 6 * dayMs);
+    const endLabel = formatShortDay(nowMs);
+    const taskPart =
+      totalTasksCount > 0 ? ` • ${filteredTasksCount}/${totalTasksCount} việc lịch` : '';
+    return `7 ngày qua (${startLabel}–${endLabel}) • ${filteredCount}/${totalCount} buổi tập${taskPart}`;
+  }
+  if (range === 'month') {
+    const startLabel = formatShortDay(nowMs - 29 * dayMs);
+    const endLabel = formatShortDay(nowMs);
+    return `30 ngày qua (${startLabel}–${endLabel}) • ${filteredCount}/${totalCount} buổi tập`;
+  }
+  return `Toàn bộ hành trình • ${totalCount} buổi tập`;
+}
+
 function getLevelMeta(level: SupportLevel) {
   return THREE_LEVEL_OPTIONS.find((opt) => opt.value === level) ?? THREE_LEVEL_OPTIONS[1]!;
 }
@@ -68,13 +106,18 @@ function getLevelMeta(level: SupportLevel) {
  * and 4) Compact editable activity journal rendering summaryText + stepSummaries.
  */
 export function ProgressView({
+  childName,
   selectedProblemIds = [],
   observedSymptoms = [],
   stars,
   tasks = [],
+  roadmapStartDate,
   activityLogs = [],
+  dailyCheckIns = [],
+  completedSocialStoryIds = [],
   onUpdateActivityLog,
   onOpenSurveySetup,
+  onReassess,
 }: ProgressViewProps) {
   const [timeRange, setTimeRange] = useState<ProgressTimeRangeFilter>('all');
   const [showPendingSymptoms, setShowPendingSymptoms] = useState(false);
@@ -88,7 +131,31 @@ export function ProgressView({
       Date.parse(b.confirmedAt ?? b.completedAt) - Date.parse(a.confirmedAt ?? a.completedAt)
   );
   const sortedLogs = filterLogsByTimeRange(sortedAllLogs, timeRange);
+  const filteredTasks = filterTasksByTimeRange(tasks, timeRange, roadmapStartDate);
+  const filteredCheckIns =
+    timeRange === 'all'
+      ? dailyCheckIns
+      : dailyCheckIns.filter((ci) => {
+          const days = timeRange === 'week' ? 7 : 30;
+          const cutoff = Date.now() - days * 86_400_000;
+          const ts = Date.parse(ci.recordedAt);
+          return Number.isFinite(ts) && ts >= cutoff;
+        });
   const breakdown = buildThreeLevelBreakdown(sortedLogs);
+  const skillMastery = buildSkillMasterySummary({
+    activityLogs: sortedLogs,
+    tasks: filteredTasks,
+    dailyCheckIns: filteredCheckIns,
+    completedSocialStoryIds,
+    roadmapStartDate,
+  });
+  const rangeCaption = buildRangeCaption(
+    timeRange,
+    sortedLogs.length,
+    sortedAllLogs.length,
+    filteredTasks.length,
+    tasks.length
+  );
   const symptomSummaries = buildSymptomProgressSummaries({
     symptoms: observedSymptoms,
     selectedProblemIds,
@@ -166,23 +233,26 @@ export function ProgressView({
           Theo tháng
         </button>
       </div>
+      <p className="progress-range-caption" aria-live="polite">
+        {rangeCaption}
+      </p>
 
       <div className="progress-kpi-grid progress-kpi-grid--3">
         <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
             <h3>Buổi đã tập</h3>
-            <CheckCircle2 size={16} color="#0284c7" aria-hidden="true" />
+            <CheckCircle2 size={15} color="#0284c7" aria-hidden="true" />
           </div>
           <strong className="kpi-value progress-kpi-val" style={{ color: 'var(--accent-primary)' }}>
             {breakdown.total}
           </strong>
-          <span className="progress-kpi-sub">Lần đánh giá hiệu quả</span>
+          <span className="progress-kpi-sub">Lần đánh giá</span>
         </Card>
 
         <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
-            <h3>Con chủ động tốt</h3>
-            <Sparkles size={16} color="#059669" aria-hidden="true" />
+            <h3>Chủ động tốt</h3>
+            <Sparkles size={15} color="#059669" aria-hidden="true" />
           </div>
           <strong className="kpi-value progress-kpi-val" style={{ color: '#059669' }}>
             {breakdown.independentRate === null ? '—' : `${breakdown.independentRate}%`}
@@ -194,15 +264,17 @@ export function ProgressView({
 
         <Card className="progress-kpi-card progress-kpi-card--compact">
           <div className="progress-kpi-card__head">
-            <h3>Số sao hiện có</h3>
-            <Star size={16} color="#d97706" aria-hidden="true" />
+            <h3>Số sao</h3>
+            <Star size={15} color="#d97706" aria-hidden="true" />
           </div>
           <strong className="kpi-value progress-kpi-val" style={{ color: 'var(--accent-warning)' }}>
             {stars} ⭐
           </strong>
-          <span className="progress-kpi-sub">Ví sao khích lệ</span>
+          <span className="progress-kpi-sub">Ví khích lệ</span>
         </Card>
       </div>
+
+      <SkillMasteryMap childName={childName} summary={skillMastery} onReassess={onReassess} />
 
       <Card className="progress-section-card">
         <div className="progress-card-head">

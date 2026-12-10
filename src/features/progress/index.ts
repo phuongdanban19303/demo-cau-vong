@@ -8,6 +8,17 @@ export {
 } from './components/BehaviorObservationForm';
 export { ProgressView, type ProgressViewProps } from './components/ProgressView';
 export { ProgressTrendChart, type ProgressTrendChartProps } from './components/ProgressTrendChart';
+export { SkillMasteryMap, type SkillMasteryMapProps } from './components/SkillMasteryMap';
+export {
+  buildSkillMasterySummary,
+  type ReassessmentMilestone,
+  type SkillMasteryDomain,
+  type SkillMasteryDomainId,
+  type SkillMasteryInput,
+  type SkillMasteryStage,
+  type SkillMasterySummary,
+  type SkillMasteryTone,
+} from './services/skillMastery';
 export {
   buildGoalProgressSummaries,
   buildMultiWeekSampleData,

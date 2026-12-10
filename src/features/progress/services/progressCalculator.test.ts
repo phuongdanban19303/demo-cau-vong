@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivitySessionLog } from '@/features/activities';
 import type { BehaviorObservation } from '@/types/care';
-import { buildGoalProgressSummaries, summarizeBehaviorObservations } from './progressCalculator';
+import {
+  buildGoalProgressSummaries,
+  filterTasksByTimeRange,
+  summarizeBehaviorObservations,
+} from './progressCalculator';
+import type { TimetableTask } from '@/features/roadmap';
 
 function makeLog(overrides: Partial<ActivitySessionLog>): ActivitySessionLog {
   return {
@@ -178,5 +183,40 @@ describe('Task 7 — Goal progress & behavior observation calculations', () => {
     expect(summary.observedAbsentDays).toBe(1);
     expect(summary.notObservedRecords).toBe(1);
     expect(summary.records).toHaveLength(3);
+  });
+
+  it('filters timetable tasks by week and month relative to roadmapStartDate', () => {
+    const tasks: TimetableTask[] = [
+      {
+        id: 't-w1',
+        weekNumber: 1,
+        dayIndex: 0,
+        slot: 'morning',
+        title: 'Tuần 1',
+        problemId: 'communication',
+        materialId: 'm1',
+        goal: 'G1',
+        durationMinutes: 5,
+        completed: true,
+      },
+      {
+        id: 't-w2',
+        weekNumber: 2,
+        dayIndex: 1,
+        slot: 'morning',
+        title: 'Tuần 2',
+        problemId: 'communication',
+        materialId: 'm2',
+        goal: 'G2',
+        durationMinutes: 5,
+        completed: true,
+      },
+    ];
+    const nowMs = Date.parse('2026-12-10T10:00:00.000Z');
+    const start = '2026-12-01'; // Dec 10 is Day 10 -> Tuần 2
+
+    expect(filterTasksByTimeRange(tasks, 'all', start, nowMs)).toHaveLength(2);
+    expect(filterTasksByTimeRange(tasks, 'week', start, nowMs).map((t) => t.id)).toEqual(['t-w2']);
+    expect(filterTasksByTimeRange(tasks, 'month', start, nowMs)).toHaveLength(2);
   });
 });

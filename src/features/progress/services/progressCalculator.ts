@@ -562,6 +562,43 @@ export function filterLogsByTimeRange(
   });
 }
 
+export function filterTasksByTimeRange(
+  tasks: TimetableTask[],
+  range: ProgressTimeRangeFilter,
+  roadmapStartDate?: string,
+  nowMs: number = Date.now()
+): TimetableTask[] {
+  if (range === 'all' || !roadmapStartDate) {
+    return tasks;
+  }
+  const anchorMs = Date.parse(roadmapStartDate);
+  if (!Number.isFinite(anchorMs)) {
+    return tasks;
+  }
+  const days = range === 'week' ? 7 : 30;
+  const cutoffMs = nowMs - days * 86_400_000;
+  const dayMs = 86_400_000;
+
+  if (range === 'week') {
+    const currentWeek = Math.max(
+      1,
+      Math.ceil(Math.max(1, Math.floor((nowMs - anchorMs) / dayMs) + 1) / 7)
+    );
+    return tasks.filter((task) => {
+      if (task.weekNumber === currentWeek) {
+        return true;
+      }
+      const taskMs = anchorMs + ((task.weekNumber - 1) * 7 + task.dayIndex) * dayMs;
+      return taskMs >= cutoffMs && taskMs <= nowMs + dayMs;
+    });
+  }
+
+  return tasks.filter((task) => {
+    const taskMs = anchorMs + ((task.weekNumber - 1) * 7 + task.dayIndex) * dayMs;
+    return taskMs >= cutoffMs && taskMs <= nowMs + 7 * dayMs;
+  });
+}
+
 function inferProblemIdFromLog(
   log: ActivitySessionLog,
   tasks: TimetableTask[] | undefined
