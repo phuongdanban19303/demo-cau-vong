@@ -65,7 +65,7 @@ it('displays SkillMasteryMap and 4-week reassessment CTA in Tiến bộ tab and 
   const masterySection = screen.getByRole('region', { name: 'Bản đồ thành thạo 5 kỹ năng' });
   expect(within(masterySection).getByText('Biểu đồ 5 nhóm kỹ năng')).toBeInTheDocument();
   expect(within(masterySection).getByText('Chi tiết tiến bộ từng lĩnh vực')).toBeInTheDocument();
-  expect(within(masterySection).getByText('1 truyện xã hội')).toBeInTheDocument();
+  expect(within(masterySection).getAllByText('1 truyện xã hội').length).toBeGreaterThanOrEqual(1);
 
   const milestone = screen.getByRole('region', { name: 'Mốc đánh giá lại 4 tuần' });
   expect(

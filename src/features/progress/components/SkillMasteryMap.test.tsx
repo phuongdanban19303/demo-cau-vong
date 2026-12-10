@@ -76,10 +76,17 @@ describe('SkillMasteryMap', () => {
     expect(screen.getByText('Vững hơn rõ')).toBeInTheDocument();
     expect(screen.getByText('Mốc đầu')).toBeInTheDocument();
 
-    // Hovering a radar vertex activates the spotlight bar
+    // Hovering a radar vertex highlights the branch & updates the spotlight bar without blocking the chart
     const commVertex = screen.getByRole('button', { name: /Giao tiếp & Nhu cầu/i });
     fireEvent.mouseEnter(commVertex);
     expect(screen.getByText(/Giao tiếp & Nhu cầu:/i)).toBeInTheDocument();
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveAttribute('aria-hidden', 'true');
+
+    // Hovering the spotlight bar opens the full detail tooltip downward
+    const spotlightBtn = screen.getByText(/Giao tiếp & Nhu cầu:/i).closest('button');
+    expect(spotlightBtn).not.toBeNull();
+    fireEvent.mouseEnter(spotlightBtn!);
+    expect(screen.getByRole('tooltip')).toHaveAttribute('aria-hidden', 'false');
 
     expect(screen.getByText(/Đã tròn 4 tuần đồng hành cùng Bé Mít!/i)).toBeInTheDocument();
 
