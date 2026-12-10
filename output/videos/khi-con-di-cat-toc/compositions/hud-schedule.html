@@ -1,0 +1,130 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .hud-header-band {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      background: #FAF2E4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 72px;
+    }
+    .hud-bar {
+      width: 100%;
+      max-width: 1776px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hud-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #36281E;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .star-track {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .star-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 16px 5px 6px;
+      border-radius: 999px;
+      background: #FFFDF8;
+      border: 2px solid #DFD2BD;
+      box-shadow: 0 3px 10px rgba(60, 44, 24, 0.06);
+    }
+    .star-circle {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #EFE4D2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .star-emoji {
+      position: absolute;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .star-done {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #7D4400;
+      opacity: 0;
+    }
+    .star-label {
+      font-size: 28px;
+      font-weight: 800;
+      color: #4A3B2F;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="hud-schedule" data-width="1920" data-height="1080">
+    <div class="hud-header-band">
+      <div class="hud-bar" id="hud-bar-inner">
+        <div class="hud-title">✂️ Bé An đi cắt tóc</div>
+        <div class="star-track">
+        <div class="star-step" id="hud-step-1">
+          <div class="star-circle" id="hud-dot-1">
+            <span class="star-emoji" id="hud-num-1" data-layout-ignore>👋</span>
+            <span class="star-done" id="hud-check-1">★</span>
+          </div>
+          <span class="star-label" id="hud-label-1">Chào chú</span>
+        </div>
+        <div class="star-step" id="hud-step-2">
+          <div class="star-circle" id="hud-dot-2">
+            <span class="star-emoji" id="hud-num-2" data-layout-ignore>⭐</span>
+            <span class="star-done" id="hud-check-2">★</span>
+          </div>
+          <span class="star-label" id="hud-label-2">Áo sao</span>
+        </div>
+        <div class="star-step" id="hud-step-3">
+          <div class="star-circle" id="hud-dot-3">
+            <span class="star-emoji" id="hud-num-3" data-layout-ignore>🐝</span>
+            <span class="star-done" id="hud-check-3">★</span>
+          </div>
+          <span class="star-label" id="hud-label-3">Chú ong</span>
+        </div>
+        <div class="star-step" id="hud-step-4">
+          <div class="star-circle" id="hud-dot-4">
+            <span class="star-emoji" id="hud-num-4" data-layout-ignore>🖐️</span>
+            <span class="star-done" id="hud-check-4">★</span>
+          </div>
+          <span class="star-label" id="hud-label-4">1-2-3</span>
+        </div>
+        <div class="star-step" id="hud-step-5">
+          <div class="star-circle" id="hud-dot-5">
+            <span class="star-emoji" id="hud-num-5" data-layout-ignore>✨</span>
+            <span class="star-done" id="hud-check-5">★</span>
+          </div>
+          <span class="star-label" id="hud-label-5">Tóc mát</span>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    
+const tl = gsap.timeline({ paused: true });    tl.fromTo("#hud-bar-inner", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.05);    tl.to("#hud-step-1", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.05, duration: 0.35, ease: "back.out(1.4)" }, 21.67);    tl.to("#hud-dot-1", { backgroundColor: "#1E7B68", duration: 0.35 }, 21.67);    tl.to("#hud-label-1", { color: "#12473B", duration: 0.35 }, 21.67);    tl.to("#hud-step-1", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.35 }, 42.94);    tl.to("#hud-dot-1", { backgroundColor: "#FFE6A3", duration: 0.35 }, 42.94);    tl.to("#hud-num-1", { opacity: 0, duration: 0.18 }, 42.94);    tl.fromTo("#hud-check-1", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 43.04);    tl.to("#hud-label-1", { color: "#5E3704", duration: 0.35 }, 42.94);    tl.to("#hud-step-2", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.05, duration: 0.35, ease: "back.out(1.4)" }, 42.94);    tl.to("#hud-dot-2", { backgroundColor: "#1E7B68", duration: 0.35 }, 42.94);    tl.to("#hud-label-2", { color: "#12473B", duration: 0.35 }, 42.94);    tl.to("#hud-step-2", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.35 }, 63.08);    tl.to("#hud-dot-2", { backgroundColor: "#FFE6A3", duration: 0.35 }, 63.08);    tl.to("#hud-num-2", { opacity: 0, duration: 0.18 }, 63.08);    tl.fromTo("#hud-check-2", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 63.18);    tl.to("#hud-label-2", { color: "#5E3704", duration: 0.35 }, 63.08);    tl.to("#hud-step-3", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.05, duration: 0.35, ease: "back.out(1.4)" }, 63.08);    tl.to("#hud-dot-3", { backgroundColor: "#1E7B68", duration: 0.35 }, 63.08);    tl.to("#hud-label-3", { color: "#12473B", duration: 0.35 }, 63.08);    tl.to("#hud-step-3", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.35 }, 104.63);    tl.to("#hud-dot-3", { backgroundColor: "#FFE6A3", duration: 0.35 }, 104.63);    tl.to("#hud-num-3", { opacity: 0, duration: 0.18 }, 104.63);    tl.fromTo("#hud-check-3", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 104.73);    tl.to("#hud-label-3", { color: "#5E3704", duration: 0.35 }, 104.63);    tl.to("#hud-step-4", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.05, duration: 0.35, ease: "back.out(1.4)" }, 104.63);    tl.to("#hud-dot-4", { backgroundColor: "#1E7B68", duration: 0.35 }, 104.63);    tl.to("#hud-label-4", { color: "#12473B", duration: 0.35 }, 104.63);    tl.to("#hud-step-4", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.35 }, 132.97);    tl.to("#hud-dot-4", { backgroundColor: "#FFE6A3", duration: 0.35 }, 132.97);    tl.to("#hud-num-4", { opacity: 0, duration: 0.18 }, 132.97);    tl.fromTo("#hud-check-4", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 133.07);    tl.to("#hud-label-4", { color: "#5E3704", duration: 0.35 }, 132.97);    tl.to("#hud-step-5", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.05, duration: 0.35, ease: "back.out(1.4)" }, 132.97);    tl.to("#hud-dot-5", { backgroundColor: "#1E7B68", duration: 0.35 }, 132.97);    tl.to("#hud-label-5", { color: "#12473B", duration: 0.35 }, 132.97);    tl.to("#hud-step-5", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.35 }, 156.01);    tl.to("#hud-dot-5", { backgroundColor: "#FFE6A3", duration: 0.35 }, 156.01);    tl.to("#hud-num-5", { opacity: 0, duration: 0.18 }, 156.01);    tl.fromTo("#hud-check-5", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 156.11);    tl.to("#hud-label-5", { color: "#5E3704", duration: 0.35 }, 156.01);
+    window.__timelines["hud-schedule"] = tl;
+    tl.seek(0);
+  </script>
+</template>

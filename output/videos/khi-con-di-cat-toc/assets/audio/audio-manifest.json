@@ -1,0 +1,168 @@
+{
+  "v0_1": {
+    "role": "narrator",
+    "text": "Tóc An dài chạm trán rồi. Hôm nay mình cùng xem trước năm bước đi cắt tóc nhé.",
+    "duration": 5.686,
+    "file": "assets/audio/v0_1.mp3"
+  },
+  "v0_2": {
+    "role": "mom",
+    "text": "Con mang theo bạn gấu nhỏ này nhé. Bố mẹ luôn ở ngay bên cạnh con.",
+    "duration": 5.066,
+    "file": "assets/audio/v0_2.mp3"
+  },
+  "v0_p": {
+    "role": "practice",
+    "text": "Thực hành cùng bố mẹ: con muốn mang theo món đồ chơi nhỏ nào?",
+    "duration": 4.047,
+    "file": "assets/audio/v0_p.mp3"
+  },
+  "v1_1": {
+    "role": "narrator",
+    "text": "Bước một. Tới tiệm cắt tóc sáng sủa.",
+    "duration": 3.525,
+    "file": "assets/audio/v1_1.mp3"
+  },
+  "v1_2": {
+    "role": "barber",
+    "text": "Chào Bé An! Hôm nay chú cắt tóc thật nhẹ nhàng cho con nhé.",
+    "duration": 4.327,
+    "file": "assets/audio/v1_2.mp3"
+  },
+  "v1_3": {
+    "role": "dad",
+    "text": "Mình vẫy tay chào chú nào.",
+    "duration": 2.407,
+    "file": "assets/audio/v1_3.mp3"
+  },
+  "v1_p": {
+    "role": "practice",
+    "text": "Thực hành cùng bố mẹ: con tập vẫy tay chào chú thợ nhé!",
+    "duration": 3.944,
+    "file": "assets/audio/v1_p.mp3"
+  },
+  "v2_1": {
+    "role": "narrator",
+    "text": "Tiếp theo, bước hai. Ngồi ghế êm và khoác áo choàng sao.",
+    "duration": 4.844,
+    "file": "assets/audio/v2_1.mp3"
+  },
+  "v2_2": {
+    "role": "barber",
+    "text": "Áo choàng ngôi sao mềm lắm, để tóc không rơi vào áo con nhé.",
+    "duration": 3.707,
+    "file": "assets/audio/v2_2.mp3"
+  },
+  "v2_3": {
+    "role": "narrator",
+    "text": "Áo choàng mềm và nhẹ. Bố ngồi ngay bên cạnh con.",
+    "duration": 4.367,
+    "file": "assets/audio/v2_3.mp3"
+  },
+  "v2_p": {
+    "role": "practice",
+    "text": "Thực hành cùng bố mẹ: con sờ thử một chiếc khăn mềm rồi khoác nhẹ lên vai nhé!",
+    "duration": 4.785,
+    "file": "assets/audio/v2_p.mp3"
+  },
+  "v3_1": {
+    "role": "narrator",
+    "text": "Tiếp theo, bước ba. Làm quen tiếng tông đơ nhỏ.",
+    "duration": 4.367,
+    "file": "assets/audio/v3_1.mp3"
+  },
+  "v3_2": {
+    "role": "barber",
+    "text": "Nghe này, tiếng rì rì nhỏ như chú ong bay. Nếu hơi nhột, con giơ tay là chú dừng ngay.",
+    "duration": 6.164,
+    "file": "assets/audio/v3_2.mp3"
+  },
+  "v3_3": {
+    "role": "barber",
+    "text": "A, An giơ tay rồi! Chú dừng ngay đây. Mình nghỉ mười giây nhé.",
+    "duration": 5.666,
+    "file": "assets/audio/v3_3.mp3"
+  },
+  "v3_4": {
+    "role": "dad",
+    "text": "Con ra hiệu giỏi quá! Hít vào thật êm, thở ra chậm nào.",
+    "duration": 4.904,
+    "file": "assets/audio/v3_4.mp3"
+  },
+  "v3_p": {
+    "role": "practice",
+    "text": "Thực hành cùng bố mẹ: bố mẹ giả tiếng rì rì thật nhỏ, để con tập giơ tay là dừng lại ngay nhé!",
+    "duration": 5.888,
+    "file": "assets/audio/v3_p.mp3"
+  },
+  "v4_1": {
+    "role": "narrator",
+    "text": "Tiếp theo, bước bốn. Giữ đầu thẳng và đếm chậm cùng bố.",
+    "duration": 4.746,
+    "file": "assets/audio/v4_1.mp3"
+  },
+  "v4_2": {
+    "role": "dad",
+    "text": "Con giữ đầu yên thật giỏi nào. Mình cùng đếm nhé... Một... Hai... Ba... Xong rồi!",
+    "duration": 9.384,
+    "file": "assets/audio/v4_2.mp3"
+  },
+  "v4_p": {
+    "role": "practice",
+    "text": "Thực hành cùng bố mẹ: con giữ đầu thẳng và cùng đếm chậm trên ngón tay: một, hai, ba!",
+    "duration": 5.864,
+    "file": "assets/audio/v4_p.mp3"
+  },
+  "v5_1": {
+    "role": "narrator",
+    "text": "Bước cuối cùng rồi. Phủi sạch tóc và soi gương!",
+    "duration": 4.125,
+    "file": "assets/audio/v5_1.mp3"
+  },
+  "v5_2": {
+    "role": "barber",
+    "text": "Chú phủi nhẹ một chút, hơi nhột xíu là xong ngay. Tóc An gọn và mát quá!",
+    "duration": 5.224,
+    "file": "assets/audio/v5_2.mp3"
+  },
+  "v5_3": {
+    "role": "dad",
+    "text": "Hoan hô! Con làm được hết năm bước rồi, thật dũng cảm!",
+    "duration": 4.627,
+    "file": "assets/audio/v5_3.mp3"
+  },
+  "v5_p": {
+    "role": "practice",
+    "text": "Thực hành cùng bố mẹ: bố mẹ phủi nhẹ vai con và ôm khen con thật ấm áp nhé!",
+    "duration": 4.985,
+    "file": "assets/audio/v5_p.mp3"
+  },
+  "v6_1": {
+    "role": "mom",
+    "text": "Ôi, tóc con gọn gàng và mát mẻ quá! Con giỏi lắm!",
+    "duration": 4.426,
+    "file": "assets/audio/v6_1.mp3"
+  },
+  "v6_2": {
+    "role": "narrator",
+    "text": "Cắt tóc xong rồi, mình về nhà nghỉ ngơi thôi. Con đã biết trước cả năm bước rồi đấy!",
+    "duration": 6.124,
+    "file": "assets/audio/v6_2.mp3"
+  },
+  "sfx_practice_chime": {
+    "duration": 1.4,
+    "file": "assets/audio/sfx-practice-chime.mp3"
+  },
+  "sfx_celebrate": {
+    "duration": 2.0,
+    "file": "assets/audio/sfx-celebrate.mp3"
+  },
+  "sfx_bee_clipper": {
+    "duration": 2.6,
+    "file": "assets/audio/sfx-bee-clipper.mp3"
+  },
+  "bgm_pastel": {
+    "duration": 165.024,
+    "file": "assets/audio/bgm-pastel.mp3"
+  }
+}
