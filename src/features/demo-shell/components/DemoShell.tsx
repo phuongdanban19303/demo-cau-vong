@@ -53,6 +53,7 @@ import {
   useStudyLessonId,
   type SolutionsRoadmapPayload,
 } from '@/features/solutions';
+import { SocialStoriesLibrary, markSocialStoryCompleted } from '@/features/social-stories';
 import {
   DEMO_PARENT_ACCOUNTS,
   DEMO_SESSION_STORAGE_KEY,
@@ -204,6 +205,7 @@ export function DemoShell() {
     return 'today';
   });
   const [isPreviewingHome, setIsPreviewingHome] = useState(false);
+  const [materialsSubTab, setMaterialsSubTab] = useState<'lessons' | 'stories'>('lessons');
   const [materialFilterRequest, setMaterialFilterRequest] = useState<'all' | ProblemId>('all');
   const [promptOpen, setPromptOpen] = useState(false);
   const [dismissedPracticeNotice, setDismissedPracticeNotice] = useState<string | null>(null);
@@ -2179,78 +2181,119 @@ export function DemoShell() {
           ) : null}
 
           {activeOverlay === null && effectiveParentTab === 'materials' ? (
-            hasSavedProfile ? (
-              <SolutionsView
-                key={`${getFamilyWorkspaceKey(workspace)}-${materialFilterRequest}`}
-                studyCatalog={{
-                  workspaceKey: getFamilyWorkspaceKey(workspace),
-                  ageInMonths: savedStudyAge?.valid
-                    ? savedStudyAge.years * 12 + savedStudyAge.months
-                    : undefined,
-                  onPassed: handlePassStudyQuiz,
-                  onReturnToCatalog: () => setParentTab('materials'),
-                }}
-                context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
-                selectedProblemIds={materialProblems}
-                observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
-                selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
-                childAgeGroup={
-                  resolvedAgeMeta?.ageGroup ??
-                  state.childProfile.ageGroup ??
-                  state.onboardingState.profileDraft.ageGroup ??
-                  accountRecord?.child.ageGroup
-                }
-                autismSupportLevel={
-                  state.childProfile.autismSupportLevel ??
-                  state.onboardingState.profileDraft.autismSupportLevel
-                }
-                capabilities={state.onboardingState.draftCapabilities}
-                hasConfirmedCapabilities={
-                  state.parentJourney.confirmedSections.includes('capabilities') &&
-                  areCapabilitiesComplete(state.onboardingState.draftCapabilities)
-                }
-                hasCompletedTrainingSurvey={observedSymptoms.length > 0}
-                childName={childProfileDisplayName}
-                viewedMaterialIds={state.viewedMaterialIds}
-                completedVideoIds={state.completedVideoIds}
-                completedReadingIds={state.completedReadingIds ?? []}
-                passedMaterialQuizIds={state.passedMaterialQuizIds}
-                savedMaterialIds={state.savedMaterialIds}
-                materialFeedback={state.materialFeedback}
-                initialFilterProblem={materialFilterRequest}
-                onMarkViewed={handleMarkViewed}
-                onMarkVideoCompleted={handleMarkVideoCompleted}
-                onMarkReadingCompleted={handleMarkReadingCompleted}
-                onPassVideoQuiz={handlePassVideoQuiz}
-                onToggleSaved={handleToggleSavedMaterial}
-                onMaterialFeedback={handleMaterialFeedback}
-                onMaterialClose={handleMaterialClose}
-                onRequestPersonalization={() => setActiveOverlay('profile-editor')}
-                onBuildRoadmap={
-                  navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
-                }
-                onStartActivity={(activityId) =>
-                  startActivitySession(activityId, 'solutions', undefined, 'parent')
-                }
-                onBack={() => setParentTab('home')}
-                onNext={() => setParentTab('schedule')}
-              />
-            ) : (
-              <Card className="materials-lock-card" role="region" aria-label="Khóa Góc Học Tập">
-                <div className="materials-lock-card__icon">
-                  <Lock size={28} color="#d97706" aria-hidden="true" />
-                </div>
-                <Badge tone="warning">Cần hoàn tất hồ sơ</Badge>
-                <h2>Hoàn tất hồ sơ để mở Góc Học Tập</h2>
-                <p>
-                  Bố mẹ cần trả lời 5 câu hỏi ngắn và bấm lưu trong phần Chỉnh sửa hồ sơ để mở khóa
-                  học liệu phù hợp nhất cho bé.
-                </p>
-                <Button onClick={() => setActiveOverlay('profile-editor')}>
-                  Chỉnh sửa hồ sơ ngay
-                </Button>
-              </Card>
-            )
+            <div className="mobile-stack">
+              <div className="schedule-subtabs" role="tablist" aria-label="Phân mục Góc Học Tập">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={materialsSubTab === 'lessons'}
+                  className={`schedule-subtab-btn ${
+                    materialsSubTab === 'lessons' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setMaterialsSubTab('lessons')}
+                >
+                  Bài học bố mẹ
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={materialsSubTab === 'stories'}
+                  className={`schedule-subtab-btn ${
+                    materialsSubTab === 'stories' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setMaterialsSubTab('stories')}
+                >
+                  Truyện Xã Hội
+                </button>
+              </div>
+
+              {materialsSubTab === 'stories' ? (
+                <SocialStoriesLibrary
+                  childName={childProfileDisplayName}
+                  completedStoryIds={state.completedSocialStoryIds ?? []}
+                  onCompleteStory={(storyId) => {
+                    setState((prev) => ({
+                      ...prev,
+                      completedSocialStoryIds: markSocialStoryCompleted(
+                        prev.completedSocialStoryIds ?? [],
+                        storyId
+                      ),
+                    }));
+                  }}
+                />
+              ) : hasSavedProfile ? (
+                <SolutionsView
+                  key={`${getFamilyWorkspaceKey(workspace)}-${materialFilterRequest}`}
+                  studyCatalog={{
+                    workspaceKey: getFamilyWorkspaceKey(workspace),
+                    ageInMonths: savedStudyAge?.valid
+                      ? savedStudyAge.years * 12 + savedStudyAge.months
+                      : undefined,
+                    onPassed: handlePassStudyQuiz,
+                    onReturnToCatalog: () => setParentTab('materials'),
+                  }}
+                  context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
+                  selectedProblemIds={materialProblems}
+                  observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+                  selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
+                  childAgeGroup={
+                    resolvedAgeMeta?.ageGroup ??
+                    state.childProfile.ageGroup ??
+                    state.onboardingState.profileDraft.ageGroup ??
+                    accountRecord?.child.ageGroup
+                  }
+                  autismSupportLevel={
+                    state.childProfile.autismSupportLevel ??
+                    state.onboardingState.profileDraft.autismSupportLevel
+                  }
+                  capabilities={state.onboardingState.draftCapabilities}
+                  hasConfirmedCapabilities={
+                    state.parentJourney.confirmedSections.includes('capabilities') &&
+                    areCapabilitiesComplete(state.onboardingState.draftCapabilities)
+                  }
+                  hasCompletedTrainingSurvey={observedSymptoms.length > 0}
+                  childName={childProfileDisplayName}
+                  viewedMaterialIds={state.viewedMaterialIds}
+                  completedVideoIds={state.completedVideoIds}
+                  completedReadingIds={state.completedReadingIds ?? []}
+                  passedMaterialQuizIds={state.passedMaterialQuizIds}
+                  savedMaterialIds={state.savedMaterialIds}
+                  materialFeedback={state.materialFeedback}
+                  initialFilterProblem={materialFilterRequest}
+                  onMarkViewed={handleMarkViewed}
+                  onMarkVideoCompleted={handleMarkVideoCompleted}
+                  onMarkReadingCompleted={handleMarkReadingCompleted}
+                  onPassVideoQuiz={handlePassVideoQuiz}
+                  onToggleSaved={handleToggleSavedMaterial}
+                  onMaterialFeedback={handleMaterialFeedback}
+                  onMaterialClose={handleMaterialClose}
+                  onRequestPersonalization={() => setActiveOverlay('profile-editor')}
+                  onBuildRoadmap={
+                    navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
+                  }
+                  onStartActivity={(activityId) =>
+                    startActivitySession(activityId, 'solutions', undefined, 'parent')
+                  }
+                  onBack={() => setParentTab('home')}
+                  onNext={() => setParentTab('schedule')}
+                />
+              ) : (
+                <Card className="materials-lock-card" role="region" aria-label="Khóa Góc Học Tập">
+                  <div className="materials-lock-card__icon">
+                    <Lock size={28} color="#d97706" aria-hidden="true" />
+                  </div>
+                  <Badge tone="warning">Cần hoàn tất hồ sơ</Badge>
+                  <h2>Hoàn tất hồ sơ để mở Góc Học Tập</h2>
+                  <p>
+                    Bố mẹ cần trả lời 5 câu hỏi ngắn và bấm lưu trong phần Chỉnh sửa hồ sơ để mở
+                    khóa học liệu phù hợp nhất cho bé.
+                  </p>
+                  <Button onClick={() => setActiveOverlay('profile-editor')}>
+                    Chỉnh sửa hồ sơ ngay
+                  </Button>
+                </Card>
+              )}
+            </div>
           ) : null}
 
           {activeOverlay === null && effectiveParentTab === 'schedule' ? (
