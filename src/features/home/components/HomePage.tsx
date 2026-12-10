@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -60,6 +60,7 @@ export interface HomePageProps {
   remainingTodayCount?: number;
   homeGuidance?: HomeGuidanceTrackingState;
   dailyCheckIn?: Omit<DailyCheckInCardProps, 'onDialogChange'>;
+  learningPathEntry?: ReactNode;
   weeklyDashboard?: {
     summary: WeeklyDashboardSummary;
     onToggleMission: (
@@ -94,6 +95,7 @@ export function HomePage({
   remainingTodayCount = 0,
   homeGuidance = DEFAULT_HOME_GUIDANCE,
   dailyCheckIn,
+  learningPathEntry,
   weeklyDashboard,
   onMarkTopicViewed,
   onCompanionPopupShown,
@@ -339,6 +341,8 @@ export function HomePage({
           <DailyCheckInCard {...dailyCheckIn} onDialogChange={setDailyCheckInOpen} />
         </div>
       )}
+
+      {learningPathEntry ? <div>{learningPathEntry}</div> : null}
 
       {weeklyDashboard && (
         <WeeklyHomeDashboard

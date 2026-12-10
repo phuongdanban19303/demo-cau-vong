@@ -137,6 +137,7 @@ export interface StudyLessonPageProps {
   onToggleSaved?: () => void;
   onMaterialFeedback?: (value: MaterialFeedbackValue) => void;
   onStartActivity?: (activityId: string) => void;
+  backLabel?: string;
   onBack: () => void;
 }
 
@@ -159,6 +160,7 @@ export function StudyLessonPage({
   onToggleSaved,
   onMaterialFeedback,
   onStartActivity,
+  backLabel = 'Về danh mục',
   onBack,
 }: StudyLessonPageProps) {
   const initialTab: LessonTab = initialSection === 'video' ? 'video' : 'reading';
@@ -316,7 +318,7 @@ export function StudyLessonPage({
     <article className={styles.lesson} aria-labelledby={`${id}-title`}>
       <div className={styles.lessonTopBar}>
         <button type="button" className={styles.back} onClick={onBack}>
-          <ArrowLeft size={18} aria-hidden="true" /> Về danh mục
+          <ArrowLeft size={18} aria-hidden="true" /> {backLabel}
         </button>
         {onToggleSaved ? (
           <Button

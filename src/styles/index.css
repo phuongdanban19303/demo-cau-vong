@@ -16198,3 +16198,23 @@ body:has(.child-mode-shell[data-child-gender='girl']) {
     animation: none;
   }
 }
+
+/* Full-bleed immersive mode for standalone pages (e.g. Learning Path Tree) */
+.mobile-parent-shell.mobile-parent-shell--fullbleed {
+  max-width: 100%;
+  min-height: 100dvh;
+  padding: 0 !important;
+  gap: 0;
+}
+
+.mobile-parent-shell.mobile-parent-shell--fullbleed .mobile-parent-header {
+  display: none;
+}
+
+.mobile-parent-shell.mobile-parent-shell--fullbleed .mobile-parent-content,
+.mobile-parent-shell.mobile-parent-shell--fullbleed .mobile-parent-tab-stage {
+  width: 100%;
+  flex: 1 1 auto;
+  padding: 0;
+  margin: 0;
+}
