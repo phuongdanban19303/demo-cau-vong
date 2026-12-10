@@ -1,0 +1,134 @@
+{
+  "c0_1": {
+    "role": "narrator",
+    "text": "Ôi, tóc An dài chạm trán rồi! Hôm nay mình cùng đi cắt tóc cho thật mát nhé!",
+    "duration": 5.741,
+    "file": "assets/audio-v3/c0_1.mp3"
+  },
+  "c0_2": {
+    "role": "mom",
+    "text": "An ôm theo bạn gấu bông nhỏ này nhé. Bố sẽ ngồi ngay bên cạnh con luôn!",
+    "duration": 5.284,
+    "file": "assets/audio-v3/c0_2.mp3"
+  },
+  "c0_p": {
+    "role": "play",
+    "text": "Nào, con chọn một bạn gấu nhỏ đi cùng với An nhé!",
+    "duration": 3.69,
+    "file": "assets/audio-v3/c0_p.mp3"
+  },
+  "c1_1": {
+    "role": "narrator",
+    "text": "Tới tiệm cắt tóc nắng vàng rồi! Có chú thợ tóc hiền lắm đang đợi An kìa.",
+    "duration": 5.393,
+    "file": "assets/audio-v3/c1_1.mp3"
+  },
+  "c1_2": {
+    "role": "barber",
+    "text": "A, chào Bé An! Chú cắt tóc nhẹ ơi là nhẹ cho con nhé!",
+    "duration": 4.868,
+    "file": "assets/audio-v3/c1_2.mp3"
+  },
+  "c1_p": {
+    "role": "dad",
+    "text": "Con vẫy tay chào chú cùng An nào! Chào chú ạ!",
+    "duration": 4.061,
+    "file": "assets/audio-v3/c1_p.mp3"
+  },
+  "c2_1": {
+    "role": "narrator",
+    "text": "Bây giờ An lên chiếc ghế xanh êm ơi là êm, và khoác áo choàng ngôi sao nhé!",
+    "duration": 4.781,
+    "file": "assets/audio-v3/c2_1.mp3"
+  },
+  "c2_2": {
+    "role": "barber",
+    "text": "Áo choàng sao mềm như cái chăn nhỏ, để tóc khỏi rơi vào cổ con đấy!",
+    "duration": 4.061,
+    "file": "assets/audio-v3/c2_2.mp3"
+  },
+  "c2_p": {
+    "role": "play",
+    "text": "Con thử sờ khăn mềm rồi khoác lên vai với bố mẹ xem có êm không nào!",
+    "duration": 4.346,
+    "file": "assets/audio-v3/c2_p.mp3"
+  },
+  "c3_1": {
+    "role": "narrator",
+    "text": "Ồ, sắp tới có một bạn nhỏ kêu rì rì vui lắm. Mình nghe thử trước nhé!",
+    "duration": 5.675,
+    "file": "assets/audio-v3/c3_1.mp3"
+  },
+  "c3_2": {
+    "role": "barber",
+    "text": "Đây là bạn tông đơ nhỏ, kêu rì rì êm như chú ong bay. Hơi nhột thì con giơ tay, chú dừng ngay!",
+    "duration": 6.767,
+    "file": "assets/audio-v3/c3_2.mp3"
+  },
+  "c3_3": {
+    "role": "barber",
+    "text": "A, An giơ tay rồi! Chú dừng ngay lập tức nhé! Mình nghỉ một chút nào.",
+    "duration": 6.047,
+    "file": "assets/audio-v3/c3_3.mp3"
+  },
+  "c3_4": {
+    "role": "dad",
+    "text": "An giỏi quá! Mình hít vào thật êm... rồi thở ra nhẹ nhàng nhé.",
+    "duration": 4.868,
+    "file": "assets/audio-v3/c3_4.mp3"
+  },
+  "c3_p": {
+    "role": "dad",
+    "text": "Chơi trò chú ong nhé! Bố mẹ làm tiếng rì rì nhỏ... Con giơ tay lên là dừng ngay!",
+    "duration": 6.788,
+    "file": "assets/audio-v3/c3_p.mp3"
+  },
+  "c4_1": {
+    "role": "narrator",
+    "text": "An sẵn sàng rồi! Bây giờ mình chơi trò giữ đầu thật thẳng và đếm với Bố nhé!",
+    "duration": 5.568,
+    "file": "assets/audio-v3/c4_1.mp3"
+  },
+  "c4_2": {
+    "role": "dad",
+    "text": "Cùng đếm to với Bố nào... Một... Hai... Ba... Xong một bên rồi, nhanh quá!",
+    "duration": 8.142,
+    "file": "assets/audio-v3/c4_2.mp3"
+  },
+  "c4_p": {
+    "role": "dad",
+    "text": "Đến lượt con nhé! Giữ đầu thẳng và giơ ngón tay đếm cùng bố mẹ: Một... Hai... Ba!",
+    "duration": 7.683,
+    "file": "assets/audio-v3/c4_p.mp3"
+  },
+  "c5_1": {
+    "role": "barber",
+    "text": "Chú phủi nhẹ vai một xíu, hơi nhột vui vui là xong ngay! Ôi, tóc An gọn và đẹp trai quá!",
+    "duration": 6.244,
+    "file": "assets/audio-v3/c5_1.mp3"
+  },
+  "c5_2": {
+    "role": "dad",
+    "text": "Hoan hô! Đập tay nào An ơi! Con gom đủ cả năm ngôi sao rồi!",
+    "duration": 5.894,
+    "file": "assets/audio-v3/c5_2.mp3"
+  },
+  "c5_p": {
+    "role": "play",
+    "text": "Nào, phủi nhẹ vai rồi đập tay với bố mẹ thật vui nhé!",
+    "duration": 3.952,
+    "file": "assets/audio-v3/c5_p.mp3"
+  },
+  "c6_1": {
+    "role": "mom",
+    "text": "Ôi, tóc con trai mẹ mát mẻ và gọn gàng quá! Mẹ thương con lắm!",
+    "duration": 5.24,
+    "file": "assets/audio-v3/c6_1.mp3"
+  },
+  "c6_2": {
+    "role": "narrator",
+    "text": "Đi cắt tóc thật là nhẹ nhàng và vui đúng không nào? Hẹn gặp lại con nhé!",
+    "duration": 5.306,
+    "file": "assets/audio-v3/c6_2.mp3"
+  }
+}

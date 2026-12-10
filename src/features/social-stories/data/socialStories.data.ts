@@ -1,4 +1,5 @@
 import bedtimeCover from '@/assets/illustrations/social-stories/bedtime.webp';
+import haircutStageBg from '@/assets/illustrations/social-stories/haircut-stage-bg.webp';
 import haircutCover from '@/assets/illustrations/social-stories/haircut.webp';
 import loudNoiseCover from '@/assets/illustrations/social-stories/loud-noise.webp';
 import waitTurnCover from '@/assets/illustrations/social-stories/wait-turn.webp';
@@ -11,11 +12,20 @@ export const SOCIAL_STORIES: SocialStory[] = [
     shortSummary: 'Làm quen ghế xoay, khăn choàng êm và tiếng tông-đơ nhỏ.',
     category: 'sensory',
     categoryLabel: 'Giác quan',
-    durationLabel: '2 phút',
+    durationLabel: '3 phút',
     coverImage: haircutCover,
     accentTone: 'mint',
+    practiceVideoSrc: `${import.meta.env.BASE_URL}videos/khi-con-di-cat-toc.mp4`,
+    practiceStageBg: haircutStageBg,
+    practiceChapters: [
+      { id: 'greet', icon: '👋', label: 'Chào chú', timeSeconds: 22 },
+      { id: 'cape', icon: '⭐', label: 'Áo sao', timeSeconds: 43 },
+      { id: 'bee', icon: '🐝', label: 'Chú ong', timeSeconds: 63 },
+      { id: 'count', icon: '🖐️', label: '1-2-3', timeSeconds: 105 },
+      { id: 'fresh', icon: '✨', label: 'Tóc mát', timeSeconds: 133 },
+    ],
     parentPrepTip:
-      'Đọc cùng con trước khi đi cắt tóc 15–30 phút và mang theo 1 món đồ chơi nhỏ hoặc tai nghe êm nếu con nhạy tiếng ồn.',
+      'Mở video xem và chơi cùng con trước khi đi cắt tóc 15–30 phút; bố mẹ có thể bấm Tạm dừng ở các nhịp “Chơi cùng An!” để tập thêm cùng con.',
     pages: [
       {
         id: 'haircut-1',

@@ -13,6 +13,13 @@ export interface SocialStoryPage {
   accentTone: SocialStoryAccentTone;
 }
 
+export interface SocialStoryVideoChapter {
+  id: string;
+  icon: string;
+  label: string;
+  timeSeconds: number;
+}
+
 export interface SocialStory {
   id: string;
   title: string;
@@ -23,5 +30,8 @@ export interface SocialStory {
   coverImage: string;
   accentTone: SocialStoryAccentTone;
   parentPrepTip: string;
+  practiceVideoSrc?: string;
+  practiceStageBg?: string;
+  practiceChapters?: SocialStoryVideoChapter[];
   pages: SocialStoryPage[];
 }

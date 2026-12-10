@@ -1,0 +1,264 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #FAF2E4;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px icon bar -> ZERO head clipping! */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #EFE4D2;
+      box-shadow: 0 10px 30px rgba(56, 44, 30, 0.11);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .sparkle-star {
+      position: absolute;
+      font-size: 40px;
+      color: #FFD166;
+      text-shadow: 0 2px 10px rgba(217, 146, 38, 0.5);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(38, 29, 20, 0.0) 0%,
+        rgba(38, 29, 20, 0.0) 76%,
+        rgba(34, 26, 18, 0.22) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1520px;
+      background: rgba(255, 253, 247, 0.94);
+      border: 2px solid rgba(214, 198, 174, 0.72);
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #241B15;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(40, 30, 18, 0.15);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1580px;
+      background: rgba(255, 252, 242, 0.97);
+      border: 3px solid #42A892;
+      border-radius: 28px;
+      padding: 16px 26px;
+      box-shadow: 0 14px 34px rgba(24, 88, 74, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #1B7562;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-prompt {
+      font-size: 31px;
+      font-weight: 900;
+      color: #1F1914;
+      line-height: 1.25;
+    }
+    .play-hint {
+      font-size: 28px;
+      font-weight: 700;
+      color: #4D3D2E;
+      line-height: 1.25;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E3EFEA;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #1E7B68 0%, #E09132 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      min-width: 104px;
+      border-radius: 50%;
+      background: #E9F7F3;
+      border: 4px solid #1E7B68;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #145346;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 52px;
+      font-weight: 900;
+      color: #12473B;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      bottom: 28px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(255, 250, 236, 0.98);
+      border: 3px solid #D99226;
+      border-radius: 999px;
+      padding: 16px 44px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 34px rgba(120, 74, 14, 0.18);
+    }
+    .outro-stars {
+      font-size: 36px;
+      color: #C97A12;
+      letter-spacing: 4px;
+    }
+    .outro-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #362512;
+    }
+    .count-row {
+      position: absolute;
+      right: 112px;
+      top: 126px;
+      display: flex;
+      gap: 18px;
+      opacity: 0;
+    }
+    .count-ball {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255, 250, 240, 0.96);
+      border: 4px solid #D8C7AE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: 900;
+      color: #7D6B57;
+      box-shadow: 0 10px 24px rgba(58, 44, 28, 0.14);
+    }
+
+  </style>
+  <div id="root" data-composition-id="scene-04-count-123" data-width="1920" data-height="1080">
+    <div class="cinema-stage" data-layout-allow-overflow>
+      <img id="s04_count_123_bg_main" class="bg-img" src="assets/scenes/scene-04-count-123.jpg" alt="scene-04-count-123" />
+      <div class="soft-vignette" data-layout-ignore></div>
+    </div>
+    <div id="s04_count_123_count_row" class="count-row">
+      <div id="s04_count_123_c1" class="count-ball">1</div>
+      <div id="s04_count_123_c2" class="count-ball">2</div>
+      <div id="s04_count_123_c3" class="count-ball">3</div>
+    </div>
+    <div id="s04_count_123_sub_0" class="clip sub-clip" data-start="0.35" data-duration="5.72">
+      <div id="s04_count_123_sub_in_0" class="sub-pill">An sẵn sàng rồi! Bây giờ mình chơi trò giữ đầu thật thẳng và đếm với Bố nhé!</div>
+    </div>
+    <div id="s04_count_123_sub_1" class="clip sub-clip" data-start="6.27" data-duration="8.29">
+      <div id="s04_count_123_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#1A4D78;">Bố: </span>Cùng đếm to với Bố nào... Một... Hai... Ba... Xong một bên rồi, nhanh quá!</div>
+    </div>
+    <div id="s04_count_123_prac_clip" class="clip play-clip" data-start="14.86" data-duration="13.28">
+      <div id="s04_count_123_prac_card" class="play-card">
+        <div class="play-left">
+          <div class="play-head-row">
+            <span class="play-badge">🖐️ Đếm cùng Bố!</span>
+            <span class="play-prompt">Giữ đầu thẳng và đếm trên ngón tay: Một… Hai… Ba!</span>
+          </div>
+          <div class="play-hint">Bố mẹ giơ 1–2–3 ngón tay ngang tầm mắt đếm chậm cùng con</div>
+          <div class="play-bar-track">
+            <div id="s04_count_123_prac_bar" class="play-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-circle">
+          <span id="s04_count_123_cd_ready" class="cd-ready">Nghe</span>
+          <span id="s04_count_123_cd_5" class="cd-num">5</span><span id="s04_count_123_cd_4" class="cd-num">4</span><span id="s04_count_123_cd_3" class="cd-num">3</span><span id="s04_count_123_cd_2" class="cd-num">2</span><span id="s04_count_123_cd_1" class="cd-num">1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    
+const tl = gsap.timeline({ paused: true });    tl.fromTo("#s04_count_123_bg_main", { scale: 1.01, x: 0, y: 0 }, { scale: 1.055, x: -12, y: -2, duration: 15.59, ease: "sine.inOut" }, 0.0);    tl.fromTo("#s04_count_123_bg_main", { scale: 1.055, x: -12, y: -2 }, { scale: 1.01, x: 0, y: 0, duration: 12.75, ease: "sine.inOut", immediateRender: false }, 15.59);    tl.fromTo("#s04_count_123_count_row", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 7.62);    tl.to("#s04_count_123_c1", { backgroundColor: "#D9F5EC", borderColor: "#1E7B68", color: "#12473B", scale: 1.15, duration: 0.3, ease: "back.out(1.7)" }, 8.12);    tl.to("#s04_count_123_c2", { backgroundColor: "#E8E3FA", borderColor: "#6A56A6", color: "#342263", scale: 1.15, duration: 0.3, ease: "back.out(1.7)" }, 9.27);    tl.to("#s04_count_123_c3", { backgroundColor: "#FFEED6", borderColor: "#C7741A", color: "#6B3D0D", scale: 1.15, duration: 0.3, ease: "back.out(1.7)" }, 10.42);    tl.to("#s04_count_123_count_row", { opacity: 0, duration: 0.35 }, 12.52);    tl.fromTo("#s04_count_123_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.35);    tl.to("#s04_count_123_sub_in_0", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 5.87);    tl.fromTo("#s04_count_123_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 6.27);    tl.to("#s04_count_123_sub_in_1", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 14.36);    tl.fromTo("#s04_count_123_prac_card", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.2)" }, 14.86);    tl.fromTo("#s04_count_123_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 5, ease: "none" }, 22.89);    tl.to("#s04_count_123_cd_ready", { opacity: 0, duration: 0.16 }, 22.75);    tl.fromTo("#s04_count_123_cd_5", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 22.89);    tl.to("#s04_count_123_cd_5", { opacity: 0, duration: 0.16 }, 23.71);    tl.fromTo("#s04_count_123_cd_4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 23.89);    tl.to("#s04_count_123_cd_4", { opacity: 0, duration: 0.16 }, 24.71);    tl.fromTo("#s04_count_123_cd_3", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 24.89);    tl.to("#s04_count_123_cd_3", { opacity: 0, duration: 0.16 }, 25.71);    tl.fromTo("#s04_count_123_cd_2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 25.89);    tl.to("#s04_count_123_cd_2", { opacity: 0, duration: 0.16 }, 26.71);    tl.fromTo("#s04_count_123_cd_1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 26.89);    tl.to("#s04_count_123_prac_card", { opacity: 0, y: 8, duration: 0.22 }, 27.9);
+    window.__timelines["scene-04-count-123"] = tl;
+    tl.seek(0);
+  </script>
+</template>

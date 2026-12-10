@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[{"id": "childName", "type": "string", "label": "Tên bé", "default": "Bé An"}, {"id": "groundColor", "type": "color", "label": "Màu nền kem", "default": "#FAF2E4"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Bé An đi cắt tóc — Hoạt hình tương tác cùng bố mẹ</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--groundColor, #FAF2E4);
+        font-family: 'Nunito', 'Inter', sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      #backdrop-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--groundColor, #FAF2E4);
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="172.31"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="backdrop-fill" data-layout-ignore></div>
+
+      <!-- Track 0: 7 Cartoon Scene Sub-Compositions -->
+      <div
+        id="scene-00-prep"
+        class="clip"
+        data-composition-id="scene-00-prep"
+        data-composition-src="compositions/scene-00-prep.html"
+        data-start="0.0"
+        data-duration="21.67"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-01-arrive"
+        class="clip"
+        data-composition-id="scene-01-arrive"
+        data-composition-src="compositions/scene-01-arrive.html"
+        data-start="21.67"
+        data-duration="21.27"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-02-chair-cape"
+        class="clip"
+        data-composition-id="scene-02-chair-cape"
+        data-composition-src="compositions/scene-02-chair-cape.html"
+        data-start="42.94"
+        data-duration="20.14"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-03-clipper-pause"
+        class="clip"
+        data-composition-id="scene-03-clipper-pause"
+        data-composition-src="compositions/scene-03-clipper-pause.html"
+        data-start="63.08"
+        data-duration="41.55"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-04-count-123"
+        class="clip"
+        data-composition-id="scene-04-count-123"
+        data-composition-src="compositions/scene-04-count-123.html"
+        data-start="104.63"
+        data-duration="28.34"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-05-finish-mirror"
+        class="clip"
+        data-composition-id="scene-05-finish-mirror"
+        data-composition-src="compositions/scene-05-finish-mirror.html"
+        data-start="132.97"
+        data-duration="23.04"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-06-outro"
+        class="clip"
+        data-composition-id="scene-06-outro"
+        data-composition-src="compositions/scene-06-outro.html"
+        data-start="156.01"
+        data-duration="16.3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+
+      <!-- Track 1: 5-Star Cartoon Icon Strip (0..76px, zero head overlap) -->
+      <div
+        id="hud-schedule"
+        class="clip"
+        data-composition-id="hud-schedule"
+        data-composition-src="compositions/hud-schedule.html"
+        data-start="0"
+        data-duration="172.31"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 20;"
+      ></div>
+
+      <!-- Track 2: Playful Cartoon Vietnamese Voices (1.2x pace) -->
+      <audio id="aud-c0_1" class="clip" src="assets/audio-v3/c0_1.mp3" data-start="0.35" data-duration="5.741" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c0_2" class="clip" src="assets/audio-v3/c0_2.mp3" data-start="6.44" data-duration="5.284" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c0_p" class="clip" src="assets/audio-v3/c0_p.mp3" data-start="12.38" data-duration="3.69" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c1_1" class="clip" src="assets/audio-v3/c1_1.mp3" data-start="22.02" data-duration="5.393" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c1_2" class="clip" src="assets/audio-v3/c1_2.mp3" data-start="27.76" data-duration="4.868" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c1_p" class="clip" src="assets/audio-v3/c1_p.mp3" data-start="33.28" data-duration="4.061" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c2_1" class="clip" src="assets/audio-v3/c2_1.mp3" data-start="43.29" data-duration="4.781" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c2_2" class="clip" src="assets/audio-v3/c2_2.mp3" data-start="48.42" data-duration="4.061" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c2_p" class="clip" src="assets/audio-v3/c2_p.mp3" data-start="53.13" data-duration="4.346" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c3_1" class="clip" src="assets/audio-v3/c3_1.mp3" data-start="63.43" data-duration="5.675" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c3_2" class="clip" src="assets/audio-v3/c3_2.mp3" data-start="69.45" data-duration="6.767" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c3_3" class="clip" src="assets/audio-v3/c3_3.mp3" data-start="79.32" data-duration="6.047" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c3_4" class="clip" src="assets/audio-v3/c3_4.mp3" data-start="85.72" data-duration="4.868" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c3_p" class="clip" src="assets/audio-v3/c3_p.mp3" data-start="91.24" data-duration="6.788" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c4_1" class="clip" src="assets/audio-v3/c4_1.mp3" data-start="104.98" data-duration="5.568" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c4_2" class="clip" src="assets/audio-v3/c4_2.mp3" data-start="110.9" data-duration="8.142" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c4_p" class="clip" src="assets/audio-v3/c4_p.mp3" data-start="119.69" data-duration="7.683" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c5_1" class="clip" src="assets/audio-v3/c5_1.mp3" data-start="133.32" data-duration="6.244" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c5_2" class="clip" src="assets/audio-v3/c5_2.mp3" data-start="139.91" data-duration="5.894" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c5_p" class="clip" src="assets/audio-v3/c5_p.mp3" data-start="146.46" data-duration="3.952" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c6_1" class="clip" src="assets/audio-v3/c6_1.mp3" data-start="156.36" data-duration="5.24" data-track-index="2" data-volume="1"></audio>
+      <audio id="aud-c6_2" class="clip" src="assets/audio-v3/c6_2.mp3" data-start="161.95" data-duration="5.306" data-track-index="2" data-volume="1"></audio>
+
+      <!-- Track 3: Gentle Sensory-Safe SFX -->
+      <audio id="sfx-chime-scene-00-prep" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="12.17" data-duration="1.4" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-chime-scene-01-arrive" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="33.08" data-duration="1.4" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-chime-scene-02-chair-cape" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="52.93" data-duration="1.4" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-chime-scene-03-clipper-pause" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="91.04" data-duration="1.4" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-bee-scene-03-clipper-pause" class="clip" src="assets/audio/sfx-bee-clipper.mp3" data-start="76.57" data-duration="2.4" data-track-index="3" data-volume="0.22"></audio>
+      <audio id="sfx-chime-scene-04-count-123" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="119.49" data-duration="1.4" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-chime-scene-05-finish-mirror" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="146.26" data-duration="1.4" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-celeb-scene-05-finish-mirror" class="clip" src="assets/audio/sfx-celebrate.mp3" data-start="139.76" data-duration="2.0" data-track-index="3" data-volume="0.52"></audio>
+      <audio id="sfx-celeb-scene-06-outro" class="clip" src="assets/audio/sfx-celebrate.mp3" data-start="167.91" data-duration="2.0" data-track-index="3" data-volume="0.52"></audio>
+
+      <!-- Track 4: Warm Pastel Lullaby BGM -->
+      <audio
+        id="bgm-pastel"
+        class="clip"
+        src="assets/audio/bgm-pastel.mp3"
+        data-start="0"
+        data-duration="172.31"
+        data-track-index="4"
+        data-volume="0.16"
+        data-fade-in="1.2"
+        data-fade-out="2.6"
+      ></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

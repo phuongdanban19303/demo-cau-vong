@@ -36,6 +36,22 @@
       "appearance": "Tóc nâu hạt dẻ dài ngang vai, áo len dệt màu xanh xô thơm dịu lộ cổ áo kem, quần dài xanh xám thoải mái, dép đi trong nhà màu be nâu."
     },
     {
+      "id": "bo",
+      "name": "Bố",
+      "role": "father",
+      "status": "ready",
+      "file": "bo.png",
+      "appearance": "Tóc nâu đậm rẽ ngôi gọn, gương mặt hiền ấm, áo len dệt màu xanh xám dịu lộ cổ sơ mi kem, quần kaki màu be, giày lười nâu."
+    },
+    {
+      "id": "chu-tho-cat-toc",
+      "name": "Chú thợ cắt tóc",
+      "role": "barber",
+      "status": "ready",
+      "file": "chu-tho-cat-toc.jpg",
+      "appearance": "Nam ~30 tuổi mặt tròn hiền hòa, tóc nâu sáng gợn nhẹ (phân biệt rõ với Bố), áo sơ mi kem xắn tay gọn, tạp dề tím oải hương pastel có túi trước, quần tây nâu xám, giày mềm tối màu."
+    },
+    {
       "id": "bac-si-chuyen-gia",
       "name": "Bác sĩ / Chuyên gia",
       "role": "doctor_specialist",
@@ -51,6 +67,18 @@
       "name": "Sân trường & Ghế gỗ",
       "status": "ready",
       "file": "bg-san-truong.jpg"
+    },
+    {
+      "id": "bg-phong-khach-nha",
+      "name": "Phòng khách gia đình ấm áp",
+      "status": "ready",
+      "file": "bg-phong-khach-nha.jpg"
+    },
+    {
+      "id": "bg-tiem-cat-toc",
+      "name": "Tiệm cắt tóc thân thiện (ghế xanh mint + ghế đôn cho bố mẹ)",
+      "status": "ready",
+      "file": "bg-tiem-cat-toc.jpg"
     }
   ]
 }

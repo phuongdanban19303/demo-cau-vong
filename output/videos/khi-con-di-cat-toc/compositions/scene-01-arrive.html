@@ -1,0 +1,239 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #FAF2E4;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px icon bar -> ZERO head clipping! */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #EFE4D2;
+      box-shadow: 0 10px 30px rgba(56, 44, 30, 0.11);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .sparkle-star {
+      position: absolute;
+      font-size: 40px;
+      color: #FFD166;
+      text-shadow: 0 2px 10px rgba(217, 146, 38, 0.5);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(38, 29, 20, 0.0) 0%,
+        rgba(38, 29, 20, 0.0) 76%,
+        rgba(34, 26, 18, 0.22) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1520px;
+      background: rgba(255, 253, 247, 0.94);
+      border: 2px solid rgba(214, 198, 174, 0.72);
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #241B15;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(40, 30, 18, 0.15);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1580px;
+      background: rgba(255, 252, 242, 0.97);
+      border: 3px solid #42A892;
+      border-radius: 28px;
+      padding: 16px 26px;
+      box-shadow: 0 14px 34px rgba(24, 88, 74, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #1B7562;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-prompt {
+      font-size: 31px;
+      font-weight: 900;
+      color: #1F1914;
+      line-height: 1.25;
+    }
+    .play-hint {
+      font-size: 28px;
+      font-weight: 700;
+      color: #4D3D2E;
+      line-height: 1.25;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E3EFEA;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #1E7B68 0%, #E09132 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      min-width: 104px;
+      border-radius: 50%;
+      background: #E9F7F3;
+      border: 4px solid #1E7B68;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #145346;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 52px;
+      font-weight: 900;
+      color: #12473B;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      bottom: 28px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(255, 250, 236, 0.98);
+      border: 3px solid #D99226;
+      border-radius: 999px;
+      padding: 16px 44px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 34px rgba(120, 74, 14, 0.18);
+    }
+    .outro-stars {
+      font-size: 36px;
+      color: #C97A12;
+      letter-spacing: 4px;
+    }
+    .outro-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #362512;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-01-arrive" data-width="1920" data-height="1080">
+    <div class="cinema-stage" data-layout-allow-overflow>
+      <img id="s01_arrive_bg_main" class="bg-img" src="assets/scenes/scene-01-arrive.jpg" alt="scene-01-arrive" />
+      <div id="s01_arrive_sp_0" class="sparkle-star" style="left:500px;top:290px;" data-layout-ignore>✦</div>
+      <div id="s01_arrive_sp_1" class="sparkle-star" style="left:585px;top:250px;" data-layout-ignore>✦</div>
+      <div class="soft-vignette" data-layout-ignore></div>
+    </div>
+
+    <div id="s01_arrive_sub_0" class="clip sub-clip" data-start="0.35" data-duration="5.54">
+      <div id="s01_arrive_sub_in_0" class="sub-pill">Tới tiệm cắt tóc nắng vàng rồi! Có chú thợ tóc hiền lắm đang đợi An kìa.</div>
+    </div>
+    <div id="s01_arrive_sub_1" class="clip sub-clip" data-start="6.09" data-duration="5.02">
+      <div id="s01_arrive_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#5A3882;">Chú thợ: </span>A, chào Bé An! Chú cắt tóc nhẹ ơi là nhẹ cho con nhé!</div>
+    </div>
+    <div id="s01_arrive_prac_clip" class="clip play-clip" data-start="11.41" data-duration="9.66">
+      <div id="s01_arrive_prac_card" class="play-card">
+        <div class="play-left">
+          <div class="play-head-row">
+            <span class="play-badge">👋 Chơi cùng An!</span>
+            <span class="play-prompt">Con vẫy tay chào chú cùng An nào! Chào chú ạ!</span>
+          </div>
+          <div class="play-hint">Bố mẹ đóng vai chú thợ, vẫy tay chào thật vui cùng con nhé</div>
+          <div class="play-bar-track">
+            <div id="s01_arrive_prac_bar" class="play-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-circle">
+          <span id="s01_arrive_cd_ready" class="cd-ready">Nghe</span>
+          <span id="s01_arrive_cd_5" class="cd-num">5</span><span id="s01_arrive_cd_4" class="cd-num">4</span><span id="s01_arrive_cd_3" class="cd-num">3</span><span id="s01_arrive_cd_2" class="cd-num">2</span><span id="s01_arrive_cd_1" class="cd-num">1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    
+const tl = gsap.timeline({ paused: true });    tl.fromTo("#s01_arrive_bg_main", { scale: 1.03, x: 14, y: 0 }, { scale: 1.05, x: -10, y: -4, duration: 10.63, ease: "sine.inOut" }, 0.0);    tl.fromTo("#s01_arrive_bg_main", { scale: 1.05, x: -10, y: -4 }, { scale: 1.01, x: 0, y: 0, duration: 10.64, ease: "sine.inOut", immediateRender: false }, 10.63);    tl.fromTo("#s01_arrive_sp_0", { opacity: 0, scale: 0.5, y: 8 }, { opacity: 0.9, scale: 1.15, y: -12, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 1.0);    tl.fromTo("#s01_arrive_sp_1", { opacity: 0, scale: 0.5, y: 8 }, { opacity: 0.9, scale: 1.15, y: -12, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 2.1);    tl.fromTo("#s01_arrive_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.35);    tl.to("#s01_arrive_sub_in_0", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 5.69);    tl.fromTo("#s01_arrive_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 6.09);    tl.to("#s01_arrive_sub_in_1", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 10.91);    tl.fromTo("#s01_arrive_prac_card", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.2)" }, 11.41);    tl.fromTo("#s01_arrive_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 5, ease: "none" }, 15.82);    tl.to("#s01_arrive_cd_ready", { opacity: 0, duration: 0.16 }, 15.68);    tl.fromTo("#s01_arrive_cd_5", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 15.82);    tl.to("#s01_arrive_cd_5", { opacity: 0, duration: 0.16 }, 16.64);    tl.fromTo("#s01_arrive_cd_4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 16.82);    tl.to("#s01_arrive_cd_4", { opacity: 0, duration: 0.16 }, 17.64);    tl.fromTo("#s01_arrive_cd_3", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 17.82);    tl.to("#s01_arrive_cd_3", { opacity: 0, duration: 0.16 }, 18.64);    tl.fromTo("#s01_arrive_cd_2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 18.82);    tl.to("#s01_arrive_cd_2", { opacity: 0, duration: 0.16 }, 19.64);    tl.fromTo("#s01_arrive_cd_1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 19.82);    tl.to("#s01_arrive_prac_card", { opacity: 0, y: 8, duration: 0.22 }, 20.83);
+    window.__timelines["scene-01-arrive"] = tl;
+    tl.seek(0);
+  </script>
+</template>
