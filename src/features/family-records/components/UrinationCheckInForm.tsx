@@ -12,6 +12,7 @@ import {
 import styles from '@/features/family-records/components/DailyCheckInCard.module.css';
 import type { CheckInAgeContext } from '@/features/family-records/services/checkInAge';
 import {
+  URINATION_COLOR_OPTIONS,
   URINATION_KNOW_SOURCE_OPTIONS,
   URINATION_METHOD_OPTIONS,
   URINATION_STATUS_OPTIONS,
@@ -25,6 +26,7 @@ import {
 import { MEAL_LOCATION_OPTIONS } from '@/features/family-records/services/mealCheckIn';
 import type {
   MealLocation,
+  UrinationColor,
   UrinationKnowSource,
   UrinationMethod,
   UrinationStatus,
@@ -43,6 +45,8 @@ export interface UrinationFormDraft {
   support?: UrinationSupport;
   supportOther: string;
   wetClothes?: boolean;
+  urineColor?: UrinationColor;
+  bedwetting?: boolean;
   location?: MealLocation;
   locationOther: string;
   note: string;
@@ -120,6 +124,35 @@ export function UrinationCheckInForm({
           />
         );
 
+      case 'urineColor':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="urination-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Màu nước tiểu</span>
+            <div className={styles.chipRow} role="group" aria-label="Màu nước tiểu">
+              {URINATION_COLOR_OPTIONS.map((opt) => {
+                const selected = draft.urineColor === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ urineColor: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
       case 'method':
         return (
           <CheckInChoiceField
@@ -174,6 +207,35 @@ export function UrinationCheckInForm({
                     aria-pressed={selected}
                     disabled={isSaving}
                     onClick={() => update({ wetClothes: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'bedwetting':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="urination-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Đái dầm ban đêm</span>
+            <div className={styles.chipRow} role="group" aria-label="Đái dầm ban đêm">
+              {URINATION_WET_CLOTHES_OPTIONS.map((opt) => {
+                const selected = draft.bedwetting === opt.value;
+                return (
+                  <button
+                    key={String(opt.value)}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ bedwetting: selected ? undefined : opt.value })}
                   >
                     {opt.label}
                   </button>

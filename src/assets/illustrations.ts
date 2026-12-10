@@ -49,6 +49,11 @@ import selfInjuryImg from './illustrations/domain-self-injury.jpg';
 import sensoryImg from './illustrations/domain-sensory.jpg';
 import heroRainbow2dImg from './illustrations/hero-rainbow-2d.jpg';
 import autismVideoCoverImg from './illustrations/hieu-dung-ve-pho-tu-ky-video-cover.png';
+import checkIn3dCommunicationImg from './illustrations/checkin-3d/communication.webp';
+import checkIn3dFoodImg from './illustrations/checkin-3d/food.webp';
+import checkIn3dMoodImg from './illustrations/checkin-3d/mood.webp';
+import checkIn3dSleepImg from './illustrations/checkin-3d/sleep.webp';
+import checkIn3dToiletingImg from './illustrations/checkin-3d/toileting.webp';
 import journeyObserve2dImg from './illustrations/journey-observe-2d.jpg';
 import journeyProgress2dImg from './illustrations/journey-progress-2d.jpg';
 import journeySchedule2dImg from './illustrations/journey-schedule-2d.jpg';
@@ -105,6 +110,14 @@ export const HOME_ILLUSTRATIONS = {
   video: journeyVideo2dImg,
   schedule: journeySchedule2dImg,
   progress: journeyProgress2dImg,
+};
+
+export const CHECKIN_3D_ILLUSTRATIONS = {
+  food: checkIn3dFoodImg,
+  sleep: checkIn3dSleepImg,
+  toileting: checkIn3dToiletingImg,
+  mood: checkIn3dMoodImg,
+  communication: checkIn3dCommunicationImg,
 };
 
 export const CARD_ILLUSTRATIONS = {

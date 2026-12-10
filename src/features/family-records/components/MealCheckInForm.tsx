@@ -9,13 +9,17 @@ import {
   CheckInOutOfRangeView,
   CheckInReferenceAccordion,
 } from '@/features/family-records/components/CheckInFormParts';
+import { MealFractionPlate } from '@/features/family-records/components/CheckInVisualIcons';
 import styles from '@/features/family-records/components/DailyCheckInCard.module.css';
 import {
   MEAL_AMOUNT_OPTIONS,
   MEAL_EXTRA_OPTIONS,
   MEAL_FEEDING_SUPPORT_OPTIONS,
   MEAL_LOCATION_OPTIONS,
+  MEAL_NEW_FOOD_STEP_OPTIONS,
+  MEAL_SENSORY_REACTION_OPTIONS,
   MEAL_TYPE_OPTIONS,
+  MEAL_WATER_INTAKE_OPTIONS,
   getMealDetailFieldOrder,
   getNutritionReference,
   type FoodAgeContext,
@@ -25,7 +29,10 @@ import type {
   MealAmount,
   MealFeedingSupport,
   MealLocation,
+  MealNewFoodStep,
+  MealSensoryReaction,
   MealType,
+  MealWaterIntake,
 } from '@/features/family-records/types/familyRecords.types';
 
 export interface MealFormDraft {
@@ -36,6 +43,9 @@ export interface MealFormDraft {
   foodsEaten: string;
   foodsLeft: string;
   hadExtra?: boolean;
+  waterIntake?: MealWaterIntake;
+  sensoryReaction?: MealSensoryReaction;
+  newFoodStep?: MealNewFoodStep;
   location?: MealLocation;
   locationOther: string;
   note: string;
@@ -108,6 +118,93 @@ export function MealCheckInForm({
             onSelect={(feedingSupport) => update({ feedingSupport })}
             onOtherChange={(feedingSupportOther) => update({ feedingSupportOther })}
           />
+        );
+
+      case 'waterIntake':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="meal-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Uống nước trong bữa / ngày</span>
+            <div className={styles.chipRow} role="group" aria-label="Uống nước">
+              {MEAL_WATER_INTAKE_OPTIONS.map((opt) => {
+                const selected = draft.waterIntake === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ waterIntake: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'sensoryReaction':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="meal-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Phản ứng giác quan khi ăn</span>
+            <div className={styles.chipRow} role="group" aria-label="Phản ứng giác quan khi ăn">
+              {MEAL_SENSORY_REACTION_OPTIONS.map((opt) => {
+                const selected = draft.sensoryReaction === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ sensoryReaction: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'newFoodStep':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="meal-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Làm quen món mới (SOS 6 nấc)</span>
+            <div className={styles.chipRow} role="group" aria-label="Làm quen món mới">
+              {MEAL_NEW_FOOD_STEP_OPTIONS.map((opt) => {
+                const selected = draft.newFoodStep === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ newFoodStep: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         );
 
       case 'foodsEaten':
@@ -273,9 +370,12 @@ export function MealCheckInForm({
                     aria-pressed={selected}
                     onClick={() => update({ amount: opt.value })}
                   >
-                    <span className={styles.amountButtonText}>
-                      <span>{opt.label}</span>
-                      {opt.cue ? <small className={styles.amountCue}>{opt.cue}</small> : null}
+                    <span className={styles.amountButtonLead}>
+                      <MealFractionPlate amount={opt.value} />
+                      <span className={styles.amountButtonText}>
+                        <span>{opt.label}</span>
+                        {opt.cue ? <small className={styles.amountCue}>{opt.cue}</small> : null}
+                      </span>
                     </span>
                     <span className={styles.optionCheck} aria-hidden="true">
                       {selected ? (

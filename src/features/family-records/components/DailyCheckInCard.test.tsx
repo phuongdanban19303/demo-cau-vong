@@ -8,14 +8,14 @@ describe('DailyCheckInCard', () => {
     vi.useRealTimers();
   });
 
-  it('shows 4 home tiles (Ăn uống, Giấc ngủ, Đi tiểu, Tâm trạng), keeps observation/note on failed save, and retries the same ID & timestamp', async () => {
+  it('shows 5 home tiles (Ăn uống, Giấc ngủ, Vệ sinh, Tâm trạng, Giao tiếp), keeps observation/note on failed save, and retries the same ID & timestamp', async () => {
     const onSave = vi.fn<(entry: DailyCheckIn) => Promise<boolean>>();
     onSave.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const onDialogChange = vi.fn();
     render(<DailyCheckInCard entries={[]} onSave={onSave} onDialogChange={onDialogChange} />);
 
     const card = within(screen.getByRole('region', { name: 'Ghi nhanh hôm nay' }));
-    for (const category of ['Ăn uống', 'Giấc ngủ', 'Đi tiểu', 'Tâm trạng']) {
+    for (const category of ['Ăn uống', 'Giấc ngủ', 'Vệ sinh', 'Tâm trạng', 'Giao tiếp']) {
       expect(card.getByRole('button', { name: category })).toBeInTheDocument();
     }
     expect(card.queryByRole('button', { name: 'Đi tiêu' })).not.toBeInTheDocument();
@@ -73,8 +73,9 @@ describe('DailyCheckInCard', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đi tiểu' }));
-    let dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận đi tiểu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vệ sinh' }));
+    let dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận vệ sinh' }));
+    expect(dialog.getByRole('tab', { name: 'Đi tiểu' })).toHaveAttribute('aria-selected', 'true');
     for (const label of ['Đã đi tiểu', 'Chưa đi tiểu trong khoảng quan sát', 'Chưa rõ']) {
       expect(dialog.getByRole('button', { name: label })).toBeInTheDocument();
     }
@@ -103,8 +104,8 @@ describe('DailyCheckInCard', () => {
     });
 
     // Chưa rõ saves without duration
-    fireEvent.click(screen.getByRole('button', { name: 'Đi tiểu' }));
-    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận đi tiểu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vệ sinh' }));
+    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận vệ sinh' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Chưa rõ' }));
     expect(dialog.queryByText(/Đã theo dõi trong bao lâu/i)).not.toBeInTheDocument();
     await act(async () => {
@@ -566,28 +567,50 @@ describe('DailyCheckInCard', () => {
 
     // Filter "Tất cả" shows legacy Đi tiêu and legacy food (click Xem thêm if > 5 items in same day)
     fireEvent.click(history.getByRole('button', { name: /Xem thêm/i }));
-    expect(history.getByText('Đi tiêu')).toBeInTheDocument();
+    expect(
+      within(history.getByRole('listitem', { name: /Đi tiêu: Đi tiêu dễ/i })).getByText('Đi tiêu')
+    ).toBeInTheDocument();
     expect(history.getByText('Đi tiêu dễ')).toBeInTheDocument();
     expect(history.getByText('Ăn ít hơn')).toBeInTheDocument();
     expect(history.getByText('Ăn thêm: Có')).toBeInTheDocument();
 
+    // Helper for applying compact filter modal selections
+    const applyModalFilter = (categoryRegex: RegExp, mealRegex?: RegExp) => {
+      const h = within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+      fireEvent.click(h.getByRole('button', { name: 'Lọc ghi nhận' }));
+      const f = within(screen.getByRole('dialog', { name: 'Lọc ghi nhận' }));
+      const catBtn = within(f.getByRole('group', { name: 'Lọc theo mục' })).getByRole('button', {
+        name: categoryRegex,
+      });
+      fireEvent.click(catBtn);
+      expect(catBtn).toHaveAttribute('aria-pressed', 'true');
+      if (mealRegex) {
+        const mealBtn = f.getByRole('button', { name: mealRegex });
+        fireEvent.click(mealBtn);
+        expect(mealBtn).toHaveAttribute('aria-pressed', 'true');
+      }
+      fireEvent.click(f.getByRole('button', { name: 'Áp dụng' }));
+      return within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+    };
+
     // Filter Ăn uống -> keeps legacy food when no meal sub-filter selected
-    const foodFilter = history.getByRole('button', { name: /Ăn uống/i });
-    fireEvent.click(foodFilter);
-    expect(foodFilter).toHaveAttribute('aria-pressed', 'true');
-    expect(history.getByText('Ăn ít hơn')).toBeInTheDocument();
-    expect(history.queryByText('Khó vào giấc')).not.toBeInTheDocument();
+    let currentHistory = applyModalFilter(/Ăn uống/i);
+    expect(currentHistory.getByText('Ăn ít hơn')).toBeInTheDocument();
+    expect(currentHistory.queryByText('Khó vào giấc')).not.toBeInTheDocument();
 
     // Sub-filter Trưa -> shows quantitative 3/5 summary & separate 1 unknown
-    fireEvent.click(history.getByRole('button', { name: /^Trưa$/i }));
-    expect(history.getByText('3/5 bữa trưa ghi nhận ăn khoảng ½ phần')).toBeInTheDocument();
-    expect(history.getByText('1 bữa trưa chưa rõ lượng ăn')).toBeInTheDocument();
-    expect(history.queryByText('Ăn ít hơn')).not.toBeInTheDocument();
+    fireEvent.click(currentHistory.getByRole('button', { name: 'Lọc ghi nhận' }));
+    const mealFilterDialog = within(screen.getByRole('dialog', { name: 'Lọc ghi nhận' }));
+    fireEvent.click(mealFilterDialog.getByRole('button', { name: /^Trưa$/i }));
+    fireEvent.click(mealFilterDialog.getByRole('button', { name: 'Áp dụng' }));
+    currentHistory = within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+    expect(currentHistory.getByText('3/5 bữa trưa ghi nhận ăn khoảng ½ phần')).toBeInTheDocument();
+    expect(currentHistory.getByText('1 bữa trưa chưa rõ lượng ăn')).toBeInTheDocument();
+    expect(currentHistory.queryByText('Ăn ít hơn')).not.toBeInTheDocument();
 
-    // Return to Tất cả in category filter
-    const categoryFilters = within(history.getByRole('group', { name: 'Lọc theo mục' }));
-    fireEvent.click(categoryFilters.getByRole('button', { name: /^Tất cả$/i }));
-    expect(history.getByText('Khó vào giấc')).toBeInTheDocument();
+    // Return to Tất cả in category filter via 1-tap active filter chip
+    fireEvent.click(currentHistory.getByRole('button', { name: /Ăn uống · Trưa/i }));
+    expect(currentHistory.getByText('Khó vào giấc')).toBeInTheDocument();
 
     // Sleep, Urination, Mood summaries in Xem 7 ngày
     const now = new Date();
@@ -654,21 +677,23 @@ describe('DailyCheckInCard', () => {
       />
     );
 
-    fireEvent.click(categoryFilters.getByRole('button', { name: /Giấc ngủ/i }));
+    currentHistory = applyModalFilter(/Giấc ngủ/i);
     expect(
-      history.getByText(/1\/1 ngày có tổng 24 giờ trong khoảng tham khảo/i)
+      currentHistory.getByText(/1\/1 ngày có tổng 24 giờ trong khoảng tham khảo/i)
     ).toBeInTheDocument();
-    expect(history.getByText(/Chưa ghi tổng 24 giờ/i)).toBeInTheDocument();
+    expect(currentHistory.getByText(/Chưa ghi tổng 24 giờ/i)).toBeInTheDocument();
 
-    fireEvent.click(categoryFilters.getByRole('button', { name: /Đi tiểu/i }));
+    currentHistory = applyModalFilter(/Đi tiểu/i);
     expect(
-      history.getByText(/1 quan sát có đi tiểu · 1 khoảng theo dõi chưa đi tiểu · 0 chưa rõ/i)
+      currentHistory.getByText(
+        /1 quan sát có đi tiểu · 1 khoảng theo dõi chưa đi tiểu · 0 chưa rõ/i
+      )
     ).toBeInTheDocument();
-    expect(history.getByText(/Thấy bỉm ướt/i)).toBeInTheDocument();
+    expect(currentHistory.getByText(/Thấy bỉm ướt/i)).toBeInTheDocument();
 
-    fireEvent.click(categoryFilters.getByRole('button', { name: /Tâm trạng/i }));
-    expect(history.getByText(/1 ghi nhận Bình tĩnh · 1 chưa rõ/i)).toBeInTheDocument();
-    expect(history.getByText('Người lớn quan sát')).toBeInTheDocument();
+    currentHistory = applyModalFilter(/Tâm trạng/i);
+    expect(currentHistory.getByText(/1 ghi nhận Bình tĩnh · 1 chưa rõ/i)).toBeInTheDocument();
+    expect(currentHistory.getByText('Người lớn quan sát')).toBeInTheDocument();
 
     // When a filtered meal has only Chưa rõ records (N = 0), show text notice and unknown count
     rerender(
@@ -678,11 +703,10 @@ describe('DailyCheckInCard', () => {
         onDialogChange={onDialogChange}
       />
     );
-    fireEvent.click(categoryFilters.getByRole('button', { name: /Ăn uống/i }));
-    fireEvent.click(history.getByRole('button', { name: /^Trưa$/i }));
-    expect(history.getByText('Chưa có bữa trưa biết lượng đã ăn.')).toBeInTheDocument();
-    expect(history.getByText('1 bữa trưa chưa rõ lượng ăn')).toBeInTheDocument();
-  });
+    currentHistory = applyModalFilter(/Ăn uống/i, /^Trưa$/i);
+    expect(currentHistory.getByText('Chưa có bữa trưa biết lượng đã ăn.')).toBeInTheDocument();
+    expect(currentHistory.getByText('1 bữa trưa chưa rõ lượng ăn')).toBeInTheDocument();
+  }, 15_000);
 
   it('renders 3D category icons for all 4 home tiles and shows 7-day count on Xem 7 ngày', () => {
     const onSave = vi.fn<(entry: DailyCheckIn) => Promise<boolean>>().mockResolvedValue(true);
@@ -713,8 +737,12 @@ describe('DailyCheckInCard', () => {
       />
     );
 
-    for (const icon of ['checkin-food', 'checkin-sleep', 'checkin-urination', 'checkin-mood']) {
-      expect(container.querySelector(`svg[data-zdog-icon="${icon}"]`)).not.toBeNull();
+    for (const tileKey of ['food', 'sleep', 'toileting', 'mood', 'communication']) {
+      const tileBtn = container.querySelector(`button[data-tile="${tileKey}"]`);
+      expect(tileBtn).not.toBeNull();
+      const art = tileBtn?.querySelector('img');
+      expect(art).not.toBeNull();
+      expect(art?.getAttribute('src')).toBeTruthy();
     }
     const historyBtn = screen.getByRole('button', { name: 'Xem 7 ngày' });
     expect(historyBtn).toHaveTextContent('1');
@@ -793,6 +821,20 @@ describe('DailyCheckInCard', () => {
     expect(yesterdayToggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(yesterdayToggle);
     expect(yesterdayToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(history.getByText('Hôm qua buổi tối')).toBeInTheDocument();
+
+    // Standardized expand-all / collapse-all pill in Nhật ký theo ngày header
+    const collapseBtn = history.getByRole('button', { name: 'Thu gọn ngày' });
+    expect(collapseBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(collapseBtn);
+    const expandBtn = history.getByRole('button', { name: 'Mở tất cả' });
+    expect(expandBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(history.queryByText('Hôm qua buổi tối')).not.toBeInTheDocument();
+    fireEvent.click(expandBtn);
+    expect(history.getByRole('button', { name: 'Thu gọn ngày' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(history.getByText('Hôm qua buổi tối')).toBeInTheDocument();
   });
 
@@ -925,9 +967,9 @@ describe('DailyCheckInCard', () => {
       daytimeStateOther: 'Quấy nhẹ buổi sáng',
     });
 
-    // 3. Urination: Cách biết, Bỉm/Bô/Bồn cầu, Hỗ trợ, Địa điểm Khác
-    fireEvent.click(screen.getByRole('button', { name: 'Đi tiểu' }));
-    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận đi tiểu' }));
+    // 3. Urination (inside unified Vệ sinh dialog): Cách biết, Bỉm/Bô/Bồn cầu, Hỗ trợ, Địa điểm Khác
+    fireEvent.click(screen.getByRole('button', { name: 'Vệ sinh' }));
+    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận vệ sinh' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Đã đi tiểu' }));
     fireEvent.click(dialog.getByRole('button', { name: /Thêm chi tiết/i }));
 
@@ -1081,8 +1123,8 @@ describe('DailyCheckInCard', () => {
     expect(card.getByRole('button', { name: /Xóa/i })).toBeInTheDocument();
 
     // Open quick check-in modal -> should render matching hero header & sticky footer container
-    fireEvent.click(card.getByRole('button', { name: 'Đi tiểu' }));
-    const quickDialogEl = screen.getByRole('dialog', { name: 'Ghi nhận đi tiểu' });
+    fireEvent.click(card.getByRole('button', { name: 'Vệ sinh' }));
+    const quickDialogEl = screen.getByRole('dialog', { name: 'Ghi nhận vệ sinh' });
     const quickDialog = within(quickDialogEl);
     expect(quickDialog.getByText(/Ghi nhanh hôm nay/i)).toBeInTheDocument();
     expect(quickDialog.getByTestId('checkin-form-footer')).toBeInTheDocument();
@@ -1268,152 +1310,171 @@ describe('DailyCheckInCard', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Xem 7 ngày' }));
-    const history = within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+
+    const getHistoryDialog = () => within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+    const openFilterModal = () => {
+      fireEvent.click(getHistoryDialog().getByRole('button', { name: 'Lọc ghi nhận' }));
+      return within(screen.getByRole('dialog', { name: 'Lọc ghi nhận' }));
+    };
+    const selectFilterCategory = (categoryRegex: RegExp, mealRegex?: RegExp) => {
+      const f = openFilterModal();
+      fireEvent.click(
+        within(f.getByRole('group', { name: 'Lọc theo mục' })).getByRole('button', {
+          name: categoryRegex,
+        })
+      );
+      if (mealRegex) {
+        fireEvent.click(f.getByRole('button', { name: mealRegex }));
+      }
+      fireEvent.click(f.getByRole('button', { name: 'Áp dụng' }));
+    };
 
     // 1. Default trailing window: today (09/12) + 6 prior days = 03/12–09/12/2026, Next disabled
     // Unchecked checkbox must show ALL 7 days including empty 08/12 and 07/12 (never pre-filtered)
-    expect(history.getByText(/03\/12–09\/12\/2026/)).toBeInTheDocument();
-    const prevBtn = history.getByRole('button', { name: /7 ngày trước/i });
-    const nextBtn = history.getByRole('button', { name: /7 ngày sau/i });
-    expect(prevBtn).toBeEnabled();
-    expect(nextBtn).toBeDisabled();
-    const defaultCheckbox = history.getByRole('checkbox', {
+    expect(getHistoryDialog().getByText(/03\/12–09\/12\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày trước/i })).toBeEnabled();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i })).toBeDisabled();
+    expect(getHistoryDialog().getByTestId('history-day-2026-12-08')).toBeInTheDocument();
+    expect(getHistoryDialog().getByTestId('history-day-2026-12-07')).toBeInTheDocument();
+
+    let filterDialog = openFilterModal();
+    const defaultCheckbox = filterDialog.getByRole('checkbox', {
       name: /Chỉ hiện ngày có ghi nhanh/i,
     });
     expect(defaultCheckbox).not.toBeChecked();
-    expect(history.getByTestId('history-day-2026-12-08')).toBeInTheDocument();
-    expect(history.getByTestId('history-day-2026-12-07')).toBeInTheDocument();
     fireEvent.click(defaultCheckbox);
-    expect(history.queryByTestId('history-day-2026-12-08')).not.toBeInTheDocument();
-    expect(history.queryByTestId('history-day-2026-12-07')).not.toBeInTheDocument();
-    fireEvent.click(defaultCheckbox);
-    expect(history.getByTestId('history-day-2026-12-08')).toBeInTheDocument();
+    fireEvent.click(filterDialog.getByRole('button', { name: 'Áp dụng' }));
+    expect(getHistoryDialog().queryByTestId('history-day-2026-12-08')).not.toBeInTheDocument();
+    expect(getHistoryDialog().queryByTestId('history-day-2026-12-07')).not.toBeInTheDocument();
+
+    // Clear non-empty filter via 1-tap active chip
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /Chỉ ngày có ghi/i }));
+    expect(getHistoryDialog().getByTestId('history-day-2026-12-08')).toBeInTheDocument();
 
     // Select category filter Ăn uống + meal filter Trưa BEFORE navigating
-    const categoryGroup = within(history.getByRole('group', { name: 'Lọc theo mục' }));
-    fireEvent.click(categoryGroup.getByRole('button', { name: /Ăn uống/i }));
-    fireEvent.click(history.getByRole('button', { name: /^Trưa$/i }));
+    selectFilterCategory(/Ăn uống/i, /^Trưa$/i);
     // In 03/12-09/12 both cur-lunch (all) and w1-lunch (zero) exist -> 2 lunches
-    expect(history.getByText('1/2 bữa trưa ghi nhận ăn hết phần')).toBeInTheDocument();
+    expect(getHistoryDialog().getByText('1/2 bữa trưa ghi nhận ăn hết phần')).toBeInTheDocument();
 
     // Step trailing window back -> 26/11–02/12/2026 (empty for food/lunch, keeps filter), then forward back
-    fireEvent.click(prevBtn);
-    expect(history.getByText(/26\/11–02\/12\/2026/)).toBeInTheDocument();
-    expect(history.getByRole('button', { name: /Ăn uống/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(nextBtn).toBeEnabled();
-    fireEvent.click(nextBtn);
-    expect(history.getByText(/03\/12–09\/12\/2026/)).toBeInTheDocument();
-    expect(nextBtn).toBeDisabled();
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày trước/i }));
+    expect(getHistoryDialog().getByText(/26\/11–02\/12\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /Ăn uống · Trưa/i })).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i })).toBeEnabled();
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i }));
+    expect(getHistoryDialog().getByText(/03\/12–09\/12\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i })).toBeDisabled();
 
     // 2. Open calendar via "Chọn ngày", confirm future date disabled, pick Thu 03/12/2026 -> week 30/11-06/12/2026
-    const calBtn = history.getByRole('button', { name: 'Chọn ngày' });
-    fireEvent.click(calBtn);
-    const picker = within(history.getByRole('region', { name: /Chọn ngày/i }));
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: 'Chọn ngày' }));
+    const picker = within(getHistoryDialog().getByRole('region', { name: /Chọn ngày/i }));
     expect(picker.getByRole('button', { name: '10/12/2026' })).toBeDisabled();
 
     fireEvent.click(picker.getByRole('button', { name: '03/12/2026' }));
     // Picker closes automatically; range updates to 30/11–06/12/2026; filter Ăn uống + Trưa preserved!
-    expect(history.queryByRole('region', { name: /Chọn ngày/i })).not.toBeInTheDocument();
-    expect(history.getByText(/30\/11–06\/12\/2026/)).toBeInTheDocument();
-    expect(history.getByRole('button', { name: /Ăn uống/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(history.getByRole('button', { name: /^Trưa$/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(history.getByText('1/1 bữa trưa ghi nhận 0%')).toBeInTheDocument();
-    expect(nextBtn).toBeEnabled();
+    expect(
+      getHistoryDialog().queryByRole('region', { name: /Chọn ngày/i })
+    ).not.toBeInTheDocument();
+    expect(getHistoryDialog().getByText(/30\/11–06\/12\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /Ăn uống · Trưa/i })).toBeInTheDocument();
+    expect(getHistoryDialog().getByText('1/1 bữa trưa ghi nhận 0%')).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i })).toBeEnabled();
 
     // Verify full Monday->Sunday week (30/11..06/12), selected day highlighted, empty past days show "Chưa có ghi nhận"
-    const selectedDayEl = history.getByTestId('history-day-2026-12-03');
+    const selectedDayEl = getHistoryDialog().getByTestId('history-day-2026-12-03');
     expect(selectedDayEl).toHaveAttribute('data-selected-date', 'true');
     expect(
-      within(history.getByTestId('history-day-2026-11-30')).getByText('Chưa có ghi nhận')
+      within(getHistoryDialog().getByTestId('history-day-2026-11-30')).getByText('Chưa có ghi nhận')
     ).toBeInTheDocument();
     expect(
-      within(history.getByTestId('history-day-2026-12-06')).getByText(/Chủ nhật/i)
+      within(getHistoryDialog().getByTestId('history-day-2026-12-06')).getByText(/Chủ nhật/i)
     ).toBeInTheDocument();
 
     // Clear filter back to Tất cả -> legacy Đi tiêu + all 4 categories in 30/11–06/12 appear
-    fireEvent.click(categoryGroup.getByRole('button', { name: /^Tất cả$/i }));
-    expect(history.getByText('Bản cũ tuần trước')).toBeInTheDocument();
-    fireEvent.click(categoryGroup.getByRole('button', { name: /Giấc ngủ/i }));
+    selectFilterCategory(/Tất cả hạng mục/i);
+    expect(getHistoryDialog().getByText('Bản cũ tuần trước')).toBeInTheDocument();
+    selectFilterCategory(/Giấc ngủ/i);
     expect(
-      history.getByText(/1\/1 ngày có tổng 24 giờ trong khoảng tham khảo/i)
+      getHistoryDialog().getByText(/1\/1 ngày có tổng 24 giờ trong khoảng tham khảo/i)
     ).toBeInTheDocument();
-    fireEvent.click(categoryGroup.getByRole('button', { name: /Đi tiểu/i }));
-    expect(history.getByText(/1 quan sát có đi tiểu/i)).toBeInTheDocument();
-    fireEvent.click(categoryGroup.getByRole('button', { name: /Tâm trạng/i }));
-    expect(history.getByText(/1 ghi nhận Vui vẻ/i)).toBeInTheDocument();
-    fireEvent.click(categoryGroup.getByRole('button', { name: /^Tất cả$/i }));
+    selectFilterCategory(/Đi tiểu/i);
+    expect(getHistoryDialog().getByText(/1 quan sát có đi tiểu/i)).toBeInTheDocument();
+    selectFilterCategory(/Tâm trạng/i);
+    expect(getHistoryDialog().getByText(/1 ghi nhận Vui vẻ/i)).toBeInTheDocument();
+    selectFilterCategory(/Tất cả hạng mục/i);
 
     // 3. Step back to empty week 23/11–29/11/2026 -> still allows continuing back & selecting Sunday
-    fireEvent.click(prevBtn);
-    expect(history.getByText(/23\/11–29\/11\/2026/)).toBeInTheDocument();
-    expect(prevBtn).toBeEnabled();
-    expect(history.getAllByText('Chưa có ghi nhận')).toHaveLength(7);
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày trước/i }));
+    expect(getHistoryDialog().getByText(/23\/11–29\/11\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày trước/i })).toBeEnabled();
+    expect(getHistoryDialog().getAllByText('Chưa có ghi nhận')).toHaveLength(7);
 
     // 4. Step forward twice -> lands on current Mon–Sun week 07/12–13/12/2026; Next disabled, future days show "Chưa đến ngày này"
-    fireEvent.click(nextBtn);
-    expect(history.getByText(/30\/11–06\/12\/2026/)).toBeInTheDocument();
-    fireEvent.click(nextBtn);
-    expect(history.getByText(/07\/12–13\/12\/2026/)).toBeInTheDocument();
-    expect(nextBtn).toBeDisabled();
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i }));
+    expect(getHistoryDialog().getByText(/30\/11–06\/12\/2026/)).toBeInTheDocument();
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i }));
+    expect(getHistoryDialog().getByText(/07\/12–13\/12\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByRole('button', { name: /7 ngày sau/i })).toBeDisabled();
     expect(
-      within(history.getByTestId('history-day-2026-12-10')).getByText('Chưa đến ngày này')
+      within(getHistoryDialog().getByTestId('history-day-2026-12-10')).getByText(
+        'Chưa đến ngày này'
+      )
     ).toBeInTheDocument();
     expect(
-      within(history.getByTestId('history-day-2026-12-08')).getByText('Chưa có ghi nhận')
+      within(getHistoryDialog().getByTestId('history-day-2026-12-08')).getByText('Chưa có ghi nhận')
     ).toBeInTheDocument();
 
     // Checkbox "Chỉ hiện ngày có ghi nhanh" hides empty & future days and persists across week shifts
-    const nonEmptyCheckbox = history.getByRole('checkbox', {
+    filterDialog = openFilterModal();
+    const nonEmptyCheckbox = filterDialog.getByRole('checkbox', {
       name: /Chỉ hiện ngày có ghi nhanh/i,
     });
     expect(nonEmptyCheckbox).not.toBeChecked();
     fireEvent.click(nonEmptyCheckbox);
     expect(nonEmptyCheckbox).toBeChecked();
-    expect(history.getByTestId('history-day-2026-12-09')).toBeInTheDocument();
-    expect(history.queryByTestId('history-day-2026-12-08')).not.toBeInTheDocument();
-    expect(history.queryByTestId('history-day-2026-12-10')).not.toBeInTheDocument();
+    fireEvent.click(filterDialog.getByRole('button', { name: 'Áp dụng' }));
+    expect(getHistoryDialog().getByTestId('history-day-2026-12-09')).toBeInTheDocument();
+    expect(getHistoryDialog().queryByTestId('history-day-2026-12-08')).not.toBeInTheDocument();
+    expect(getHistoryDialog().queryByTestId('history-day-2026-12-10')).not.toBeInTheDocument();
 
     // Shifting while checked keeps preference; empty week shows compact message
-    fireEvent.click(prevBtn);
-    fireEvent.click(prevBtn);
-    expect(history.getByText(/23\/11–29\/11\/2026/)).toBeInTheDocument();
-    expect(nonEmptyCheckbox).toBeChecked();
-    expect(history.getByText(/Không có ngày nào có ghi nhận/i)).toBeInTheDocument();
-    fireEvent.click(nonEmptyCheckbox);
-    expect(history.getAllByText('Chưa có ghi nhận')).toHaveLength(7);
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày trước/i }));
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: /7 ngày trước/i }));
+    expect(getHistoryDialog().getByText(/23\/11–29\/11\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByText(/Không có ngày nào có ghi nhận/i)).toBeInTheDocument();
+
+    // Reset filter via Đặt lại inside modal
+    filterDialog = openFilterModal();
+    expect(
+      filterDialog.getByRole('checkbox', { name: /Chỉ hiện ngày có ghi nhanh/i })
+    ).toBeChecked();
+    fireEvent.click(filterDialog.getByRole('button', { name: 'Đặt lại' }));
+    fireEvent.click(filterDialog.getByRole('button', { name: 'Áp dụng' }));
+    expect(getHistoryDialog().getAllByText('Chưa có ghi nhận')).toHaveLength(7);
 
     // 5. Pick Sunday 06/12/2026 via calendar -> still Mon 30/11–Sun 06/12 with Sunday highlighted
-    fireEvent.click(calBtn);
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: 'Chọn ngày' }));
     fireEvent.click(
-      within(history.getByRole('region', { name: /Chọn ngày/i })).getByRole('button', {
+      within(getHistoryDialog().getByRole('region', { name: /Chọn ngày/i })).getByRole('button', {
         name: '06/12/2026',
       })
     );
-    expect(history.getByText(/30\/11–06\/12\/2026/)).toBeInTheDocument();
-    expect(history.getByTestId('history-day-2026-12-06')).toHaveAttribute(
+    expect(getHistoryDialog().getByText(/30\/11–06\/12\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByTestId('history-day-2026-12-06')).toHaveAttribute(
       'data-selected-date',
       'true'
     );
 
     // 6. Pick cross-year week (01/01/2026) via calendar -> 29/12/2025–04/01/2026 with preserved filter update
-    fireEvent.click(calBtn);
-    const pickerNav = within(history.getByRole('region', { name: /Chọn ngày/i }));
+    fireEvent.click(getHistoryDialog().getByRole('button', { name: 'Chọn ngày' }));
+    const pickerNav = within(getHistoryDialog().getByRole('region', { name: /Chọn ngày/i }));
     // Navigate 11 months back from Dec 2026 -> Jan 2026
     for (let i = 0; i < 11; i++) {
       fireEvent.click(pickerNav.getByRole('button', { name: 'Tháng trước' }));
     }
     fireEvent.click(pickerNav.getByRole('button', { name: '01/01/2026' }));
-    expect(history.getByText(/29\/12\/2025–04\/01\/2026/)).toBeInTheDocument();
-    expect(history.getByText('Đầu năm 2026')).toBeInTheDocument();
+    expect(getHistoryDialog().getByText(/29\/12\/2025–04\/01\/2026/)).toBeInTheDocument();
+    expect(getHistoryDialog().getByText('Đầu năm 2026')).toBeInTheDocument();
   }, 15_000);
 
   it('smoothly scrolls to Thêm chi tiết and Tham khảo theo tuổi only when expanded by user tap', () => {
@@ -1489,5 +1550,288 @@ describe('DailyCheckInCard', () => {
       rafSpy.mockRestore();
       HTMLElement.prototype.scrollTo = originalScrollTo;
     }
+  });
+
+  it('supports Gói 1 clinical standards: meal ASD fields, sleep bedtime_resistance & SOL, Vệ sinh Bristol bowel tab, and mood Zones of Regulation quick chips', async () => {
+    const saved: DailyCheckIn[] = [];
+    const onSave = vi.fn(async (entry: DailyCheckIn) => {
+      saved.push(entry);
+      return true;
+    });
+
+    const { rerender } = render(
+      <DailyCheckInCard
+        entries={saved}
+        childBirthDate="2022-05-10"
+        onSave={onSave}
+        onDialogChange={vi.fn()}
+      />
+    );
+
+    // 1. Meal: ASD optional fields (waterIntake, sensoryReaction, newFoodStep)
+    fireEvent.click(screen.getByRole('button', { name: 'Ăn uống' }));
+    let dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận ăn uống' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Trưa' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Khoảng ¾' }));
+    fireEvent.click(dialog.getByRole('button', { name: /Thêm chi tiết/i }));
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Uống nước' })).getByRole('button', {
+        name: 'Đủ nước',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Phản ứng giác quan khi ăn' })).getByRole('button', {
+        name: 'Né mùi / kết cấu',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Làm quen món mới' })).getByRole('button', {
+        name: 'Chạm thử',
+      })
+    );
+    await act(async () => {
+      fireEvent.click(dialog.getByRole('button', { name: 'Lưu ghi nhận' }));
+    });
+    expect(saved[0]?.meal).toMatchObject({
+      mealType: 'lunch',
+      amount: 'about_three_quarters',
+      waterIntake: 'enough',
+      sensoryReaction: 'avoid_smell_texture',
+      newFoodStep: 'touched',
+    });
+
+    // 2. Sleep: bedtime_resistance, SOL, screenFreeBeforeBed, redFlagSigns, AAN 2020 reference
+    fireEvent.click(screen.getByRole('button', { name: 'Giấc ngủ' }));
+    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận giấc ngủ' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Giấc đêm' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Chống đối giờ ngủ' }));
+    fireEvent.click(dialog.getByRole('button', { name: /Thêm chi tiết/i }));
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Thời gian vào giấc' })).getByRole('button', {
+        name: 'Trên 45 phút',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Ngắt màn hình trước ngủ' })).getByRole('button', {
+        name: 'Không',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Biểu hiện khi ngủ cần lưu ý' })).getByRole(
+        'button',
+        { name: 'Ngáy to' }
+      )
+    );
+    fireEvent.click(dialog.getByRole('button', { name: /Tham khảo theo tuổi/i }));
+    expect(dialog.getByRole('link', { name: /AAN \(2020\)/i })).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(dialog.getByRole('button', { name: 'Lưu ghi nhận' }));
+    });
+    expect(saved[1]?.sleep).toMatchObject({
+      recordType: 'night',
+      quality: 'bedtime_resistance',
+      sleepOnsetLatency: 'over_45',
+      screenFreeBeforeBed: false,
+      redFlagSigns: ['snoring'],
+    });
+
+    // 3. Vệ sinh -> switch to Đi tiêu (Bristol) tab & record Bristol 1-2 + Rome IV
+    fireEvent.click(screen.getByRole('button', { name: 'Vệ sinh' }));
+    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận vệ sinh' }));
+    fireEvent.click(dialog.getByRole('tab', { name: /Đi tiêu/i }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Đã đi tiêu' }));
+    fireEvent.click(dialog.getByRole('button', { name: /Loại 1–2/i }));
+    fireEvent.click(dialog.getByRole('button', { name: /Thêm chi tiết/i }));
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Đau hoặc rặn khó' })).getByRole('button', {
+        name: 'Có',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Nín nhịn' })).getByRole('button', { name: 'Có' })
+    );
+    await act(async () => {
+      fireEvent.click(dialog.getByRole('button', { name: 'Lưu ghi nhận' }));
+    });
+    expect(saved[2]).toMatchObject({
+      category: 'bowel',
+      observation: 'Đã đi tiêu · Bristol 1–2 (Cứng)',
+      bowel: {
+        status: 'passed',
+        bristolGroup: 'hard_1_2',
+        painOrStraining: true,
+        withholding: true,
+      },
+    });
+
+    // 4. Mood: Zones of Regulation (Quá tải / Bùng nổ + 1-tap trigger/calming/recovery chips)
+    fireEvent.click(screen.getByRole('button', { name: 'Tâm trạng' }));
+    dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận tâm trạng' }));
+    expect(dialog.getByRole('button', { name: 'Thu mình / Đơ' })).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Quá tải / Bùng nổ' }));
+    fireEvent.click(dialog.getByRole('button', { name: /Thêm chi tiết/i }));
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Tác nhân gợi ý' })).getByRole('button', {
+        name: 'Ồn / chói sáng',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Cách làm dịu hiệu quả' })).getByRole('button', {
+        name: 'Ôm / áp lực sâu',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Thời gian con dịu lại' })).getByRole('button', {
+        name: 'Vừa (10–30p)',
+      })
+    );
+    await act(async () => {
+      fireEvent.click(dialog.getByRole('button', { name: 'Lưu ghi nhận' }));
+    });
+    expect(saved[3]?.mood).toMatchObject({
+      emotion: 'overloaded',
+      triggerTags: ['noise_light'],
+      calmingTags: ['deep_pressure'],
+      recoverySpeed: 'medium',
+    });
+
+    // Re-render with structured bowel entry -> verify structured edit modal opens BowelCheckInForm (not legacy)
+    rerender(
+      <DailyCheckInCard
+        entries={[...saved]}
+        childBirthDate="2022-05-10"
+        onSave={onSave}
+        onDialogChange={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Xem 7 ngày' }));
+    const history = within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+    const bowelItem = within(
+      history.getByRole('listitem', { name: /Đi tiêu: Đã đi tiêu · Bristol 1–2/i })
+    );
+    fireEvent.click(bowelItem.getByRole('button', { name: 'Chỉnh sửa' }));
+    const editBowel = within(screen.getByRole('dialog', { name: 'Chỉnh sửa đi tiêu' }));
+    expect(editBowel.getByRole('button', { name: /Loại 1–2/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  }, 15_000);
+
+  it('supports Gói 2 & 3: Giao tiếp 4-tier check-in, Home micro-summary & rhythm dots, 7-day visual charts, gentle clinical cues, and specialist report copy', async () => {
+    const saved: DailyCheckIn[] = [];
+    const onSave = vi.fn(async (entry: DailyCheckIn) => {
+      saved.push(entry);
+      return true;
+    });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const now = new Date();
+    const seededEntries: DailyCheckIn[] = [
+      {
+        id: 'bowel-hard-1',
+        category: 'bowel',
+        observation: 'Đã đi tiêu · Bristol 1–2 (Cứng)',
+        note: '',
+        recordedAt: now.toISOString(),
+        bowel: { status: 'passed', bristolGroup: 'hard_1_2', painOrStraining: true },
+      },
+      {
+        id: 'bowel-hard-2',
+        category: 'bowel',
+        observation: 'Đã đi tiêu · Bristol 1–2 (Cứng)',
+        note: '',
+        recordedAt: new Date(now.getTime() - 3_600_000).toISOString(),
+        bowel: { status: 'passed', bristolGroup: 'hard_1_2' },
+      },
+    ];
+
+    const { rerender, container } = render(
+      <DailyCheckInCard
+        entries={seededEntries}
+        childBirthDate="2022-05-10"
+        onSave={onSave}
+        onDialogChange={vi.fn()}
+      />
+    );
+
+    // 1. Open Giao tiếp and record a 4-tier utterance with generalization environment
+    fireEvent.click(screen.getByRole('button', { name: 'Giao tiếp' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Ghi nhận giao tiếp' }));
+    fireEvent.click(dialog.getByRole('button', { name: /Câu ngắn \/ Hội thoại/i }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Con tự phát' }));
+    fireEvent.click(dialog.getByRole('button', { name: /Thêm chi tiết/i }));
+    fireEvent.change(dialog.getByLabelText(/Từ, cụm từ hoặc cử chỉ con dùng/i), {
+      target: { value: 'Mẹ mở hộp sữa' },
+    });
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Ngữ cảnh sinh hoạt' })).getByRole('button', {
+        name: 'Bữa ăn',
+      })
+    );
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Môi trường khái quát hóa' })).getByRole('button', {
+        name: 'Ở lớp',
+      })
+    );
+    fireEvent.click(dialog.getByRole('button', { name: /Tham khảo theo tuổi/i }));
+    expect(dialog.getByText(/Đánh thức ngôn ngữ ở trẻ tự kỷ/i)).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(dialog.getByRole('button', { name: 'Lưu ghi nhận' }));
+    });
+    expect(saved[0]).toMatchObject({
+      category: 'communication',
+      observation: 'Câu ngắn / Hội thoại · Con tự phát',
+      communication: {
+        level: 'short_sentence',
+        initiation: 'spontaneous',
+        utterance: 'Mẹ mở hộp sữa',
+        activityContext: 'meal',
+        environment: 'school',
+      },
+    });
+
+    // 2. Re-render with saved entry -> Home tile shows micro-summary and active rhythm dots
+    rerender(
+      <DailyCheckInCard
+        entries={[...saved, ...seededEntries]}
+        childBirthDate="2022-05-10"
+        onSave={onSave}
+        onDialogChange={vi.fn()}
+      />
+    );
+    expect(container.querySelector('[data-tile="communication"][data-done="true"]')).not.toBeNull();
+    expect(
+      screen.getAllByText(/Câu ngắn \/ Hội thoại · Con tự phát/i).length
+    ).toBeGreaterThanOrEqual(1);
+
+    // 3. Open Xem 7 ngày -> verify visual chart, gentle clinical insight, and specialist copy report
+    fireEvent.click(screen.getByRole('button', { name: 'Xem 7 ngày' }));
+    const history = within(screen.getByRole('dialog', { name: 'Xem 7 ngày' }));
+    expect(history.getByRole('region', { name: 'Biểu đồ trực quan 7 ngày' })).toBeInTheDocument();
+    expect(history.getByRole('region', { name: 'Gợi ý dịu theo dõi 7 ngày' })).toBeInTheDocument();
+    expect(history.getByText(/Gợi ý theo dõi táo bón \(Bristol\)/i)).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(history.getByRole('button', { name: /^Sao chép$/i }));
+    });
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0]?.[0]).toContain('TÓM TẮT GHI NHANH 7 NGÀY');
+    expect(writeText.mock.calls[0]?.[0]).toContain('Câu ngắn / Hội thoại');
+    expect(history.getByText(/Đã sao chép/i)).toBeInTheDocument();
+
+    // Open dedicated Specialist Report modal & verify structured cards + insights + copy CTA
+    fireEvent.click(history.getByRole('button', { name: /Tóm tắt 7 ngày gửi chuyên viên/i }));
+    const reportModal = within(screen.getByRole('dialog', { name: 'Tóm tắt gửi chuyên viên' }));
+    expect(reportModal.getByRole('region', { name: 'Tóm tắt 5 hạng mục' })).toBeInTheDocument();
+    expect(
+      reportModal.getByRole('region', { name: 'Điểm cần lưu ý khi trao đổi chuyên viên' })
+    ).toBeInTheDocument();
+    fireEvent.click(reportModal.getByRole('button', { name: 'Quay lại' }));
+    expect(screen.getByRole('dialog', { name: 'Xem 7 ngày' })).toBeInTheDocument();
   });
 });

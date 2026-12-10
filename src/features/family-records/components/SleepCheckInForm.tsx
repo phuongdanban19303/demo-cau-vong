@@ -13,8 +13,11 @@ import styles from '@/features/family-records/components/DailyCheckInCard.module
 import type { CheckInAgeContext } from '@/features/family-records/services/checkInAge';
 import {
   SLEEP_DAYTIME_STATE_OPTIONS,
+  SLEEP_ONSET_LATENCY_OPTIONS,
   SLEEP_QUALITY_OPTIONS,
   SLEEP_RECORD_TYPE_OPTIONS,
+  SLEEP_RED_FLAG_OPTIONS,
+  SLEEP_SCREEN_FREE_OPTIONS,
   SLEEP_SUPPORT_OPTIONS,
   getSleepDetailFieldOrder,
   getSleepReference,
@@ -25,14 +28,19 @@ import { MEAL_LOCATION_OPTIONS } from '@/features/family-records/services/mealCh
 import type {
   MealLocation,
   SleepDaytimeState,
+  SleepOnsetLatency,
   SleepQuality,
   SleepRecordType,
+  SleepRedFlag,
   SleepSupport,
 } from '@/features/family-records/types/familyRecords.types';
 
 export interface SleepFormDraft {
   recordType: SleepRecordType | null;
   quality: SleepQuality | null;
+  sleepOnsetLatency?: SleepOnsetLatency;
+  screenFreeBeforeBed?: boolean;
+  redFlagSigns: SleepRedFlag[];
   hoursText: string;
   minutesText: string;
   durationUnknown: boolean;
@@ -108,6 +116,15 @@ export function SleepCheckInForm({
     onChange({ ...draft, ...patch });
   };
 
+  const toggleRedFlag = (flag: SleepRedFlag) => {
+    const exists = draft.redFlagSigns.includes(flag);
+    update({
+      redFlagSigns: exists
+        ? draft.redFlagSigns.filter((item) => item !== flag)
+        : [...draft.redFlagSigns, flag],
+    });
+  };
+
   const renderDetailField = (key: SleepDetailFieldKey) => {
     switch (key) {
       case 'sleepSupport':
@@ -125,6 +142,95 @@ export function SleepCheckInForm({
             onSelect={(sleepSupport) => update({ sleepSupport })}
             onOtherChange={(sleepSupportOther) => update({ sleepSupportOther })}
           />
+        );
+
+      case 'onsetLatency':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="sleep-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Thời gian vào giấc (AAN 2020)</span>
+            <div className={styles.chipRow} role="group" aria-label="Thời gian vào giấc">
+              {SLEEP_ONSET_LATENCY_OPTIONS.map((opt) => {
+                const selected = draft.sleepOnsetLatency === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ sleepOnsetLatency: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'screenFree':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="sleep-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Ngắt màn hình ≥60 phút trước ngủ</span>
+            <div className={styles.chipRow} role="group" aria-label="Ngắt màn hình trước ngủ">
+              {SLEEP_SCREEN_FREE_OPTIONS.map((opt) => {
+                const selected = draft.screenFreeBeforeBed === opt.value;
+                return (
+                  <button
+                    key={String(opt.value)}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() =>
+                      update({ screenFreeBeforeBed: selected ? undefined : opt.value })
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'redFlags':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="sleep-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Biểu hiện khi ngủ cần lưu ý</span>
+            <div className={styles.chipRow} role="group" aria-label="Biểu hiện khi ngủ cần lưu ý">
+              {SLEEP_RED_FLAG_OPTIONS.map((opt) => {
+                const selected = draft.redFlagSigns.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => toggleRedFlag(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         );
 
       case 'duration':
@@ -369,7 +475,9 @@ export function SleepCheckInForm({
                     <button
                       key={opt.value}
                       type="button"
-                      className={styles.segmentButton}
+                      className={`${styles.segmentButton} ${
+                        opt.value === 'unknown' ? styles.amountButtonFull : ''
+                      }`}
                       data-category="sleep"
                       aria-pressed={selected}
                       onClick={() => update({ quality: opt.value })}

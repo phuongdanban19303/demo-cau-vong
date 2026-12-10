@@ -1,17 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { resolveCheckInAgeContext } from '@/features/family-records/services/checkInAge';
 import {
+  computeGentleCheckInInsights,
   formatHistoryDateRange,
   groupRecentDailyCheckIns,
   normalizeDailyCheckIns,
   resolveDefaultTrailingWindow,
   resolveWeekWindowForDate,
   shiftHistoryWindow,
+  summarizeBowelCheckIns,
+  summarizeCommunicationCheckIns,
   summarizeMealCheckIns,
   summarizeMoodCheckIns,
   summarizeSleepCheckIns,
   summarizeUrinationCheckIns,
 } from '@/features/family-records/services/dailyCheckIns';
+import { buildSpecialistSevenDayReport } from '@/features/family-records/services/specialistReport';
 import type { DailyCheckIn } from '@/features/family-records/types/familyRecords.types';
 
 const checkIn: DailyCheckIn = {
@@ -446,6 +450,7 @@ describe('daily check-ins', () => {
       napCount: 1,
       qualityCounts: {
         easy: 1,
+        bedtime_resistance: 0,
         hard_to_fall_asleep: 1,
         night_waking: 0,
         unknown: 0,
@@ -543,6 +548,8 @@ describe('daily check-ins', () => {
         sad: 0,
         anxious: 1,
         upset: 0,
+        overloaded: 0,
+        shutdown: 0,
         unknown: 1,
       },
     });
@@ -776,5 +783,186 @@ describe('daily check-ins', () => {
       rangeLabel: '29/12/2025–04/01/2026',
     });
     expect(formatHistoryDateRange('2025-12-29', '2026-01-04')).toBe('29/12/2025–04/01/2026');
+  });
+
+  it('normalizes and summarizes Gói 1 & 2 clinical fields (ASD meal sensory, AAN 2020 sleep, Bristol bowel, Zones mood, communication generalization, gentle insights & specialist report)', () => {
+    const today = new Date(2026, 11, 10, 12, 0);
+    const normalized = normalizeDailyCheckIns([
+      {
+        id: 'meal-asd-1',
+        category: 'food',
+        observation: 'Trưa · Khoảng ½',
+        note: '',
+        recordedAt: '2026-12-10T05:00:00.000Z',
+        meal: {
+          mealType: 'lunch',
+          amount: 'about_half',
+          waterIntake: 'low',
+          sensoryReaction: 'avoid_smell_texture',
+          newFoodStep: 'tasted',
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'meal-asd-2',
+        category: 'food',
+        observation: 'Tối · Vài miếng đến ¼',
+        note: '',
+        recordedAt: '2026-12-09T11:00:00.000Z',
+        meal: {
+          mealType: 'dinner',
+          amount: 'up_to_quarter',
+          sensoryReaction: 'gag_or_refuse',
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'sleep-aan-1',
+        category: 'sleep',
+        observation: 'Giấc đêm · Chống đối giờ ngủ',
+        note: '',
+        recordedAt: '2026-12-10T01:00:00.000Z',
+        sleep: {
+          recordType: 'night',
+          quality: 'bedtime_resistance',
+          sleepOnsetLatency: 'over_45',
+          screenFreeBeforeBed: false,
+          redFlagSigns: ['snoring', 'mouth_breathing'],
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'sleep-aan-2',
+        category: 'sleep',
+        observation: 'Giấc đêm · Khó vào giấc',
+        note: '',
+        recordedAt: '2026-12-09T01:00:00.000Z',
+        sleep: {
+          recordType: 'night',
+          quality: 'hard_to_fall_asleep',
+          sleepOnsetLatency: 'over_45',
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'bowel-1',
+        category: 'bowel',
+        observation: 'Đã đi tiêu · Bristol 1–2 (Cứng)',
+        note: '',
+        recordedAt: '2026-12-10T03:00:00.000Z',
+        bowel: {
+          status: 'passed',
+          bristolGroup: 'hard_1_2',
+          painOrStraining: true,
+          withholding: true,
+          method: 'potty',
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'bowel-2',
+        category: 'bowel',
+        observation: 'Đã đi tiêu · Bristol 1–2 (Cứng)',
+        note: '',
+        recordedAt: '2026-12-08T03:00:00.000Z',
+        bowel: {
+          status: 'passed',
+          bristolGroup: 'hard_1_2',
+          painOrStraining: false,
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'mood-zones-1',
+        category: 'mood',
+        observation: 'Quá tải / Bùng nổ',
+        note: '',
+        recordedAt: '2026-12-10T04:00:00.000Z',
+        mood: {
+          emotion: 'overloaded',
+          source: 'adult_observed',
+          triggerTags: ['noise_light', 'routine_change'],
+          calmingTags: ['quiet_corner', 'deep_pressure'],
+          recoverySpeed: 'medium',
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'comm-1',
+        category: 'communication',
+        observation: 'Cụm 2–3 từ · Con tự phát',
+        note: '',
+        recordedAt: '2026-12-10T05:30:00.000Z',
+        communication: {
+          level: 'phrase_2_3',
+          initiation: 'spontaneous',
+          utterance: 'ăn cơm',
+          activityContext: 'meal',
+          environment: 'home',
+          partner: 'parent',
+          ageYearsAtRecord: 4,
+        },
+      },
+      {
+        id: 'comm-2',
+        category: 'communication',
+        observation: 'Từ đơn · Được nhắc / làm mẫu',
+        note: '',
+        recordedAt: '2026-12-09T05:30:00.000Z',
+        communication: {
+          level: 'single_word',
+          initiation: 'prompted',
+          utterance: 'uống',
+          activityContext: 'meal',
+          environment: 'school',
+          partner: 'teacher',
+          ageYearsAtRecord: 4,
+        },
+      },
+    ]);
+
+    expect(normalized).toHaveLength(9);
+    expect(normalized[0]?.meal?.waterIntake).toBe('low');
+    expect(normalized[0]?.meal?.newFoodStep).toBe('tasted');
+    expect(normalized[2]?.sleep?.redFlagSigns).toEqual(['snoring', 'mouth_breathing']);
+
+    const bowelSummary = summarizeBowelCheckIns(normalized, today);
+    expect(bowelSummary).toEqual({
+      passedCount: 2,
+      notPassedCount: 0,
+      unknownCount: 0,
+      bristolCounts: { hard_1_2: 2, normal_3_4: 0, loose_5_7: 0 },
+      painOrWithholdingCount: 1,
+    });
+
+    const commSummary = summarizeCommunicationCheckIns(normalized, today);
+    expect(commSummary.totalCount).toBe(2);
+    expect(commSummary.spontaneousCount).toBe(1);
+    expect(commSummary.promptedCount).toBe(1);
+    expect(commSummary.environments).toEqual(['home', 'school']);
+    expect(commSummary.mealOnlyWarning).toBe(true);
+
+    const insights = computeGentleCheckInInsights(normalized, today);
+    expect(insights.map((i) => i.id)).toEqual(
+      expect.arrayContaining([
+        'sleep-gentle-cue',
+        'bowel-gentle-cue',
+        'food-sensory-cue',
+        'comm-generalization-cue',
+      ])
+    );
+
+    const report = buildSpecialistSevenDayReport({
+      entries: normalized,
+      historyWindow: resolveDefaultTrailingWindow(today),
+      windowEndDate: today,
+      ageYears: 4,
+    });
+    expect(report).toContain('TÓM TẮT GHI NHANH 7 NGÀY');
+    expect(report).toContain('Độ tuổi của trẻ: 4 tuổi');
+    expect(report).toContain('Bristol 1–2');
+    expect(report).toContain('Quá tải / Bùng nổ');
+    expect(report).toContain('Khái quát hóa 2 môi trường');
+    expect(report).toContain('Gợi ý mở rộng ngữ cảnh giao tiếp');
   });
 });
