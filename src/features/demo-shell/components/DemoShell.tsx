@@ -2416,6 +2416,7 @@ export function DemoShell() {
 
               {scheduleSubTab === 'progress' ? (
                 <ProgressView
+                  childName={childProfileDisplayName}
                   roadmapStartDate={state.roadmapStartDate}
                   selectedProblemIds={selectedProblemIds}
                   observedSymptoms={observedSymptoms}
@@ -2424,6 +2425,8 @@ export function DemoShell() {
                   totalTasksCount={activeTasks.length}
                   tasks={activeTasks}
                   activityLogs={state.activityLogs.filter((l) => !l.id.startsWith('demo-stage-w'))}
+                  dailyCheckIns={state.dailyCheckIns}
+                  completedSocialStoryIds={state.completedSocialStoryIds ?? []}
                   starTransactions={state.starTransactions}
                   behaviorObservations={state.behaviorObservations.filter(
                     (o) => o.id !== 'demo-obs-w1' && o.id !== 'demo-obs-w4'

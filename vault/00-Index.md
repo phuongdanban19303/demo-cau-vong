@@ -97,6 +97,13 @@
 - [[05-Plans/plan-truyen-xa-hoi|Plan: Triển khai Tính năng 2/3 — Truyện Xã Hội (TDD)]]
 - [[04-Checkpoints/2026-12-10-truyen-xa-hoi|Checkpoint: Tính năng 2/3 — Truyện Xã Hội]]
 
+## Tính năng 3/3: Bản đồ thành thạo 5 kỹ năng & Đánh giá lại 4 tuần — 2026-12-10
+
+- [[06-User-Stories/ban-do-thanh-thao-5-ky-nang|User Stories: Bản đồ thành thạo 5 kỹ năng & Đánh giá lại 4 tuần]]
+- [[02-Specs/ban-do-thanh-thao-5-ky-nang|Spec: Tính năng 3/3 — Bản đồ thành thạo 5 kỹ năng & Đánh giá lại 4 tuần]]
+- [[05-Plans/plan-ban-do-thanh-thao-5-ky-nang|Plan: Triển khai Tính năng 3/3 — Bản đồ thành thạo 5 kỹ năng (TDD)]]
+- [[04-Checkpoints/2026-12-10-ban-do-thanh-thao-5-ky-nang|Checkpoint: Tính năng 3/3 — Bản đồ thành thạo 5 kỹ năng & Đánh giá lại 4 tuần]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]
