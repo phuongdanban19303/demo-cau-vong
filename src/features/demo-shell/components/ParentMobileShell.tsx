@@ -61,7 +61,11 @@ export function ParentMobileShell({
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="app-shell mobile-parent-shell mobile-parent-shell--vivid">
+      <main
+        className={`app-shell mobile-parent-shell mobile-parent-shell--vivid${
+          hideBottomNav ? ' mobile-parent-shell--fullbleed' : ''
+        }`}
+      >
         <div className="mobile-shell-ambient" aria-hidden="true">
           <span className="mobile-shell-blob mobile-shell-blob--sky" />
           <span className="mobile-shell-blob mobile-shell-blob--mint" />

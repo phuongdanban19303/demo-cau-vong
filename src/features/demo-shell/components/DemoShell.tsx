@@ -50,9 +50,15 @@ import {
   clearStudyLesson,
   SolutionsView,
   toggleSavedLessonIds,
+  UNIFIED_LESSONS,
   useStudyLessonId,
   type SolutionsRoadmapPayload,
 } from '@/features/solutions';
+import {
+  LearningPathEntryCard,
+  LearningPathPage,
+  buildLearningPathTree,
+} from '@/features/learning-path';
 import { SocialStoriesLibrary, markSocialStoryCompleted } from '@/features/social-stories';
 import {
   DEMO_PARENT_ACCOUNTS,
@@ -188,7 +194,7 @@ export function DemoShell() {
   const sandboxFamily = useFamilyState(workspace, { mode: 'sandbox' });
   const [childSandboxActive, setChildSandboxActive] = useState(false);
   const [activeOverlay, setActiveOverlay] = useState<
-    'understand' | 'account' | 'plan-preview' | 'profile-editor' | null
+    'understand' | 'account' | 'plan-preview' | 'profile-editor' | 'learning-path' | null
   >(() => {
     const initialHasProfile =
       Boolean(state.profileSavedAt) ||
@@ -2042,6 +2048,7 @@ export function DemoShell() {
           navigationMode={navigationMode}
           accountLabel={accountLabel}
           isPreviewingHome={isPreviewingHome}
+          hideBottomNav={activeOverlay === 'learning-path'}
           onSelectTab={(tab) => {
             if (tab === 'materials' && effectiveParentTab !== 'materials')
               setMaterialFilterRequest('all');
@@ -2052,6 +2059,43 @@ export function DemoShell() {
           onOpenSos={() => setSosOpen(true)}
           onOpenSettings={() => setParentTab('settings')}
         >
+          {activeOverlay === 'learning-path' ? (
+            <LearningPathPage
+              childName={childProfileDisplayName}
+              childAgeGroup={
+                resolvedAgeMeta?.ageGroup ??
+                state.childProfile.ageGroup ??
+                state.onboardingState.profileDraft.ageGroup ??
+                accountRecord?.child.ageGroup
+              }
+              autismSupportLevel={
+                state.childProfile.autismSupportLevel ??
+                state.onboardingState.profileDraft.autismSupportLevel
+              }
+              capabilities={state.onboardingState.draftCapabilities}
+              selectedProblemIds={materialProblems}
+              observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+              selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
+              viewedMaterialIds={state.viewedMaterialIds}
+              completedVideoIds={state.completedVideoIds}
+              completedReadingIds={state.completedReadingIds ?? []}
+              passedMaterialQuizIds={state.passedMaterialQuizIds}
+              savedMaterialIds={state.savedMaterialIds}
+              materialFeedback={state.materialFeedback}
+              onBack={() => setActiveOverlay(null)}
+              onOpenProfileEditor={() => setActiveOverlay('profile-editor')}
+              onMarkViewed={handleMarkViewed}
+              onMarkVideoCompleted={handleMarkVideoCompleted}
+              onMarkReadingCompleted={handleMarkReadingCompleted}
+              onPassVideoQuiz={handlePassVideoQuiz}
+              onToggleSaved={handleToggleSavedMaterial}
+              onMaterialFeedback={handleMaterialFeedback}
+              onStartActivity={(activityId) =>
+                startActivitySession(activityId, 'solutions', undefined, 'parent')
+              }
+            />
+          ) : null}
+
           {activeOverlay === 'profile-editor' ? (
             <ChildProfileEditor
               key={`${workspace.kind === 'guest' ? 'guest' : workspace.accountId}-${state.profileSavedAt ?? 'unsaved'}`}
@@ -2121,6 +2165,44 @@ export function DemoShell() {
                 onSave: handleSaveDailyCheckIn,
                 onDelete: handleDeleteDailyCheckIn,
               }}
+              learningPathEntry={(() => {
+                const previewTree = buildLearningPathTree({
+                  lessons: UNIFIED_LESSONS,
+                  matchInput: {
+                    selectedProblemIds: materialProblems,
+                    observedSymptoms: navigationMode === 'discovery' ? [] : observedSymptoms,
+                    selectedGoalIds: state.selectedGoals.map((g) => g.goalId),
+                    capabilities: state.onboardingState.draftCapabilities,
+                    autismSupportLevel:
+                      state.childProfile.autismSupportLevel ??
+                      state.onboardingState.profileDraft.autismSupportLevel,
+                    childAgeGroup:
+                      resolvedAgeMeta?.ageGroup ??
+                      state.childProfile.ageGroup ??
+                      state.onboardingState.profileDraft.ageGroup ??
+                      accountRecord?.child.ageGroup,
+                    materialFeedback: state.materialFeedback,
+                    childName: childProfileDisplayName,
+                  },
+                  completedVideoIds: state.completedVideoIds,
+                  completedReadingIds: state.completedReadingIds ?? [],
+                  passedMaterialQuizIds: state.passedMaterialQuizIds,
+                });
+                const activeCluster = previewTree.clusters.find(
+                  (c) => c.id === previewTree.currentClusterId
+                );
+                return (
+                  <LearningPathEntryCard
+                    childName={childProfileDisplayName}
+                    completedCount={previewTree.completedLessons}
+                    totalCount={previewTree.totalLessons}
+                    nextClusterTitle={activeCluster?.shortTitle}
+                    nextLessonLabel={previewTree.currentNode?.shortLabel}
+                    variant="home"
+                    onOpen={() => setActiveOverlay('learning-path')}
+                  />
+                );
+              })()}
               weeklyDashboard={{
                 summary: weeklyDashboardSummary,
                 onToggleMission: handleToggleMicroMission,
@@ -2222,61 +2304,78 @@ export function DemoShell() {
                   }}
                 />
               ) : hasSavedProfile ? (
-                <SolutionsView
-                  key={`${getFamilyWorkspaceKey(workspace)}-${materialFilterRequest}`}
-                  studyCatalog={{
-                    workspaceKey: getFamilyWorkspaceKey(workspace),
-                    ageInMonths: savedStudyAge?.valid
-                      ? savedStudyAge.years * 12 + savedStudyAge.months
-                      : undefined,
-                    onPassed: handlePassStudyQuiz,
-                    onReturnToCatalog: () => setParentTab('materials'),
-                  }}
-                  context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
-                  selectedProblemIds={materialProblems}
-                  observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
-                  selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
-                  childAgeGroup={
-                    resolvedAgeMeta?.ageGroup ??
-                    state.childProfile.ageGroup ??
-                    state.onboardingState.profileDraft.ageGroup ??
-                    accountRecord?.child.ageGroup
-                  }
-                  autismSupportLevel={
-                    state.childProfile.autismSupportLevel ??
-                    state.onboardingState.profileDraft.autismSupportLevel
-                  }
-                  capabilities={state.onboardingState.draftCapabilities}
-                  hasConfirmedCapabilities={
-                    state.parentJourney.confirmedSections.includes('capabilities') &&
-                    areCapabilitiesComplete(state.onboardingState.draftCapabilities)
-                  }
-                  hasCompletedTrainingSurvey={observedSymptoms.length > 0}
-                  childName={childProfileDisplayName}
-                  viewedMaterialIds={state.viewedMaterialIds}
-                  completedVideoIds={state.completedVideoIds}
-                  completedReadingIds={state.completedReadingIds ?? []}
-                  passedMaterialQuizIds={state.passedMaterialQuizIds}
-                  savedMaterialIds={state.savedMaterialIds}
-                  materialFeedback={state.materialFeedback}
-                  initialFilterProblem={materialFilterRequest}
-                  onMarkViewed={handleMarkViewed}
-                  onMarkVideoCompleted={handleMarkVideoCompleted}
-                  onMarkReadingCompleted={handleMarkReadingCompleted}
-                  onPassVideoQuiz={handlePassVideoQuiz}
-                  onToggleSaved={handleToggleSavedMaterial}
-                  onMaterialFeedback={handleMaterialFeedback}
-                  onMaterialClose={handleMaterialClose}
-                  onRequestPersonalization={() => setActiveOverlay('profile-editor')}
-                  onBuildRoadmap={
-                    navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
-                  }
-                  onStartActivity={(activityId) =>
-                    startActivitySession(activityId, 'solutions', undefined, 'parent')
-                  }
-                  onBack={() => setParentTab('home')}
-                  onNext={() => setParentTab('schedule')}
-                />
+                <>
+                  {studyLessonId === null ? (
+                    <LearningPathEntryCard
+                      childName={childProfileDisplayName}
+                      completedCount={
+                        new Set([
+                          ...state.completedVideoIds,
+                          ...(state.completedReadingIds ?? []),
+                          ...state.passedMaterialQuizIds,
+                        ]).size
+                      }
+                      totalCount={UNIFIED_LESSONS.length}
+                      variant="compact"
+                      onOpen={() => setActiveOverlay('learning-path')}
+                    />
+                  ) : null}
+                  <SolutionsView
+                    key={`${getFamilyWorkspaceKey(workspace)}-${materialFilterRequest}`}
+                    studyCatalog={{
+                      workspaceKey: getFamilyWorkspaceKey(workspace),
+                      ageInMonths: savedStudyAge?.valid
+                        ? savedStudyAge.years * 12 + savedStudyAge.months
+                        : undefined,
+                      onPassed: handlePassStudyQuiz,
+                      onReturnToCatalog: () => setParentTab('materials'),
+                    }}
+                    context={navigationMode === 'discovery' ? 'discovery' : 'personalized'}
+                    selectedProblemIds={materialProblems}
+                    observedSymptoms={navigationMode === 'discovery' ? [] : observedSymptoms}
+                    selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
+                    childAgeGroup={
+                      resolvedAgeMeta?.ageGroup ??
+                      state.childProfile.ageGroup ??
+                      state.onboardingState.profileDraft.ageGroup ??
+                      accountRecord?.child.ageGroup
+                    }
+                    autismSupportLevel={
+                      state.childProfile.autismSupportLevel ??
+                      state.onboardingState.profileDraft.autismSupportLevel
+                    }
+                    capabilities={state.onboardingState.draftCapabilities}
+                    hasConfirmedCapabilities={
+                      state.parentJourney.confirmedSections.includes('capabilities') &&
+                      areCapabilitiesComplete(state.onboardingState.draftCapabilities)
+                    }
+                    hasCompletedTrainingSurvey={observedSymptoms.length > 0}
+                    childName={childProfileDisplayName}
+                    viewedMaterialIds={state.viewedMaterialIds}
+                    completedVideoIds={state.completedVideoIds}
+                    completedReadingIds={state.completedReadingIds ?? []}
+                    passedMaterialQuizIds={state.passedMaterialQuizIds}
+                    savedMaterialIds={state.savedMaterialIds}
+                    materialFeedback={state.materialFeedback}
+                    initialFilterProblem={materialFilterRequest}
+                    onMarkViewed={handleMarkViewed}
+                    onMarkVideoCompleted={handleMarkVideoCompleted}
+                    onMarkReadingCompleted={handleMarkReadingCompleted}
+                    onPassVideoQuiz={handlePassVideoQuiz}
+                    onToggleSaved={handleToggleSavedMaterial}
+                    onMaterialFeedback={handleMaterialFeedback}
+                    onMaterialClose={handleMaterialClose}
+                    onRequestPersonalization={() => setActiveOverlay('profile-editor')}
+                    onBuildRoadmap={
+                      navigationMode === 'active' ? handleBuildRoadmapFromMaterials : undefined
+                    }
+                    onStartActivity={(activityId) =>
+                      startActivitySession(activityId, 'solutions', undefined, 'parent')
+                    }
+                    onBack={() => setParentTab('home')}
+                    onNext={() => setParentTab('schedule')}
+                  />
+                </>
               ) : (
                 <Card className="materials-lock-card" role="region" aria-label="Khóa Góc Học Tập">
                   <div className="materials-lock-card__icon">

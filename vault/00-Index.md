@@ -104,6 +104,13 @@
 - [[05-Plans/plan-ban-do-thanh-thao-5-ky-nang|Plan: Triển khai Tính năng 3/3 — Bản đồ thành thạo 5 kỹ năng (TDD)]]
 - [[04-Checkpoints/2026-12-10-ban-do-thanh-thao-5-ky-nang|Checkpoint: Tính năng 3/3 — Bản đồ thành thạo 5 kỹ năng & Đánh giá lại 4 tuần]]
 
+## Lộ trình Cây Học Tập 3D cho Góc Bố Mẹ — 2026-12-10
+
+- [[06-User-Stories/lo-trinh-cay-hoc-tap-3d|User Stories: Lộ trình Cây Học Tập 3D cho Góc Bố Mẹ]]
+- [[02-Specs/lo-trinh-cay-hoc-tap-3d|Spec: Trang Lộ Trình Cây Học Tập 3D (Góc Bố Mẹ)]]
+- [[05-Plans/plan-lo-trinh-cay-hoc-tap-3d|Plan: Triển khai Trang Lộ Trình Cây Học Tập 3D (TDD)]]
+- [[04-Checkpoints/2026-12-10-lo-trinh-cay-hoc-tap-3d|Checkpoint: Trang Lộ Trình Cây Học Tập 3D (Góc Bố Mẹ)]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]
