@@ -9,14 +9,25 @@ import type {
   MealCheckInPayload,
   MealFeedingSupport,
   MealLocation,
+  MealNewFoodStep,
+  MealSensoryReaction,
   MealSummary,
   MealType,
+  MealWaterIntake,
 } from '@/features/family-records/types/familyRecords.types';
 
 export type FoodUiAgeGroup = CheckInUiAgeGroup;
 export type NutritionReferenceBracket = FoodReferenceBracket;
 export type MealDetailFieldKey =
-  'feedingSupport' | 'foodsEaten' | 'foodsLeft' | 'hadExtra' | 'location' | 'note';
+  | 'feedingSupport'
+  | 'foodsEaten'
+  | 'foodsLeft'
+  | 'waterIntake'
+  | 'sensoryReaction'
+  | 'newFoodStep'
+  | 'hadExtra'
+  | 'location'
+  | 'note';
 
 export type FoodAgeContext = CheckInAgeContext;
 
@@ -82,16 +93,58 @@ export const MEAL_EXTRA_OPTIONS: ReadonlyArray<{
   { value: false, label: 'Không' },
 ];
 
+export const MEAL_WATER_INTAKE_OPTIONS: ReadonlyArray<{
+  value: MealWaterIntake;
+  label: string;
+}> = [
+  { value: 'low', label: 'Ít nước' },
+  { value: 'enough', label: 'Đủ nước' },
+  { value: 'high', label: 'Uống nhiều' },
+];
+
+export const MEAL_SENSORY_REACTION_OPTIONS: ReadonlyArray<{
+  value: MealSensoryReaction;
+  label: string;
+}> = [
+  { value: 'calm', label: 'Thoải mái' },
+  { value: 'safe_foods_only', label: 'Chỉ ăn món quen' },
+  { value: 'avoid_smell_texture', label: 'Né mùi / kết cấu' },
+  { value: 'gag_or_refuse', label: 'Ọe / từ chối mạnh' },
+];
+
+export const MEAL_NEW_FOOD_STEP_OPTIONS: ReadonlyArray<{
+  value: MealNewFoodStep;
+  label: string;
+}> = [
+  { value: 'none', label: 'Chưa thử' },
+  { value: 'looked_smelled', label: 'Nhìn / ngửi' },
+  { value: 'touched', label: 'Chạm thử' },
+  { value: 'tasted', label: 'Nếm thử' },
+  { value: 'ate', label: 'Ăn được' },
+];
+
 const MEAL_TYPE_MAP = new Map(MEAL_TYPE_OPTIONS.map((item) => [item.value, item]));
 const MEAL_AMOUNT_MAP = new Map(MEAL_AMOUNT_OPTIONS.map((item) => [item.value, item]));
 const SUPPORT_LABEL_MAP = new Map(
   MEAL_FEEDING_SUPPORT_OPTIONS.map((item) => [item.value, item.label])
 );
 const LOCATION_LABEL_MAP = new Map(MEAL_LOCATION_OPTIONS.map((item) => [item.value, item.label]));
+const WATER_LABEL_MAP = new Map(MEAL_WATER_INTAKE_OPTIONS.map((item) => [item.value, item.label]));
+const SENSORY_LABEL_MAP = new Map(
+  MEAL_SENSORY_REACTION_OPTIONS.map((item) => [item.value, item.label])
+);
+const NEW_FOOD_LABEL_MAP = new Map(
+  MEAL_NEW_FOOD_STEP_OPTIONS.map((item) => [item.value, item.label])
+);
 
 const DECISION_640_LINK = {
   label: 'Giới thiệu bộ tháp theo Quyết định 640/QĐ-VDD',
   url: 'https://viendinhduong.vn/vi/article/tin-tuc/mot-so-nhan-dinh-ve-huong-dan-dinh-duong-cho-nguoi-my-giai-doan-2025---2030-va-thap-dinh-duong-cho-nguoi-viet-nam-697977e31d149757620b7ae3',
+} as const;
+
+const SOS_FEEDING_LINK = {
+  label: 'SOS Approach & kén ăn giác quan ở trẻ phổ tự kỷ (Mayes & Zickgraf)',
+  url: 'https://pubmed.ncbi.nlm.nih.gov/30857723/',
 } as const;
 
 export interface NutritionReferenceContent {
@@ -107,10 +160,10 @@ const NUTRITION_REFERENCES: Record<
   NutritionReferenceContent
 > = {
   '2-5': {
-    title: 'Tài liệu 2–5 tuổi',
+    title: 'Tài liệu 2–5 tuổi · Viện Dinh dưỡng & SOS Feeding',
     dailyHeading: 'Mức tham khảo theo ngày',
     summary:
-      'Với trẻ 2 tuổi, gợi ý 3 bữa chính, 2 bữa phụ và dùng bát riêng để dễ quan sát phần ăn của con.',
+      'Với trẻ 2 tuổi, gợi ý 3 bữa chính, 2 bữa phụ, dùng bát riêng chia ngăn; tôn trọng nhịp làm quen món mới từ nhìn–ngửi đến nếm.',
     portionNote: 'Phần trăm của bản ghi lấy từ phần ăn thực tế đã dọn.',
     links: [
       {
@@ -118,13 +171,14 @@ const NUTRITION_REFERENCES: Record<
         url: 'https://viendinhduong.vn/storage/app/uploads/public/2025/03/28/tlt5g0001nd_tre_so_sinh_va_tre_nho2011.pdf#page=16',
       },
       DECISION_640_LINK,
+      SOS_FEEDING_LINK,
     ],
   },
   '3-5': {
-    title: 'Tháp 3–5 tuổi',
+    title: 'Tháp 3–5 tuổi · Viện Dinh dưỡng & SOS Feeding',
     dailyHeading: 'Mức tham khảo theo ngày',
     summary:
-      'Trung bình 5–6 đơn vị ngũ cốc, khoai củ mỗi ngày. Một đơn vị quy đổi, ví dụ, là ½ bát con cơm trắng khoảng 50 g.',
+      'Trung bình 5–6 đơn vị ngũ cốc, khoai củ mỗi ngày (1 đơn vị ≈ ½ bát cơm 50 g), kèm nước đủ để giảm táo bón ở trẻ kén ăn.',
     portionNote: 'Phần trăm của bản ghi lấy từ phần ăn thực tế đã dọn.',
     links: [
       {
@@ -132,13 +186,14 @@ const NUTRITION_REFERENCES: Record<
         url: 'https://viendinhduong.vn/storage/app/uploads/public/2026/08/17/y2026_dich_el_7_thap_dd_v01.pdf#page=1',
       },
       DECISION_640_LINK,
+      SOS_FEEDING_LINK,
     ],
   },
   '6-11': {
-    title: 'Tháp 6–11 tuổi',
+    title: 'Tháp 6–11 tuổi · Viện Dinh dưỡng & SOS Feeding',
     dailyHeading: 'Mức tham khảo theo ngày',
     summary:
-      'Trung bình 8–13 đơn vị ngũ cốc, khoai củ mỗi ngày. Một đơn vị quy đổi, ví dụ, là ½ bát con cơm trắng khoảng 50 g.',
+      'Trung bình 8–13 đơn vị ngũ cốc, khoai củ mỗi ngày (1 đơn vị ≈ ½ bát cơm 50 g). Ghi thêm phản ứng giác quan nếu con kén món.',
     portionNote: 'Phần trăm của bản ghi lấy từ phần ăn thực tế đã dọn.',
     links: [
       {
@@ -146,6 +201,7 @@ const NUTRITION_REFERENCES: Record<
         url: 'https://viendinhduong.vn/storage/app/uploads/public/2026/08/17/y2026_dich_el_7_thap_dd_v01.pdf#page=2',
       },
       DECISION_640_LINK,
+      SOS_FEEDING_LINK,
     ],
   },
   general: {
@@ -153,7 +209,7 @@ const NUTRITION_REFERENCES: Record<
     dailyHeading: 'Mức tham khảo theo ngày',
     summary: 'Cập nhật ngày sinh của bé (2–8 tuổi) để xem tháp dinh dưỡng theo đúng mốc tuổi.',
     portionNote: 'Phần trăm của bản ghi lấy từ phần ăn thực tế đã dọn.',
-    links: [DECISION_640_LINK],
+    links: [DECISION_640_LINK, SOS_FEEDING_LINK],
   },
 };
 
@@ -174,14 +230,54 @@ export function getNutritionReference(ageContext: FoodAgeContext): NutritionRefe
 export function getMealDetailFieldOrder(ageContext: FoodAgeContext): readonly MealDetailFieldKey[] {
   if (ageContext.status === 'in-range') {
     if (ageContext.uiAgeGroup === '2-3') {
-      return ['feedingSupport', 'foodsEaten', 'foodsLeft', 'hadExtra', 'location', 'note'];
+      return [
+        'feedingSupport',
+        'waterIntake',
+        'sensoryReaction',
+        'newFoodStep',
+        'foodsEaten',
+        'foodsLeft',
+        'hadExtra',
+        'location',
+        'note',
+      ];
     }
     if (ageContext.uiAgeGroup === '4-5') {
-      return ['foodsEaten', 'foodsLeft', 'feedingSupport', 'hadExtra', 'location', 'note'];
+      return [
+        'foodsEaten',
+        'foodsLeft',
+        'sensoryReaction',
+        'newFoodStep',
+        'waterIntake',
+        'feedingSupport',
+        'hadExtra',
+        'location',
+        'note',
+      ];
     }
-    return ['location', 'feedingSupport', 'foodsEaten', 'foodsLeft', 'hadExtra', 'note'];
+    return [
+      'location',
+      'waterIntake',
+      'sensoryReaction',
+      'newFoodStep',
+      'feedingSupport',
+      'foodsEaten',
+      'foodsLeft',
+      'hadExtra',
+      'note',
+    ];
   }
-  return ['feedingSupport', 'foodsEaten', 'foodsLeft', 'hadExtra', 'location', 'note'];
+  return [
+    'feedingSupport',
+    'waterIntake',
+    'sensoryReaction',
+    'newFoodStep',
+    'foodsEaten',
+    'foodsLeft',
+    'hadExtra',
+    'location',
+    'note',
+  ];
 }
 
 export function formatOptionWithOther<T extends string>(
@@ -207,6 +303,17 @@ export function formatMealRecordDetails(meal: MealCheckInPayload): string[] {
     details.push('Ăn thêm: Có');
   } else if (meal.hadExtra === false) {
     details.push('Ăn thêm: Không');
+  }
+  if (meal.waterIntake) {
+    details.push(`Nước: ${WATER_LABEL_MAP.get(meal.waterIntake) ?? meal.waterIntake}`);
+  }
+  if (meal.sensoryReaction) {
+    details.push(
+      `Giác quan: ${SENSORY_LABEL_MAP.get(meal.sensoryReaction) ?? meal.sensoryReaction}`
+    );
+  }
+  if (meal.newFoodStep && meal.newFoodStep !== 'none') {
+    details.push(`Món mới: ${NEW_FOOD_LABEL_MAP.get(meal.newFoodStep) ?? meal.newFoodStep}`);
   }
   if (meal.feedingSupport) {
     details.push(

@@ -1,26 +1,51 @@
-import { isSleepDurationInReferenceRange } from '@/features/family-records/services/checkInAge';
+import {
+  getSleepReferenceBracketForYears,
+  isSleepDurationInReferenceRange,
+  SLEEP_REFERENCE_RANGES_MINUTES,
+} from '@/features/family-records/services/checkInAge';
 import { toLocalDateKey } from '@/features/family-records/services/recordsHelpers';
 import type {
+  BowelBristolGroup,
+  BowelCheckInPayload,
+  BowelStatus,
+  BowelSummary,
+  CheckInGentleInsight,
+  CommunicationActivityContext,
+  CommunicationCheckInPayload,
+  CommunicationEnvironment,
+  CommunicationInitiation,
+  CommunicationLevel,
+  CommunicationPartner,
+  CommunicationSummary,
   DailyCheckIn,
   DailyCheckInCategory,
   MealAmount,
   MealCheckInPayload,
   MealFeedingSupport,
   MealLocation,
+  MealNewFoodStep,
+  MealSensoryReaction,
   MealSummary,
   MealType,
+  MealWaterIntake,
+  MoodCalmingTag,
   MoodCheckInPayload,
   MoodContextLocation,
   MoodEmotion,
+  MoodRecoverySpeed,
   MoodSource,
   MoodSummary,
+  MoodTriggerTag,
   SleepCheckInPayload,
   SleepDaytimeState,
+  SleepOnsetLatency,
   SleepQuality,
   SleepRecordType,
+  SleepRedFlag,
   SleepSummary,
   SleepSupport,
   UrinationCheckInPayload,
+  UrinationColor,
   UrinationKnowSource,
   UrinationMethod,
   UrinationStatus,
@@ -34,6 +59,7 @@ const VALID_CATEGORIES = new Set<DailyCheckInCategory>([
   'urination',
   'bowel',
   'mood',
+  'communication',
 ]);
 
 const VALID_MEAL_TYPES = new Set<MealType>(['breakfast', 'lunch', 'dinner', 'snack']);
@@ -56,13 +82,34 @@ const VALID_FEEDING_SUPPORTS = new Set<MealFeedingSupport>([
 ]);
 
 const VALID_LOCATIONS = new Set<MealLocation>(['home', 'school', 'other']);
+const VALID_MEAL_WATER = new Set<MealWaterIntake>(['low', 'enough', 'high']);
+const VALID_MEAL_SENSORY = new Set<MealSensoryReaction>([
+  'calm',
+  'avoid_smell_texture',
+  'gag_or_refuse',
+  'safe_foods_only',
+]);
+const VALID_MEAL_NEW_FOOD = new Set<MealNewFoodStep>([
+  'none',
+  'looked_smelled',
+  'touched',
+  'tasted',
+  'ate',
+]);
 
 const VALID_SLEEP_RECORD_TYPES = new Set<SleepRecordType>(['night', 'nap', 'daily_total']);
 const VALID_SLEEP_QUALITIES = new Set<SleepQuality>([
   'easy',
+  'bedtime_resistance',
   'hard_to_fall_asleep',
   'night_waking',
   'unknown',
+]);
+const VALID_SLEEP_ONSET = new Set<SleepOnsetLatency>(['under_20', '20_to_45', 'over_45']);
+const VALID_SLEEP_RED_FLAGS = new Set<SleepRedFlag>([
+  'snoring',
+  'mouth_breathing',
+  'restless_legs',
 ]);
 const VALID_SLEEP_SUPPORTS = new Set<SleepSupport>([
   'independent',
@@ -92,6 +139,10 @@ const VALID_URINATION_SUPPORTS = new Set<UrinationSupport>([
   'assisted',
   'other',
 ]);
+const VALID_URINATION_COLORS = new Set<UrinationColor>(['pale', 'dark_yellow', 'unknown']);
+
+const VALID_BOWEL_STATUSES = new Set<BowelStatus>(['passed', 'not_passed', 'unknown']);
+const VALID_BOWEL_BRISTOL = new Set<BowelBristolGroup>(['hard_1_2', 'normal_3_4', 'loose_5_7']);
 
 const VALID_MOOD_EMOTIONS = new Set<MoodEmotion>([
   'happy',
@@ -99,6 +150,8 @@ const VALID_MOOD_EMOTIONS = new Set<MoodEmotion>([
   'sad',
   'anxious',
   'upset',
+  'overloaded',
+  'shutdown',
   'unknown',
 ]);
 const VALID_MOOD_SOURCES = new Set<MoodSource>([
@@ -108,6 +161,55 @@ const VALID_MOOD_SOURCES = new Set<MoodSource>([
   'other',
 ]);
 const VALID_MOOD_CONTEXTS = new Set<MoodContextLocation>(['home', 'school', 'peers', 'other']);
+const VALID_MOOD_TRIGGERS = new Set<MoodTriggerTag>([
+  'noise_light',
+  'routine_change',
+  'hungry_tired',
+  'communication_gap',
+  'physical_discomfort',
+]);
+const VALID_MOOD_CALMING = new Set<MoodCalmingTag>([
+  'quiet_corner',
+  'deep_pressure',
+  'visual_cue',
+  'no_demand_rest',
+]);
+const VALID_MOOD_RECOVERY = new Set<MoodRecoverySpeed>(['fast', 'medium', 'slow']);
+
+const VALID_COMM_LEVELS = new Set<CommunicationLevel>([
+  'preverbal',
+  'single_word',
+  'phrase_2_3',
+  'short_sentence',
+  'no_attempt',
+]);
+const VALID_COMM_INITIATIONS = new Set<CommunicationInitiation>([
+  'spontaneous',
+  'prompted',
+  'unknown',
+]);
+const VALID_COMM_ACTIVITIES = new Set<CommunicationActivityContext>([
+  'meal',
+  'play',
+  'bath_care',
+  'study',
+  'outing',
+  'other',
+]);
+const VALID_COMM_ENVIRONMENTS = new Set<CommunicationEnvironment>([
+  'home',
+  'school',
+  'therapy_center',
+  'community',
+  'other',
+]);
+const VALID_COMM_PARTNERS = new Set<CommunicationPartner>([
+  'parent',
+  'teacher',
+  'peers',
+  'relative',
+  'other',
+]);
 
 const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -120,6 +222,22 @@ function normalizeOptionalText(value: unknown, maxLength = 120): string | undefi
     return undefined;
   }
   return trimmed.slice(0, maxLength);
+}
+
+function normalizeTagArray<T extends string>(
+  raw: unknown,
+  validSet: ReadonlySet<T>
+): T[] | undefined {
+  if (!Array.isArray(raw)) {
+    return undefined;
+  }
+  const unique = new Set<T>();
+  for (const item of raw) {
+    if (typeof item === 'string' && validSet.has(item as T)) {
+      unique.add(item as T);
+    }
+  }
+  return unique.size > 0 ? [...unique] : undefined;
 }
 
 /**
@@ -205,6 +323,25 @@ function normalizeMealPayload(raw: unknown): MealCheckInPayload | null {
     normalized.hadExtra = obj.hadExtra;
   }
 
+  if (
+    typeof obj.waterIntake === 'string' &&
+    VALID_MEAL_WATER.has(obj.waterIntake as MealWaterIntake)
+  ) {
+    normalized.waterIntake = obj.waterIntake as MealWaterIntake;
+  }
+  if (
+    typeof obj.sensoryReaction === 'string' &&
+    VALID_MEAL_SENSORY.has(obj.sensoryReaction as MealSensoryReaction)
+  ) {
+    normalized.sensoryReaction = obj.sensoryReaction as MealSensoryReaction;
+  }
+  if (
+    typeof obj.newFoodStep === 'string' &&
+    VALID_MEAL_NEW_FOOD.has(obj.newFoodStep as MealNewFoodStep)
+  ) {
+    normalized.newFoodStep = obj.newFoodStep as MealNewFoodStep;
+  }
+
   const location = normalizeOptionWithOther(obj.location, obj.locationOther, VALID_LOCATIONS);
   if (location.value) normalized.location = location.value;
   if (location.other) normalized.locationOther = location.other;
@@ -261,6 +398,20 @@ function normalizeSleepPayload(raw: unknown): SleepCheckInPayload | null {
     normalized.durationUnknown = true;
   } else if (durationMinutes !== undefined) {
     normalized.durationMinutes = durationMinutes;
+  }
+
+  if (
+    typeof obj.sleepOnsetLatency === 'string' &&
+    VALID_SLEEP_ONSET.has(obj.sleepOnsetLatency as SleepOnsetLatency)
+  ) {
+    normalized.sleepOnsetLatency = obj.sleepOnsetLatency as SleepOnsetLatency;
+  }
+  if (typeof obj.screenFreeBeforeBed === 'boolean') {
+    normalized.screenFreeBeforeBed = obj.screenFreeBeforeBed;
+  }
+  const redFlagSigns = normalizeTagArray(obj.redFlagSigns, VALID_SLEEP_RED_FLAGS);
+  if (redFlagSigns) {
+    normalized.redFlagSigns = redFlagSigns;
   }
 
   const sleepStartTime = normalizeOptionalClock(obj.sleepStartTime);
@@ -344,10 +495,63 @@ function normalizeUrinationPayload(raw: unknown): UrinationCheckInPayload | null
   if (typeof obj.wetClothes === 'boolean') {
     normalized.wetClothes = obj.wetClothes;
   }
+  if (
+    typeof obj.urineColor === 'string' &&
+    VALID_URINATION_COLORS.has(obj.urineColor as UrinationColor)
+  ) {
+    normalized.urineColor = obj.urineColor as UrinationColor;
+  }
+  if (typeof obj.bedwetting === 'boolean') {
+    normalized.bedwetting = obj.bedwetting;
+  }
 
   const location = normalizeOptionWithOther(obj.location, obj.locationOther, VALID_LOCATIONS);
   if (location.value) normalized.location = location.value;
   if (location.other) normalized.locationOther = location.other;
+  const ageYears = normalizeAgeYears(obj.ageYearsAtRecord);
+  if (ageYears !== undefined) {
+    normalized.ageYearsAtRecord = ageYears;
+  }
+
+  return normalized;
+}
+
+function normalizeBowelPayload(raw: unknown): BowelCheckInPayload | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.status !== 'string' || !VALID_BOWEL_STATUSES.has(obj.status as BowelStatus)) {
+    return null;
+  }
+
+  const status = obj.status as BowelStatus;
+  const normalized: BowelCheckInPayload = { status };
+
+  if (
+    status === 'passed' &&
+    typeof obj.bristolGroup === 'string' &&
+    VALID_BOWEL_BRISTOL.has(obj.bristolGroup as BowelBristolGroup)
+  ) {
+    normalized.bristolGroup = obj.bristolGroup as BowelBristolGroup;
+  }
+  if (typeof obj.painOrStraining === 'boolean') {
+    normalized.painOrStraining = obj.painOrStraining;
+  }
+  if (typeof obj.withholding === 'boolean') {
+    normalized.withholding = obj.withholding;
+  }
+  if (typeof obj.soiling === 'boolean') {
+    normalized.soiling = obj.soiling;
+  }
+  const method = normalizeOptionWithOther(obj.method, obj.methodOther, VALID_URINATION_METHODS);
+  if (method.value) normalized.method = method.value;
+  if (method.other) normalized.methodOther = method.other;
+
+  const location = normalizeOptionWithOther(obj.location, obj.locationOther, VALID_LOCATIONS);
+  if (location.value) normalized.location = location.value;
+  if (location.other) normalized.locationOther = location.other;
+
   const ageYears = normalizeAgeYears(obj.ageYearsAtRecord);
   if (ageYears !== undefined) {
     normalized.ageYearsAtRecord = ageYears;
@@ -371,6 +575,19 @@ function normalizeMoodPayload(raw: unknown): MoodCheckInPayload | null {
   const source = normalizeOptionWithOther(obj.source, obj.sourceOther, VALID_MOOD_SOURCES);
   if (source.value) normalized.source = source.value;
   if (source.other) normalized.sourceOther = source.other;
+
+  const triggerTags = normalizeTagArray(obj.triggerTags, VALID_MOOD_TRIGGERS);
+  if (triggerTags) normalized.triggerTags = triggerTags;
+
+  const calmingTags = normalizeTagArray(obj.calmingTags, VALID_MOOD_CALMING);
+  if (calmingTags) normalized.calmingTags = calmingTags;
+
+  if (
+    typeof obj.recoverySpeed === 'string' &&
+    VALID_MOOD_RECOVERY.has(obj.recoverySpeed as MoodRecoverySpeed)
+  ) {
+    normalized.recoverySpeed = obj.recoverySpeed as MoodRecoverySpeed;
+  }
 
   const situation = normalizeOptionalText(obj.situation);
   if (situation !== undefined) {
@@ -396,6 +613,58 @@ function normalizeMoodPayload(raw: unknown): MoodCheckInPayload | null {
   return normalized;
 }
 
+function normalizeCommunicationPayload(raw: unknown): CommunicationCheckInPayload | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  if (
+    typeof obj.level !== 'string' ||
+    !VALID_COMM_LEVELS.has(obj.level as CommunicationLevel) ||
+    typeof obj.initiation !== 'string' ||
+    !VALID_COMM_INITIATIONS.has(obj.initiation as CommunicationInitiation)
+  ) {
+    return null;
+  }
+
+  const normalized: CommunicationCheckInPayload = {
+    level: obj.level as CommunicationLevel,
+    initiation: obj.initiation as CommunicationInitiation,
+  };
+
+  const utterance = normalizeOptionalText(obj.utterance);
+  if (utterance !== undefined) {
+    normalized.utterance = utterance;
+  }
+
+  const activity = normalizeOptionWithOther(
+    obj.activityContext,
+    obj.activityContextOther,
+    VALID_COMM_ACTIVITIES
+  );
+  if (activity.value) normalized.activityContext = activity.value;
+  if (activity.other) normalized.activityContextOther = activity.other;
+
+  const environment = normalizeOptionWithOther(
+    obj.environment,
+    obj.environmentOther,
+    VALID_COMM_ENVIRONMENTS
+  );
+  if (environment.value) normalized.environment = environment.value;
+  if (environment.other) normalized.environmentOther = environment.other;
+
+  const partner = normalizeOptionWithOther(obj.partner, obj.partnerOther, VALID_COMM_PARTNERS);
+  if (partner.value) normalized.partner = partner.value;
+  if (partner.other) normalized.partnerOther = partner.other;
+
+  const ageYears = normalizeAgeYears(obj.ageYearsAtRecord);
+  if (ageYears !== undefined) {
+    normalized.ageYearsAtRecord = ageYears;
+  }
+
+  return normalized;
+}
+
 export function normalizeDailyCheckIns(raw: unknown): DailyCheckIn[] {
   if (!Array.isArray(raw)) return [];
 
@@ -403,8 +672,19 @@ export function normalizeDailyCheckIns(raw: unknown): DailyCheckIn[] {
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
 
-    const { id, category, observation, note, recordedAt, meal, sleep, urination, mood } =
-      item as Record<string, unknown>;
+    const {
+      id,
+      category,
+      observation,
+      note,
+      recordedAt,
+      meal,
+      sleep,
+      urination,
+      bowel,
+      mood,
+      communication,
+    } = item as Record<string, unknown>;
     if (
       typeof id !== 'string' ||
       !id.trim() ||
@@ -449,11 +729,25 @@ export function normalizeDailyCheckIns(raw: unknown): DailyCheckIn[] {
       baseEntry.urination = normalizedUrination;
     }
 
+    if (bowel !== undefined) {
+      if (category !== 'bowel') continue;
+      const normalizedBowel = normalizeBowelPayload(bowel);
+      if (!normalizedBowel) continue;
+      baseEntry.bowel = normalizedBowel;
+    }
+
     if (mood !== undefined) {
       if (category !== 'mood') continue;
       const normalizedMood = normalizeMoodPayload(mood);
       if (!normalizedMood) continue;
       baseEntry.mood = normalizedMood;
+    }
+
+    if (communication !== undefined) {
+      if (category !== 'communication') continue;
+      const normalizedComm = normalizeCommunicationPayload(communication);
+      if (!normalizedComm) continue;
+      baseEntry.communication = normalizedComm;
     }
 
     entries.set(id, baseEntry);
@@ -720,6 +1014,7 @@ export function summarizeSleepCheckIns(
   let napCount = 0;
   const qualityCounts: Record<SleepQuality, number> = {
     easy: 0,
+    bedtime_resistance: 0,
     hard_to_fall_asleep: 0,
     night_waking: 0,
     unknown: 0,
@@ -816,6 +1111,53 @@ export function summarizeUrinationCheckIns(
   return { urinatedCount, notUrinatedCount, unknownCount };
 }
 
+export function summarizeBowelCheckIns(
+  entries: readonly DailyCheckIn[],
+  today = new Date()
+): BowelSummary {
+  const { firstDayMs, tomorrowMs } = getRecentWindowBounds(today);
+  let passedCount = 0;
+  let notPassedCount = 0;
+  let unknownCount = 0;
+  let painOrWithholdingCount = 0;
+  const bristolCounts: Record<BowelBristolGroup, number> = {
+    hard_1_2: 0,
+    normal_3_4: 0,
+    loose_5_7: 0,
+  };
+
+  for (const entry of entries) {
+    if (entry.category !== 'bowel' || !entry.bowel) {
+      continue;
+    }
+    const time = Date.parse(entry.recordedAt);
+    if (!Number.isFinite(time) || time < firstDayMs || time >= tomorrowMs) {
+      continue;
+    }
+    if (entry.bowel.status === 'passed') {
+      passedCount += 1;
+      if (entry.bowel.bristolGroup) {
+        bristolCounts[entry.bowel.bristolGroup] += 1;
+      }
+    } else if (entry.bowel.status === 'not_passed') {
+      notPassedCount += 1;
+    } else {
+      unknownCount += 1;
+    }
+    if (entry.bowel.painOrStraining || entry.bowel.withholding) {
+      painOrWithholdingCount += 1;
+    }
+  }
+
+  return {
+    passedCount,
+    notPassedCount,
+    unknownCount,
+    bristolCounts,
+    painOrWithholdingCount,
+  };
+}
+
 export function summarizeMoodCheckIns(
   entries: readonly DailyCheckIn[],
   today = new Date()
@@ -827,6 +1169,8 @@ export function summarizeMoodCheckIns(
     sad: 0,
     anxious: 0,
     upset: 0,
+    overloaded: 0,
+    shutdown: 0,
     unknown: 0,
   };
 
@@ -842,4 +1186,164 @@ export function summarizeMoodCheckIns(
   }
 
   return { emotionCounts };
+}
+
+export function summarizeCommunicationCheckIns(
+  entries: readonly DailyCheckIn[],
+  today = new Date()
+): CommunicationSummary {
+  const { firstDayMs, tomorrowMs } = getRecentWindowBounds(today);
+  let totalCount = 0;
+  let spontaneousCount = 0;
+  let promptedCount = 0;
+  const levelCounts: Record<CommunicationLevel, number> = {
+    preverbal: 0,
+    single_word: 0,
+    phrase_2_3: 0,
+    short_sentence: 0,
+    no_attempt: 0,
+  };
+  const envSet = new Set<CommunicationEnvironment>();
+  const activeContexts = new Set<CommunicationActivityContext>();
+  let positiveWithContext = 0;
+
+  for (const entry of entries) {
+    if (entry.category !== 'communication' || !entry.communication) {
+      continue;
+    }
+    const time = Date.parse(entry.recordedAt);
+    if (!Number.isFinite(time) || time < firstDayMs || time >= tomorrowMs) {
+      continue;
+    }
+    const comm = entry.communication;
+    totalCount += 1;
+    levelCounts[comm.level] += 1;
+    if (comm.level !== 'no_attempt') {
+      if (comm.initiation === 'spontaneous') spontaneousCount += 1;
+      if (comm.initiation === 'prompted') promptedCount += 1;
+      if (comm.environment) envSet.add(comm.environment);
+      if (comm.activityContext) {
+        positiveWithContext += 1;
+        activeContexts.add(comm.activityContext);
+      }
+    }
+  }
+
+  const mealOnlyWarning =
+    positiveWithContext >= 2 && activeContexts.size === 1 && activeContexts.has('meal');
+
+  return {
+    totalCount,
+    levelCounts,
+    spontaneousCount,
+    promptedCount,
+    environments: [...envSet],
+    mealOnlyWarning,
+  };
+}
+
+/**
+ * Generates gentle, non-alarming clinical observation cues over the active 7-day window
+ * based on AAN 2020 (sleep), ICCS/Rome IV/Bristol (constipation), SOS Feeding, and
+ * "Đánh thức ngôn ngữ ở trẻ tự kỷ" (generalization across daily contexts).
+ */
+export function computeGentleCheckInInsights(
+  entries: readonly DailyCheckIn[],
+  today = new Date()
+): CheckInGentleInsight[] {
+  const { firstDayMs, tomorrowMs } = getRecentWindowBounds(today);
+  const windowEntries = entries.filter((entry) => {
+    const time = Date.parse(entry.recordedAt);
+    return Number.isFinite(time) && time >= firstDayMs && time < tomorrowMs;
+  });
+
+  const insights: CheckInGentleInsight[] = [];
+
+  // 1. Sleep: >= 3 days below AASM minimum OR >= 2 nights with SOL > 45m
+  let belowSleepMinDays = 0;
+  let longOnsetCount = 0;
+  const dailyTotals = new Map<string, { time: number; sleep: SleepCheckInPayload }>();
+  for (const entry of windowEntries) {
+    if (entry.category !== 'sleep' || !entry.sleep) continue;
+    if (entry.sleep.sleepOnsetLatency === 'over_45') longOnsetCount += 1;
+    if (entry.sleep.recordType === 'daily_total') {
+      const dateKey = toLocalDateKey(entry.recordedAt);
+      const t = Date.parse(entry.recordedAt);
+      const prev = dailyTotals.get(dateKey);
+      if (!prev || t >= prev.time) {
+        dailyTotals.set(dateKey, { time: t, sleep: entry.sleep });
+      }
+    }
+  }
+  for (const { sleep } of dailyTotals.values()) {
+    if (sleep.durationMinutes !== undefined && sleep.ageYearsAtRecord !== undefined) {
+      const bracket = getSleepReferenceBracketForYears(sleep.ageYearsAtRecord);
+      if (bracket && sleep.durationMinutes < SLEEP_REFERENCE_RANGES_MINUTES[bracket].minMinutes) {
+        belowSleepMinDays += 1;
+      }
+    }
+  }
+  if (belowSleepMinDays >= 3 || longOnsetCount >= 2) {
+    insights.push({
+      id: 'sleep-gentle-cue',
+      category: 'sleep',
+      tone: 'warm',
+      title: 'Gợi ý dịu về giấc ngủ',
+      detail:
+        longOnsetCount >= 2
+          ? `Có ${longOnsetCount} lần con mất trên 45 phút để vào giấc. Bố mẹ thử cố định lịch ngủ trực quan, ngắt màn hình ≥60 phút và trao đổi bác sĩ nếu kéo dài.`
+          : `Có ${belowSleepMinDays} ngày tổng ngủ dưới ngưỡng AASM. Những ngày thiếu ngủ nên giảm yêu cầu học khó và tăng giờ nghỉ yên tĩnh cho con.`,
+    });
+  }
+
+  // 2. Bowel: >= 2 Bristol 1-2 or pain/withholding
+  const bowelSummary = summarizeBowelCheckIns(entries, today);
+  if (bowelSummary.bristolCounts.hard_1_2 >= 2 || bowelSummary.painOrWithholdingCount >= 2) {
+    insights.push({
+      id: 'bowel-gentle-cue',
+      category: 'bowel',
+      tone: 'warm',
+      title: 'Gợi ý theo dõi táo bón (Bristol)',
+      detail:
+        'Ghi nhận phân cứng (Bristol 1–2) hoặc đau/nín nhịn lặp lại trong tuần. Bố mẹ nhớ nhắc con uống đủ nước, kê ghế dưới chân khi ngồi bô/bồn cầu và mang bảng 7 ngày hỏi bác sĩ Nhi khi cần.',
+    });
+  }
+
+  // 3. Food sensory / selectivity
+  let sensoryRefusalCount = 0;
+  for (const entry of windowEntries) {
+    if (
+      entry.category === 'food' &&
+      entry.meal &&
+      (entry.meal.sensoryReaction === 'avoid_smell_texture' ||
+        entry.meal.sensoryReaction === 'gag_or_refuse')
+    ) {
+      sensoryRefusalCount += 1;
+    }
+  }
+  if (sensoryRefusalCount >= 2) {
+    insights.push({
+      id: 'food-sensory-cue',
+      category: 'food',
+      tone: 'info',
+      title: 'Gợi ý bữa ăn dịu giác quan',
+      detail:
+        'Con có phản ứng nhạy cảm mùi/kết cấu trong nhiều bữa. Bố mẹ giữ 80% món quen + 20% món làm quen theo từng bước nhỏ (nhìn–ngửi–chạm), không ép ăn nhé.',
+    });
+  }
+
+  // 4. Communication: meal-only generalization note (đánh thức 2.pdf p. 163)
+  const commSummary = summarizeCommunicationCheckIns(entries, today);
+  if (commSummary.mealOnlyWarning) {
+    insights.push({
+      id: 'comm-generalization-cue',
+      category: 'communication',
+      tone: 'info',
+      title: 'Gợi ý mở rộng ngữ cảnh giao tiếp',
+      detail:
+        'Tuần này con chủ yếu giao tiếp trong bữa ăn. Theo sách Đánh thức ngôn ngữ (tr. 163), bố mẹ thử gợi thêm từ/cụm quen lúc chơi bóng, giờ tắm hoặc đi dạo để con khái quát hóa tốt hơn.',
+    });
+  }
+
+  return insights;
 }

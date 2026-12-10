@@ -10,26 +10,36 @@ import {
   CheckInOutOfRangeView,
   CheckInReferenceAccordion,
 } from '@/features/family-records/components/CheckInFormParts';
+import { MoodZoneFace } from '@/features/family-records/components/CheckInVisualIcons';
 import styles from '@/features/family-records/components/DailyCheckInCard.module.css';
 import type { CheckInAgeContext } from '@/features/family-records/services/checkInAge';
 import {
+  MOOD_CALMING_TAG_OPTIONS,
   MOOD_CONTEXT_OPTIONS,
   MOOD_EMOTION_OPTIONS,
+  MOOD_RECOVERY_SPEED_OPTIONS,
   MOOD_SOURCE_OPTIONS,
+  MOOD_TRIGGER_TAG_OPTIONS,
   getMoodDetailFieldOrder,
   getMoodReference,
   type MoodDetailFieldKey,
 } from '@/features/family-records/services/checkInForms';
 import type {
+  MoodCalmingTag,
   MoodContextLocation,
   MoodEmotion,
+  MoodRecoverySpeed,
   MoodSource,
+  MoodTriggerTag,
 } from '@/features/family-records/types/familyRecords.types';
 
 export interface MoodFormDraft {
   emotion: MoodEmotion | null;
   source?: MoodSource;
   sourceOther: string;
+  triggerTags: MoodTriggerTag[];
+  calmingTags: MoodCalmingTag[];
+  recoverySpeed?: MoodRecoverySpeed;
   situation: string;
   childSignal: string;
   calmingHelp: string;
@@ -87,8 +97,113 @@ export function MoodCheckInForm({
     onChange({ ...draft, ...patch });
   };
 
+  const toggleTrigger = (tag: MoodTriggerTag) => {
+    const exists = draft.triggerTags.includes(tag);
+    update({
+      triggerTags: exists
+        ? draft.triggerTags.filter((item) => item !== tag)
+        : [...draft.triggerTags, tag],
+    });
+  };
+
+  const toggleCalming = (tag: MoodCalmingTag) => {
+    const exists = draft.calmingTags.includes(tag);
+    update({
+      calmingTags: exists
+        ? draft.calmingTags.filter((item) => item !== tag)
+        : [...draft.calmingTags, tag],
+    });
+  };
+
   const renderDetailField = (key: MoodDetailFieldKey) => {
     switch (key) {
+      case 'triggerTags':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="mood-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Tác nhân gợi ý (chạm nhanh)</span>
+            <div className={styles.chipRow} role="group" aria-label="Tác nhân gợi ý">
+              {MOOD_TRIGGER_TAG_OPTIONS.map((opt) => {
+                const selected = draft.triggerTags.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => toggleTrigger(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'calmingTags':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="mood-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Cách làm dịu hiệu quả</span>
+            <div className={styles.chipRow} role="group" aria-label="Cách làm dịu hiệu quả">
+              {MOOD_CALMING_TAG_OPTIONS.map((opt) => {
+                const selected = draft.calmingTags.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => toggleCalming(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'recoverySpeed':
+        return (
+          <div
+            key={key}
+            className={styles.detailField}
+            data-testid="mood-detail-field"
+            data-field={key}
+          >
+            <span className={styles.detailLabel}>Thời gian con dịu lại</span>
+            <div className={styles.chipRow} role="group" aria-label="Thời gian con dịu lại">
+              {MOOD_RECOVERY_SPEED_OPTIONS.map((opt) => {
+                const selected = draft.recoverySpeed === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={styles.choiceChip}
+                    aria-pressed={selected}
+                    disabled={isSaving}
+                    onClick={() => update({ recoverySpeed: selected ? undefined : opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
       case 'situation':
         return (
           <div
@@ -211,20 +326,28 @@ export function MoodCheckInForm({
         <div className={styles.formScrollArea}>
           <fieldset className={styles.observations} disabled={isSaving}>
             <legend>Tâm trạng hiện tại</legend>
-            <div className={styles.twoColGrid}>
+            <div className={styles.moodZoneGrid}>
               {MOOD_EMOTION_OPTIONS.map((opt) => {
                 const selected = draft.emotion === opt.value;
                 return (
                   <button
                     key={opt.value}
                     type="button"
-                    className={styles.segmentButton}
-                    data-category="mood"
+                    className={styles.moodZoneButton}
+                    data-zone={opt.zone}
                     aria-pressed={selected}
                     onClick={() => update({ emotion: opt.value })}
                   >
-                    {selected ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : null}
-                    <span>{opt.label}</span>
+                    <MoodZoneFace emotion={opt.value} />
+                    <span className={styles.moodZoneLabel}>{opt.label}</span>
+                    {selected ? (
+                      <Check
+                        size={14}
+                        strokeWidth={3}
+                        className={styles.moodZoneCheck}
+                        aria-hidden="true"
+                      />
+                    ) : null}
                   </button>
                 );
               })}

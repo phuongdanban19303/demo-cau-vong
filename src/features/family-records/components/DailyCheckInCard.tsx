@@ -5,18 +5,34 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Clock,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
+import { CHECKIN_3D_ILLUSTRATIONS } from '@/assets/illustrations';
 import { Modal, ZdogIcon3D, type ZdogIconName } from '@/components/ui';
+import {
+  BowelCheckInForm,
+  type BowelFormDraft,
+} from '@/features/family-records/components/BowelCheckInForm';
 import {
   CheckInDeleteConfirmContent,
   CheckInLegacyEditForm,
   HistoryCalendarPicker,
 } from '@/features/family-records/components/CheckInFormParts';
+import { CheckInHistoryFilterModal } from '@/features/family-records/components/CheckInHistoryFilterModal';
+import { CheckInSevenDayVisual } from '@/features/family-records/components/CheckInSevenDayVisual';
+import { CheckInSpecialistReportModal } from '@/features/family-records/components/CheckInSpecialistReportModal';
+import {
+  CommunicationCheckInForm,
+  type CommunicationFormDraft,
+} from '@/features/family-records/components/CommunicationCheckInForm';
 import styles from '@/features/family-records/components/DailyCheckInCard.module.css';
 import {
   MealCheckInForm,
@@ -36,6 +52,12 @@ import {
 } from '@/features/family-records/components/UrinationCheckInForm';
 import { resolveCheckInAgeContext } from '@/features/family-records/services/checkInAge';
 import {
+  formatBowelObservation,
+  formatBowelRecordDetails,
+  formatBowelSummaryLine,
+  formatCommunicationObservation,
+  formatCommunicationRecordDetails,
+  formatCommunicationSummaryLines,
   formatMoodObservation,
   formatMoodRecordDetails,
   formatMoodSummaryLine,
@@ -54,6 +76,8 @@ import {
   resolveDefaultTrailingWindow,
   resolveWeekWindowForDate,
   shiftHistoryWindow,
+  summarizeBowelCheckIns,
+  summarizeCommunicationCheckIns,
   summarizeMealCheckIns,
   summarizeMoodCheckIns,
   summarizeSleepCheckIns,
@@ -67,7 +91,10 @@ import {
   formatMealSummaryLines,
 } from '@/features/family-records/services/mealCheckIn';
 import { toLocalDateKey } from '@/features/family-records/services/recordsHelpers';
+import { buildSpecialistSevenDayReportData } from '@/features/family-records/services/specialistReport';
 import type {
+  BowelCheckInPayload,
+  CommunicationCheckInPayload,
   DailyCheckIn,
   DailyCheckInCategory,
   MealCheckInPayload,
@@ -81,17 +108,85 @@ import { isoToDdMmYyyy } from '@/utils/dateFormat';
 interface CategoryConfig {
   label: string;
   zdogIcon: ZdogIconName;
+  art3d: string;
 }
 
 const CATEGORIES: Record<DailyCheckInCategory, CategoryConfig> = {
-  food: { label: 'Ăn uống', zdogIcon: 'checkin-food' },
-  sleep: { label: 'Giấc ngủ', zdogIcon: 'checkin-sleep' },
-  urination: { label: 'Đi tiểu', zdogIcon: 'checkin-urination' },
-  bowel: { label: 'Đi tiêu', zdogIcon: 'checkin-bowel' },
-  mood: { label: 'Tâm trạng', zdogIcon: 'checkin-mood' },
+  food: { label: 'Ăn uống', zdogIcon: 'checkin-food', art3d: CHECKIN_3D_ILLUSTRATIONS.food },
+  sleep: { label: 'Giấc ngủ', zdogIcon: 'checkin-sleep', art3d: CHECKIN_3D_ILLUSTRATIONS.sleep },
+  urination: {
+    label: 'Đi tiểu',
+    zdogIcon: 'checkin-urination',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.toileting,
+  },
+  bowel: {
+    label: 'Đi tiêu',
+    zdogIcon: 'checkin-bowel',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.toileting,
+  },
+  mood: { label: 'Tâm trạng', zdogIcon: 'checkin-mood', art3d: CHECKIN_3D_ILLUSTRATIONS.mood },
+  communication: {
+    label: 'Giao tiếp',
+    zdogIcon: 'checkin-mood',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.communication,
+  },
 };
 
-const HOME_CATEGORY_ORDER: readonly DailyCheckInCategory[] = ['food', 'sleep', 'urination', 'mood'];
+type HomeTileId = 'food' | 'sleep' | 'toileting' | 'mood' | 'communication';
+
+const HOME_TILES: ReadonlyArray<{
+  id: HomeTileId;
+  label: string;
+  emptyHint: string;
+  art3d: string;
+  categories: readonly DailyCheckInCategory[];
+}> = [
+  {
+    id: 'food',
+    label: 'Ăn uống',
+    emptyHint: 'Chưa ghi bữa',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.food,
+    categories: ['food'],
+  },
+  {
+    id: 'sleep',
+    label: 'Giấc ngủ',
+    emptyHint: 'Chưa ghi giấc',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.sleep,
+    categories: ['sleep'],
+  },
+  {
+    id: 'toileting',
+    label: 'Vệ sinh',
+    emptyHint: 'Tiểu · Tiêu',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.toileting,
+    categories: ['urination', 'bowel'],
+  },
+  {
+    id: 'mood',
+    label: 'Tâm trạng',
+    emptyHint: '4 vùng cảm xúc',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.mood,
+    categories: ['mood'],
+  },
+  {
+    id: 'communication',
+    label: 'Giao tiếp',
+    emptyHint: 'Cử chỉ · Từ · Cụm · Câu (4 bậc)',
+    art3d: CHECKIN_3D_ILLUSTRATIONS.communication,
+    categories: ['communication'],
+  },
+];
+
+const HISTORY_CATEGORY_ORDER: readonly DailyCheckInCategory[] = [
+  'food',
+  'sleep',
+  'urination',
+  'bowel',
+  'mood',
+  'communication',
+];
+
 const MAX_NOTE_LENGTH = 160;
 const SAVE_CONFIRM_DURATION_MS = 3000;
 const MAX_VISIBLE_PER_DAY = 5;
@@ -117,6 +212,9 @@ function createEmptyMealDraft(): MealFormDraft {
     foodsEaten: '',
     foodsLeft: '',
     hadExtra: undefined,
+    waterIntake: undefined,
+    sensoryReaction: undefined,
+    newFoodStep: undefined,
     location: undefined,
     locationOther: '',
     note: '',
@@ -127,6 +225,9 @@ function createEmptySleepDraft(): SleepFormDraft {
   return {
     recordType: null,
     quality: null,
+    sleepOnsetLatency: undefined,
+    screenFreeBeforeBed: undefined,
+    redFlagSigns: [],
     hoursText: '',
     minutesText: '',
     durationUnknown: false,
@@ -155,6 +256,23 @@ function createEmptyUrinationDraft(): UrinationFormDraft {
     support: undefined,
     supportOther: '',
     wetClothes: undefined,
+    urineColor: undefined,
+    bedwetting: undefined,
+    location: undefined,
+    locationOther: '',
+    note: '',
+  };
+}
+
+function createEmptyBowelDraft(): BowelFormDraft {
+  return {
+    status: null,
+    bristolGroup: undefined,
+    painOrStraining: undefined,
+    withholding: undefined,
+    soiling: undefined,
+    method: undefined,
+    methodOther: '',
     location: undefined,
     locationOther: '',
     note: '',
@@ -166,11 +284,29 @@ function createEmptyMoodDraft(): MoodFormDraft {
     emotion: null,
     source: undefined,
     sourceOther: '',
+    triggerTags: [],
+    calmingTags: [],
+    recoverySpeed: undefined,
     situation: '',
     childSignal: '',
     calmingHelp: '',
     context: undefined,
     contextOther: '',
+    note: '',
+  };
+}
+
+function createEmptyCommunicationDraft(): CommunicationFormDraft {
+  return {
+    level: null,
+    initiation: null,
+    utterance: '',
+    activityContext: undefined,
+    activityContextOther: '',
+    environment: undefined,
+    environmentOther: '',
+    partner: undefined,
+    partnerOther: '',
     note: '',
   };
 }
@@ -185,6 +321,9 @@ function buildMealDraftFromEntry(entry: DailyCheckIn): MealFormDraft {
     foodsEaten: meal?.foodsEaten ?? '',
     foodsLeft: meal?.foodsLeft ?? '',
     hadExtra: meal?.hadExtra,
+    waterIntake: meal?.waterIntake,
+    sensoryReaction: meal?.sensoryReaction,
+    newFoodStep: meal?.newFoodStep,
     location: meal?.location,
     locationOther: meal?.locationOther ?? '',
     note: entry.note,
@@ -197,6 +336,9 @@ function buildSleepDraftFromEntry(entry: DailyCheckIn): SleepFormDraft {
   return {
     recordType: sleep?.recordType ?? null,
     quality: sleep?.quality ?? null,
+    sleepOnsetLatency: sleep?.sleepOnsetLatency,
+    screenFreeBeforeBed: sleep?.screenFreeBeforeBed,
+    redFlagSigns: sleep?.redFlagSigns ? [...sleep.redFlagSigns] : [],
     hoursText,
     minutesText,
     durationUnknown: Boolean(sleep?.durationUnknown),
@@ -227,8 +369,26 @@ function buildUrinationDraftFromEntry(entry: DailyCheckIn): UrinationFormDraft {
     support: urination?.support,
     supportOther: urination?.supportOther ?? '',
     wetClothes: urination?.wetClothes,
+    urineColor: urination?.urineColor,
+    bedwetting: urination?.bedwetting,
     location: urination?.location,
     locationOther: urination?.locationOther ?? '',
+    note: entry.note,
+  };
+}
+
+function buildBowelDraftFromEntry(entry: DailyCheckIn): BowelFormDraft {
+  const bowel = entry.bowel;
+  return {
+    status: bowel?.status ?? null,
+    bristolGroup: bowel?.bristolGroup,
+    painOrStraining: bowel?.painOrStraining,
+    withholding: bowel?.withholding,
+    soiling: bowel?.soiling,
+    method: bowel?.method,
+    methodOther: bowel?.methodOther ?? '',
+    location: bowel?.location,
+    locationOther: bowel?.locationOther ?? '',
     note: entry.note,
   };
 }
@@ -239,11 +399,30 @@ function buildMoodDraftFromEntry(entry: DailyCheckIn): MoodFormDraft {
     emotion: mood?.emotion ?? null,
     source: mood?.source,
     sourceOther: mood?.sourceOther ?? '',
+    triggerTags: mood?.triggerTags ? [...mood.triggerTags] : [],
+    calmingTags: mood?.calmingTags ? [...mood.calmingTags] : [],
+    recoverySpeed: mood?.recoverySpeed,
     situation: mood?.situation ?? '',
     childSignal: mood?.childSignal ?? '',
     calmingHelp: mood?.calmingHelp ?? '',
     context: mood?.context,
     contextOther: mood?.contextOther ?? '',
+    note: entry.note,
+  };
+}
+
+function buildCommunicationDraftFromEntry(entry: DailyCheckIn): CommunicationFormDraft {
+  const comm = entry.communication;
+  return {
+    level: comm?.level ?? null,
+    initiation: comm?.initiation ?? null,
+    utterance: comm?.utterance ?? '',
+    activityContext: comm?.activityContext,
+    activityContextOther: comm?.activityContextOther ?? '',
+    environment: comm?.environment,
+    environmentOther: comm?.environmentOther ?? '',
+    partner: comm?.partner,
+    partnerOther: comm?.partnerOther ?? '',
     note: entry.note,
   };
 }
@@ -255,7 +434,14 @@ function hasEntryDetails(entry: DailyCheckIn): boolean {
   if (entry.meal) {
     const m = entry.meal;
     return Boolean(
-      m.feedingSupport || m.foodsEaten || m.foodsLeft || m.hadExtra !== undefined || m.location
+      m.feedingSupport ||
+      m.foodsEaten ||
+      m.foodsLeft ||
+      m.hadExtra !== undefined ||
+      m.waterIntake ||
+      m.sensoryReaction ||
+      m.newFoodStep ||
+      m.location
     );
   }
   if (entry.sleep) {
@@ -264,6 +450,9 @@ function hasEntryDetails(entry: DailyCheckIn): boolean {
       s.sleepStartTime ||
       s.wakeEndTime ||
       s.sleepSupport ||
+      s.sleepOnsetLatency ||
+      s.screenFreeBeforeBed !== undefined ||
+      (s.redFlagSigns && s.redFlagSigns.length > 0) ||
       s.location ||
       s.daytimeState ||
       (s.recordType !== 'daily_total' && s.durationMinutes !== undefined)
@@ -277,12 +466,36 @@ function hasEntryDetails(entry: DailyCheckIn): boolean {
       u.method ||
       u.support ||
       u.wetClothes !== undefined ||
+      u.urineColor ||
+      u.bedwetting !== undefined ||
       u.location
+    );
+  }
+  if (entry.bowel) {
+    const b = entry.bowel;
+    return Boolean(
+      b.painOrStraining !== undefined ||
+      b.withholding !== undefined ||
+      b.soiling !== undefined ||
+      b.method ||
+      b.location
     );
   }
   if (entry.mood) {
     const md = entry.mood;
-    return Boolean(md.situation || md.childSignal || md.calmingHelp || md.context);
+    return Boolean(
+      md.situation ||
+      md.childSignal ||
+      md.calmingHelp ||
+      (md.triggerTags && md.triggerTags.length > 0) ||
+      (md.calmingTags && md.calmingTags.length > 0) ||
+      md.recoverySpeed ||
+      md.context
+    );
+  }
+  if (entry.communication) {
+    const c = entry.communication;
+    return Boolean(c.utterance || c.activityContext || c.environment || c.partner);
   }
   return false;
 }
@@ -335,8 +548,14 @@ function getEntryDetailChips(entry: DailyCheckIn): string[] {
   if (entry.urination) {
     return formatUrinationRecordDetails(entry.urination);
   }
+  if (entry.bowel) {
+    return formatBowelRecordDetails(entry.bowel);
+  }
   if (entry.mood) {
     return formatMoodRecordDetails(entry.mood);
+  }
+  if (entry.communication) {
+    return formatCommunicationRecordDetails(entry.communication);
   }
   return [];
 }
@@ -349,7 +568,15 @@ export interface DailyCheckInCardProps {
   onDialogChange: (open: boolean) => void;
 }
 
-type CheckInDialogMode = DailyCheckInCategory | 'history' | 'edit' | 'confirm-delete' | null;
+type CheckInDialogMode =
+  | HomeTileId
+  | 'history'
+  | 'history-filter'
+  | 'specialist-report'
+  | 'edit'
+  | 'confirm-delete'
+  | null;
+type ToiletingSubTab = 'urination' | 'bowel';
 
 export function DailyCheckInCard({
   entries,
@@ -359,6 +586,9 @@ export function DailyCheckInCard({
   onDialogChange,
 }: DailyCheckInCardProps) {
   const [dialog, setDialog] = useState<CheckInDialogMode>(null);
+  const [reportCopied, setReportCopied] = useState(false);
+  const reportCopyTimerRef = useRef<number | null>(null);
+  const [toiletingTab, setToiletingTab] = useState<ToiletingSubTab>('urination');
   const [editingEntry, setEditingEntry] = useState<DailyCheckIn | null>(null);
   const [editingReturnToHistory, setEditingReturnToHistory] = useState(false);
   const [legacyObservation, setLegacyObservation] = useState('');
@@ -374,7 +604,11 @@ export function DailyCheckInCard({
   const [urinationDraft, setUrinationDraft] = useState<UrinationFormDraft>(() =>
     createEmptyUrinationDraft()
   );
+  const [bowelDraft, setBowelDraft] = useState<BowelFormDraft>(() => createEmptyBowelDraft());
   const [moodDraft, setMoodDraft] = useState<MoodFormDraft>(() => createEmptyMoodDraft());
+  const [commDraft, setCommDraft] = useState<CommunicationFormDraft>(() =>
+    createEmptyCommunicationDraft()
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -404,10 +638,13 @@ export function DailyCheckInCard({
     return () => window.clearTimeout(timerId);
   }, [statusMessage]);
 
-  const category =
-    dialog && dialog !== 'history' && dialog !== 'edit' && dialog !== 'confirm-delete'
-      ? CATEGORIES[dialog]
-      : null;
+  const activeCreateCategory: DailyCheckInCategory | null =
+    dialog === 'toileting'
+      ? toiletingTab
+      : dialog === 'food' || dialog === 'sleep' || dialog === 'mood' || dialog === 'communication'
+        ? dialog
+        : null;
+
   const ageContext = useMemo(() => resolveCheckInAgeContext(childBirthDate), [childBirthDate]);
   const editAgeContext = useMemo(
     () =>
@@ -427,36 +664,52 @@ export function DailyCheckInCard({
   );
   const todayKey = toLocalDateKey(new Date());
 
-  const latestTodayEntry = useMemo(() => {
-    let newest: DailyCheckIn | null = null;
-    let newestTime = -Infinity;
-    for (const entry of entries) {
-      if (toLocalDateKey(entry.recordedAt) !== todayKey) {
-        continue;
-      }
-      const ts = Date.parse(entry.recordedAt);
-      if (Number.isFinite(ts) && ts >= newestTime) {
-        newest = entry;
-        newestTime = ts;
-      }
-    }
-    return newest;
-  }, [entries, todayKey]);
-
-  const todayCounts = useMemo(() => {
+  const { latestTodayEntry, todayCounts, latestObservationByTile } = useMemo(() => {
     const counts: Record<DailyCheckInCategory, number> = {
       food: 0,
       sleep: 0,
       urination: 0,
       bowel: 0,
       mood: 0,
+      communication: 0,
     };
+    let newest: DailyCheckIn | null = null;
+    let newestTime = -Infinity;
+    const tileLatest: Partial<Record<HomeTileId, { time: number; text: string }>> = {};
+
     for (const entry of entries) {
-      if (toLocalDateKey(entry.recordedAt) === todayKey) {
-        counts[entry.category] += 1;
+      if (toLocalDateKey(entry.recordedAt) !== todayKey) {
+        continue;
+      }
+      counts[entry.category] += 1;
+      const ts = Date.parse(entry.recordedAt);
+      if (!Number.isFinite(ts)) {
+        continue;
+      }
+      if (ts >= newestTime) {
+        newest = entry;
+        newestTime = ts;
+      }
+      const tileId: HomeTileId =
+        entry.category === 'urination' || entry.category === 'bowel' ? 'toileting' : entry.category;
+      const prev = tileLatest[tileId];
+      if (!prev || ts >= prev.time) {
+        tileLatest[tileId] = { time: ts, text: entry.observation };
       }
     }
-    return counts;
+
+    const latestText: Partial<Record<HomeTileId, string>> = {};
+    for (const tile of HOME_TILES) {
+      if (tileLatest[tile.id]) {
+        latestText[tile.id] = tileLatest[tile.id]!.text;
+      }
+    }
+
+    return {
+      latestTodayEntry: newest,
+      todayCounts: counts,
+      latestObservationByTile: latestText,
+    };
   }, [entries, todayKey]);
 
   const todayTotal =
@@ -464,7 +717,8 @@ export function DailyCheckInCard({
     todayCounts.sleep +
     todayCounts.urination +
     todayCounts.bowel +
-    todayCounts.mood;
+    todayCounts.mood +
+    todayCounts.communication;
 
   const recentCategoryCounts = useMemo(() => {
     const counts: Record<DailyCheckInCategory, number> = {
@@ -473,6 +727,7 @@ export function DailyCheckInCard({
       urination: 0,
       bowel: 0,
       mood: 0,
+      communication: 0,
     };
     for (const day of recentDays) {
       for (const entry of day.entries) {
@@ -487,7 +742,8 @@ export function DailyCheckInCard({
     recentCategoryCounts.sleep +
     recentCategoryCounts.urination +
     recentCategoryCounts.bowel +
-    recentCategoryCounts.mood;
+    recentCategoryCounts.mood +
+    recentCategoryCounts.communication;
 
   const mealSummary = useMemo(() => {
     if (historyFilter !== 'food' || !mealFilter) {
@@ -527,12 +783,69 @@ export function DailyCheckInCard({
     return formatUrinationSummaryLine(summary);
   }, [entries, historyFilter, windowEndDate]);
 
+  const bowelSummaryLine = useMemo(() => {
+    if (historyFilter !== 'bowel') {
+      return null;
+    }
+    return formatBowelSummaryLine(summarizeBowelCheckIns(entries, windowEndDate));
+  }, [entries, historyFilter, windowEndDate]);
+
   const moodSummaryLine = useMemo(() => {
     if (historyFilter !== 'mood') {
       return null;
     }
     return formatMoodSummaryLine(summarizeMoodCheckIns(entries, windowEndDate));
   }, [entries, historyFilter, windowEndDate]);
+
+  const communicationSummaryLines = useMemo(() => {
+    if (historyFilter !== 'communication') {
+      return [];
+    }
+    return formatCommunicationSummaryLines(summarizeCommunicationCheckIns(entries, windowEndDate));
+  }, [entries, historyFilter, windowEndDate]);
+
+  const specialistReportData = useMemo(
+    () =>
+      buildSpecialistSevenDayReportData({
+        entries,
+        historyWindow,
+        windowEndDate,
+        ageYears: ageContext.status === 'in-range' ? ageContext.years : undefined,
+        totalCount: recentTotal,
+      }),
+    [ageContext, entries, historyWindow, recentTotal, windowEndDate]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (reportCopyTimerRef.current !== null) {
+        window.clearTimeout(reportCopyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopySpecialistReport = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(specialistReportData.plainText);
+      }
+      setReportCopied(true);
+      if (reportCopyTimerRef.current !== null) {
+        window.clearTimeout(reportCopyTimerRef.current);
+      }
+      reportCopyTimerRef.current = window.setTimeout(() => {
+        setReportCopied(false);
+        reportCopyTimerRef.current = null;
+      }, 2600);
+    } catch {
+      setDialog('specialist-report');
+    }
+  };
+
+  const activeFilterCount =
+    (historyFilter !== null ? 1 : 0) +
+    (mealFilter !== null ? 1 : 0) +
+    (onlyDaysWithRecords ? 1 : 0);
 
   const filteredDays = useMemo(() => {
     if (!historyFilter) {
@@ -600,7 +913,10 @@ export function DailyCheckInCard({
     setMealDraft(createEmptyMealDraft());
     setSleepDraft(createEmptySleepDraft());
     setUrinationDraft(createEmptyUrinationDraft());
+    setBowelDraft(createEmptyBowelDraft());
     setMoodDraft(createEmptyMoodDraft());
+    setCommDraft(createEmptyCommunicationDraft());
+    setToiletingTab('urination');
     setEditingEntry(null);
     setEditingReturnToHistory(false);
     setDeleteTarget(null);
@@ -668,8 +984,12 @@ export function DailyCheckInCard({
       setSleepDraft(buildSleepDraftFromEntry(entry));
     } else if (entry.urination) {
       setUrinationDraft(buildUrinationDraftFromEntry(entry));
+    } else if (entry.bowel) {
+      setBowelDraft(buildBowelDraftFromEntry(entry));
     } else if (entry.mood) {
       setMoodDraft(buildMoodDraftFromEntry(entry));
+    } else if (entry.communication) {
+      setCommDraft(buildCommunicationDraftFromEntry(entry));
     } else {
       setLegacyObservation(entry.observation);
       setLegacyNote(entry.note);
@@ -751,7 +1071,12 @@ export function DailyCheckInCard({
       return null;
     }
     const isEditing = dialog === 'edit' && editingEntry !== null;
-    const activeCategory = isEditing ? editingEntry.category : dialog;
+    const activeCategory: DailyCheckInCategory | null = isEditing
+      ? editingEntry.category
+      : activeCreateCategory;
+    if (!activeCategory) {
+      return null;
+    }
     const id = isEditing ? editingEntry.id : (retryMetaRef.current?.id ?? crypto.randomUUID());
     const recordedAt = isEditing
       ? editingEntry.recordedAt
@@ -762,7 +1087,9 @@ export function DailyCheckInCard({
       !editingEntry.meal &&
       !editingEntry.sleep &&
       !editingEntry.urination &&
-      !editingEntry.mood
+      !editingEntry.bowel &&
+      !editingEntry.mood &&
+      !editingEntry.communication
     ) {
       const obsTrimmed = legacyObservation.trim();
       if (!obsTrimmed) {
@@ -800,6 +1127,9 @@ export function DailyCheckInCard({
       const left = mealDraft.foodsLeft.trim();
       if (left) mealPayload.foodsLeft = left;
       if (mealDraft.hadExtra !== undefined) mealPayload.hadExtra = mealDraft.hadExtra;
+      if (mealDraft.waterIntake) mealPayload.waterIntake = mealDraft.waterIntake;
+      if (mealDraft.sensoryReaction) mealPayload.sensoryReaction = mealDraft.sensoryReaction;
+      if (mealDraft.newFoodStep) mealPayload.newFoodStep = mealDraft.newFoodStep;
       const mealLocation = resolveOptionWithOther(mealDraft.location, mealDraft.locationOther);
       if (mealLocation.value) mealPayload.location = mealLocation.value;
       if (mealLocation.other) mealPayload.locationOther = mealLocation.other;
@@ -838,6 +1168,14 @@ export function DailyCheckInCard({
         if (parsedDuration !== null && parsedDuration > 0) {
           sleepPayload.durationMinutes = parsedDuration;
         }
+      }
+      if (sleepDraft.sleepOnsetLatency)
+        sleepPayload.sleepOnsetLatency = sleepDraft.sleepOnsetLatency;
+      if (sleepDraft.screenFreeBeforeBed !== undefined) {
+        sleepPayload.screenFreeBeforeBed = sleepDraft.screenFreeBeforeBed;
+      }
+      if (sleepDraft.redFlagSigns.length > 0) {
+        sleepPayload.redFlagSigns = [...sleepDraft.redFlagSigns];
       }
       if (sleepDraft.sleepStartTime) sleepPayload.sleepStartTime = sleepDraft.sleepStartTime;
       if (sleepDraft.wakeEndTime) sleepPayload.wakeEndTime = sleepDraft.wakeEndTime;
@@ -907,6 +1245,10 @@ export function DailyCheckInCard({
       if (urinationDraft.wetClothes !== undefined) {
         urinationPayload.wetClothes = urinationDraft.wetClothes;
       }
+      if (urinationDraft.urineColor) urinationPayload.urineColor = urinationDraft.urineColor;
+      if (urinationDraft.bedwetting !== undefined) {
+        urinationPayload.bedwetting = urinationDraft.bedwetting;
+      }
       const urinationLocation = resolveOptionWithOther(
         urinationDraft.location,
         urinationDraft.locationOther
@@ -925,6 +1267,43 @@ export function DailyCheckInCard({
       };
     }
 
+    if (activeCategory === 'bowel') {
+      if (!bowelDraft.status) {
+        return null;
+      }
+      const bowelPayload: BowelCheckInPayload = {
+        status: bowelDraft.status,
+      };
+      if (bowelDraft.status === 'passed' && bowelDraft.bristolGroup) {
+        bowelPayload.bristolGroup = bowelDraft.bristolGroup;
+      }
+      if (bowelDraft.painOrStraining !== undefined) {
+        bowelPayload.painOrStraining = bowelDraft.painOrStraining;
+      }
+      if (bowelDraft.withholding !== undefined) {
+        bowelPayload.withholding = bowelDraft.withholding;
+      }
+      if (bowelDraft.soiling !== undefined) {
+        bowelPayload.soiling = bowelDraft.soiling;
+      }
+      const method = resolveOptionWithOther(bowelDraft.method, bowelDraft.methodOther);
+      if (method.value) bowelPayload.method = method.value;
+      if (method.other) bowelPayload.methodOther = method.other;
+      const loc = resolveOptionWithOther(bowelDraft.location, bowelDraft.locationOther);
+      if (loc.value) bowelPayload.location = loc.value;
+      if (loc.other) bowelPayload.locationOther = loc.other;
+      if (ageYearsAtRecord !== undefined) bowelPayload.ageYearsAtRecord = ageYearsAtRecord;
+
+      return {
+        id,
+        category: 'bowel',
+        observation: formatBowelObservation(bowelPayload),
+        note: bowelDraft.note.trim(),
+        recordedAt,
+        bowel: bowelPayload,
+      };
+    }
+
     if (activeCategory === 'mood') {
       if (!moodDraft.emotion) {
         return null;
@@ -935,6 +1314,9 @@ export function DailyCheckInCard({
       const moodSource = resolveOptionWithOther(moodDraft.source, moodDraft.sourceOther);
       if (moodSource.value) moodPayload.source = moodSource.value;
       if (moodSource.other) moodPayload.sourceOther = moodSource.other;
+      if (moodDraft.triggerTags.length > 0) moodPayload.triggerTags = [...moodDraft.triggerTags];
+      if (moodDraft.calmingTags.length > 0) moodPayload.calmingTags = [...moodDraft.calmingTags];
+      if (moodDraft.recoverySpeed) moodPayload.recoverySpeed = moodDraft.recoverySpeed;
       const situation = moodDraft.situation.trim();
       if (situation) moodPayload.situation = situation;
       const childSignal = moodDraft.childSignal.trim();
@@ -953,6 +1335,44 @@ export function DailyCheckInCard({
         note: moodDraft.note.trim(),
         recordedAt,
         mood: moodPayload,
+      };
+    }
+
+    if (activeCategory === 'communication') {
+      if (!commDraft.level) {
+        return null;
+      }
+      const initiation = commDraft.level === 'no_attempt' ? 'unknown' : commDraft.initiation;
+      if (!initiation) {
+        return null;
+      }
+      const commPayload: CommunicationCheckInPayload = {
+        level: commDraft.level,
+        initiation,
+      };
+      const utterance = commDraft.utterance.trim();
+      if (utterance) commPayload.utterance = utterance;
+      const activity = resolveOptionWithOther(
+        commDraft.activityContext,
+        commDraft.activityContextOther
+      );
+      if (activity.value) commPayload.activityContext = activity.value;
+      if (activity.other) commPayload.activityContextOther = activity.other;
+      const env = resolveOptionWithOther(commDraft.environment, commDraft.environmentOther);
+      if (env.value) commPayload.environment = env.value;
+      if (env.other) commPayload.environmentOther = env.other;
+      const partner = resolveOptionWithOther(commDraft.partner, commDraft.partnerOther);
+      if (partner.value) commPayload.partner = partner.value;
+      if (partner.other) commPayload.partnerOther = partner.other;
+      if (ageYearsAtRecord !== undefined) commPayload.ageYearsAtRecord = ageYearsAtRecord;
+
+      return {
+        id,
+        category: 'communication',
+        observation: formatCommunicationObservation(commPayload),
+        note: commDraft.note.trim(),
+        recordedAt,
+        communication: commPayload,
       };
     }
 
@@ -985,7 +1405,9 @@ export function DailyCheckInCard({
     const wasEditing = dialog === 'edit' && editingEntry !== null;
     const returnToHistory = wasEditing && editingReturnToHistory;
     if (saved) {
-      setStatusMessage(wasEditing ? 'Đã lưu thay đổi.' : 'Đã lưu ghi nhận.');
+      setStatusMessage(
+        wasEditing ? 'Đã lưu thay đổi.' : 'Đã lưu ghi nhận. Mỗi bước nhỏ đều giúp hiểu con rõ hơn.'
+      );
       if (returnToHistory) {
         returnToHistoryFromEdit();
       } else {
@@ -1065,6 +1487,24 @@ export function DailyCheckInCard({
         />
       );
     }
+    if (formCategory === 'bowel') {
+      return (
+        <BowelCheckInForm
+          key={opts.formKey}
+          draft={bowelDraft}
+          ageContext={opts.formAgeContext}
+          isSaving={isSaving}
+          saveFailed={saveFailed}
+          maxNoteLength={MAX_NOTE_LENGTH}
+          defaultDetailsOpen={opts.defaultDetailsOpen}
+          submitLabel={opts.submitLabel}
+          onChange={setBowelDraft}
+          onSubmit={handleSubmit}
+          onRetry={() => void submitCurrentEntry()}
+          onClose={opts.onCloseForm}
+        />
+      );
+    }
     if (formCategory === 'mood') {
       return (
         <MoodCheckInForm
@@ -1077,6 +1517,24 @@ export function DailyCheckInCard({
           defaultDetailsOpen={opts.defaultDetailsOpen}
           submitLabel={opts.submitLabel}
           onChange={setMoodDraft}
+          onSubmit={handleSubmit}
+          onRetry={() => void submitCurrentEntry()}
+          onClose={opts.onCloseForm}
+        />
+      );
+    }
+    if (formCategory === 'communication') {
+      return (
+        <CommunicationCheckInForm
+          key={opts.formKey}
+          draft={commDraft}
+          ageContext={opts.formAgeContext}
+          isSaving={isSaving}
+          saveFailed={saveFailed}
+          maxNoteLength={MAX_NOTE_LENGTH}
+          defaultDetailsOpen={opts.defaultDetailsOpen}
+          submitLabel={opts.submitLabel}
+          onChange={setCommDraft}
           onSubmit={handleSubmit}
           onRetry={() => void submitCurrentEntry()}
           onClose={opts.onCloseForm}
@@ -1165,11 +1623,11 @@ export function DailyCheckInCard({
           </span>
           <span className={styles.dayHeaderRight}>
             <span className={styles.dayDots} aria-hidden="true">
-              {(['food', 'sleep', 'urination', 'bowel', 'mood'] as const)
-                .filter((cat) => dayEntries.some((entry) => entry.category === cat))
-                .map((cat) => (
-                  <span key={cat} className={styles.dayDot} data-category={cat} />
-                ))}
+              {HISTORY_CATEGORY_ORDER.filter((cat) =>
+                dayEntries.some((entry) => entry.category === cat)
+              ).map((cat) => (
+                <span key={cat} className={styles.dayDot} data-category={cat} />
+              ))}
             </span>
             <span className={styles.dayCount}>{dayEntries.length} ghi nhận</span>
             <ChevronDown
@@ -1211,10 +1669,11 @@ export function DailyCheckInCard({
                       data-category={entry.category}
                       aria-hidden="true"
                     >
-                      <ZdogIcon3D
-                        name={CATEGORIES[entry.category].zdogIcon}
-                        size={23}
-                        animated={false}
+                      <img
+                        src={CATEGORIES[entry.category].art3d}
+                        alt=""
+                        className={styles.recordArtThumb}
+                        loading="lazy"
                       />
                     </div>
                     <div className={styles.recordBody}>
@@ -1268,6 +1727,15 @@ export function DailyCheckInCard({
     );
   };
 
+  const activeDialogTitle =
+    dialog === 'history'
+      ? 'Xem 7 ngày'
+      : dialog === 'toileting'
+        ? 'Ghi nhận vệ sinh'
+        : activeCreateCategory
+          ? `Ghi nhận ${CATEGORIES[activeCreateCategory].label.toLocaleLowerCase('vi-VN')}`
+          : 'Xem 7 ngày';
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.section
@@ -1284,9 +1752,26 @@ export function DailyCheckInCard({
             </span>
             <div className={styles.titleCopy}>
               <h2>Ghi nhanh hôm nay</h2>
-              <p className={styles.subtitle}>
-                {todayTotal > 0 ? `Hôm nay đã ghi ${todayTotal} lần` : 'Chạm 1 chạm để lưu nhanh'}
-              </p>
+              <div className={styles.rhythmRow}>
+                <p className={styles.subtitle}>
+                  {todayTotal > 0
+                    ? `Hôm nay đã ghi ${todayTotal} lần`
+                    : 'Chạm chọn 1 mục để lưu nhanh'}
+                </p>
+                <span className={styles.rhythmDots} aria-hidden="true">
+                  {HOME_TILES.map((tile) => {
+                    const done = tile.categories.some((cat) => todayCounts[cat] > 0);
+                    return (
+                      <span
+                        key={tile.id}
+                        className={styles.rhythmDot}
+                        data-tile={tile.id}
+                        data-done={done ? 'true' : undefined}
+                      />
+                    );
+                  })}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -1310,28 +1795,30 @@ export function DailyCheckInCard({
         </div>
 
         <div className={styles.categoryGrid}>
-          {HOME_CATEGORY_ORDER.map((id, index) => {
-            const { zdogIcon, label } = CATEGORIES[id];
-            const countToday = todayCounts[id];
+          {HOME_TILES.map((tile, index) => {
+            const countToday = tile.categories.reduce((acc, cat) => acc + todayCounts[cat], 0);
+            const microSummary = latestObservationByTile[tile.id] ?? tile.emptyHint;
+            const hasLoggedToday = countToday > 0;
             return (
               <motion.button
-                key={id}
+                key={tile.id}
                 type="button"
                 className={styles.categoryButton}
-                data-category={id}
-                aria-label={label}
+                data-tile={tile.id}
+                data-category={tile.id === 'toileting' ? 'urination' : tile.id}
+                aria-label={tile.label}
                 initial={{ opacity: 0, y: 10, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{
                   duration: 0.26,
-                  delay: index * 0.045,
+                  delay: index * 0.04,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 whileHover={{ y: -3, scale: 1.015 }}
-                whileTap={{ y: 2, scale: 0.965 }}
-                onClick={() => openDialog(id)}
+                whileTap={{ y: 2, scale: 0.97 }}
+                onClick={() => openDialog(tile.id)}
               >
-                {countToday > 0 ? (
+                {hasLoggedToday ? (
                   <span className={styles.todayPill} aria-hidden="true">
                     <Check size={11} strokeWidth={3} />
                     {countToday}
@@ -1341,10 +1828,25 @@ export function DailyCheckInCard({
                     <Plus size={13} strokeWidth={2.6} />
                   </span>
                 )}
-                <span className={styles.iconPedestal} aria-hidden="true">
-                  <ZdogIcon3D name={zdogIcon} size={46} animated />
+                <span className={styles.artFrame3d} aria-hidden="true">
+                  <img
+                    src={tile.art3d}
+                    alt=""
+                    className={styles.artImg3d}
+                    width={512}
+                    height={512}
+                    loading="lazy"
+                  />
                 </span>
-                <span className={styles.categoryLabel}>{label}</span>
+                <span className={styles.tileTextGroup}>
+                  <span className={styles.categoryLabel}>{tile.label}</span>
+                  <span
+                    className={styles.categoryMicroSummary}
+                    data-filled={hasLoggedToday ? 'true' : undefined}
+                  >
+                    {microSummary}
+                  </span>
+                </span>
               </motion.button>
             );
           })}
@@ -1361,10 +1863,11 @@ export function DailyCheckInCard({
             </div>
             <div className={styles.latestEntryRow}>
               <span className={styles.recordIconOrb} aria-hidden="true">
-                <ZdogIcon3D
-                  name={CATEGORIES[latestTodayEntry.category].zdogIcon}
-                  size={26}
-                  animated={false}
+                <img
+                  src={CATEGORIES[latestTodayEntry.category].art3d}
+                  alt=""
+                  className={styles.recordArtThumb}
+                  loading="lazy"
                 />
               </span>
               <div className={styles.latestEntryInfo}>
@@ -1407,8 +1910,14 @@ export function DailyCheckInCard({
         </div>
 
         <Modal
-          isOpen={dialog !== null && dialog !== 'edit' && dialog !== 'confirm-delete'}
-          title={category ? `Ghi nhận ${category.label.toLocaleLowerCase('vi-VN')}` : 'Xem 7 ngày'}
+          isOpen={
+            dialog !== null &&
+            dialog !== 'edit' &&
+            dialog !== 'confirm-delete' &&
+            dialog !== 'history-filter' &&
+            dialog !== 'specialist-report'
+          }
+          title={activeDialogTitle}
           variant="sheet"
           className={
             dialog === 'history'
@@ -1417,16 +1926,16 @@ export function DailyCheckInCard({
           }
           onClose={closeDialog}
         >
-          {(dialog === 'food' ||
-            dialog === 'sleep' ||
-            dialog === 'urination' ||
-            dialog === 'mood') &&
-          category ? (
+          {activeCreateCategory ? (
             <div className={styles.formShell}>
               {ageContext.status !== 'out-of-range' ? (
-                <div className={styles.sheetHero} data-category={dialog}>
-                  <div className={styles.sheetHeroOrb} aria-hidden="true">
-                    <ZdogIcon3D name={category.zdogIcon} size={38} animated={false} />
+                <div className={styles.sheetHero} data-category={activeCreateCategory}>
+                  <div className={styles.sheetHeroArtWrap} aria-hidden="true">
+                    <img
+                      src={CATEGORIES[activeCreateCategory].art3d}
+                      alt=""
+                      className={styles.sheetHeroArtImg}
+                    />
                   </div>
                   <div className={styles.sheetHeroCopy}>
                     <span className={styles.sheetHeroKicker}>
@@ -1439,7 +1948,43 @@ export function DailyCheckInCard({
                   </div>
                 </div>
               ) : null}
-              {renderStructuredForm(dialog, {
+
+              {dialog === 'toileting' ? (
+                <div
+                  className={styles.toiletingSubTabs}
+                  role="tablist"
+                  aria-label="Chọn mục vệ sinh"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={toiletingTab === 'urination'}
+                    className={styles.toiletingTabBtn}
+                    data-active={toiletingTab === 'urination' ? 'true' : undefined}
+                    onClick={() => {
+                      setToiletingTab('urination');
+                      setSaveFailed(false);
+                    }}
+                  >
+                    Đi tiểu
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={toiletingTab === 'bowel'}
+                    className={styles.toiletingTabBtn}
+                    data-active={toiletingTab === 'bowel' ? 'true' : undefined}
+                    onClick={() => {
+                      setToiletingTab('bowel');
+                      setSaveFailed(false);
+                    }}
+                  >
+                    Đi tiêu (Bristol)
+                  </button>
+                </div>
+              ) : null}
+
+              {renderStructuredForm(activeCreateCategory, {
                 formAgeContext: ageContext,
                 onCloseForm: closeDialog,
               })}
@@ -1449,9 +1994,31 @@ export function DailyCheckInCard({
               <div className={styles.historyToolbar}>
                 <div className={styles.historyMetaRow}>
                   <span className={styles.historySummaryPill}>
-                    {historyWindow.rangeLabel} • {recentTotal} ghi nhận
+                    <span>{historyWindow.rangeLabel}</span>
+                    <span className={styles.historyCountDot} aria-hidden="true">
+                      •
+                    </span>
+                    <span className={styles.historyCountText}>{recentTotal} ghi nhận</span>
                   </span>
                   <div className={styles.historyHeaderActions}>
+                    <button
+                      type="button"
+                      className={styles.filterTriggerButton}
+                      data-active={activeFilterCount > 0 ? 'true' : undefined}
+                      aria-label="Lọc ghi nhận"
+                      onClick={() => {
+                        setCalendarOpen(false);
+                        setDialog('history-filter');
+                      }}
+                    >
+                      <SlidersHorizontal size={14} aria-hidden="true" />
+                      <span>Lọc</span>
+                      {activeFilterCount > 0 ? (
+                        <span className={styles.filterTriggerBadge} aria-hidden="true">
+                          {activeFilterCount}
+                        </span>
+                      ) : null}
+                    </button>
                     <button
                       type="button"
                       className={styles.calendarTriggerButton}
@@ -1461,15 +2028,6 @@ export function DailyCheckInCard({
                     >
                       <Calendar size={15} aria-hidden="true" />
                     </button>
-                    {expandableDates.length > 1 ? (
-                      <button
-                        type="button"
-                        className={styles.expandAllButton}
-                        onClick={toggleAllDays}
-                      >
-                        {allDaysExpanded ? 'Thu gọn ngày' : 'Mở tất cả'}
-                      </button>
-                    ) : null}
                   </div>
                 </div>
 
@@ -1491,6 +2049,49 @@ export function DailyCheckInCard({
                   </button>
                 </div>
 
+                {activeFilterCount > 0 ? (
+                  <div className={styles.activeFilterStrip} aria-label="Bộ lọc đang bật">
+                    {historyFilter ? (
+                      <button
+                        type="button"
+                        className={styles.activeFilterChip}
+                        data-category={historyFilter}
+                        onClick={() => {
+                          setHistoryFilter(null);
+                          setMealFilter(null);
+                          setExpandedDays({});
+                        }}
+                      >
+                        <span
+                          className={styles.dayDot}
+                          data-category={historyFilter}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {CATEGORIES[historyFilter].label}
+                          {mealFilter
+                            ? ` · ${MEAL_TYPE_OPTIONS.find((m) => m.value === mealFilter)?.label ?? mealFilter}`
+                            : ''}
+                        </span>
+                        <X size={12} strokeWidth={2.6} aria-hidden="true" />
+                      </button>
+                    ) : null}
+                    {onlyDaysWithRecords ? (
+                      <button
+                        type="button"
+                        className={styles.activeFilterChip}
+                        onClick={() => {
+                          setOnlyDaysWithRecords(false);
+                          setExpandedDays({});
+                        }}
+                      >
+                        <span>Chỉ ngày có ghi</span>
+                        <X size={12} strokeWidth={2.6} aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 {calendarOpen ? (
                   <motion.div
                     key="history-calendar-layer"
@@ -1509,95 +2110,20 @@ export function DailyCheckInCard({
                     />
                   </motion.div>
                 ) : null}
-
-                <div className={styles.filterPills} role="group" aria-label="Lọc theo mục">
-                  <button
-                    type="button"
-                    className={styles.filterPill}
-                    aria-pressed={historyFilter === null}
-                    onClick={() => {
-                      setHistoryFilter(null);
-                      setMealFilter(null);
-                      setExpandedDays({});
-                    }}
-                  >
-                    <span>Tất cả</span>
-                  </button>
-                  {HOME_CATEGORY_ORDER.map((id) => {
-                    const count = recentCategoryCounts[id];
-                    const active = historyFilter === id;
-                    return (
-                      <motion.button
-                        key={id}
-                        type="button"
-                        className={styles.filterPill}
-                        data-category={id}
-                        aria-label={`${CATEGORIES[id].label} (${count})`}
-                        aria-pressed={active}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => {
-                          setHistoryFilter(active ? null : id);
-                          setMealFilter(null);
-                          setExpandedDays({});
-                        }}
-                      >
-                        <ZdogIcon3D name={CATEGORIES[id].zdogIcon} size={17} animated={false} />
-                        <span>{CATEGORIES[id].label}</span>
-                        <span className={styles.filterCount}>{count}</span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-
-                <div className={styles.historyToggleRow}>
-                  <label
-                    className={styles.onlyRecordedToggle}
-                    data-checked={onlyDaysWithRecords ? 'true' : undefined}
-                  >
-                    <input
-                      type="checkbox"
-                      className={styles.onlyRecordedCheckboxInput}
-                      checked={onlyDaysWithRecords}
-                      onChange={(e) => {
-                        setOnlyDaysWithRecords(e.target.checked);
-                        setExpandedDays({});
-                      }}
-                    />
-                    <span className={styles.onlyRecordedBox} aria-hidden="true">
-                      {onlyDaysWithRecords ? <Check size={12} strokeWidth={3} /> : null}
-                    </span>
-                    <span>Chỉ hiện ngày có ghi nhanh</span>
-                  </label>
-                </div>
-
-                {historyFilter === 'food' ? (
-                  <div className={styles.mealFilterRow} role="group" aria-label="Lọc theo bữa">
-                    <span className={styles.mealFilterLabel}>Bữa</span>
-                    <button
-                      type="button"
-                      className={styles.mealFilterPill}
-                      aria-pressed={mealFilter === null}
-                      onClick={() => setMealFilter(null)}
-                    >
-                      Tất cả
-                    </button>
-                    {MEAL_TYPE_OPTIONS.map((opt) => {
-                      const active = mealFilter === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          className={styles.mealFilterPill}
-                          aria-pressed={active}
-                          onClick={() => setMealFilter(active ? null : opt.value)}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
               </div>
+
+              {entries.length > 0 ? (
+                <CheckInSevenDayVisual
+                  entries={entries}
+                  historyWindow={historyWindow}
+                  windowEndDate={windowEndDate}
+                  activeFilter={historyFilter}
+                  ageContext={ageContext}
+                  copied={reportCopied}
+                  onOpenSpecialistReport={() => setDialog('specialist-report')}
+                  onCopySpecialistReport={() => void handleCopySpecialistReport()}
+                />
+              ) : null}
 
               {mealSummaryLines &&
               (mealSummaryLines.knownLines.length > 0 ||
@@ -1650,6 +2176,17 @@ export function DailyCheckInCard({
                 </div>
               ) : null}
 
+              {historyFilter === 'bowel' && bowelSummaryLine ? (
+                <div
+                  className={styles.categorySummaryCard}
+                  data-category="bowel"
+                  role="region"
+                  aria-label="Tổng hợp đi tiêu 7 ngày"
+                >
+                  <p className={styles.mealSummaryLine}>{bowelSummaryLine}</p>
+                </div>
+              ) : null}
+
               {historyFilter === 'mood' && moodSummaryLine ? (
                 <div
                   className={styles.categorySummaryCard}
@@ -1658,6 +2195,21 @@ export function DailyCheckInCard({
                   aria-label="Tổng hợp tâm trạng 7 ngày"
                 >
                   <p className={styles.mealSummaryLine}>{moodSummaryLine}</p>
+                </div>
+              ) : null}
+
+              {historyFilter === 'communication' && communicationSummaryLines.length > 0 ? (
+                <div
+                  className={styles.categorySummaryCard}
+                  data-category="communication"
+                  role="region"
+                  aria-label="Tổng hợp giao tiếp 7 ngày"
+                >
+                  {communicationSummaryLines.map((line) => (
+                    <p key={line} className={styles.mealSummaryLine}>
+                      {line}
+                    </p>
+                  ))}
                 </div>
               ) : null}
 
@@ -1685,6 +2237,25 @@ export function DailyCheckInCard({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 >
+                  {expandableDates.length > 1 ? (
+                    <div className={styles.dayListHeaderRow}>
+                      <span className={styles.dayListHeaderLabel}>Nhật ký theo ngày</span>
+                      <button
+                        type="button"
+                        className={styles.expandAllButton}
+                        data-expanded={allDaysExpanded ? 'true' : undefined}
+                        aria-pressed={allDaysExpanded}
+                        onClick={toggleAllDays}
+                      >
+                        {allDaysExpanded ? (
+                          <ChevronsDownUp size={14} aria-hidden="true" />
+                        ) : (
+                          <ChevronsUpDown size={14} aria-hidden="true" />
+                        )}
+                        <span>{allDaysExpanded ? 'Thu gọn ngày' : 'Mở tất cả'}</span>
+                      </button>
+                    </div>
+                  ) : null}
                   {visibleDayKeys.map((date, dayIndex) =>
                     renderHistoryDayCard(date, filteredEntriesByDate.get(date) ?? [], dayIndex)
                   )}
@@ -1723,11 +2294,11 @@ export function DailyCheckInCard({
           {editingEntry ? (
             <div className={styles.editModalContent}>
               <div className={styles.sheetHero} data-category={editingEntry.category}>
-                <div className={styles.sheetHeroOrb} aria-hidden="true">
-                  <ZdogIcon3D
-                    name={CATEGORIES[editingEntry.category].zdogIcon}
-                    size={38}
-                    animated={false}
+                <div className={styles.sheetHeroArtWrap} aria-hidden="true">
+                  <img
+                    src={CATEGORIES[editingEntry.category].art3d}
+                    alt=""
+                    className={styles.sheetHeroArtImg}
                   />
                 </div>
                 <div className={styles.sheetHeroCopy}>
@@ -1742,7 +2313,9 @@ export function DailyCheckInCard({
               {editingEntry.meal ||
               editingEntry.sleep ||
               editingEntry.urination ||
-              editingEntry.mood ? (
+              editingEntry.bowel ||
+              editingEntry.mood ||
+              editingEntry.communication ? (
                 renderStructuredForm(editingEntry.category, {
                   formKey: editingEntry.id,
                   formAgeContext: editAgeContext,
@@ -1767,6 +2340,57 @@ export function DailyCheckInCard({
               )}
             </div>
           ) : null}
+        </Modal>
+
+        <Modal
+          isOpen={dialog === 'history-filter'}
+          title="Lọc ghi nhận"
+          variant="center"
+          className={styles.filterCenterModal}
+          onClose={() => setDialog('history')}
+        >
+          <CheckInHistoryFilterModal
+            totalCount={recentTotal}
+            categoryCounts={recentCategoryCounts}
+            historyFilter={historyFilter}
+            mealFilter={mealFilter}
+            onlyDaysWithRecords={onlyDaysWithRecords}
+            onSelectCategory={(cat) => {
+              setHistoryFilter(cat);
+              setMealFilter(null);
+              setExpandedDays({});
+            }}
+            onSelectMeal={(meal) => {
+              setMealFilter(meal);
+              setExpandedDays({});
+            }}
+            onToggleOnlyDaysWithRecords={(checked) => {
+              setOnlyDaysWithRecords(checked);
+              setExpandedDays({});
+            }}
+            onReset={() => {
+              setHistoryFilter(null);
+              setMealFilter(null);
+              setOnlyDaysWithRecords(false);
+              setExpandedDays({});
+            }}
+            onApply={() => setDialog('history')}
+          />
+        </Modal>
+
+        <Modal
+          isOpen={dialog === 'specialist-report'}
+          title="Tóm tắt gửi chuyên viên"
+          variant="center"
+          className={styles.reportCenterModal}
+          onClose={() => setDialog('history')}
+        >
+          <CheckInSpecialistReportModal
+            report={specialistReportData}
+            copied={reportCopied}
+            onCopy={() => void handleCopySpecialistReport()}
+            onBack={() => setDialog('history')}
+          />
         </Modal>
 
         <Modal
