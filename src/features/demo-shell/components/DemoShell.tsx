@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Lock, MessageSquarePlus, ShieldAlert } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
@@ -109,7 +109,10 @@ import {
   HOME_COMPANION_POPUP_MAX,
   HOME_TOPICS_POPUP_MAX,
   HomePage,
+  buildWeeklyParentDashboard,
   markHomeTopicViewed,
+  toggleMicroMissionState,
+  type ParentMicroMissionId,
 } from '@/features/home';
 import { ParentMobileShell } from './ParentMobileShell';
 import { ParentSettingsView, type SettingsSubPage } from './ParentSettingsView';
@@ -1127,6 +1130,46 @@ export function DemoShell() {
     setState((prev) => ({ ...prev, activeMode: 'parent', parentTab: tab }));
   };
 
+  const weeklyDashboardSummary = useMemo(
+    () =>
+      buildWeeklyParentDashboard({
+        childName: childProfileDisplayName,
+        tasks: state.tasks,
+        roadmapStartDate: state.roadmapStartDate,
+        activityLogs: state.activityLogs,
+        dailyCheckIns: state.dailyCheckIns,
+        materialLastOpenedAt: state.materialLastOpenedAt,
+        microMissions: state.parentMicroMissions,
+      }),
+    [
+      childProfileDisplayName,
+      state.activityLogs,
+      state.dailyCheckIns,
+      state.materialLastOpenedAt,
+      state.parentMicroMissions,
+      state.roadmapStartDate,
+      state.tasks,
+    ]
+  );
+
+  const handleToggleMicroMission = (
+    missionId: ParentMicroMissionId,
+    isCurrentlyCompleted: boolean,
+    isAutoEligible: boolean
+  ) => {
+    const todayKey = weeklyDashboardSummary.todayKey;
+    setState((prev) => ({
+      ...prev,
+      parentMicroMissions: toggleMicroMissionState(
+        prev.parentMicroMissions,
+        missionId,
+        isCurrentlyCompleted,
+        isAutoEligible,
+        todayKey
+      ),
+    }));
+  };
+
   const handleSaveDailyCheckIn = async (entry: DailyCheckIn) => {
     const result = await commitState(
       (prev) => ({
@@ -2075,6 +2118,11 @@ export function DemoShell() {
                 childBirthDate: effectiveStudyBirthDate,
                 onSave: handleSaveDailyCheckIn,
                 onDelete: handleDeleteDailyCheckIn,
+              }}
+              weeklyDashboard={{
+                summary: weeklyDashboardSummary,
+                onToggleMission: handleToggleMicroMission,
+                onOpenProgress: () => setParentTab('progress'),
               }}
               onMarkTopicViewed={(topicId) =>
                 setState((prev) => ({

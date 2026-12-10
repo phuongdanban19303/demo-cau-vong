@@ -7,6 +7,7 @@ import {
 import { normalizeDailyCheckIns } from '@/features/family-records';
 import { createDefaultNowNextPlan } from '@/features/now-next';
 import { createParentJourneyState } from '@/features/parent-onboarding';
+import { normalizeParentMicroMissionsState } from '@/features/home';
 import { DEFAULT_QUICK_NEED_PRIORITY, normalizePriorityIds } from '@/features/quick-need';
 import { DEFAULT_REWARD_CONFIGS, normalizeRewardConfigs } from '@/features/rewards';
 import { getRoadmapStartDate, sanitizeLegacyTimetableTasks } from '@/features/roadmap';
@@ -586,6 +587,7 @@ export function normalizeToFamilyState(
       ? (source.behaviorObservations as BehaviorObservation[])
       : [],
     dailyCheckIns: normalizeDailyCheckIns(source.dailyCheckIns),
+    parentMicroMissions: normalizeParentMicroMissionsState(source.parentMicroMissions),
     selectedProblems,
     viewedMaterialIds: normalizeStringList(source.viewedMaterialIds),
     completedVideoIds: normalizeStringList(source.completedVideoIds),
