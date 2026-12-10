@@ -52,6 +52,21 @@ function buildPolygonPoints(ratios: number[]): string {
     .join(' ');
 }
 
+function buildSectorWedgePoints(index: number): string {
+  const step = (2 * Math.PI) / 5;
+  const startAngle = -Math.PI / 2 + index * step - step / 2;
+  const endAngle = -Math.PI / 2 + index * step + step / 2;
+  const outerR = MAX_R + 42;
+  const p1x = Number((CX + outerR * Math.cos(startAngle)).toFixed(2));
+  const p1y = Number((CY + outerR * Math.sin(startAngle)).toFixed(2));
+  const midAngle = -Math.PI / 2 + index * step;
+  const pMidX = Number((CX + (outerR + 8) * Math.cos(midAngle)).toFixed(2));
+  const pMidY = Number((CY + (outerR + 8) * Math.sin(midAngle)).toFixed(2));
+  const p2x = Number((CX + outerR * Math.cos(endAngle)).toFixed(2));
+  const p2y = Number((CY + outerR * Math.sin(endAngle)).toFixed(2));
+  return `${CX},${CY} ${p1x},${p1y} ${pMidX},${pMidY} ${p2x},${p2y}`;
+}
+
 const LABEL_POSITIONS: Array<{ x: number; y: number; anchor: 'middle' | 'start' | 'end' }> = [
   { x: CX, y: 34, anchor: 'middle' },
   { x: 274, y: 118, anchor: 'start' },
@@ -128,6 +143,8 @@ export function SkillMasteryMap({ childName, summary, onReassess }: SkillMastery
     setPinnedDomainId((prev) => (prev === id ? null : id));
   };
 
+  const isPopoverOpen = Boolean(activeDomain) && spotlightExpanded;
+
   return (
     <section className={styles.section} aria-label="Bản đồ thành thạo 5 kỹ năng">
       <div className={styles.radarCard}>
@@ -147,7 +164,13 @@ export function SkillMasteryMap({ childName, summary, onReassess }: SkillMastery
           </div>
         </div>
 
-        <div className={styles.radarStage}>
+        <div
+          className={styles.radarStage}
+          onMouseLeave={() => {
+            setHoveredDomainId(null);
+            setSpotlightExpanded(false);
+          }}
+        >
           <svg
             className={styles.radarSvg}
             viewBox="0 0 360 272"
@@ -206,7 +229,6 @@ export function SkillMasteryMap({ childName, summary, onReassess }: SkillMastery
                     domain.stage === 'not-started' ? 'Chưa có dữ liệu' : `${domain.percent}%`
                   }`}
                   onMouseEnter={() => setHoveredDomainId(domain.id)}
-                  onMouseLeave={() => setHoveredDomainId(null)}
                   onFocus={() => setHoveredDomainId(domain.id)}
                   onBlur={() => setHoveredDomainId(null)}
                   onClick={() => handleToggleDomain(domain.id)}
@@ -217,6 +239,7 @@ export function SkillMasteryMap({ childName, summary, onReassess }: SkillMastery
                     }
                   }}
                 >
+                  <polygon points={buildSectorWedgePoints(idx)} fill="transparent" />
                   <circle
                     cx={pt.x}
                     cy={pt.y}
@@ -258,11 +281,11 @@ export function SkillMasteryMap({ childName, summary, onReassess }: SkillMastery
             {activeDomain ? (
               <div
                 className={`${styles.spotlightPopover} ${
-                  spotlightExpanded ? styles.spotlightPopoverVisible : ''
+                  isPopoverOpen ? styles.spotlightPopoverVisible : ''
                 }`}
                 style={{ borderColor: activeDomain.accentColor }}
                 role="tooltip"
-                aria-hidden={!spotlightExpanded}
+                aria-hidden={!isPopoverOpen}
               >
                 <div className={styles.popoverHeader}>
                   <span className={styles.popoverTitleWrap}>
@@ -296,7 +319,7 @@ export function SkillMasteryMap({ childName, summary, onReassess }: SkillMastery
               type="button"
               className={`${styles.spotlightBar} ${activeDomain ? styles.spotlightBarActive : ''}`}
               aria-live="polite"
-              aria-expanded={activeDomain ? spotlightExpanded : undefined}
+              aria-expanded={activeDomain ? isPopoverOpen : undefined}
               onClick={() => {
                 if (activeDomain) {
                   setSpotlightExpanded((prev) => !prev);
