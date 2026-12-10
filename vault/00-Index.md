@@ -83,6 +83,13 @@
 - [[05-Plans/plan-ghi-nhanh-chuan-hoa-va-3d|Plan: Triển khai Chuẩn hóa Ghi nhanh (Gói 1, 2, 3) & Giao diện 3D]]
 - [[04-Checkpoints/2026-12-10-ghi-nhanh-chuan-hoa-va-3d|Checkpoint: Chuẩn hóa Ghi nhanh (Gói 1, 2, 3) & Giao diện 3D]]
 
+## Tính năng 1/3: Dashboard Tuần này của Nhà mình & Nhiệm vụ nhỏ — 2026-12-10
+
+- [[06-User-Stories/dashboard-tuan-va-nhiem-vu-nho|User Stories: Dashboard Tuần này của Nhà mình, Nhiệm vụ nhỏ 5 phút & Nghỉ thở 1 phút]]
+- [[02-Specs/dashboard-tuan-va-nhiem-vu-nho|Spec: Tính năng 1/3 — Dashboard Tuần này, Nhiệm vụ nhỏ 5 phút & Nghỉ thở 1 phút]]
+- [[05-Plans/plan-dashboard-tuan-va-nhiem-vu-nho|Plan: Triển khai Tính năng 1/3 — Dashboard Tuần này (TDD)]]
+- [[04-Checkpoints/2026-12-10-dashboard-tuan-va-nhiem-vu-nho|Checkpoint: Tính năng 1/3 — Dashboard Tuần này của Nhà mình]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

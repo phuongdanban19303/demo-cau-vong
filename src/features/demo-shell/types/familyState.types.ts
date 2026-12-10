@@ -6,6 +6,7 @@ import type {
 } from '@/features/activities';
 import type { PriorityLevel, SelectedProblem } from '@/features/assessment';
 import type { DailyCheckIn } from '@/features/family-records';
+import type { ParentMicroMissionsState } from '@/features/home';
 import type { NowNextPlan } from '@/features/now-next';
 import type { NeedRequest, QuickNeedCardId } from '@/features/quick-need';
 import type {
@@ -52,6 +53,7 @@ export interface FamilyState {
   selectedGoals: GoalSelection[];
   behaviorObservations: BehaviorObservation[];
   dailyCheckIns: DailyCheckIn[];
+  parentMicroMissions?: ParentMicroMissionsState;
   selectedProblems: SelectedProblem[];
   viewedMaterialIds: string[];
   completedVideoIds: string[];

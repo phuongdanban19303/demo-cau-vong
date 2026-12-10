@@ -1,5 +1,20 @@
 export { HomePage, type HomePageProps } from './components/HomePage';
 export {
+  WeeklyHomeDashboard,
+  type WeeklyHomeDashboardProps,
+} from './components/WeeklyHomeDashboard';
+export {
+  buildWeeklyParentDashboard,
+  normalizeParentMicroMissionsState,
+  toggleMicroMissionState,
+  type DashboardCheckInTileKey,
+  type ParentMicroMissionId,
+  type ParentMicroMissionItem,
+  type ParentMicroMissionsState,
+  type WeeklyDashboardInput,
+  type WeeklyDashboardSummary,
+} from './services/weeklyDashboard';
+export {
   KnowledgeArticleDetail,
   type KnowledgeArticleDetailProps,
 } from './components/KnowledgeArticleDetail';

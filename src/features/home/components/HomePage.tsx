@@ -35,6 +35,8 @@ import {
 import { getMissingHomeTopicIds, selectNextHomeBottomPopup } from '../services/homePromptPolicy';
 import { HomeGuidanceBanners } from './HomeGuidanceBanners';
 import { HomePopup3DScene } from './HomePopup3DScene';
+import { WeeklyHomeDashboard } from './WeeklyHomeDashboard';
+import type { ParentMicroMissionId, WeeklyDashboardSummary } from '../services/weeklyDashboard';
 
 const TOPIC_ICON_MAP: Record<HomeTopicId, typeof Compass> = {
   behavior: Compass,
@@ -58,6 +60,15 @@ export interface HomePageProps {
   remainingTodayCount?: number;
   homeGuidance?: HomeGuidanceTrackingState;
   dailyCheckIn?: Omit<DailyCheckInCardProps, 'onDialogChange'>;
+  weeklyDashboard?: {
+    summary: WeeklyDashboardSummary;
+    onToggleMission: (
+      missionId: ParentMicroMissionId,
+      isCurrentlyCompleted: boolean,
+      isAutoEligible: boolean
+    ) => void;
+    onOpenProgress?: () => void;
+  };
   onMarkTopicViewed?: (topicId: HomeTopicId) => void;
   onCompanionPopupShown?: () => void;
   onTopicsPopupShown?: () => void;
@@ -83,6 +94,7 @@ export function HomePage({
   remainingTodayCount = 0,
   homeGuidance = DEFAULT_HOME_GUIDANCE,
   dailyCheckIn,
+  weeklyDashboard,
   onMarkTopicViewed,
   onCompanionPopupShown,
   onTopicsPopupShown,
@@ -102,6 +114,7 @@ export function HomePage({
   const shownBottomPopupThisVisitRef = useRef(false);
   const hasScrolledDownRef = useRef(false);
   const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
+  const dailyCheckInRef = useRef<HTMLDivElement | null>(null);
   const orientationSectionRef = useRef<HTMLElement | null>(null);
   const companionSectionRef = useRef<HTMLElement | null>(null);
   const sectionJumpScrollY = useRef<number | null>(null);
@@ -321,7 +334,26 @@ export function HomePage({
         </section>
       </div>
 
-      {dailyCheckIn && <DailyCheckInCard {...dailyCheckIn} onDialogChange={setDailyCheckInOpen} />}
+      {dailyCheckIn && (
+        <div ref={dailyCheckInRef}>
+          <DailyCheckInCard {...dailyCheckIn} onDialogChange={setDailyCheckInOpen} />
+        </div>
+      )}
+
+      {weeklyDashboard && (
+        <WeeklyHomeDashboard
+          childName={childName}
+          hasCompletedProfile={hasCompletedProfile}
+          dashboard={weeklyDashboard.summary}
+          onToggleMission={weeklyDashboard.onToggleMission}
+          onOpenProfileEditor={onOpenProfileEditor}
+          onOpenSchedule={onOpenSchedule}
+          onOpenProgress={weeklyDashboard.onOpenProgress}
+          onScrollToCheckIn={() =>
+            dailyCheckInRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+          }
+        />
+      )}
 
       <section aria-label="Khám phá thêm" className={styles.discovery}>
         <h2>Khám phá thêm</h2>
