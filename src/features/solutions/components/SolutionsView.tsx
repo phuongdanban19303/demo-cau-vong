@@ -40,6 +40,7 @@ import {
   lessonMatchesAge,
   lessonMatchesSearch,
   resolveUnifiedLessonTarget,
+  scoreLessonSearchMatch,
 } from '../services/unifiedCatalog';
 import {
   useStudyCatalogController,
@@ -329,9 +330,23 @@ export function SolutionsView({
     return b.suitability.score - a.suitability.score;
   });
 
-  const pinnedEntries = sortedEntries.filter((entry) => entry.lesson.demo.mode === 'video');
+  // Always preserve all pinned demo-video lessons regardless of child age filter
+  // so parents never lose a pinned sample video when switching child age groups.
+  const allPinnedEntries: CatalogEntry[] = UNIFIED_LESSONS.filter(
+    (lesson) => lesson.demo.mode === 'video'
+  )
+    .map((lesson) => ({
+      id: lesson.id,
+      topicId: lesson.topicId,
+      lesson,
+      suitability: evaluateUnifiedLessonSuitability(lesson, matchInput),
+    }))
+    .sort((a, b) => b.suitability.score - a.suitability.score);
+
+  const pinnedEntries = allPinnedEntries;
 
   const hasCustomFilter = selectedTopics.length > 0 || savedOnly;
+  const hasSearchQuery = searchQuery.trim().length > 0;
 
   const filterEntries = (
     topics: StudyTopicId[],
@@ -339,16 +354,44 @@ export function SolutionsView({
     tab: StudyCatalogFilterTab
   ): CatalogEntry[] => {
     const useCustom = topics.length > 0 || onlySaved;
-    return sortedEntries.filter((entry) => {
+    const sortedIds = new Set(sortedEntries.map((entry) => entry.id));
+    const searchPool = [
+      ...sortedEntries,
+      ...pinnedEntries.filter((entry) => !sortedIds.has(entry.id)),
+    ];
+    const basePool =
+      !useCustom && !hasSearchQuery && tab === 'pinned'
+        ? pinnedEntries
+        : hasSearchQuery && !useCustom
+          ? searchPool
+          : sortedEntries;
+
+    const matched = basePool.filter((entry) => {
       if (useCustom) {
         if (onlySaved && !savedSet.has(entry.id)) return false;
         if (topics.length > 0 && !topics.includes(entry.topicId)) return false;
-      } else if (tab === 'suitable' && !entry.suitability.isSuitable) {
-        return false;
-      } else if (tab === 'pinned' && entry.lesson.demo.mode !== 'video') {
-        return false;
+      } else if (!hasSearchQuery) {
+        if (tab === 'suitable' && !entry.suitability.isSuitable) {
+          return false;
+        }
+        if (tab === 'pinned' && entry.lesson.demo.mode !== 'video') {
+          return false;
+        }
       }
       return lessonMatchesSearch(entry.lesson, searchQuery);
+    });
+
+    if (!hasSearchQuery) {
+      return matched;
+    }
+
+    // When searching, rank exact title / BT-code / topic matches strictly at the top
+    return [...matched].sort((a, b) => {
+      const scoreDiff =
+        scoreLessonSearchMatch(b.lesson, searchQuery) -
+        scoreLessonSearchMatch(a.lesson, searchQuery);
+      if (scoreDiff !== 0) return scoreDiff;
+      return b.suitability.score - a.suitability.score;
     });
   };
 

@@ -7,10 +7,12 @@ export { buildLearningPathTree, type BuildLearningPathInput } from './services/l
 export type {
   LearningPathCluster,
   LearningPathNode,
+  LearningPathRecommendation,
   LearningPathTree,
   PathBranchRow,
   PathClusterTone,
   PathMascotKey,
   PathNodeGlyph,
   PathNodeStatus,
+  PathRecommendSource,
 } from './types/learningPath.types';

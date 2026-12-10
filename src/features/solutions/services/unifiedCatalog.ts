@@ -61,18 +61,83 @@ export function buildLessonSearchHaystack(lesson: UnifiedLesson): string {
   return normalizeVietnameseSearch(parts.join(' '));
 }
 
-const HAYSTACK_CACHE = new WeakMap<UnifiedLesson, string>();
+interface LessonSearchIndex {
+  title: string;
+  primary: string;
+  secondary: string;
+  full: string;
+}
+
+const SEARCH_INDEX_CACHE = new WeakMap<UnifiedLesson, LessonSearchIndex>();
+
+function getLessonSearchIndex(lesson: UnifiedLesson): LessonSearchIndex {
+  const cached = SEARCH_INDEX_CACHE.get(lesson);
+  if (cached) return cached;
+
+  const topic = STUDY_TOPICS.find((item) => item.id === lesson.topicId);
+  const legacyItems = LEGACY_SOURCE_TARGETS.filter((item) => item.lessonId === lesson.id);
+
+  const title = normalizeVietnameseSearch(lesson.title);
+  const primary = normalizeVietnameseSearch(
+    [
+      lesson.id,
+      lesson.title,
+      topic?.shortTitle ?? '',
+      ...lesson.sourceIds,
+      ...legacyItems.flatMap((item) => [
+        item.sourceId,
+        item.legacyTitle,
+        item.sourceCode ?? '',
+        item.activityId ?? '',
+      ]),
+    ].join(' ')
+  );
+  const secondary = normalizeVietnameseSearch(
+    [
+      primary,
+      lesson.shortDescription,
+      lesson.methodTag,
+      lesson.reading.goal,
+      ...lesson.reading.examples.flatMap((ex) => [
+        ex.title,
+        ex.sourceCode ?? '',
+        ex.levelBadge ?? '',
+      ]),
+    ].join(' ')
+  );
+  const full = buildLessonSearchHaystack(lesson);
+
+  const index: LessonSearchIndex = { title, primary, secondary, full };
+  SEARCH_INDEX_CACHE.set(lesson, index);
+  return index;
+}
+
+function containsAllTokens(haystack: string, tokens: readonly string[]): boolean {
+  return tokens.every((token) => haystack.includes(token));
+}
+
+export function scoreLessonSearchMatch(lesson: UnifiedLesson, query: string): number {
+  const normalizedQuery = normalizeVietnameseSearch(query);
+  if (!normalizedQuery) return 1;
+
+  const tokens = normalizedQuery.split(' ').filter(Boolean);
+  if (tokens.length === 0) return 1;
+
+  const index = getLessonSearchIndex(lesson);
+
+  if (index.title === normalizedQuery) return 140;
+  if (index.title.includes(normalizedQuery)) return 120;
+  if (containsAllTokens(index.title, tokens)) return 100;
+  if (index.primary.includes(normalizedQuery)) return 90;
+  if (containsAllTokens(index.primary, tokens)) return 75;
+  if (index.secondary.includes(normalizedQuery)) return 60;
+  if (index.full.includes(normalizedQuery)) return 25;
+
+  return 0;
+}
 
 export function lessonMatchesSearch(lesson: UnifiedLesson, query: string): boolean {
-  const normalizedQuery = normalizeVietnameseSearch(query);
-  if (!normalizedQuery) return true;
-
-  let haystack = HAYSTACK_CACHE.get(lesson);
-  if (!haystack) {
-    haystack = buildLessonSearchHaystack(lesson);
-    HAYSTACK_CACHE.set(lesson, haystack);
-  }
-  return haystack.includes(normalizedQuery);
+  return scoreLessonSearchMatch(lesson, query) > 0;
 }
 
 export function resolveUnifiedLessonTarget(

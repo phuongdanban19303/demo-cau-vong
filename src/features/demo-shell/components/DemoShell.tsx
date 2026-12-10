@@ -2055,16 +2055,16 @@ export function DemoShell() {
         materialFeedback: state.materialFeedback,
         childName: childProfileDisplayName,
       },
+      dailyCheckIns: state.dailyCheckIns,
+      skippedLessonIds: state.skippedPathLessonIds ?? [],
       completedVideoIds: state.completedVideoIds,
       completedReadingIds: state.completedReadingIds ?? [],
       passedMaterialQuizIds: state.passedMaterialQuizIds,
     });
-    const focusedClusters = previewTree.clusters.filter((c) => c.isRecommendedForChild);
-    const targetClusters = focusedClusters.length > 0 ? focusedClusters : previewTree.clusters;
     const activeCluster = previewTree.clusters.find((c) => c.id === previewTree.currentClusterId);
     return {
-      completedCount: targetClusters.reduce((sum, c) => sum + c.completedCount, 0),
-      totalCount: targetClusters.reduce((sum, c) => sum + c.totalCount, 0),
+      completedCount: previewTree.focusCompletedLessons,
+      totalCount: previewTree.focusTotalLessons,
       nextClusterTitle: activeCluster?.shortTitle,
       nextLessonLabel: previewTree.currentNode?.shortLabel,
     };
@@ -2110,6 +2110,8 @@ export function DemoShell() {
               selectedProblemIds={materialProblems}
               observedSymptoms={observedSymptoms}
               selectedGoalIds={state.selectedGoals.map((g) => g.goalId)}
+              dailyCheckIns={state.dailyCheckIns}
+              skippedLessonIds={state.skippedPathLessonIds ?? []}
               viewedMaterialIds={state.viewedMaterialIds}
               completedVideoIds={state.completedVideoIds}
               completedReadingIds={state.completedReadingIds ?? []}
@@ -2124,6 +2126,18 @@ export function DemoShell() {
               onPassVideoQuiz={handlePassVideoQuiz}
               onToggleSaved={handleToggleSavedMaterial}
               onMaterialFeedback={handleMaterialFeedback}
+              onSkipLesson={(lessonId) =>
+                setState((prev) => {
+                  const existing = prev.skippedPathLessonIds ?? [];
+                  const nextSkipped = existing.includes(lessonId)
+                    ? existing.filter((id) => id !== lessonId)
+                    : [...existing, lessonId];
+                  return {
+                    ...prev,
+                    skippedPathLessonIds: nextSkipped,
+                  };
+                })
+              }
               onStartActivity={(activityId) =>
                 startActivitySession(activityId, 'solutions', undefined, 'parent')
               }

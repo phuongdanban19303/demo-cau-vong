@@ -1,4 +1,4 @@
-import { Check, Play } from 'lucide-react';
+import { Check, FastForward, Play } from 'lucide-react';
 import type { LearningPathNode, PathClusterTone } from '../types/learningPath.types';
 import { PathGlyph3D } from './PathGlyph3D';
 import styles from './LearningPathPage.module.css';
@@ -13,13 +13,18 @@ interface PathNode3DProps {
 export function PathNode3D({ node, tone, onSelect, buttonRef }: PathNode3DProps) {
   const isCurrent = node.status === 'current';
   const isCompleted = node.status === 'completed';
+  const isSkipped = node.status === 'skipped';
 
   return (
-    <div className={styles.nodeSlot}>
+    <div className={`${styles.nodeSlot} ${isSkipped ? styles.nodeSlotSkipped : ''}`}>
       {isCurrent ? (
         <span className={styles.currentPill} aria-hidden="true">
           <Play size={11} fill="currentColor" />
           Học tiếp
+        </span>
+      ) : node.isWeeklyFocus ? (
+        <span className={styles.weeklyPill} aria-hidden="true">
+          Tuần này
         </span>
       ) : null}
 
@@ -29,7 +34,7 @@ export function PathNode3D({ node, tone, onSelect, buttonRef }: PathNode3DProps)
         className={`${styles.nodeBtn} ${styles[`tone_${tone}`]} ${styles[`status_${node.status}`]}`}
         onClick={() => onSelect(node)}
         aria-label={`${node.shortLabel} — ${
-          isCompleted ? 'Đã học' : isCurrent ? 'Bài hiện tại' : 'Sắp tới'
+          isCompleted ? 'Đã học' : isSkipped ? 'Đã bỏ qua' : isCurrent ? 'Bài hiện tại' : 'Sắp tới'
         }`}
         aria-current={isCurrent ? 'step' : undefined}
       >
@@ -41,10 +46,18 @@ export function PathNode3D({ node, tone, onSelect, buttonRef }: PathNode3DProps)
           <span className={styles.completedTick} aria-hidden="true">
             <Check size={13} strokeWidth={3} />
           </span>
+        ) : isSkipped ? (
+          <span className={styles.skippedTick} aria-hidden="true">
+            <FastForward size={12} strokeWidth={2.5} />
+          </span>
         ) : null}
       </button>
 
-      <span className={`${styles.nodeLabel} ${isCurrent ? styles.nodeLabelCurrent : ''}`}>
+      <span
+        className={`${styles.nodeLabel} ${isCurrent ? styles.nodeLabelCurrent : ''} ${
+          isSkipped ? styles.nodeLabelSkipped : ''
+        }`}
+      >
         {node.shortLabel}
       </span>
     </div>
