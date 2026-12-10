@@ -568,4 +568,35 @@ describe('SolutionsView (Unified 24-lesson Góc Học Tập)', () => {
     // Verify all 79 legacy source targets resolve cleanly
     expect(LEGACY_SOURCE_TARGETS).toHaveLength(79);
   });
+
+  it('keeps both pinned demo videos visible for 6-8y children and searches accurately across tabs with token ranking', () => {
+    render(
+      <SolutionsView
+        context="personalized"
+        selectedProblemIds={['emotion-sleep']}
+        childAgeGroup="6-8"
+        childName="Bé Bi"
+        viewedMaterialIds={[]}
+        onMarkViewed={vi.fn()}
+        onBack={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+
+    // Both pinned sample videos remain visible in "Video ghim (2)" even at age 6-8
+    const pinnedBtn = screen.getByRole('button', { name: /Video ghim \(2\)/i });
+    expect(pinnedBtn).toBeInTheDocument();
+    fireEvent.click(pinnedBtn);
+    const pinnedCards = screen.getAllByRole('button', { name: /Mở học liệu:/i });
+    expect(pinnedCards).toHaveLength(2);
+    expect(pinnedCards.map((btn) => btn.getAttribute('data-lesson-id'))).toEqual(
+      expect.arrayContaining(['lesson-imitate-sounds-play', 'lesson-signal-needs-break'])
+    );
+
+    // Searching with non-contiguous accentless tokens while on "Video ghim" finds & ranks exact title first
+    const searchInput = screen.getByPlaceholderText(/Tìm bài giảng/i);
+    fireEvent.change(searchInput, { target: { value: 'noi cau' } });
+    const searchResults = screen.getAllByRole('button', { name: /Mở học liệu:/i });
+    expect(searchResults[0]?.getAttribute('data-lesson-id')).toBe('lesson-phrases-short-sentences');
+  });
 });

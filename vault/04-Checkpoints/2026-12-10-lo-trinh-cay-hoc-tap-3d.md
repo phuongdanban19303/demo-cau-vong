@@ -19,3 +19,11 @@
 3. **Tài liệu & Kiểm thử**:
    - User Story, Spec, Plan đã lưu trong `vault/`.
    - 6 test mới (`learningPathBuilder.test.ts` + `learningPath.test.tsx`) đạt 100%, toàn bộ 416/416 tests pass.
+
+## Bản nâng cấp Tối ưu chống lan man & Gợi ý học thêm (Recommend)
+
+- **Cây Trọng Tâm (Focus Path)**: Giới hạn tối đa **3 chặng ưu tiên cao nhất**, mỗi chặng tối đa **3 bài cốt lõi** (tổng 6–9 bài) kết hợp ưu tiên nền tảng cho mức hỗ trợ 2–3 / giao tiếp sớm.
+- **Nhịp tuần nhẹ (`Tuần này`)**: Tự động đánh dấu 2 bài chưa xong đầu tiên (`▶ Học tiếp` và `Tuần này`).
+- **Dải Gợi ý học thêm (`PathRecommendStrip`)**: Đề xuất 3 bài ngoài Cây Trọng Tâm dựa trên **Ghi nhanh 7 ngày gần nhất** (`dailyCheckIns`: ngủ, ăn uống, tiêu hóa, cảm xúc, giao tiếp), **Bước tiếp theo**, và **Bổ trợ theo lứa tuổi**.
+- **Bỏ qua bài con đã làm tốt**: Nút `Con đã làm tốt · Bỏ qua` trong `PathLessonSheet` lưu qua `materialFeedback[id] = 'not-relevant'` để rút gọn cây tức thì.
+- **Xác minh**: `typecheck`, `lint`, `format:check`, **10/10 tests `learning-path`**, và `vite build` đều pass.

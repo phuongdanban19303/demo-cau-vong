@@ -1,10 +1,12 @@
 import type { StudyTopicId, UnifiedLesson } from '@/features/solutions';
 
-export type PathNodeStatus = 'completed' | 'current' | 'upcoming';
+export type PathNodeStatus = 'completed' | 'skipped' | 'current' | 'upcoming';
 
 export type PathClusterTone = 'sky' | 'mint' | 'butter' | 'lavender' | 'peach';
 
 export type PathMascotKey = 'connect' | 'language' | 'calm' | 'explore';
+
+export type PathRecommendSource = 'checkin' | 'next-step' | 'age-bonus';
 
 export type PathNodeGlyph =
   | 'eye-heart'
@@ -22,6 +24,7 @@ export interface LearningPathNode {
   lesson: UnifiedLesson;
   shortLabel: string;
   status: PathNodeStatus;
+  isWeeklyFocus: boolean;
   score: number;
   isSuitable: boolean;
   fitReason: string;
@@ -66,12 +69,26 @@ export interface LearningPathCluster {
   nodes: LearningPathNode[];
 }
 
+export interface LearningPathRecommendation {
+  node: LearningPathNode;
+  clusterTitle: string;
+  tone: PathClusterTone;
+  source: PathRecommendSource;
+  reasonTag: string;
+}
+
 export interface LearningPathTree {
   clusters: LearningPathCluster[];
+  focusClusters: LearningPathCluster[];
+  extraClusters: LearningPathCluster[];
+  recommendations: LearningPathRecommendation[];
   currentNode: LearningPathNode | null;
   currentClusterId: StudyTopicId | null;
   completedLessons: number;
   totalLessons: number;
+  focusCompletedLessons: number;
+  focusTotalLessons: number;
   completedClusters: number;
+  skippedCount: number;
   isPersonalized: boolean;
 }

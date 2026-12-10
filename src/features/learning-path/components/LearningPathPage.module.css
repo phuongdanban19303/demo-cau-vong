@@ -201,18 +201,45 @@
   flex: 1 0 auto;
 }
 
-.continuousTrunk {
+.treeTrunkZone {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.focusEndAnchor {
+  width: 100%;
+  height: 0;
+}
+
+/* Per-cluster seamless trunk segment sitting strictly BEHIND .clusterInner (z-index 3) */
+.clusterTrunk {
   position: absolute;
-  top: 22px;
-  bottom: 58px;
+  top: 0;
+  bottom: 0;
   left: 50%;
   width: 10px;
   transform: translateX(-50%);
-  border-radius: 999px;
   background: linear-gradient(180deg, #a7f3d0 0%, #6ee7b7 50%, #34d399 100%);
-  border: 2px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
+  border-left: 2px solid rgba(255, 255, 255, 0.88);
+  border-right: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.22);
   z-index: 1;
+  pointer-events: none;
+}
+
+.clusterTrunkFirst {
+  top: 32px;
+  border-top-left-radius: 999px;
+  border-top-right-radius: 999px;
+}
+
+.clusterTrunkLast {
+  bottom: 42px;
+  border-bottom-left-radius: 999px;
+  border-bottom-right-radius: 999px;
 }
 
 /* Each cluster spans 100% viewport width so scenery fills edge-to-edge */
@@ -435,36 +462,6 @@
   display: block;
 }
 
-.floatingBackBtn {
-  position: fixed;
-  left: 16px;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  z-index: 45;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.96);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  color: #1e293b;
-  font-size: 0.86rem;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow:
-    0 5px 0 rgba(148, 163, 184, 0.28),
-    0 12px 24px rgba(15, 23, 42, 0.14);
-  transition:
-    transform 0.14s ease,
-    box-shadow 0.14s ease;
-}
-
-.floatingBackBtn:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 rgba(148, 163, 184, 0.28);
-}
-
 /* =========================================================
    Animations (Gentle & Sensory-Safe)
    ========================================================= */
@@ -640,6 +637,11 @@
   background: #10b981;
 }
 
+.dotSkipped {
+  background: #94a3b8;
+  opacity: 0.55;
+}
+
 .dotCurrent {
   background: #0284c7;
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
@@ -801,6 +803,23 @@
   z-index: 4;
 }
 
+.weeklyPill {
+  position: absolute;
+  top: -25px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fef9c3;
+  border: 1.5px solid #fde047;
+  color: #a16207;
+  font-size: 0.68rem;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(234, 179, 8, 0.18);
+  white-space: nowrap;
+  z-index: 4;
+}
+
 .nodeBtn {
   position: relative;
   width: 74px;
@@ -912,6 +931,38 @@
   opacity: 0.92;
 }
 
+.nodeSlotSkipped {
+  opacity: 0.5;
+}
+
+.status_skipped {
+  filter: grayscale(0.8) brightness(1.05);
+  box-shadow:
+    0 5px 0 #cbd5e1,
+    0 8px 14px rgba(15, 23, 42, 0.08);
+}
+
+.skippedTick {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #94a3b8;
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.nodeLabelSkipped {
+  color: #64748b;
+  background: rgba(255, 255, 255, 0.65);
+}
+
 .status_current {
   width: 80px;
   height: 80px;
@@ -1003,6 +1054,139 @@
     0 6px 0 #eab308,
     0 12px 22px rgba(234, 179, 8, 0.3);
   filter: none;
+}
+
+/* Smooth 60fps CSS Grid Accordion for compact Recommend Strip */
+.recommendAccordion {
+  width: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.recommendAccordionOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.recommendAccordionInner {
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+  padding: 0 12px;
+  transform: scale(0.98);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recommendAccordionOpen .recommendAccordionInner {
+  transform: scale(1);
+}
+
+.expandChevron {
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expandChevronRotated {
+  transform: rotate(180deg);
+}
+
+/* =========================================================
+   Smart Recommend Strip (Below Focus Tree)
+   ========================================================= */
+.recommendSection {
+  width: 100%;
+  max-width: 460px;
+  margin: 14px auto 8px;
+  padding: 14px 14px 16px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  position: relative;
+  z-index: 4;
+}
+
+.recommendHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-left: 2px;
+}
+
+.recommendHeading {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.recommendGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.recommendCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 8px 10px;
+  border-radius: 20px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 4px 0 rgba(203, 213, 225, 0.55);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.recommendCard:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(203, 213, 225, 0.55);
+}
+
+.recommendOrb {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  border: 2.5px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recommendLabel {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
+.recommendTag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f0f9ff;
+  color: #0369a1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recommendTagCheckIn {
+  background: #fef9c3;
+  color: #a16207;
 }
 
 .expandMoreBtn {
@@ -1214,6 +1398,26 @@
   box-shadow: 0 2px 0 #0369a1;
 }
 
+.sheetSkipBtn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sheetSkipBtn:hover {
+  background: #f1f5f9;
+}
+
 /* =========================================================
    Entry Cards (Home & Study Catalog)
    ========================================================= */
@@ -1421,7 +1625,10 @@
   .iconActionBtn,
   .nodeBtn,
   .sheetPrimaryBtn,
-  .entryHomeCard {
+  .entryHomeCard,
+  .recommendAccordion,
+  .recommendAccordionInner,
+  .expandChevron {
     transition: none;
   }
 }

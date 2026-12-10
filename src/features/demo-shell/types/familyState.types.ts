@@ -61,6 +61,7 @@ export interface FamilyState {
   completedSocialStoryIds?: string[];
   passedMaterialQuizIds: string[];
   savedMaterialIds: string[];
+  skippedPathLessonIds?: string[];
   materialFeedback: Record<string, MaterialFeedbackValue>;
   materialLastOpenedAt: Record<string, string>;
   duration: RoadmapDuration;

@@ -1,20 +1,13 @@
-import { useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Compass,
-  SlidersHorizontal,
-  Sparkles,
-  Star,
-} from 'lucide-react';
-import { MotionConfig, motion } from 'framer-motion';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown, Compass, SlidersHorizontal, Sparkles, Star } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import mascotCalmImg from '@/assets/illustrations/learning-path/mascot-calm.jpg';
 import mascotConnectImg from '@/assets/illustrations/learning-path/mascot-connect.jpg';
 import mascotExploreImg from '@/assets/illustrations/learning-path/mascot-explore.jpg';
 import mascotLanguageImg from '@/assets/illustrations/learning-path/mascot-language.jpg';
 import { getAgeGroupLabel } from '@/features/auth';
 import type { ProblemId } from '@/features/assessment';
+import type { DailyCheckIn } from '@/features/family-records';
 import { StudyLessonPage, UNIFIED_LESSONS } from '@/features/solutions';
 import type { AutismSupportLevel, ChildAgeGroup, ChildCapabilities } from '@/types/care';
 import type { MaterialFeedbackValue } from '@/types/parentJourney';
@@ -22,12 +15,14 @@ import { buildLearningPathTree, mapChildAgeGroupToStudyAge } from '../services/l
 import type {
   LearningPathCluster,
   LearningPathNode,
+  PathClusterTone,
   PathMascotKey,
 } from '../types/learningPath.types';
 import { PathGlyph3D } from './PathGlyph3D';
 import { PathLessonSheet } from './PathLessonSheet';
 import { ClusterNatureScenery, PathMeadowFooter, PathSkyBanner } from './PathNatureBackdrop';
 import { PathNode3D } from './PathNode3D';
+import { PathRecommendStrip } from './PathRecommendStrip';
 import styles from './LearningPathPage.module.css';
 
 const MASCOT_BY_KEY: Record<PathMascotKey, string> = {
@@ -45,6 +40,8 @@ export interface LearningPathPageProps {
   selectedProblemIds: ProblemId[];
   observedSymptoms?: string[];
   selectedGoalIds?: string[];
+  dailyCheckIns?: readonly DailyCheckIn[];
+  skippedLessonIds?: readonly string[];
   viewedMaterialIds: string[];
   completedVideoIds: string[];
   completedReadingIds: string[];
@@ -59,6 +56,7 @@ export interface LearningPathPageProps {
   onPassVideoQuiz?: (lessonId: string) => void;
   onToggleSaved?: (lessonId: string) => void;
   onMaterialFeedback?: (lessonId: string, value: MaterialFeedbackValue) => void;
+  onSkipLesson?: (lessonId: string) => void;
   onStartActivity?: (activityId: string) => void;
 }
 
@@ -70,6 +68,8 @@ export function LearningPathPage({
   selectedProblemIds,
   observedSymptoms,
   selectedGoalIds,
+  dailyCheckIns,
+  skippedLessonIds,
   completedVideoIds,
   completedReadingIds,
   passedMaterialQuizIds,
@@ -83,16 +83,19 @@ export function LearningPathPage({
   onPassVideoQuiz,
   onToggleSaved,
   onMaterialFeedback,
+  onSkipLesson,
   onStartActivity,
 }: LearningPathPageProps) {
   const [selectedSheet, setSelectedSheet] = useState<{
     node: LearningPathNode;
-    cluster: LearningPathCluster;
+    tone: PathClusterTone;
+    clusterTitle: string;
   } | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [showExtraClusters, setShowExtraClusters] = useState(false);
+  const focusEndAnchorRef = useRef<HTMLDivElement | null>(null);
 
   const studyAge = mapChildAgeGroupToStudyAge(childAgeGroup);
   const ageLabel = getAgeGroupLabel(childAgeGroup);
@@ -112,6 +115,8 @@ export function LearningPathPage({
           materialFeedback,
           childName,
         },
+        dailyCheckIns,
+        skippedLessonIds,
         completedVideoIds,
         completedReadingIds,
         passedMaterialQuizIds,
@@ -126,20 +131,23 @@ export function LearningPathPage({
       studyAge,
       materialFeedback,
       childName,
+      dailyCheckIns,
+      skippedLessonIds,
       completedVideoIds,
       completedReadingIds,
       passedMaterialQuizIds,
     ]
   );
 
-  const recommendedClusters = useMemo(
-    () => tree.clusters.filter((cluster) => cluster.isRecommendedForChild),
-    [tree.clusters]
+  const extraClustersCount = tree.extraClusters.length;
+  const hasFocusedView = tree.focusClusters.length > 0 && extraClustersCount > 0;
+  const visibleClusters = useMemo(
+    () =>
+      hasFocusedView && showExtraClusters
+        ? [...tree.focusClusters, ...tree.extraClusters]
+        : tree.focusClusters,
+    [hasFocusedView, showExtraClusters, tree.focusClusters, tree.extraClusters]
   );
-  const extraClustersCount = tree.clusters.length - recommendedClusters.length;
-  const hasFocusedView = recommendedClusters.length > 0 && extraClustersCount > 0;
-  const visibleClusters =
-    hasFocusedView && !showExtraClusters ? recommendedClusters : tree.clusters;
 
   const visibleCompletedLessons = useMemo(
     () => visibleClusters.reduce((sum, cluster) => sum + cluster.completedCount, 0),
@@ -211,6 +219,202 @@ export function LearningPathPage({
     );
   }
 
+  const renderClusterSection = (
+    cluster: LearningPathCluster,
+    clusterIndex: number,
+    options?: { isFirst?: boolean; isLast?: boolean; staggerIndex?: number }
+  ) => {
+    const mascotSrc = MASCOT_BY_KEY[cluster.mascotKey];
+    const mascotOnRight = clusterIndex % 2 === 0;
+    const isFirst = options?.isFirst ?? false;
+    const isLast = options?.isLast ?? false;
+    const staggerIdx = options?.staggerIndex ?? clusterIndex;
+
+    return (
+      <motion.div
+        key={cluster.id}
+        className={styles.clusterSection}
+        initial={{ opacity: 0, y: 20, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -10, scale: 0.985 }}
+        transition={{
+          duration: 0.34,
+          delay: Math.min(staggerIdx * 0.06, 0.24),
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
+        <ClusterNatureScenery clusterIndex={clusterIndex} />
+
+        <div
+          className={`${styles.clusterTrunk} ${isFirst ? styles.clusterTrunkFirst : ''} ${
+            isLast ? styles.clusterTrunkLast : ''
+          }`}
+          aria-hidden="true"
+        />
+
+        <div className={styles.clusterInner}>
+          <div className={styles.clusterHeaderPill}>
+            <span className={styles.clusterHeaderIcon}>
+              <PathGlyph3D glyph={cluster.glyph} size={30} />
+            </span>
+            <div className={styles.clusterHeaderTitleWrap}>
+              <h2 className={styles.clusterTitle}>
+                {cluster.shortTitle}
+                {cluster.isRecommendedForChild ? (
+                  <Sparkles
+                    size={14}
+                    className={styles.recommendedSpark}
+                    aria-label="Ưu tiên cho bé"
+                  />
+                ) : null}
+              </h2>
+              <div
+                className={styles.clusterDots}
+                aria-label={`${cluster.completedCount} trên ${cluster.totalCount} bài`}
+              >
+                {cluster.nodes.map((node) => (
+                  <span
+                    key={node.lesson.id}
+                    className={`${styles.dot} ${
+                      node.status === 'completed'
+                        ? styles.dotDone
+                        : node.status === 'skipped'
+                          ? styles.dotSkipped
+                          : node.status === 'current'
+                            ? styles.dotCurrent
+                            : ''
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.branchField}>
+            <div
+              className={`${styles.clusterMascotWrap} ${
+                mascotOnRight ? styles.mascotRight : styles.mascotLeft
+              }`}
+              aria-hidden="true"
+            >
+              <img src={mascotSrc} alt="" className={styles.clusterMascotImg} />
+              <span className={styles.mascotGroundShadow} />
+            </div>
+
+            {cluster.rows.map((row) => {
+              if (row.kind === 'pair') {
+                return (
+                  <div key={row.id} className={styles.branchRowPair}>
+                    <svg
+                      className={styles.branchSvgPair}
+                      viewBox="0 0 320 76"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M160 2 C160 36, 74 22, 74 58" className={styles.branchStrokeOuter} />
+                      <path d="M160 2 C160 36, 74 22, 74 58" className={styles.branchStrokeInner} />
+                      <path
+                        d="M160 2 C160 36, 246 22, 246 58"
+                        className={styles.branchStrokeOuter}
+                      />
+                      <path
+                        d="M160 2 C160 36, 246 22, 246 58"
+                        className={styles.branchStrokeInner}
+                      />
+                      <circle cx="160" cy="8" r="6" className={styles.branchJoint} />
+                    </svg>
+
+                    <div className={styles.pairLeft}>
+                      <PathNode3D
+                        node={row.left}
+                        tone={cluster.tone}
+                        onSelect={(node) =>
+                          setSelectedSheet({
+                            node,
+                            tone: cluster.tone,
+                            clusterTitle: cluster.shortTitle,
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div className={styles.pairRight}>
+                      <PathNode3D
+                        node={row.right}
+                        tone={cluster.tone}
+                        onSelect={(node) =>
+                          setSelectedSheet({
+                            node,
+                            tone: cluster.tone,
+                            clusterTitle: cluster.shortTitle,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                );
+              }
+
+              const isLeft = row.kind === 'single-left';
+              const singlePath = isLeft
+                ? 'M160 2 C160 34, 88 24, 88 56'
+                : 'M160 2 C160 34, 232 24, 232 56';
+
+              return (
+                <div
+                  key={row.id}
+                  className={`${styles.branchRowSingle} ${
+                    isLeft ? styles.branchRowLeft : styles.branchRowRight
+                  }`}
+                >
+                  <svg
+                    className={styles.branchSvgSingle}
+                    viewBox="0 0 320 70"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d={singlePath} className={styles.branchStrokeOuter} />
+                    <path d={singlePath} className={styles.branchStrokeInner} />
+                    <circle cx="160" cy="8" r="6" className={styles.branchJoint} />
+                  </svg>
+
+                  <div className={isLeft ? styles.singleLeftPos : styles.singleRightPos}>
+                    <PathNode3D
+                      node={row.node}
+                      tone={cluster.tone}
+                      onSelect={(node) =>
+                        setSelectedSheet({
+                          node,
+                          tone: cluster.tone,
+                          clusterTitle: cluster.shortTitle,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className={styles.milestoneWrap}>
+              <div
+                className={`${styles.milestoneOrb} ${
+                  cluster.milestoneCompleted ? styles.milestoneDone : ''
+                }`}
+                aria-label={
+                  cluster.milestoneCompleted
+                    ? `Đã hoàn thành cụm ${cluster.shortTitle}`
+                    : `Cột mốc cụm ${cluster.shortTitle}`
+                }
+              >
+                <PathGlyph3D glyph="milestone-star" size={32} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <section className={styles.page} aria-label="Cây Lộ Trình Học Tập">
@@ -252,192 +456,84 @@ export function LearningPathPage({
         <PathSkyBanner />
 
         <div className={styles.treeCanvas}>
-          <div className={styles.continuousTrunk} aria-hidden="true" />
+          <div className={styles.treeTrunkZone}>
+            {tree.focusClusters.map((cluster, idx) =>
+              renderClusterSection(cluster, idx, {
+                isFirst: idx === 0,
+                isLast:
+                  idx === tree.focusClusters.length - 1 && (!hasFocusedView || !showExtraClusters),
+                staggerIndex: idx,
+              })
+            )}
 
-          {visibleClusters.map((cluster, clusterIndex) => {
-            const mascotSrc = MASCOT_BY_KEY[cluster.mascotKey];
-            const mascotOnRight = clusterIndex % 2 === 0;
+            <div ref={focusEndAnchorRef} className={styles.focusEndAnchor} aria-hidden="true" />
 
-            return (
-              <motion.div
-                key={cluster.id}
-                className={styles.clusterSection}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.38,
-                  delay: Math.min(clusterIndex * 0.06, 0.36),
-                  ease: 'easeOut',
-                }}
-              >
-                <ClusterNatureScenery clusterIndex={clusterIndex} />
+            <AnimatePresence initial={false}>
+              {hasFocusedView && showExtraClusters
+                ? tree.extraClusters.map((cluster, extraIdx) =>
+                    renderClusterSection(cluster, tree.focusClusters.length + extraIdx, {
+                      isFirst: false,
+                      isLast: extraIdx === tree.extraClusters.length - 1,
+                      staggerIndex: extraIdx,
+                    })
+                  )
+                : null}
+            </AnimatePresence>
+          </div>
 
-                <div className={styles.clusterInner}>
-                  <div className={styles.clusterHeaderPill}>
-                    <span className={styles.clusterHeaderIcon}>
-                      <PathGlyph3D glyph={cluster.glyph} size={30} />
-                    </span>
-                    <div className={styles.clusterHeaderTitleWrap}>
-                      <h2 className={styles.clusterTitle}>
-                        {cluster.shortTitle}
-                        {cluster.isRecommendedForChild ? (
-                          <Sparkles
-                            size={14}
-                            className={styles.recommendedSpark}
-                            aria-label="Ưu tiên cho bé"
-                          />
-                        ) : null}
-                      </h2>
-                      <div
-                        className={styles.clusterDots}
-                        aria-label={`${cluster.completedCount} trên ${cluster.totalCount} bài`}
-                      >
-                        {cluster.nodes.map((node) => (
-                          <span
-                            key={node.lesson.id}
-                            className={`${styles.dot} ${
-                              node.status === 'completed'
-                                ? styles.dotDone
-                                : node.status === 'current'
-                                  ? styles.dotCurrent
-                                  : ''
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={styles.branchField}>
-                    <div
-                      className={`${styles.clusterMascotWrap} ${
-                        mascotOnRight ? styles.mascotRight : styles.mascotLeft
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <img src={mascotSrc} alt="" className={styles.clusterMascotImg} />
-                      <span className={styles.mascotGroundShadow} />
-                    </div>
-
-                    {cluster.rows.map((row) => {
-                      if (row.kind === 'pair') {
-                        return (
-                          <div key={row.id} className={styles.branchRowPair}>
-                            <svg
-                              className={styles.branchSvgPair}
-                              viewBox="0 0 320 76"
-                              preserveAspectRatio="none"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M160 2 C160 36, 74 22, 74 58"
-                                className={styles.branchStrokeOuter}
-                              />
-                              <path
-                                d="M160 2 C160 36, 74 22, 74 58"
-                                className={styles.branchStrokeInner}
-                              />
-                              <path
-                                d="M160 2 C160 36, 246 22, 246 58"
-                                className={styles.branchStrokeOuter}
-                              />
-                              <path
-                                d="M160 2 C160 36, 246 22, 246 58"
-                                className={styles.branchStrokeInner}
-                              />
-                              <circle cx="160" cy="8" r="6" className={styles.branchJoint} />
-                            </svg>
-
-                            <div className={styles.pairLeft}>
-                              <PathNode3D
-                                node={row.left}
-                                tone={cluster.tone}
-                                onSelect={(node) => setSelectedSheet({ node, cluster })}
-                              />
-                            </div>
-
-                            <div className={styles.pairRight}>
-                              <PathNode3D
-                                node={row.right}
-                                tone={cluster.tone}
-                                onSelect={(node) => setSelectedSheet({ node, cluster })}
-                              />
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      const isLeft = row.kind === 'single-left';
-                      const singlePath = isLeft
-                        ? 'M160 2 C160 34, 88 24, 88 56'
-                        : 'M160 2 C160 34, 232 24, 232 56';
-
-                      return (
-                        <div
-                          key={row.id}
-                          className={`${styles.branchRowSingle} ${
-                            isLeft ? styles.branchRowLeft : styles.branchRowRight
-                          }`}
-                        >
-                          <svg
-                            className={styles.branchSvgSingle}
-                            viewBox="0 0 320 70"
-                            preserveAspectRatio="none"
-                            aria-hidden="true"
-                          >
-                            <path d={singlePath} className={styles.branchStrokeOuter} />
-                            <path d={singlePath} className={styles.branchStrokeInner} />
-                            <circle cx="160" cy="8" r="6" className={styles.branchJoint} />
-                          </svg>
-
-                          <div className={isLeft ? styles.singleLeftPos : styles.singleRightPos}>
-                            <PathNode3D
-                              node={row.node}
-                              tone={cluster.tone}
-                              onSelect={(node) => setSelectedSheet({ node, cluster })}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                    <div className={styles.milestoneWrap}>
-                      <div
-                        className={`${styles.milestoneOrb} ${
-                          cluster.milestoneCompleted ? styles.milestoneDone : ''
-                        }`}
-                        aria-label={
-                          cluster.milestoneCompleted
-                            ? `Đã hoàn thành cụm ${cluster.shortTitle}`
-                            : `Cột mốc cụm ${cluster.shortTitle}`
-                        }
-                      >
-                        <PathGlyph3D glyph="milestone-star" size={32} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+          {tree.recommendations.length > 0 ? (
+            <div
+              className={`${styles.recommendAccordion} ${
+                !showExtraClusters ? styles.recommendAccordionOpen : ''
+              }`}
+              aria-hidden={showExtraClusters}
+            >
+              <div className={styles.recommendAccordionInner}>
+                <PathRecommendStrip
+                  recommendations={tree.recommendations}
+                  childName={childName}
+                  onSelect={(rec) =>
+                    setSelectedSheet({
+                      node: rec.node,
+                      tone: rec.tone,
+                      clusterTitle: rec.clusterTitle,
+                    })
+                  }
+                />
+              </div>
+            </div>
+          ) : null}
 
           {hasFocusedView ? (
             <button
               type="button"
               className={styles.expandMoreBtn}
-              onClick={() => setShowExtraClusters((prev) => !prev)}
+              aria-expanded={showExtraClusters}
+              onClick={() => {
+                setShowExtraClusters((prev) => {
+                  const next = !prev;
+                  if (!next && typeof focusEndAnchorRef.current?.scrollIntoView === 'function') {
+                    focusEndAnchorRef.current.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'center',
+                    });
+                  }
+                  return next;
+                });
+              }}
             >
-              {showExtraClusters ? (
-                <>
-                  <ChevronUp size={16} aria-hidden="true" />
-                  <span>Thu gọn kỹ năng khác</span>
-                </>
-              ) : (
-                <>
-                  <ChevronDown size={16} aria-hidden="true" />
-                  <span>Xem thêm {extraClustersCount} kỹ năng khác</span>
-                </>
-              )}
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`${styles.expandChevron} ${
+                  showExtraClusters ? styles.expandChevronRotated : ''
+                }`}
+              />
+              <span>
+                {showExtraClusters
+                  ? 'Thu gọn chặng khác'
+                  : `Xem thêm ${extraClustersCount} chặng phù hợp`}
+              </span>
             </button>
           ) : null}
 
@@ -451,22 +547,20 @@ export function LearningPathPage({
 
         <PathMeadowFooter />
 
-        <button
-          type="button"
-          className={styles.floatingBackBtn}
-          onClick={onBack}
-          aria-label="Quay lại trang trước"
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          <span>Quay lại</span>
-        </button>
-
         <PathLessonSheet
           node={selectedSheet?.node ?? null}
-          tone={selectedSheet?.cluster.tone ?? 'sky'}
-          clusterTitle={selectedSheet?.cluster.shortTitle ?? ''}
+          tone={selectedSheet?.tone ?? 'sky'}
+          clusterTitle={selectedSheet?.clusterTitle ?? ''}
           onClose={() => setSelectedSheet(null)}
           onStartLesson={handleStartLesson}
+          onSkipLesson={
+            onSkipLesson
+              ? (node) => {
+                  onSkipLesson(node.lesson.id);
+                  setSelectedSheet(null);
+                }
+              : undefined
+          }
         />
       </section>
     </MotionConfig>

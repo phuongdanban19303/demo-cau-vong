@@ -1,4 +1,14 @@
-import { BookOpen, CheckCircle2, Clock, HelpCircle, Play, Sparkles, Video, X } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  FastForward,
+  HelpCircle,
+  Play,
+  Sparkles,
+  Video,
+  X,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import type { LearningPathNode, PathClusterTone } from '../types/learningPath.types';
 import { PathGlyph3D } from './PathGlyph3D';
@@ -10,6 +20,7 @@ interface PathLessonSheetProps {
   clusterTitle: string;
   onClose: () => void;
   onStartLesson: (node: LearningPathNode) => void;
+  onSkipLesson?: (node: LearningPathNode) => void;
 }
 
 export function PathLessonSheet({
@@ -18,6 +29,7 @@ export function PathLessonSheet({
   clusterTitle,
   onClose,
   onStartLesson,
+  onSkipLesson,
 }: PathLessonSheetProps) {
   useEffect(() => {
     if (!node) return;
@@ -33,6 +45,7 @@ export function PathLessonSheet({
   if (!node) return null;
 
   const isCompleted = node.status === 'completed';
+  const isSkipped = node.status === 'skipped';
 
   return (
     <div
@@ -107,6 +120,13 @@ export function PathLessonSheet({
           <Play size={18} fill="currentColor" aria-hidden="true" />
           <span>{isCompleted ? 'Ôn lại bài học' : 'Học ngay'}</span>
         </button>
+
+        {!isCompleted && onSkipLesson ? (
+          <button type="button" className={styles.sheetSkipBtn} onClick={() => onSkipLesson(node)}>
+            <FastForward size={15} aria-hidden="true" />
+            <span>{isSkipped ? 'Bỏ đánh dấu · Học lại bài này' : 'Con đã làm tốt · Bỏ qua'}</span>
+          </button>
+        ) : null}
       </div>
     </div>
   );
