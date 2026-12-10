@@ -592,6 +592,7 @@ export function normalizeToFamilyState(
     viewedMaterialIds: normalizeStringList(source.viewedMaterialIds),
     completedVideoIds: normalizeStringList(source.completedVideoIds),
     completedReadingIds: normalizeStringList(source.completedReadingIds),
+    completedSocialStoryIds: normalizeStringList(source.completedSocialStoryIds),
     passedMaterialQuizIds: normalizeStringList(source.passedMaterialQuizIds),
     savedMaterialIds: normalizeStringList(source.savedMaterialIds),
     materialFeedback: normalizeMaterialFeedback(source.materialFeedback),

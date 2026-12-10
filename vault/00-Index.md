@@ -90,6 +90,13 @@
 - [[05-Plans/plan-dashboard-tuan-va-nhiem-vu-nho|Plan: Triển khai Tính năng 1/3 — Dashboard Tuần này (TDD)]]
 - [[04-Checkpoints/2026-12-10-dashboard-tuan-va-nhiem-vu-nho|Checkpoint: Tính năng 1/3 — Dashboard Tuần này của Nhà mình]]
 
+## Tính năng 2/3: Truyện Xã Hội (Social Stories 4–5 tranh) — 2026-12-10
+
+- [[06-User-Stories/truyen-xa-hoi|User Stories: Truyện Xã Hội (Social Stories 4–5 tranh)]]
+- [[02-Specs/truyen-xa-hoi|Spec: Tính năng 2/3 — Truyện Xã Hội (Social Stories 4–5 tranh)]]
+- [[05-Plans/plan-truyen-xa-hoi|Plan: Triển khai Tính năng 2/3 — Truyện Xã Hội (TDD)]]
+- [[04-Checkpoints/2026-12-10-truyen-xa-hoi|Checkpoint: Tính năng 2/3 — Truyện Xã Hội]]
+
 ## Templates
 
 - [[02-Specs/_Template-Spec|Template Đặc tả tính năng (Spec-First)]]

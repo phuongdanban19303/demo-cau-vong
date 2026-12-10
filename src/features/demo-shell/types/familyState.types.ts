@@ -58,6 +58,7 @@ export interface FamilyState {
   viewedMaterialIds: string[];
   completedVideoIds: string[];
   completedReadingIds?: string[];
+  completedSocialStoryIds?: string[];
   passedMaterialQuizIds: string[];
   savedMaterialIds: string[];
   materialFeedback: Record<string, MaterialFeedbackValue>;
