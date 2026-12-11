@@ -1,0 +1,274 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .stage-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px HUD bar -> ZERO head clipping */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #1E1A32;
+      box-shadow: 0 12px 34px rgba(56, 42, 24, 0.14);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 18, 42, 0.0) 0%,
+        rgba(24, 18, 42, 0.0) 76%,
+        rgba(20, 15, 36, 0.26) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1560px;
+      background: rgba(255, 252, 244, 0.95);
+      border: 2px solid rgba(218, 198, 168, 0.78);
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #241B14;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(20, 14, 34, 0.22);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 108px;
+      right: 108px;
+      bottom: 22px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1600px;
+      background: rgba(255, 251, 240, 0.97);
+      border: 3px solid #D4943A;
+      border-radius: 28px;
+      padding: 15px 26px;
+      box-shadow: 0 14px 36px rgba(18, 14, 38, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #7A4C0E;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-prompt {
+      font-size: 30px;
+      font-weight: 900;
+      color: #241B14;
+      line-height: 1.25;
+    }
+    .play-hint {
+      font-size: 28px;
+      font-weight: 700;
+      color: #4F3D2C;
+      line-height: 1.25;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #F2E5CF;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #D99536 0%, #8E68C8 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      min-width: 102px;
+      border-radius: 50%;
+      background: #FFF4DA;
+      border: 4px solid #B9781D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #663E06;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 50px;
+      font-weight: 900;
+      color: #663E06;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(34, 27, 58, 0.96);
+      border: 3px solid #EBC56A;
+      border-radius: 999px;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 38px rgba(10, 8, 26, 0.45);
+    }
+    .outro-stars {
+      font-size: 34px;
+      color: #FFD970;
+      letter-spacing: 3px;
+      white-space: nowrap;
+    }
+    .outro-title {
+      font-size: 31px;
+      font-weight: 900;
+      color: #FFF7E0;
+    }
+    .count-pill {
+      position: absolute;
+      right: 96px;
+      top: 112px;
+      background: rgba(255, 250, 236, 0.95);
+      border: 3px solid #D99536;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #5A3506;
+      box-shadow: 0 10px 24px rgba(80, 52, 16, 0.14);
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-01-tidy-toys" data-width="1920" data-height="1080">
+    <div id="s01_stage_wrap" class="stage-wrap">
+      <div class="cinema-stage" data-layout-allow-overflow>
+        <img id="s01_bg_main" class="bg-img" src="assets/scenes/scene-01-tidy-toys.jpg" alt="scene-01-tidy-toys" />
+      <div id="s01_count_pill" class="count-pill" data-layout-ignore>🚂 Đếm cùng Bố: 1 · 2 · 3!</div>
+        <div class="soft-vignette" data-layout-ignore></div>
+      </div>
+    <div id="s01_sub_0" class="clip sub-clip" data-start="0.97" data-duration="6.17">
+      <div id="s01_sub_in_0" class="sub-pill"><span class="sub-who" style="color:#1A4D78;">Bố: </span>Đoàn tàu gỗ cũng buồn ngủ rồi! Bố với An cùng đếm một, hai, ba, đưa bạn về giỏ nghỉ ngơi nhé!</div>
+    </div>
+    <div id="s01_sub_1" class="clip sub-clip" data-start="7.26" data-duration="6.5">
+      <div id="s01_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#1A6B54;">Bé An: </span>Dạ vâng ạ! Một... hai... ba! Chúc bạn tàu gỗ ngủ thật ngon, sáng mai mình chơi tiếp nha!</div>
+    </div>
+    <div id="s01_prac_clip" class="clip play-clip" data-start="13.98" data-duration="9.85">
+      <div id="s01_prac_card" class="play-card">
+        <div class="play-left">
+          <div class="play-head-row">
+            <span class="play-badge">🚂 Chơi cùng An!</span>
+            <span class="play-prompt">Con cất 1 món đồ chơi vào giỏ rồi vẫy tay chúc ngủ ngon!</span>
+          </div>
+          <div class="play-hint">Bố mẹ cùng con đếm “Một… hai… ba…” đưa đồ chơi về giỏ nghỉ ngơi</div>
+          <div class="play-bar-track">
+            <div id="s01_prac_bar" class="play-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-circle">
+          <span id="s01_cd_ready" class="cd-ready">Nghe</span>
+          <span id="s01_cd_4" class="cd-num">4</span><span id="s01_cd_3" class="cd-num">3</span><span id="s01_cd_2" class="cd-num">2</span><span id="s01_cd_1" class="cd-num">1</span>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01_stage_wrap", { opacity: 0 }, { opacity: 1, duration: 0.85, ease: "sine.inOut" }, 0.0);
+    
+    tl.fromTo("#s01_bg_main", { scale: 1.01, x: 8, y: 0 }, { scale: 1.045, x: -10, y: -3, duration: 11.89, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s01_bg_main", { scale: 1.045, x: -10, y: -3 }, { scale: 1.015, x: 0, y: 0, duration: 12.89, ease: "sine.inOut", immediateRender: false }, 11.89);
+    
+    tl.fromTo("#s01_count_pill", { opacity: 0, y: -10, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 7.56);
+    tl.to("#s01_count_pill", { opacity: 0, y: -6, duration: 0.4 }, 13.7);
+    
+    tl.fromTo("#s01_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 0.97);
+    tl.to("#s01_sub_in_0", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 6.9);
+    tl.fromTo("#s01_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 7.26);
+    tl.to("#s01_sub_in_1", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 13.52);
+    
+    tl.fromTo("#s01_prac_card", { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.2)" }, 13.98);
+    tl.fromTo("#s01_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 4, ease: "none" }, 19.48);
+    tl.to("#s01_cd_ready", { opacity: 0, duration: 0.16 }, 19.34);
+    
+    tl.fromTo("#s01_cd_4", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 19.48);
+    tl.to("#s01_cd_4", { opacity: 0, duration: 0.18 }, 20.3);
+    tl.fromTo("#s01_cd_3", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 20.48);
+    tl.to("#s01_cd_3", { opacity: 0, duration: 0.18 }, 21.3);
+    tl.fromTo("#s01_cd_2", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 21.48);
+    tl.to("#s01_cd_2", { opacity: 0, duration: 0.18 }, 22.3);
+    tl.fromTo("#s01_cd_1", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 22.48);
+    tl.to("#s01_prac_card", { opacity: 0, y: 8, duration: 0.26 }, 23.57);
+    window.__timelines["scene-01-tidy-toys"] = tl;
+    tl.seek(0);
+  </script>
+</template>

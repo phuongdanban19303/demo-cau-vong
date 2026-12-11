@@ -1,0 +1,327 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .stage-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px HUD bar -> ZERO head clipping */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #1E1A32;
+      box-shadow: 0 12px 34px rgba(34, 26, 62, 0.22);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 18, 42, 0.0) 0%,
+        rgba(24, 18, 42, 0.0) 76%,
+        rgba(20, 15, 36, 0.26) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1560px;
+      background: rgba(250, 247, 255, 0.95);
+      border: 2px solid rgba(168, 152, 208, 0.80);
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #221A3B;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(20, 14, 34, 0.22);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 108px;
+      right: 108px;
+      bottom: 22px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1600px;
+      background: rgba(248, 245, 255, 0.97);
+      border: 3px solid #6B58A6;
+      border-radius: 28px;
+      padding: 15px 26px;
+      box-shadow: 0 14px 36px rgba(18, 14, 38, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #46357A;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-prompt {
+      font-size: 30px;
+      font-weight: 900;
+      color: #21193A;
+      line-height: 1.25;
+    }
+    .play-hint {
+      font-size: 28px;
+      font-weight: 700;
+      color: #433866;
+      line-height: 1.25;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E5DFF5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #5C4999 0%, #D9A243 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      min-width: 102px;
+      border-radius: 50%;
+      background: #EFEAFC;
+      border: 4px solid #4F3D87;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #32245C;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 50px;
+      font-weight: 900;
+      color: #32245C;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(34, 27, 58, 0.96);
+      border: 3px solid #EBC56A;
+      border-radius: 999px;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 38px rgba(10, 8, 26, 0.45);
+    }
+    .outro-stars {
+      font-size: 34px;
+      color: #FFD970;
+      letter-spacing: 3px;
+      white-space: nowrap;
+    }
+    .outro-title {
+      font-size: 31px;
+      font-weight: 900;
+      color: #FFF7E0;
+    }
+    .moon-breath-card {
+      position: absolute;
+      right: 54px;
+      top: 44px;
+      width: 300px;
+      background: rgba(34, 28, 60, 0.90);
+      border: 2.5px solid rgba(235, 202, 126, 0.78);
+      border-radius: 28px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 32px rgba(18, 14, 38, 0.34);
+      opacity: 0;
+    }
+    .moon-breath-ring-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .moon-breath-halo {
+      position: absolute;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 166, 0.55) 0%, rgba(186, 162, 240, 0.16) 65%, rgba(186, 162, 240, 0) 100%);
+    }
+    .moon-breath-orb {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #FFF6D6 0%, #F2CF78 65%, #D9A74E 100%);
+      border: 3px solid rgba(255, 250, 232, 0.9);
+      box-shadow: 0 0 24px rgba(246, 208, 114, 0.55);
+    }
+    .moon-breath-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFE7A6;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .moon-breath-cue {
+      font-size: 28px;
+      font-weight: 700;
+      color: #F4EEFF;
+      text-align: center;
+      line-height: 1.25;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-04-story-breath" data-width="1920" data-height="1080">
+    <div id="s04_stage_wrap" class="stage-wrap">
+      <div class="cinema-stage" data-layout-allow-overflow>
+        <img id="s04_bg_main" class="bg-img" src="assets/scenes/scene-04a-story-blanket.jpg" alt="scene-04-story-breath" />
+        <img id="s04_bg_alt" class="bg-img bg-img-alt" src="assets/scenes/scene-04b-cloud-breath.jpg" alt="scene-04-story-breath alt" />
+      <div id="s04_breath_card" class="moon-breath-card" data-layout-ignore>
+        <div class="moon-breath-title">🌙 Thở Bụng Mây</div>
+        <div class="moon-breath-ring-wrap">
+          <div id="s04_breath_halo" class="moon-breath-halo"></div>
+          <div id="s04_breath_orb" class="moon-breath-orb"></div>
+        </div>
+        <div class="moon-breath-cue">Hít vào êm…<br/>Thở ra chậm…</div>
+      </div>
+        <div class="soft-vignette" data-layout-ignore></div>
+      </div>
+    <div id="s04_sub_0" class="clip sub-clip" data-start="0.97" data-duration="4.69">
+      <div id="s04_sub_in_0" class="sub-pill"><span class="sub-who" style="color:#2F4D6D;">Mẹ: </span>Mẹ kể chuyện tranh thật nhỏ nhẹ, còn Bố đắp chiếc chăn tím êm ấm lên ngực con nhé...</div>
+    </div>
+    <div id="s04_sub_1" class="clip sub-clip" data-start="6.47" data-duration="9.9">
+      <div id="s04_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#2B3E70;">Bố: </span>Bây giờ mình đặt Bạn Thỏ Bông lên bụng, chơi trò Thở Bụng Mây nha con. Hít vào thật êm cho bạn Thỏ đi lên cao... rồi thở ra thật chậm cho bạn Thỏ hạ xuống nhẹ nhàng...</div>
+    </div>
+    <div id="s04_prac_clip" class="clip play-clip" data-start="16.59" data-duration="12.39">
+      <div id="s04_prac_card" class="play-card">
+        <div class="play-left">
+          <div class="play-head-row">
+            <span class="play-badge">☁️ Thở Bụng Mây cùng An!</span>
+            <span class="play-prompt">Hít vào thật êm cho bụng nhô lên… thở ra thật chậm nhé!</span>
+          </div>
+          <div class="play-hint">Bố mẹ đặt tay nhẹ lên bụng con, cùng hít êm – thở chậm 2 nhịp</div>
+          <div class="play-bar-track">
+            <div id="s04_prac_bar" class="play-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-circle">
+          <span id="s04_cd_ready" class="cd-ready">Nghe</span>
+          <span id="s04_cd_5" class="cd-num">5</span><span id="s04_cd_4" class="cd-num">4</span><span id="s04_cd_3" class="cd-num">3</span><span id="s04_cd_2" class="cd-num">2</span><span id="s04_cd_1" class="cd-num">1</span>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s04_stage_wrap", { opacity: 0 }, { opacity: 1, duration: 0.85, ease: "sine.inOut" }, 0.0);
+    
+    tl.fromTo("#s04_bg_main", { scale: 1, x: 0, y: 0 }, { scale: 1.035, x: -6, y: -2, duration: 14.37, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s04_bg_main", { scale: 1.035, x: -6, y: -2 }, { scale: 1.01, x: 4, y: 0, duration: 15.56, ease: "sine.inOut", immediateRender: false }, 14.37);
+    
+    tl.fromTo("#s04_bg_alt", { opacity: 0, scale: 1.03, x: 0, y: 0 }, { opacity: 1, scale: 1.01, duration: 0.85, ease: "sine.inOut" }, 5.62);
+    tl.to("#s04_bg_alt", { scale: 1.035, x: -8, y: -2, duration: 23.46, ease: "sine.inOut" }, 6.47);
+    tl.fromTo("#s04_breath_card", { opacity: 0, y: -12, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power2.out" }, 6.37);
+    tl.fromTo("#s04_breath_orb", { scale: 0.76 }, { scale: 1.18, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: 6 }, 6.72);
+    tl.fromTo("#s04_breath_halo", { scale: 0.82, opacity: 0.55 }, { scale: 1.32, opacity: 1.0, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: 6 }, 6.72);
+    tl.to("#s04_breath_card", { opacity: 0, duration: 0.45 }, 28.63);
+    
+    tl.fromTo("#s04_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 0.97);
+    tl.to("#s04_sub_in_0", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 5.42);
+    tl.fromTo("#s04_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 6.47);
+    tl.to("#s04_sub_in_1", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 16.13);
+    
+    tl.fromTo("#s04_prac_card", { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.2)" }, 16.59);
+    tl.fromTo("#s04_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 5, ease: "none" }, 23.63);
+    tl.to("#s04_cd_ready", { opacity: 0, duration: 0.16 }, 23.49);
+    
+    tl.fromTo("#s04_cd_5", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 23.63);
+    tl.to("#s04_cd_5", { opacity: 0, duration: 0.18 }, 24.45);
+    tl.fromTo("#s04_cd_4", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 24.63);
+    tl.to("#s04_cd_4", { opacity: 0, duration: 0.18 }, 25.45);
+    tl.fromTo("#s04_cd_3", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 25.63);
+    tl.to("#s04_cd_3", { opacity: 0, duration: 0.18 }, 26.45);
+    tl.fromTo("#s04_cd_2", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 26.63);
+    tl.to("#s04_cd_2", { opacity: 0, duration: 0.18 }, 27.45);
+    tl.fromTo("#s04_cd_1", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 27.63);
+    tl.to("#s04_prac_card", { opacity: 0, y: 8, duration: 0.26 }, 28.72);
+    window.__timelines["scene-04-story-breath"] = tl;
+    tl.seek(0);
+  </script>
+</template>

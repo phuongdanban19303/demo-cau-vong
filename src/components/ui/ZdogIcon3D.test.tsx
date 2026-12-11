@@ -36,11 +36,16 @@ describe('ZdogIcon3D & ChildGender theme icons', () => {
     }
   });
 
-  it('renders genuine Zdog 3D geometry for study-corner icon', () => {
-    const { container } = render(<ZdogIcon3D name="study-corner" size={56} />);
+  it('renders genuine Zdog 3D geometry for study-corner and social-video-stage icons', () => {
+    const { container, rerender } = render(<ZdogIcon3D name="study-corner" size={56} />);
     const svg = container.querySelector('svg[data-zdog-icon="study-corner"]');
     expect(svg).not.toBeNull();
     expect(svg?.querySelectorAll('path').length).toBeGreaterThan(3);
+
+    rerender(<ZdogIcon3D name="social-video-stage" size={64} />);
+    const videoSvg = container.querySelector('svg[data-zdog-icon="social-video-stage"]');
+    expect(videoSvg).not.toBeNull();
+    expect(videoSvg?.querySelectorAll('path').length).toBeGreaterThan(3);
   });
 
   it('switches MascotAvatar 3D character based on ChildGenderProvider', () => {

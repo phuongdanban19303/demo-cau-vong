@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[{"id": "childName", "type": "string", "label": "Tên bé", "default": "Bé An"}, {"id": "groundColor", "type": "color", "label": "Màu nền kem nắng dịu", "default": "#FAF2E4"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Chờ đến lượt chơi — Hoạt hình 3D tương tác cùng bố mẹ</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--groundColor, #FAF2E4);
+        font-family: 'Nunito', 'Inter', sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      #backdrop-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--groundColor, #FAF2E4);
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="149.04"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="backdrop-fill" data-layout-ignore></div>
+
+      <!-- Track 0 & Track 1 (A/B Roll): 6 Monolithic 3D Pixar Playground Scenes with 0.75s Smooth Cross-Dissolves -->
+      <div
+        id="scene-00-prep"
+        class="clip"
+        data-composition-id="scene-00-prep"
+        data-composition-src="compositions/scene-00-prep.html"
+        data-start="0"
+        data-duration="12.52"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-01-observe"
+        class="clip"
+        data-composition-id="scene-01-observe"
+        data-composition-src="compositions/scene-01-observe.html"
+        data-start="11.77"
+        data-duration="33.74"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 11;"
+      ></div>
+      <div
+        id="scene-02-wait-spot"
+        class="clip"
+        data-composition-id="scene-02-wait-spot"
+        data-composition-src="compositions/scene-02-wait-spot.html"
+        data-start="44.76"
+        data-duration="30.38"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 12;"
+      ></div>
+      <div
+        id="scene-03-count-123"
+        class="clip"
+        data-composition-id="scene-03-count-123"
+        data-composition-src="compositions/scene-03-count-123.html"
+        data-start="74.39"
+        data-duration="31.24"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 13;"
+      ></div>
+      <div
+        id="scene-04-my-turn"
+        class="clip"
+        data-composition-id="scene-04-my-turn"
+        data-composition-src="compositions/scene-04-my-turn.html"
+        data-start="104.88"
+        data-duration="27.63"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 14;"
+      ></div>
+      <div
+        id="scene-05-outro"
+        class="clip"
+        data-composition-id="scene-05-outro"
+        data-composition-src="compositions/scene-05-outro.html"
+        data-start="131.76"
+        data-duration="17.28"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 15;"
+      ></div>
+
+      <!-- Track 2: 4-Star Interactive Playground HUD (0..76px, zero head clipping) -->
+      <div
+        id="hud-schedule"
+        class="clip"
+        data-composition-id="hud-schedule"
+        data-composition-src="compositions/hud-schedule.html"
+        data-start="0"
+        data-duration="149.04"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 30;"
+      ></div>
+
+      <!-- Track 3: Multi-Voice Vietnamese Cartoon Dialogue (1.2x pace, -16 LUFS) -->
+      <audio id="aud-c0_1" class="clip" src="assets/audio/c0_1.mp3" data-start="0.45" data-duration="6.151" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c0_2" class="clip" src="assets/audio/c0_2.mp3" data-start="6.98" data-duration="4.056" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_1" class="clip" src="assets/audio/c1_1.mp3" data-start="12.72" data-duration="4.93" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_2" class="clip" src="assets/audio/c1_2.mp3" data-start="18.03" data-duration="3.48" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_3" class="clip" src="assets/audio/c1_3.mp3" data-start="21.89" data-duration="2.01" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_p" class="clip" src="assets/audio/c1_p.mp3" data-start="24.83" data-duration="14.181" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_1" class="clip" src="assets/audio/c2_1.mp3" data-start="45.71" data-duration="2.899" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_2" class="clip" src="assets/audio/c2_2.mp3" data-start="48.99" data-duration="3.297" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_3" class="clip" src="assets/audio/c2_3.mp3" data-start="52.67" data-duration="1.465" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_4" class="clip" src="assets/audio/c2_4.mp3" data-start="54.52" data-duration="3.43" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_p" class="clip" src="assets/audio/c2_p.mp3" data-start="58.88" data-duration="9.757" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_1" class="clip" src="assets/audio/c3_1.mp3" data-start="75.34" data-duration="5.173" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_2" class="clip" src="assets/audio/c3_2.mp3" data-start="80.89" data-duration="4.557" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_3" class="clip" src="assets/audio/c3_3.mp3" data-start="85.83" data-duration="2.325" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_p" class="clip" src="assets/audio/c3_p.mp3" data-start="89.09" data-duration="10.044" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_1" class="clip" src="assets/audio/c4_1.mp3" data-start="105.83" data-duration="2.569" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_2" class="clip" src="assets/audio/c4_2.mp3" data-start="108.78" data-duration="4.75" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_3" class="clip" src="assets/audio/c4_3.mp3" data-start="113.91" data-duration="2.058" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_p" class="clip" src="assets/audio/c4_p.mp3" data-start="116.9" data-duration="8.115" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_1" class="clip" src="assets/audio/c5_1.mp3" data-start="132.71" data-duration="5.768" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_2" class="clip" src="assets/audio/c5_2.mp3" data-start="138.86" data-duration="4.761" data-track-index="3" data-volume="1"></audio>
+
+      <!-- Track 4 & Track 5: Gentle Sensory-Safe Playground SFX -->
+      <audio id="sfx-chime-s01" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="24.48" data-duration="1.5" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx-chime-s02" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="58.53" data-duration="1.5" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx-slide-s03" class="clip" src="assets/audio/sfx-slide-whoosh.mp3" data-start="75.49" data-duration="1.6" data-track-index="4" data-volume="0.24"></audio>
+      <audio id="sfx-pop-1" class="clip" src="assets/audio/sfx-count-pop.mp3" data-start="82.85" data-duration="0.5" data-track-index="5" data-volume="0.26"></audio>
+      <audio id="sfx-pop-2" class="clip" src="assets/audio/sfx-count-pop.mp3" data-start="84.02" data-duration="0.5" data-track-index="5" data-volume="0.26"></audio>
+      <audio id="sfx-pop-3" class="clip" src="assets/audio/sfx-count-pop.mp3" data-start="85.18" data-duration="0.5" data-track-index="5" data-volume="0.28"></audio>
+      <audio id="sfx-chime-s03" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="88.74" data-duration="1.5" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx-highfive-s04" class="clip" src="assets/audio/sfx-highfive.mp3" data-start="108.9" data-duration="1.3" data-track-index="4" data-volume="0.34"></audio>
+      <audio id="sfx-chime-s04" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="116.55" data-duration="1.5" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx-slide-outro" class="clip" src="assets/audio/sfx-slide-whoosh.mp3" data-start="132.06" data-duration="1.6" data-track-index="4" data-volume="0.22"></audio>
+      <audio id="sfx-celebrate-outro" class="clip" src="assets/audio/sfx-celebrate.mp3" data-start="144.29" data-duration="2.2" data-track-index="4" data-volume="0.38"></audio>
+
+      <!-- Track 6: Pastel Playground BGM (auto-ducked under speech, 1.2s fade-in, 2.8s fade-out) -->
+      <audio
+        id="bgm-playground"
+        class="clip"
+        src="assets/audio/bgm-playground-ducked.mp3"
+        data-start="0"
+        data-duration="149.04"
+        data-track-index="6"
+        data-volume="0.18"
+        data-fade-in="1.2"
+        data-fade-out="2.8"
+      ></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

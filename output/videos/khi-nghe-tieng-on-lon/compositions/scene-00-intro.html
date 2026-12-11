@@ -1,0 +1,353 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .stage-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px HUD bar -> ZERO head clipping */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #EDE5D8;
+      box-shadow: 0 12px 32px rgba(42, 54, 68, 0.14);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(28, 36, 46, 0.0) 0%,
+        rgba(28, 36, 46, 0.0) 76%,
+        rgba(24, 32, 42, 0.22) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1560px;
+      background: rgba(255, 253, 248, 0.95);
+      border: 2px solid rgba(182, 206, 222, 0.85);
+      border-radius: 999px;
+      padding: 13px 36px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #1F2A36;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(24, 38, 52, 0.16);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 104px;
+      right: 104px;
+      bottom: 20px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1620px;
+      background: rgba(255, 253, 246, 0.97);
+      border: 3px solid #2A8C96;
+      border-radius: 28px;
+      padding: 14px 24px;
+      box-shadow: 0 14px 36px rgba(20, 72, 82, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #1B6E78;
+      color: #FFFFFF;
+      font-size: 27px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-pause-tip {
+      background: #EEF6FA;
+      border: 2px solid #9EC5D8;
+      color: #1A4E66;
+      font-size: 23px;
+      font-weight: 800;
+      padding: 4px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-roles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .play-role-parent {
+      font-size: 27px;
+      font-weight: 900;
+      color: #1A2F3D;
+      line-height: 1.24;
+    }
+    .play-role-child {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1B6558;
+      line-height: 1.24;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #DFEEF2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #1E7E8A 0%, #E09132 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      min-width: 104px;
+      border-radius: 50%;
+      background: #E9F6F8;
+      border: 4px solid #1E7E8A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 26px;
+      font-weight: 900;
+      color: #145058;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 50px;
+      font-weight: 900;
+      color: #11434B;
+      opacity: 0;
+    }
+    .floating-cue-pill {
+      position: absolute;
+      left: 52px;
+      top: 42px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 252, 240, 0.96);
+      border: 3px solid #E5B454;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-size: 29px;
+      font-weight: 900;
+      color: #5C3D0C;
+      box-shadow: 0 10px 26px rgba(80, 56, 16, 0.14);
+      opacity: 0;
+    }
+    .choice-cue-pill {
+      position: absolute;
+      right: 52px;
+      top: 42px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(240, 249, 255, 0.97);
+      border: 3px solid #3C8CB8;
+      border-radius: 999px;
+      padding: 11px 26px;
+      font-size: 29px;
+      font-weight: 900;
+      color: #14435E;
+      box-shadow: 0 10px 26px rgba(24, 72, 102, 0.16);
+      opacity: 0;
+    }
+    .signal-cue-pill {
+      position: absolute;
+      right: 52px;
+      top: 42px;
+      background: rgba(226, 248, 241, 0.97);
+      border: 3px solid #1E7E6C;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #114A3E;
+      box-shadow: 0 10px 26px rgba(22, 92, 76, 0.16);
+      opacity: 0;
+    }
+    .breath-orb-card {
+      position: absolute;
+      right: 52px;
+      top: 40px;
+      width: 304px;
+      background: rgba(244, 251, 255, 0.95);
+      border: 3px solid #4CA0C4;
+      border-radius: 28px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 32px rgba(24, 76, 104, 0.18);
+      opacity: 0;
+    }
+    .breath-title {
+      font-size: 27px;
+      font-weight: 900;
+      color: #154C66;
+      text-align: center;
+    }
+    .breath-ring-wrap {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .breath-halo {
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(132, 212, 232, 0.55) 0%, rgba(164, 232, 218, 0.18) 65%, rgba(164, 232, 218, 0) 100%);
+    }
+    .breath-orb {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #FFFFFF 0%, #B4E8F5 45%, #67BFD8 100%);
+      border: 3.5px solid #FFFFFF;
+      box-shadow: 0 6px 20px rgba(60, 152, 184, 0.35);
+    }
+    .breath-cue {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1A556E;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .sparkle-star {
+      position: absolute;
+      font-size: 42px;
+      color: #F4BA3C;
+      text-shadow: 0 3px 12px rgba(212, 146, 26, 0.45);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(255, 250, 236, 0.98);
+      border: 3px solid #D99226;
+      border-radius: 999px;
+      padding: 16px 42px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 34px rgba(116, 72, 14, 0.2);
+    }
+    .outro-stars {
+      font-size: 36px;
+      color: #C97A12;
+      letter-spacing: 5px;
+      white-space: nowrap;
+    }
+    .outro-title {
+      font-size: 33px;
+      font-weight: 900;
+      color: #362512;
+      white-space: nowrap;
+    }
+
+  </style>
+  <div id="root" data-composition-id="scene-00-intro" data-width="1920" data-height="1080">
+    <div id="s00_stage_wrap" class="stage-wrap">
+      <div class="cinema-stage" data-layout-allow-overflow>
+        <img id="s00_bg_main" class="bg-img" src="assets/scenes/scene-00-intro.jpg" alt="scene-00-intro" />
+        
+        
+        <div class="soft-vignette" data-layout-ignore></div>
+      </div>
+    <div id="s00_sub_0" class="clip sub-clip" data-start="0.45" data-duration="7.54">
+      <div id="s00_sub_in_0" class="sub-pill">Ở nhà cùng Bố Mẹ thật vui! Đôi khi có tiếng ồn bất ngờ, nhưng An có 4 ngôi sao êm dịu siêu hay!</div>
+    </div>
+    <div id="s00_sub_1" class="clip sub-clip" data-start="8.24" data-duration="4.35">
+      <div id="s00_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#1A5E4B;">Mẹ: </span>An ơi, hôm nay cả nhà mình cùng chơi gom đủ 4 ngôi sao êm dịu để tai luôn dễ chịu nha con!</div>
+    </div>
+
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s00_bg_main", { scale: 1.0, x: 0, y: 0 }, { scale: 1.035, x: -6, y: -2, duration: 6.79, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s00_bg_main", { scale: 1.035, x: -6, y: -2 }, { scale: 1.01, x: 4, y: 0, duration: 6.79, ease: "sine.inOut", immediateRender: false }, 6.79);
+    tl.fromTo("#s00_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.45);
+    tl.to("#s00_sub_in_0", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 7.77);
+    tl.fromTo("#s00_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 8.24);
+    tl.to("#s00_sub_in_1", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 12.37);
+    window.__timelines["scene-00-intro"] = tl;
+    tl.seek(0);
+  </script>
+</template>

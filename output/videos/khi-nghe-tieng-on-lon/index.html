@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[{"id": "childName", "type": "string", "label": "Tên bé", "default": "Bé An"}, {"id": "groundColor", "type": "color", "label": "Màu nền kem ấm", "default": "#FAF3E8"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Khi nghe tiếng ồn lớn — Hoạt hình 3D tương tác 2 chiều cùng bố mẹ</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--groundColor, #FAF3E8);
+        font-family: 'Nunito', 'Inter', sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      #backdrop-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--groundColor, #FAF3E8);
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="151.2"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="backdrop-fill" data-layout-ignore></div>
+
+      <!-- Track 0 & 1 (A/B Roll): 6 Interactive 3D Pixar Scenes with 0.75s Cross-Dissolves -->
+      <div
+        id="scene-00-intro"
+        class="clip"
+        data-composition-id="scene-00-intro"
+        data-composition-src="compositions/scene-00-intro.html"
+        data-start="0.0"
+        data-duration="13.58"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-01-hear-noise"
+        class="clip"
+        data-composition-id="scene-01-hear-noise"
+        data-composition-src="compositions/scene-01-hear-noise.html"
+        data-start="12.83"
+        data-duration="32.91"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 11;"
+      ></div>
+      <div
+        id="scene-02-protect-ears"
+        class="clip"
+        data-composition-id="scene-02-protect-ears"
+        data-composition-src="compositions/scene-02-protect-ears.html"
+        data-start="44.99"
+        data-duration="31.81"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 12;"
+      ></div>
+      <div
+        id="scene-03-tell-parents"
+        class="clip"
+        data-composition-id="scene-03-tell-parents"
+        data-composition-src="compositions/scene-03-tell-parents.html"
+        data-start="76.05"
+        data-duration="28.66"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 13;"
+      ></div>
+      <div
+        id="scene-04-bubble-breath"
+        class="clip"
+        data-composition-id="scene-04-bubble-breath"
+        data-composition-src="compositions/scene-04-bubble-breath.html"
+        data-start="103.96"
+        data-duration="32.01"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 14;"
+      ></div>
+      <div
+        id="scene-05-outro"
+        class="clip"
+        data-composition-id="scene-05-outro"
+        data-composition-src="compositions/scene-05-outro.html"
+        data-start="135.22"
+        data-duration="15.98"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 15;"
+      ></div>
+
+      <!-- Track 2: 4-Star Calm Icon Strip (0..76px, zero head overlap) -->
+      <div
+        id="hud-schedule"
+        class="clip"
+        data-composition-id="hud-schedule"
+        data-composition-src="compositions/hud-schedule.html"
+        data-start="0"
+        data-duration="151.2"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 30;"
+      ></div>
+
+      <!-- Track 3: Multi-Voice Vietnamese Dialogue (1.2x pace, -16 LUFS) -->
+      <audio id="aud-c0_1" class="clip" src="assets/audio/c0_1.mp3" data-start="0.45" data-duration="7.405" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c0_2" class="clip" src="assets/audio/c0_2.mp3" data-start="8.24" data-duration="4.21" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_1" class="clip" src="assets/audio/c1_1.mp3" data-start="15.28" data-duration="4.716" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_2" class="clip" src="assets/audio/c1_2.mp3" data-start="20.38" data-duration="1.321" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_3" class="clip" src="assets/audio/c1_3.mp3" data-start="22.08" data-duration="1.589" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_4" class="clip" src="assets/audio/c1_4.mp3" data-start="24.05" data-duration="3.799" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_p" class="clip" src="assets/audio/c1_p.mp3" data-start="28.6" data-duration="10.592" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_1" class="clip" src="assets/audio/c2_1.mp3" data-start="45.84" data-duration="6.032" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_2" class="clip" src="assets/audio/c2_2.mp3" data-start="52.25" data-duration="3.755" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_3" class="clip" src="assets/audio/c2_3.mp3" data-start="56.39" data-duration="4.865" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_p" class="clip" src="assets/audio/c2_p.mp3" data-start="62.01" data-duration="7.238" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_1" class="clip" src="assets/audio/c3_1.mp3" data-start="76.9" data-duration="4.272" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_2" class="clip" src="assets/audio/c3_2.mp3" data-start="81.55" data-duration="1.074" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_3" class="clip" src="assets/audio/c3_3.mp3" data-start="83.0" data-duration="4.287" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_p" class="clip" src="assets/audio/c3_p.mp3" data-start="88.04" data-duration="9.121" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_1" class="clip" src="assets/audio/c4_1.mp3" data-start="104.81" data-duration="9.546" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_2" class="clip" src="assets/audio/c4_2.mp3" data-start="114.74" data-duration="3.85" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_p" class="clip" src="assets/audio/c4_p.mp3" data-start="119.34" data-duration="9.076" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_1" class="clip" src="assets/audio/c5_1.mp3" data-start="136.07" data-duration="5.357" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_2" class="clip" src="assets/audio/c5_2.mp3" data-start="141.81" data-duration="3.968" data-track-index="3" data-volume="1"></audio>
+
+      <!-- Track 4: Gentle Sensory-Safe SFX (-18dB soft noise cues + calm chimes) -->
+      <audio id="sfx-soft-beep-s01" class="clip" src="assets/audio/sfx-soft-beep.mp3" data-start="13.5" data-duration="2.0" data-track-index="4" data-volume="0.92"></audio>
+      <audio id="sfx-chime-s01" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="28.35" data-duration="1.5" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="sfx-chime-s02" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="61.76" data-duration="1.5" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="sfx-soft-hum-s03" class="clip" src="assets/audio/sfx-soft-hum.mp3" data-start="76.7" data-duration="2.6" data-track-index="4" data-volume="0.85"></audio>
+      <audio id="sfx-chime-s03" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="87.79" data-duration="1.5" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="sfx-breath-demo-s04" class="clip" src="assets/audio/sfx-bubble-breath.mp3" data-start="108.01" data-duration="3.6" data-track-index="4" data-volume="0.34"></audio>
+      <audio id="sfx-chime-s04" class="clip" src="assets/audio/sfx-practice-chime.mp3" data-start="119.09" data-duration="1.5" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="sfx-breath-prac-s04" class="clip" src="assets/audio/sfx-bubble-breath.mp3" data-start="128.87" data-duration="3.6" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx-celebrate-outro" class="clip" src="assets/audio/sfx-celebrate.mp3" data-start="146.35" data-duration="2.2" data-track-index="4" data-volume="0.48"></audio>
+
+      <!-- Track 5: Auto-Ducked Calm Pastel BGM -->
+      <audio
+        id="bgm-calm-pastel"
+        class="clip"
+        src="assets/audio/bgm-calm-ducked.mp3"
+        data-start="0"
+        data-duration="151.2"
+        data-track-index="5"
+        data-volume="0.22"
+        data-fade-in="1.2"
+        data-fade-out="2.8"
+      ></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#backdrop-fill", { backgroundColor: "#EEF6FA", duration: 1.4, ease: "sine.inOut" }, 103.96);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[{"id": "childName", "type": "string", "label": "Tên bé", "default": "Bé An"}, {"id": "groundColor", "type": "color", "label": "Màu nền kem hoàng hôn", "default": "#FAF0E1"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Đến giờ đi ngủ — Hoạt hình 3D tương tác cùng bố mẹ</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--groundColor, #FAF0E1);
+        font-family: 'Nunito', 'Inter', sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      #backdrop-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--groundColor, #FAF0E1);
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="176.35"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="backdrop-fill" data-layout-ignore></div>
+
+      <!-- Track 0 & Track 1 (A/B Roll): 7 Monolithic 3D Pixar Scenes with 0.85s Smooth Cross-Dissolves -->
+      <div
+        id="scene-00-moon-visit"
+        class="clip"
+        data-composition-id="scene-00-moon-visit"
+        data-composition-src="compositions/scene-00-moon-visit.html"
+        data-start="0"
+        data-duration="28.18"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+      <div
+        id="scene-01-tidy-toys"
+        class="clip"
+        data-composition-id="scene-01-tidy-toys"
+        data-composition-src="compositions/scene-01-tidy-toys.html"
+        data-start="27.33"
+        data-duration="24.78"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 11;"
+      ></div>
+      <div
+        id="scene-02-brush-teeth"
+        class="clip"
+        data-composition-id="scene-02-brush-teeth"
+        data-composition-src="compositions/scene-02-brush-teeth.html"
+        data-start="51.26"
+        data-duration="26.92"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 12;"
+      ></div>
+      <div
+        id="scene-03-pajama-bunny"
+        class="clip"
+        data-composition-id="scene-03-pajama-bunny"
+        data-composition-src="compositions/scene-03-pajama-bunny.html"
+        data-start="77.33"
+        data-duration="23.93"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 13;"
+      ></div>
+      <div
+        id="scene-04-story-breath"
+        class="clip"
+        data-composition-id="scene-04-story-breath"
+        data-composition-src="compositions/scene-04-story-breath.html"
+        data-start="100.41"
+        data-duration="29.93"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 14;"
+      ></div>
+      <div
+        id="scene-05-wish-whisper"
+        class="clip"
+        data-composition-id="scene-05-wish-whisper"
+        data-composition-src="compositions/scene-05-wish-whisper.html"
+        data-start="129.49"
+        data-duration="28.31"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 15;"
+      ></div>
+      <div
+        id="scene-06-sweet-dreams"
+        class="clip"
+        data-composition-id="scene-06-sweet-dreams"
+        data-composition-src="compositions/scene-06-sweet-dreams.html"
+        data-start="156.95"
+        data-duration="19.4"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 16;"
+      ></div>
+
+      <!-- Track 2: Color-Shifting 5-Star Bedtime HUD (0..76px, zero head overlap) -->
+      <div
+        id="hud-schedule"
+        class="clip"
+        data-composition-id="hud-schedule"
+        data-composition-src="compositions/hud-schedule.html"
+        data-start="0"
+        data-duration="176.35"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 30;"
+      ></div>
+
+      <!-- Track 3: Multi-Voice Vietnamese Dialogue (ElevenLabs eleven_v4_turbo, 1.2x, -16 LUFS) -->
+      <audio id="aud-c0_1" class="clip" src="assets/audio/c0_1.mp3" data-start="0.35" data-duration="5.874" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c0_2" class="clip" src="assets/audio/c0_2.mp3" data-start="6.5" data-duration="3.47" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c0_3" class="clip" src="assets/audio/c0_3.mp3" data-start="10.25" data-duration="6.4" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c0_p" class="clip" src="assets/audio/c0_p.mp3" data-start="17.28" data-duration="5.348" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_1" class="clip" src="assets/audio/c1_1.mp3" data-start="28.3" data-duration="6.009" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_2" class="clip" src="assets/audio/c1_2.mp3" data-start="34.59" data-duration="6.341" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c1_p" class="clip" src="assets/audio/c1_p.mp3" data-start="41.56" data-duration="5.004" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_1" class="clip" src="assets/audio/c2_1.mp3" data-start="52.23" data-duration="4.534" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_2" class="clip" src="assets/audio/c2_2.mp3" data-start="57.04" data-duration="5.408" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_3" class="clip" src="assets/audio/c2_3.mp3" data-start="62.73" data-duration="3.333" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c2_p" class="clip" src="assets/audio/c2_p.mp3" data-start="66.69" data-duration="5.938" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_1" class="clip" src="assets/audio/c3_1.mp3" data-start="78.3" data-duration="6.676" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_2" class="clip" src="assets/audio/c3_2.mp3" data-start="85.26" data-duration="4.273" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c3_p" class="clip" src="assets/audio/c3_p.mp3" data-start="90.16" data-duration="5.545" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_1" class="clip" src="assets/audio/c4_1.mp3" data-start="101.38" data-duration="4.533" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_2" class="clip" src="assets/audio/c4_2.mp3" data-start="106.88" data-duration="9.737" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c4_p" class="clip" src="assets/audio/c4_p.mp3" data-start="117.25" data-duration="6.537" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_1" class="clip" src="assets/audio/c5_1.mp3" data-start="130.46" data-duration="6.343" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_2" class="clip" src="assets/audio/c5_2.mp3" data-start="137.18" data-duration="4.34" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_3" class="clip" src="assets/audio/c5_3.mp3" data-start="141.9" data-duration="4.139" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c5_p" class="clip" src="assets/audio/c5_p.mp3" data-start="146.77" data-duration="5.478" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c6_1" class="clip" src="assets/audio/c6_1.mp3" data-start="157.92" data-duration="6.073" data-track-index="3" data-volume="1"></audio>
+      <audio id="aud-c6_2" class="clip" src="assets/audio/c6_2.mp3" data-start="164.37" data-duration="6.4" data-track-index="3" data-volume="1"></audio>
+
+      <!-- Track 4/5: Gentle Sensory-Safe Bedtime SFX (Windchime, Bubbles, Moonlight Breath, Stardust) -->
+      <audio id="sfx-star-hello" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="10.1" data-duration="1.8" data-track-index="4" data-volume="0.34"></audio>
+      <audio id="sfx-chime-s00" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="17.03" data-duration="1.8" data-track-index="4" data-volume="0.32"></audio>
+      <audio id="sfx-chime-s01" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="41.31" data-duration="1.8" data-track-index="4" data-volume="0.32"></audio>
+      <audio id="sfx-bubbles-s02" class="clip" src="assets/audio/sfx-bubbles.mp3" data-start="57.34" data-duration="2.4" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx-chime-s02" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="66.44" data-duration="1.8" data-track-index="4" data-volume="0.32"></audio>
+      <audio id="sfx-chime-s03" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="89.91" data-duration="1.8" data-track-index="4" data-volume="0.32"></audio>
+      <audio id="sfx-breath-s04" class="clip" src="assets/audio/sfx-breath-chime.mp3" data-start="106.23" data-duration="3.2" data-track-index="4" data-volume="0.28"></audio>
+      <audio id="sfx-chime-s04" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="117" data-duration="1.8" data-track-index="4" data-volume="0.32"></audio>
+      <audio id="sfx-breath-prac-s04" class="clip" src="assets/audio/sfx-breath-chime.mp3" data-start="124.04" data-duration="3.2" data-track-index="4" data-volume="0.24"></audio>
+      <audio id="sfx-stardust-s05" class="clip" src="assets/audio/sfx-stardust.mp3" data-start="137.08" data-duration="2.4" data-track-index="4" data-volume="0.34"></audio>
+      <audio id="sfx-chime-s05" class="clip" src="assets/audio/sfx-windchime.mp3" data-start="146.52" data-duration="1.8" data-track-index="4" data-volume="0.24"></audio>
+      <audio id="sfx-stardust-outro" class="clip" src="assets/audio/sfx-stardust.mp3" data-start="171.35" data-duration="2.4" data-track-index="4" data-volume="0.3"></audio>
+
+      <!-- Track 6: Solo Felt-Piano Lullaby BGM (auto-ducked under speech, 1.5s fade-in, 3.5s fade-out) -->
+      <audio
+        id="bgm-piano-lullaby"
+        class="clip"
+        src="assets/audio/bgm-piano-ducked.mp3"
+        data-start="0"
+        data-duration="176.35"
+        data-track-index="6"
+        data-volume="0.22"
+        data-fade-in="1.5"
+        data-fade-out="3.5"
+      ></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // Smooth backdrop progression: warm sunset cream -> soft dusk -> twilight lavender -> serene night indigo
+      tl.to("#backdrop-fill", { backgroundColor: "#F2EAE3", duration: 1.6, ease: "sine.inOut" }, 51.26);
+      tl.to("#backdrop-fill", { backgroundColor: "#E4DDF1", duration: 1.8, ease: "sine.inOut" }, 77.33);
+      tl.to("#backdrop-fill", { backgroundColor: "#D4CBE8", duration: 1.8, ease: "sine.inOut" }, 100.41);
+      tl.to("#backdrop-fill", { backgroundColor: "#28223F", duration: 2.0, ease: "sine.inOut" }, 129.49);
+      tl.to("#backdrop-fill", { backgroundColor: "#1E1935", duration: 2.0, ease: "sine.inOut" }, 156.95);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

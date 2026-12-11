@@ -1,0 +1,203 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .hud-header-band {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      background: #FAF0E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 72px;
+    }
+    .hud-bar {
+      width: 100%;
+      max-width: 1776px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hud-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #36281E;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .star-track {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .star-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 16px 5px 6px;
+      border-radius: 999px;
+      background: #FFFDF8;
+      border: 2px solid #DFD0B8;
+      box-shadow: 0 3px 10px rgba(48, 36, 22, 0.08);
+    }
+    .star-circle {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #EFE4D2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .star-emoji {
+      position: absolute;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .star-done {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #5C3300;
+      opacity: 0;
+    }
+    .star-label {
+      font-size: 28px;
+      font-weight: 800;
+      color: #4A3B2F;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="hud-schedule" data-width="1920" data-height="1080">
+    <div class="hud-header-band" id="hud-band">
+      <div class="hud-bar" id="hud-bar-inner">
+        <div class="hud-title" id="hud-title">🌙 Đến giờ đi ngủ</div>
+        <div class="star-track">
+          <div class="star-step" id="hud-step-1">
+            <div class="star-circle" id="hud-dot-1">
+              <span class="star-emoji" id="hud-num-1" data-layout-ignore>🚂</span>
+              <span class="star-done" id="hud-check-1">★</span>
+            </div>
+            <span class="star-label" id="hud-label-1">Cất đồ</span>
+          </div>
+          <div class="star-step" id="hud-step-2">
+            <div class="star-circle" id="hud-dot-2">
+              <span class="star-emoji" id="hud-num-2" data-layout-ignore>🫧</span>
+              <span class="star-done" id="hud-check-2">★</span>
+            </div>
+            <span class="star-label" id="hud-label-2">Đánh răng</span>
+          </div>
+          <div class="star-step" id="hud-step-3">
+            <div class="star-circle" id="hud-dot-3">
+              <span class="star-emoji" id="hud-num-3" data-layout-ignore>🐰</span>
+              <span class="star-done" id="hud-check-3">★</span>
+            </div>
+            <span class="star-label" id="hud-label-3">Áo mềm</span>
+          </div>
+          <div class="star-step" id="hud-step-4">
+            <div class="star-circle" id="hud-dot-4">
+              <span class="star-emoji" id="hud-num-4" data-layout-ignore>☁️</span>
+              <span class="star-done" id="hud-check-4">★</span>
+            </div>
+            <span class="star-label" id="hud-label-4">Thở mây</span>
+          </div>
+          <div class="star-step" id="hud-step-5">
+            <div class="star-circle" id="hud-dot-5">
+              <span class="star-emoji" id="hud-num-5" data-layout-ignore>✨</span>
+              <span class="star-done" id="hud-check-5">★</span>
+            </div>
+            <span class="star-label" id="hud-label-5">Điều ước</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    
+    tl.fromTo("#hud-bar-inner", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.05);
+
+    // Smooth sunset cream -> dusk -> twilight lavender -> serene night indigo HUD palette progression
+    tl.to("#hud-band", { backgroundColor: "#F2EAE3", duration: 1.6, ease: "sine.inOut" }, 51.26);
+    tl.to("#hud-band", { backgroundColor: "#E4DDF1", duration: 1.8, ease: "sine.inOut" }, 77.33);
+    tl.to("#hud-band", { backgroundColor: "#D4CBE8", duration: 1.8, ease: "sine.inOut" }, 100.41);
+    tl.to("#hud-band", { backgroundColor: "#28223F", duration: 2.0, ease: "sine.inOut" }, 129.49);
+    tl.to("#hud-band", { backgroundColor: "#1E1935", duration: 2.0, ease: "sine.inOut" }, 156.95);
+
+    // Title color adapts cleanly for WCAG AAA contrast in night mode
+    tl.to("#hud-title", { color: "#281F44", duration: 1.2 }, 77.33);
+    tl.to("#hud-title", { color: "#FFF4D4", duration: 1.5 }, 129.49);
+
+    // Step 1 active
+    tl.to("#hud-step-1", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.04, duration: 0.45, ease: "back.out(1.3)" }, 27.33);
+    tl.to("#hud-dot-1", { backgroundColor: "#1E7B68", duration: 0.45 }, 27.33);
+    tl.to("#hud-label-1", { color: "#12473B", duration: 0.45 }, 27.33);
+
+    // Step 1 completed -> golden star
+    tl.to("#hud-step-1", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.45 }, 51.26);
+    tl.to("#hud-dot-1", { backgroundColor: "#FFE6A3", duration: 0.45 }, 51.26);
+    tl.to("#hud-num-1", { opacity: 0, duration: 0.2 }, 51.26);
+    tl.fromTo("#hud-check-1", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 51.36);
+    tl.to("#hud-label-1", { color: "#5E3704", duration: 0.45 }, 51.26);
+    // Step 2 active
+    tl.to("#hud-step-2", { backgroundColor: "#DDF4ED", borderColor: "#1E7B68", scale: 1.04, duration: 0.45, ease: "back.out(1.3)" }, 51.26);
+    tl.to("#hud-dot-2", { backgroundColor: "#1E7B68", duration: 0.45 }, 51.26);
+    tl.to("#hud-label-2", { color: "#12473B", duration: 0.45 }, 51.26);
+
+    // Step 2 completed -> golden star
+    tl.to("#hud-step-2", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.45 }, 77.33);
+    tl.to("#hud-dot-2", { backgroundColor: "#FFE6A3", duration: 0.45 }, 77.33);
+    tl.to("#hud-num-2", { opacity: 0, duration: 0.2 }, 77.33);
+    tl.fromTo("#hud-check-2", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 77.43);
+    tl.to("#hud-label-2", { color: "#5E3704", duration: 0.45 }, 77.33);
+    // Step 3 active
+    tl.to("#hud-step-3", { backgroundColor: "#E6DCFA", borderColor: "#5A4799", scale: 1.04, duration: 0.45, ease: "back.out(1.3)" }, 77.33);
+    tl.to("#hud-dot-3", { backgroundColor: "#5A4799", duration: 0.45 }, 77.33);
+    tl.to("#hud-label-3", { color: "#261A4D", duration: 0.45 }, 77.33);
+
+    // Step 3 completed -> golden star
+    tl.to("#hud-step-3", { backgroundColor: "#FFF5DB", borderColor: "#D99226", scale: 1.0, duration: 0.45 }, 100.41);
+    tl.to("#hud-dot-3", { backgroundColor: "#FFE6A3", duration: 0.45 }, 100.41);
+    tl.to("#hud-num-3", { opacity: 0, duration: 0.2 }, 100.41);
+    tl.fromTo("#hud-check-3", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 100.51);
+    tl.to("#hud-label-3", { color: "#5E3704", duration: 0.45 }, 100.41);
+    // Step 4 active
+    tl.to("#hud-step-4", { backgroundColor: "#E6DCFA", borderColor: "#5A4799", scale: 1.04, duration: 0.45, ease: "back.out(1.3)" }, 100.41);
+    tl.to("#hud-dot-4", { backgroundColor: "#5A4799", duration: 0.45 }, 100.41);
+    tl.to("#hud-label-4", { color: "#261A4D", duration: 0.45 }, 100.41);
+
+    // Step 4 completed -> golden star
+    tl.to("#hud-step-4", { backgroundColor: "#352D55", borderColor: "#E5BC60", scale: 1.0, duration: 0.45 }, 129.49);
+    tl.to("#hud-dot-4", { backgroundColor: "#F7D274", duration: 0.45 }, 129.49);
+    tl.to("#hud-num-4", { opacity: 0, duration: 0.2 }, 129.49);
+    tl.fromTo("#hud-check-4", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 129.59);
+    tl.to("#hud-label-4", { color: "#FFE9A8", duration: 0.45 }, 129.49);
+    // Step 5 active
+    tl.to("#hud-step-5", { backgroundColor: "#443870", borderColor: "#E8C56E", scale: 1.04, duration: 0.45, ease: "back.out(1.3)" }, 129.49);
+    tl.to("#hud-dot-5", { backgroundColor: "#E8C56E", duration: 0.45 }, 129.49);
+    tl.to("#hud-label-5", { color: "#FFF7E2", duration: 0.45 }, 129.49);
+
+    // Step 5 completed -> golden star
+    tl.to("#hud-step-5", { backgroundColor: "#352D55", borderColor: "#E5BC60", scale: 1.0, duration: 0.45 }, 156.95);
+    tl.to("#hud-dot-5", { backgroundColor: "#F7D274", duration: 0.45 }, 156.95);
+    tl.to("#hud-num-5", { opacity: 0, duration: 0.2 }, 156.95);
+    tl.fromTo("#hud-check-5", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 157.05);
+    tl.to("#hud-label-5", { color: "#FFE9A8", duration: 0.45 }, 156.95);
+    // Harmonize completed pills 1..3 when entering serene night mode (Scene 5)
+    tl.to(["#hud-step-1", "#hud-step-2", "#hud-step-3"], { backgroundColor: "#352D55", borderColor: "#E5BC60", duration: 1.6 }, 129.49);
+    tl.to(["#hud-dot-1", "#hud-dot-2", "#hud-dot-3"], { backgroundColor: "#F7D274", duration: 1.6 }, 129.49);
+    tl.to(["#hud-label-1", "#hud-label-2", "#hud-label-3"], { color: "#FFE9A8", duration: 1.6 }, 129.49);
+
+    window.__timelines["hud-schedule"] = tl;
+    tl.seek(0);
+  </script>
+</template>

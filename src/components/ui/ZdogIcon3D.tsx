@@ -18,7 +18,8 @@ export type ZdogIconName =
   | 'checkin-bowel'
   | 'checkin-mood'
   | 'checkin-history'
-  | 'study-corner';
+  | 'study-corner'
+  | 'social-video-stage';
 
 export interface ZdogIcon3DProps {
   name: ZdogIconName;
@@ -1215,6 +1216,113 @@ function buildStudyCornerScene(root: Zdog.Anchor): BuiltZdogScene {
   return { spinTarget: starRig, initialRotateX: -0.14, initialRotateY: 0.22 };
 }
 
+function buildSocialVideoStageScene(root: Zdog.Anchor): BuiltZdogScene {
+  // Back 3D extruded lavender frame depth
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 54,
+    height: 38,
+    cornerRadius: 11,
+    stroke: 8,
+    fill: true,
+    color: '#7c5ce6',
+    translate: { y: 4, z: -6 },
+  });
+
+  // Front glossy pastel violet screen bezel
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 54,
+    height: 38,
+    cornerRadius: 11,
+    stroke: 5.5,
+    fill: true,
+    color: '#a78bfa',
+    translate: { y: 3, z: 0 },
+  });
+
+  // Inner soft cream-sky theater screen
+  new Zdog.RoundedRect({
+    addTo: root,
+    width: 44,
+    height: 28,
+    cornerRadius: 7,
+    stroke: 2.5,
+    fill: true,
+    color: '#f5f3ff',
+    translate: { y: 3, z: 5 },
+  });
+
+  // Raised 3D glossy circular play medallion
+  new Zdog.Ellipse({
+    addTo: root,
+    diameter: 20,
+    stroke: 4,
+    fill: true,
+    color: '#6d4de0',
+    translate: { y: 3, z: 10 },
+  });
+
+  // Crisp white Play triangle floating in front
+  new Zdog.Shape({
+    addTo: root,
+    path: [
+      { x: -3.2, y: -5.2 },
+      { x: 5.6, y: 0 },
+      { x: -3.2, y: 5.2 },
+    ],
+    closed: true,
+    stroke: 2.6,
+    fill: true,
+    color: '#ffffff',
+    translate: { x: 0.6, y: 3, z: 15 },
+  });
+
+  // Soft pastel mint & peach cinema pearls on sides
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 9.5,
+    color: '#6ee7b7',
+    translate: { x: -25, y: -15, z: 8 },
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 8,
+    color: '#fdba74',
+    translate: { x: -26, y: 18, z: 7 },
+  });
+  new Zdog.Shape({
+    addTo: root,
+    stroke: 7.5,
+    color: '#93c5fd',
+    translate: { x: 26, y: 16, z: 7 },
+  });
+
+  // Spinning golden 3D interactive star perched above top-right
+  const starRig = new Zdog.Anchor({ addTo: root, translate: { x: 22, y: -19, z: 12 } });
+  new Zdog.Shape({
+    addTo: starRig,
+    path: [
+      { x: 0, y: -10.5 },
+      { x: 3, y: -3.2 },
+      { x: 10.5, y: -2.4 },
+      { x: 4.8, y: 2.6 },
+      { x: 6.4, y: 9.8 },
+      { x: 0, y: 5.8 },
+      { x: -6.4, y: 9.8 },
+      { x: -4.8, y: 2.6 },
+      { x: -10.5, y: -2.4 },
+      { x: -3, y: -3.2 },
+    ],
+    closed: true,
+    stroke: 3,
+    fill: true,
+    color: '#fbbf24',
+  });
+
+  return { spinTarget: starRig, initialRotateX: -0.1, initialRotateY: -0.22 };
+}
+
 function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScene {
   switch (name) {
     case 'boy-robot-cat':
@@ -1249,6 +1357,8 @@ function buildSceneForIcon(name: ZdogIconName, root: Zdog.Anchor): BuiltZdogScen
       return buildCheckinHistoryScene(root);
     case 'study-corner':
       return buildStudyCornerScene(root);
+    case 'social-video-stage':
+      return buildSocialVideoStageScene(root);
   }
 }
 

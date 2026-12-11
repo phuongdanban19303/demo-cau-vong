@@ -1,0 +1,299 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .stage-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px HUD bar -> ZERO head clipping */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #EFE4D2;
+      box-shadow: 0 12px 34px rgba(56, 44, 28, 0.13);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .sparkle-star {
+      position: absolute;
+      font-size: 42px;
+      color: #F4B942;
+      text-shadow: 0 2px 10px rgba(196, 128, 22, 0.45);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(38, 29, 20, 0.0) 0%,
+        rgba(38, 29, 20, 0.0) 76%,
+        rgba(34, 26, 18, 0.22) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1560px;
+      background: rgba(255, 253, 247, 0.95);
+      border: 2px solid rgba(214, 198, 174, 0.78);
+      border-radius: 999px;
+      padding: 13px 36px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #241B14;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(40, 30, 18, 0.16);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 104px;
+      right: 104px;
+      bottom: 22px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1608px;
+      background: rgba(255, 252, 242, 0.97);
+      border: 3px solid #2C967F;
+      border-radius: 28px;
+      padding: 15px 26px;
+      box-shadow: 0 14px 36px rgba(24, 88, 74, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #176A59;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-prompt {
+      font-size: 30px;
+      font-weight: 900;
+      color: #1F1914;
+      line-height: 1.24;
+    }
+    .play-hint {
+      font-size: 29px;
+      font-weight: 700;
+      color: #4A3A2B;
+      line-height: 1.24;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2F1EC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #1E7B68 0%, #E09132 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      min-width: 102px;
+      border-radius: 50%;
+      background: #E9F7F3;
+      border: 4px solid #1E7B68;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 29px;
+      font-weight: 900;
+      color: #145346;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 50px;
+      font-weight: 900;
+      color: #12473B;
+      opacity: 0;
+    }
+    .count-row {
+      position: absolute;
+      right: 112px;
+      top: 116px;
+      display: flex;
+      gap: 18px;
+      opacity: 0;
+    }
+    .count-ball {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255, 251, 242, 0.96);
+      border: 4px solid #D8C7AE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: 900;
+      color: #6B5A47;
+      box-shadow: 0 10px 24px rgba(58, 44, 28, 0.14);
+    }
+    .outro-clip {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(255, 250, 236, 0.98);
+      border: 3px solid #D99226;
+      border-radius: 999px;
+      padding: 16px 42px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 36px rgba(120, 74, 14, 0.2);
+    }
+    .outro-stars {
+      font-size: 36px;
+      color: #B86E0A;
+      letter-spacing: 5px;
+      white-space: nowrap;
+    }
+    .outro-title {
+      font-size: 33px;
+      font-weight: 900;
+      color: #362512;
+    }
+
+  </style>
+  <div id="root" data-composition-id="scene-02-wait-spot" data-width="1920" data-height="1080">
+    <div id="s02_stage_wrap" class="stage-wrap">
+      <div class="cinema-stage" data-layout-allow-overflow>
+        <img id="s02_bg_main" class="bg-img" src="assets/scenes/scene-02-wait-spot.jpg" alt="scene-02-wait-spot" />
+
+
+        <div class="soft-vignette" data-layout-ignore></div>
+      </div>
+
+      <div id="s02_sub_0" class="clip sub-clip" data-start="0.95" data-duration="3.12">
+        <div id="s02_sub_in_0" class="sub-pill">Bố nắm nhẹ tay Bé An bước tới chấm tròn xanh mint ngay cạnh cầu trượt.</div>
+      </div>
+      <div id="s02_sub_1" class="clip sub-clip" data-start="4.23" data-duration="3.52">
+        <div id="s02_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#1A4D78;">Bố: </span>Hai bố con mình đứng gọn vào chấm tròn xanh, giữ hai tay thật êm bên người nhé!</div>
+      </div>
+      <div id="s02_sub_2" class="clip sub-clip" data-start="7.91" data-duration="1.69">
+        <div id="s02_sub_in_2" class="sub-pill"><span class="sub-who" style="color:#1A6B54;">Bé An: </span>Con đứng gọn rồi nè Bố ơi!</div>
+      </div>
+      <div id="s02_sub_3" class="clip sub-clip" data-start="9.76" data-duration="3.65">
+        <div id="s02_sub_in_3" class="sub-pill"><span class="sub-who" style="color:#1A4D78;">Bố: </span>Tuyệt vời luôn! An đứng thật ngay ngắn và giữ tay êm giỏi quá!</div>
+      </div>
+      <div id="s02_prac_clip" class="clip play-clip" data-start="13.77" data-duration="15.71">
+        <div id="s02_prac_card" class="play-card">
+          <div class="play-left">
+            <div class="play-head-row">
+              <span class="play-badge">👣 Chơi cùng An!</span>
+              <span class="play-prompt">Bố mẹ rủ con đứng gọn vào điểm chờ trên sàn giữ tay êm 5 giây!</span>
+            </div>
+            <div class="play-hint">Cả hai cùng đứng gọn giữ tay êm → Vỗ nhẹ vai khen con • Bấm Tạm dừng để tập thêm</div>
+            <div class="play-bar-track">
+              <div id="s02_prac_bar" class="play-bar-fill"></div>
+            </div>
+          </div>
+          <div class="play-circle">
+            <span id="s02_cd_ready" class="cd-ready">Nghe</span>
+            <span id="s02_cd_5" class="cd-num">5</span><span id="s02_cd_4" class="cd-num">4</span><span id="s02_cd_3" class="cd-num">3</span><span id="s02_cd_2" class="cd-num">2</span><span id="s02_cd_1" class="cd-num">1</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02_stage_wrap", { opacity: 0 }, { opacity: 1, duration: 0.75, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s02_bg_main", { scale: 1.01, x: 8, y: 0 }, { scale: 1.045, x: -6, y: -2, duration: 15.8, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s02_bg_main", { scale: 1.045, x: -6, y: -2 }, { scale: 1.01, x: 0, y: 0, duration: 14.58, ease: "sine.inOut", immediateRender: false }, 15.8);
+    tl.fromTo("#s02_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.95);
+    tl.to("#s02_sub_in_0", { opacity: 0, y: -4, duration: 0.22, ease: "power1.in" }, 3.83);
+    tl.fromTo("#s02_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 4.23);
+    tl.to("#s02_sub_in_1", { opacity: 0, y: -4, duration: 0.22, ease: "power1.in" }, 7.51);
+    tl.fromTo("#s02_sub_in_2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 7.91);
+    tl.to("#s02_sub_in_2", { opacity: 0, y: -4, duration: 0.22, ease: "power1.in" }, 9.36);
+    tl.fromTo("#s02_sub_in_3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 9.76);
+    tl.to("#s02_sub_in_3", { opacity: 0, y: -4, duration: 0.22, ease: "power1.in" }, 13.17);
+    tl.fromTo("#s02_prac_card", { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.2)" }, 13.77);
+    tl.fromTo("#s02_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 5, ease: "none" }, 24.13);
+    tl.to("#s02_cd_ready", { opacity: 0, duration: 0.16 }, 23.99);
+    tl.fromTo("#s02_cd_5", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 24.13);
+    tl.to("#s02_cd_5", { opacity: 0, duration: 0.16 }, 24.95);
+    tl.fromTo("#s02_cd_4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 25.13);
+    tl.to("#s02_cd_4", { opacity: 0, duration: 0.16 }, 25.95);
+    tl.fromTo("#s02_cd_3", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 26.13);
+    tl.to("#s02_cd_3", { opacity: 0, duration: 0.16 }, 26.95);
+    tl.fromTo("#s02_cd_2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 27.13);
+    tl.to("#s02_cd_2", { opacity: 0, duration: 0.16 }, 27.95);
+    tl.fromTo("#s02_cd_1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 28.13);
+    tl.to("#s02_prac_card", { opacity: 0, y: 8, duration: 0.24 }, 29.22);
+    window.__timelines["scene-02-wait-spot"] = tl;
+    tl.seek(0);
+  </script>
+</template>

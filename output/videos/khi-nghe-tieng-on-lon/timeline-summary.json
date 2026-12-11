@@ -1,0 +1,99 @@
+{
+  "totalDuration": 151.2,
+  "fps": 30,
+  "resolution": "1920x1080",
+  "scenes": [
+    {
+      "id": "scene-00-intro",
+      "prefix": "s00",
+      "start": 0.0,
+      "duration": 13.58,
+      "end": 13.58,
+      "midpoint": 6.11,
+      "afterPoint": null,
+      "practiceMid": null,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-01-hear-noise",
+      "prefix": "s01",
+      "start": 12.83,
+      "duration": 32.91,
+      "end": 45.74,
+      "midpoint": 21.85,
+      "afterPoint": 23.85,
+      "practiceMid": 41.44,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-02-protect-ears",
+      "prefix": "s02",
+      "start": 44.99,
+      "duration": 31.81,
+      "end": 76.8,
+      "midpoint": 52.02,
+      "afterPoint": 54.02,
+      "practiceMid": 71.5,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-03-tell-parents",
+      "prefix": "s03",
+      "start": 76.05,
+      "duration": 28.66,
+      "end": 104.71,
+      "midpoint": 82.77,
+      "afterPoint": 84.77,
+      "practiceMid": 99.41,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-04-bubble-breath",
+      "prefix": "s04",
+      "start": 103.96,
+      "duration": 32.01,
+      "end": 135.97,
+      "midpoint": 114.51,
+      "afterPoint": 116.51,
+      "practiceMid": 130.67,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-05-outro",
+      "prefix": "s05",
+      "start": 135.22,
+      "duration": 15.98,
+      "end": 151.2,
+      "midpoint": 142.41,
+      "afterPoint": null,
+      "practiceMid": null,
+      "outroBannerMid": 148.25
+    }
+  ],
+  "chapters": [
+    {
+      "id": "hear-noise",
+      "icon": "🔊",
+      "label": "Nghe ồn",
+      "timeSeconds": 13
+    },
+    {
+      "id": "protect-ears",
+      "icon": "🎧",
+      "label": "Che tai",
+      "timeSeconds": 45
+    },
+    {
+      "id": "tell-parents",
+      "icon": "✋",
+      "label": "Báo bố mẹ",
+      "timeSeconds": 76
+    },
+    {
+      "id": "calm-breath",
+      "icon": "🌬️",
+      "label": "Thở êm",
+      "timeSeconds": 104
+    }
+  ]
+}

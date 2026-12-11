@@ -59,6 +59,14 @@
       "file": "bac-si-chuyen-gia.jpg",
       "appearance": "Tóc ngắn gọn gàng, gương mặt hiền hòa thân thiện, áo blouse trắng ngà khoác ngoài áo sơ mi xanh da trời nhạt, ống nghe nhỏ màu pastel, quần tây tối màu, giày da nâu mềm.",
       "prompt": "Generate 1 full-body 16:9 3D Pixar / Disney CGI character turnaround sheet matching the exact 3D Pixar art style, soft pastel lighting, subsurface skin shading, glossy expressive eyes, and lifelike 5-finger hands of co-giao.jpg and me.jpg: friendly Vietnamese pediatric therapist / doctor (~35yo) shown side-by-side in front view (left) and 3/4 view (right) on a clean soft warm cream background (#FAF0DA), neat short dark hair, kind reassuring smile, clean ivory medical coat open over light sky-blue collared shirt, small pastel stethoscope around neck, charcoal-navy trousers, soft brown leather shoes, natural adult proportions, zero text/watermark."
+    },
+    {
+      "id": "ban-sao-uoc",
+      "name": "Bạn Sao Ước",
+      "role": "wish_star_sprite",
+      "status": "ready",
+      "file": "ban-sao-uoc.jpg",
+      "appearance": "Tinh linh ngôi sao 5 cánh bo tròn mũm mĩm phong cách 3D Pixar, ánh sáng vàng mật ong dịu ấm (không neon chói), mắt nâu to long lanh, đội mũ ngủ len tím oải hương có cục bông vàng, đeo chéo túi rút bụi sao vàng nhỏ."
     }
   ],
   "environments": [
@@ -79,6 +87,18 @@
       "name": "Tiệm cắt tóc thân thiện (ghế xanh mint + ghế đôn cho bố mẹ)",
       "status": "ready",
       "file": "bg-tiem-cat-toc.jpg"
+    },
+    {
+      "id": "bg-goc-yen-tinh",
+      "name": "Góc yên tĩnh tại nhà (ghế lười & gối ôm pastel xanh-kem, ánh sáng dịu, gấu bông)",
+      "status": "ready",
+      "file": "bg-goc-yen-tinh.jpg"
+    },
+    {
+      "id": "bg-san-choi-cau-truot",
+      "name": "Sân chơi nắng dịu (cầu trượt gỗ pastel bo tròn & chấm tròn xanh mint đứng chờ)",
+      "status": "ready",
+      "file": "bg-san-choi-cau-truot.jpg"
     }
   ]
 }

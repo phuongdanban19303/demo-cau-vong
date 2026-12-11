@@ -22,13 +22,13 @@
 - `types/socialStory.types.ts`:
   - `SocialStoryCategory = 'sensory' | 'routine' | 'social'`
   - `SocialStoryPage`: `id`, `stepLabel`, `title`, `textTemplate`, `cueBadge`, `accentTone`
-  - `SocialStory`: `id`, `title`, `shortSummary`, `category`, `categoryLabel`, `durationLabel`, `coverImage`, `accentTone`, `parentPrepTip`, `pages: SocialStoryPage[]`, tùy chọn `practiceVideoSrc?: string` (khi có, thẻ và hộp thoại chuyển sang chế độ **Xem video thực hành cùng con** thay vì trình đọc trang tĩnh).
+  - `SocialStory`: `id`, `title`, `shortSummary`, `category`, `categoryLabel`, `durationLabel`, `coverImage`, `accentTone`, `parentPrepTip`, `pages: SocialStoryPage[]`, tùy chọn `practiceVideoSrc?: string`, `practiceStageBg?: string`, `practiceChapters?: SocialStoryVideoChapter[]`, `practiceTips?: string[]` (khi có `practiceVideoSrc`, thẻ và hộp thoại chuyển sang chế độ **Xem video thực hành cùng con** kèm sân khấu 3D và dải nút ngôi sao tua nhanh thay vì trình đọc trang tĩnh).
 - `data/socialStories.data.ts`:
   - 4 mục hoàn chỉnh:
-    1. `haircut` — **Khi con đi cắt tóc** (`sensory`, **Video thực hành 3 phút** — `/videos/khi-con-di-cat-toc.mp4` thay cho trình đọc 5 trang tĩnh, có sẵn 5 nhịp “Chơi cùng An!” dừng 5–6 giây để bố mẹ thực hành ngay cùng con).
-    2. `bedtime` — **Đến giờ đi ngủ** (`routine`, 5 trang)
-    3. `loud-noise` — **Khi nghe tiếng ồn lớn** (`sensory`, 4 trang)
-    4. `wait-turn` — **Chờ đến lượt chơi** (`social`, 4 trang)
+    1. `haircut` — **Khi con đi cắt tóc** (`sensory`, **Video thực hành • 3 phút** — `/videos/khi-con-di-cat-toc.mp4`, 5 ngôi sao).
+    2. `bedtime` — **Đến giờ đi ngủ** (`routine`, **Video thực hành • 3 phút** — `/videos/den-gio-di-ngu.mp4`, 5 ngôi sao).
+    3. `loud-noise` — **Khi nghe tiếng ồn lớn** (`sensory`, **Video thực hành • 2–3 phút** — `/videos/khi-nghe-tieng-on-lon.mp4`, sân khấu 3D `loud-noise-stage-bg.webp`, 4 ngôi sao tương tác 2 chiều: `🔊 Nghe ồn` → `🎧 Che tai` → `✋ Báo bố mẹ` → `🌬️ Thở êm`).
+    4. `wait-turn` — **Chờ đến lượt chơi** (`social`, **Video thực hành • 2–3 phút** — `/videos/cho-den-luot-choi.mp4`, sân khấu 3D `wait-turn-stage-bg.webp`, 4 ngôi sao tương tác 2 chiều: `🛝 Quan sát` → `👣 Đứng chờ` → `🖐️ Đếm 1-2-3` → `🎉 Đến lượt`).
 - `services/socialStoryUtils.ts`:
   - `formatStoryText(template: string, childName?: string): string` — thay `{childName}` bằng tên bé (hoặc `"Con"` nếu rỗng/khoảng trắng).
   - `filterSocialStories(stories, category)`: lọc theo chủ đề (`'all' | SocialStoryCategory`).
