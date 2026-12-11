@@ -39,35 +39,57 @@ beforeEach(() => {
   );
 });
 
-it('opens Truyện Xã Hội sub-tab in Góc Học Tập, completes a story, and persists completion across reload', () => {
+it('opens Truyện Xã Hội sub-tab in Góc Học Tập, completes practice videos, and persists completion across reload', () => {
+  const pauseSpy = vi
+    .spyOn(HTMLMediaElement.prototype, 'pause')
+    .mockImplementation(() => undefined);
   const { unmount } = render(<App />);
 
   const storiesTab = screen.getByRole('tab', { name: 'Truyện Xã Hội' });
   fireEvent.click(storiesTab);
 
   const library = screen.getByRole('region', { name: 'Thư viện Truyện Xã Hội' });
-  expect(within(library).getByText(/Đã đọc 0\/4 truyện/i)).toBeInTheDocument();
+  expect(within(library).getByText(/Đã xem 0\/4 video/i)).toBeInTheDocument();
 
+  // 1. Complete 2-way interactive practice video for Khi nghe tiếng ồn lớn
   fireEvent.click(
-    within(library).getByRole('button', { name: /Đọc truyện Khi nghe tiếng ồn lớn/i })
+    within(library).getByRole('button', { name: /Xem video thực hành Khi nghe tiếng ồn lớn/i })
   );
 
-  const dialog = screen.getByRole('dialog', { name: /Đọc truyện xã hội: Khi nghe tiếng ồn lớn/i });
-  expect(within(dialog).getByText(/Trang 1 \/ 4/i)).toBeInTheDocument();
+  const videoDialog = screen.getByRole('dialog', {
+    name: /Video thực hành cùng con: Khi nghe tiếng ồn lớn/i,
+  });
+  expect(within(videoDialog).getByTestId('practice-stage-backdrop')).toBeInTheDocument();
+  fireEvent.click(within(videoDialog).getByRole('button', { name: /Hoàn thành thực hành/i }));
 
-  fireEvent.click(within(dialog).getByRole('button', { name: /Trang tiếp/i }));
-  fireEvent.click(within(dialog).getByRole('button', { name: /Trang tiếp/i }));
-  fireEvent.click(within(dialog).getByRole('button', { name: /Trang tiếp/i }));
-  fireEvent.click(within(dialog).getByRole('button', { name: /Hoàn thành truyện/i }));
+  expect(within(videoDialog).getByText(/Bé Bông đã xem và thực hành xong!/i)).toBeInTheDocument();
+  fireEvent.click(within(videoDialog).getByRole('button', { name: /Về thư viện truyện/i }));
+  expect(within(library).getByText(/Đã xem 1\/4 video/i)).toBeInTheDocument();
 
-  expect(within(dialog).getByText(/Bé Bông đã đọc xong câu chuyện!/i)).toBeInTheDocument();
-  fireEvent.click(within(dialog).getByRole('button', { name: /Về thư viện truyện/i }));
+  // 2. Complete 2-way interactive practice video for Chờ đến lượt chơi
+  fireEvent.click(
+    within(library).getByRole('button', { name: /Xem video thực hành Chờ đến lượt chơi/i })
+  );
+  const waitTurnDialog = screen.getByRole('dialog', {
+    name: /Video thực hành cùng con: Chờ đến lượt chơi/i,
+  });
+  expect(within(waitTurnDialog).getByTestId('practice-stage-backdrop')).toBeInTheDocument();
+  expect(
+    within(waitTurnDialog).getByRole('group', { name: /Chọn nhanh 4 ngôi sao thực hành/i })
+  ).toBeInTheDocument();
+  fireEvent.click(within(waitTurnDialog).getByRole('button', { name: /Hoàn thành thực hành/i }));
+  expect(
+    within(waitTurnDialog).getByText(/Bé Bông đã xem và thực hành xong!/i)
+  ).toBeInTheDocument();
+  expect(within(waitTurnDialog).getByText(/4 ngôi sao “Chờ đến lượt chơi”/i)).toBeInTheDocument();
+  fireEvent.click(within(waitTurnDialog).getByRole('button', { name: /Về thư viện truyện/i }));
 
-  expect(within(library).getByText(/Đã đọc 1\/4 truyện/i)).toBeInTheDocument();
+  expect(within(library).getByText(/Đã xem 2\/4 video/i)).toBeInTheDocument();
 
   // Remount to confirm persistence in FamilyState
   unmount();
   render(<App />);
   fireEvent.click(screen.getByRole('tab', { name: 'Truyện Xã Hội' }));
-  expect(screen.getByText(/Đã đọc 1\/4 truyện/i)).toBeInTheDocument();
+  expect(screen.getByText(/Đã xem 2\/4 video/i)).toBeInTheDocument();
+  pauseSpy.mockRestore();
 });

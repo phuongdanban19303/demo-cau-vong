@@ -1,0 +1,128 @@
+{
+  "c0_1": {
+    "role": "narrator",
+    "text": "Nắng sáng dịu quá! Bé An cùng Bố Mẹ tới sân chơi có chiếc cầu trượt gỗ thật xinh, và một chấm tròn xanh siêu dễ thương luôn!",
+    "duration": 6.151,
+    "file": "assets/audio/c0_1.mp3"
+  },
+  "c0_2": {
+    "role": "mom",
+    "text": "An ơi, hôm nay cả nhà mình cùng chơi gom đủ bốn ngôi sao chờ đến lượt thật vui nha con!",
+    "duration": 4.056,
+    "file": "assets/audio/c0_2.mp3"
+  },
+  "c1_1": {
+    "role": "narrator",
+    "text": "A, trên cầu trượt có một bạn nhỏ đang chuẩn bị trượt xuống kìa! Bé An háo hức nhìn theo ngay.",
+    "duration": 4.93,
+    "file": "assets/audio/c1_1.mp3"
+  },
+  "c1_2": {
+    "role": "dad",
+    "text": "Ồ, bạn đang trượt trước kìa! Xong lượt bạn là đến lượt An nhé!",
+    "duration": 3.48,
+    "file": "assets/audio/c1_2.mp3"
+  },
+  "c1_3": {
+    "role": "an",
+    "text": "Dạ! Con nhìn bạn trượt ạ!",
+    "duration": 2.01,
+    "file": "assets/audio/c1_3.mp3"
+  },
+  "c1_p": {
+    "role": "play",
+    "text": "Chơi cùng An nào! Bố mẹ cầm một món đồ chơi chơi trước hai giây rồi hỏi: Bây giờ đang là lượt của ai nào? Chờ con chỉ vào bố mẹ hoặc gật đầu, bố mẹ đáp ngay: Đúng rồi, lượt bố mẹ, xong là đến lượt con ngay! Nhớ bấm Tạm dừng nếu muốn tập thêm nhé!",
+    "duration": 14.181,
+    "file": "assets/audio/c1_p.mp3"
+  },
+  "c2_1": {
+    "role": "narrator",
+    "text": "Bố nắm nhẹ tay Bé An bước tới chấm tròn xanh mint ngay cạnh cầu trượt.",
+    "duration": 2.899,
+    "file": "assets/audio/c2_1.mp3"
+  },
+  "c2_2": {
+    "role": "dad",
+    "text": "Hai bố con mình đứng gọn vào chấm tròn xanh, giữ hai tay thật êm bên người nhé!",
+    "duration": 3.297,
+    "file": "assets/audio/c2_2.mp3"
+  },
+  "c2_3": {
+    "role": "an",
+    "text": "Con đứng gọn rồi nè Bố ơi!",
+    "duration": 1.465,
+    "file": "assets/audio/c2_3.mp3"
+  },
+  "c2_4": {
+    "role": "dad",
+    "text": "Tuyệt vời luôn! An đứng thật ngay ngắn và giữ tay êm giỏi quá!",
+    "duration": 3.43,
+    "file": "assets/audio/c2_4.mp3"
+  },
+  "c2_p": {
+    "role": "play",
+    "text": "Đến lượt mình nào! Bố mẹ chọn một vị trí trên thảm rồi rủ con: Mình cùng đứng vào điểm chờ và giữ tay thật êm năm giây nhé! Cả hai cùng đứng gọn rồi bố mẹ vỗ nhẹ vai khen con nha!",
+    "duration": 9.757,
+    "file": "assets/audio/c2_p.mp3"
+  },
+  "c3_1": {
+    "role": "narrator",
+    "text": "Vèo một cái, bạn nhỏ trượt xuống thật là vui! Bố giơ bàn tay ngang tầm mắt An cùng đếm chậm nào!",
+    "duration": 5.173,
+    "file": "assets/audio/c3_1.mp3"
+  },
+  "c3_2": {
+    "role": "dad",
+    "text": "Cùng đếm với Bố nào... Một... Hai... Ba!",
+    "duration": 4.557,
+    "file": "assets/audio/c3_2.mp3"
+  },
+  "c3_3": {
+    "role": "an",
+    "text": "Một... hai... ba! Dễ quá Bố ơi!",
+    "duration": 2.325,
+    "file": "assets/audio/c3_3.mp3"
+  },
+  "c3_p": {
+    "role": "play",
+    "text": "Đếm cùng Bố nào! Bố mẹ giơ tay đối diện con, chạm từng ngón tay đếm chậm: Một... Hai... Ba! Chờ con giơ ngón tay hoặc đếm theo rồi cười cổ vũ con nhé!",
+    "duration": 10.044,
+    "file": "assets/audio/c3_p.mp3"
+  },
+  "c4_1": {
+    "role": "girl",
+    "text": "Tớ trượt xong rồi! Đến lượt An rồi nhé!",
+    "duration": 2.569,
+    "file": "assets/audio/c4_1.mp3"
+  },
+  "c4_2": {
+    "role": "dad",
+    "text": "Yeah! An chờ giỏi quá, đến lượt An rồi! Đập tay ăn mừng nào!",
+    "duration": 4.75,
+    "file": "assets/audio/c4_2.mp3"
+  },
+  "c4_3": {
+    "role": "an",
+    "text": "Yeah! Đến lượt con rồi ạ!",
+    "duration": 2.058,
+    "file": "assets/audio/c4_3.mp3"
+  },
+  "c4_p": {
+    "role": "play",
+    "text": "Trao lượt ngay thôi! Sau tiếng đếm Ba, bố mẹ trao ngay món đồ chơi hoặc mở tay mời lượt con, rồi hai bố con đập tay thật vui và ôm khen con gom đủ bốn ngôi sao nhé!",
+    "duration": 8.115,
+    "file": "assets/audio/c4_p.mp3"
+  },
+  "c5_1": {
+    "role": "mom",
+    "text": "Hoan hô An giỏi quá! Con đã biết quan sát, đứng điểm chờ, đếm một hai ba và chờ đến lượt thật vui!",
+    "duration": 5.768,
+    "file": "assets/audio/c5_1.mp3"
+  },
+  "c5_2": {
+    "role": "narrator",
+    "text": "Chờ đến lượt thật là dễ và vui đúng không nào? Hẹn gặp lại con ở sân chơi nắng dịu nhé!",
+    "duration": 4.761,
+    "file": "assets/audio/c5_2.mp3"
+  }
+}

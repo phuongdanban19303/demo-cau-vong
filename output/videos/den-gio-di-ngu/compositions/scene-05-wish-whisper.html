@@ -1,0 +1,311 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .stage-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px HUD bar -> ZERO head clipping */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #1E1A32;
+      box-shadow: 0 12px 34px rgba(10, 8, 24, 0.45);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 18, 42, 0.0) 0%,
+        rgba(24, 18, 42, 0.0) 76%,
+        rgba(20, 15, 36, 0.26) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1560px;
+      background: rgba(30, 25, 52, 0.94);
+      border: 2px solid rgba(222, 188, 110, 0.72);
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #FFF6E0;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(20, 14, 34, 0.22);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 108px;
+      right: 108px;
+      bottom: 22px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1600px;
+      background: rgba(31, 26, 54, 0.96);
+      border: 3px solid #DEBA68;
+      border-radius: 28px;
+      padding: 15px 26px;
+      box-shadow: 0 14px 36px rgba(18, 14, 38, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #F2CC70;
+      color: #261A04;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-prompt {
+      font-size: 30px;
+      font-weight: 900;
+      color: #FFF6E0;
+      line-height: 1.25;
+    }
+    .play-hint {
+      font-size: 28px;
+      font-weight: 700;
+      color: #DCD4F0;
+      line-height: 1.25;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #3D3562;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #F0C764 0%, #B79DF0 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      min-width: 102px;
+      border-radius: 50%;
+      background: #2F2852;
+      border: 4px solid #E5BE67;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFE7A3;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 50px;
+      font-weight: 900;
+      color: #FFE7A3;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(34, 27, 58, 0.96);
+      border: 3px solid #EBC56A;
+      border-radius: 999px;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 38px rgba(10, 8, 26, 0.45);
+    }
+    .outro-stars {
+      font-size: 34px;
+      color: #FFD970;
+      letter-spacing: 3px;
+      white-space: nowrap;
+    }
+    .outro-title {
+      font-size: 31px;
+      font-weight: 900;
+      color: #FFF7E0;
+    }
+    .wish-cloud-card {
+      position: absolute;
+      right: 40px;
+      top: 40px;
+      width: 492px;
+      background: rgba(34, 28, 60, 0.92);
+      border: 2.5px solid rgba(242, 208, 122, 0.82);
+      border-radius: 30px;
+      padding: 18px 24px;
+      box-shadow: 0 14px 34px rgba(14, 10, 32, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0;
+    }
+    .wish-cloud-head {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFE49E;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .wish-cloud-body {
+      font-size: 28px;
+      font-weight: 700;
+      color: #FFF8E8;
+      line-height: 1.3;
+    }
+    .wish-dust {
+      position: absolute;
+      font-size: 28px;
+      color: #FFE082;
+      text-shadow: 0 0 14px rgba(255, 214, 102, 0.85);
+      pointer-events: none;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-05-wish-whisper" data-width="1920" data-height="1080">
+    <div id="s05_stage_wrap" class="stage-wrap">
+      <div class="cinema-stage" data-layout-allow-overflow>
+        <img id="s05_bg_main" class="bg-img" src="assets/scenes/scene-05-wish-whisper.jpg" alt="scene-05-wish-whisper" />
+      <div id="s05_dust_0" class="wish-dust" style="left:990px;top:410px;" data-layout-ignore>✦</div>
+      <div id="s05_dust_1" class="wish-dust" style="left:1080px;top:370px;" data-layout-ignore>✧</div>
+      <div id="s05_dust_2" class="wish-dust" style="left:1140px;top:430px;" data-layout-ignore>✦</div>
+      <div id="s05_wish_cloud" class="wish-cloud-card" data-layout-ignore>
+        <div class="wish-cloud-head">☁️ Điều ước sáng mai của An</div>
+        <div class="wish-cloud-body">🚂 Chơi tiếp đoàn tàu gỗ &amp; ăn sáng thật ngon cùng bố mẹ!</div>
+      </div>
+        <div class="soft-vignette" data-layout-ignore></div>
+      </div>
+    <div id="s05_sub_0" class="clip sub-clip" data-start="0.97" data-duration="6.5">
+      <div id="s05_sub_in_0" class="sub-pill"><span class="sub-who" style="color:#A3F0D4;">Bé An: </span>Bạn Sao Ước ơi... sáng mai thức dậy, con ước được chơi tiếp đoàn tàu gỗ và ăn sáng thật ngon cùng bố mẹ ạ...</div>
+    </div>
+    <div id="s05_sub_1" class="clip sub-clip" data-start="7.69" data-duration="4.5">
+      <div id="s05_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#FFE08A;">Bạn Sao Ước: </span>Tớ nghe thấy rồi... Tớ cất điều ước nhỏ xinh của An vào túi bụi sao vàng đây nhé...</div>
+    </div>
+    <div id="s05_sub_2" class="clip sub-clip" data-start="12.41" data-duration="4.3">
+      <div id="s05_sub_in_2" class="sub-pill"><span class="sub-who" style="color:#C6E7FF;">Mẹ: </span>Mẹ thơm nhẹ lên trán con yêu... Chúc con trai của bố mẹ ngủ thật ngon...</div>
+    </div>
+    <div id="s05_prac_clip" class="clip play-clip" data-start="17.03" data-duration="10.33">
+      <div id="s05_prac_card" class="play-card">
+        <div class="play-left">
+          <div class="play-head-row">
+            <span class="play-badge">✨ Thì thầm Điều Ước!</span>
+            <span class="play-prompt">Thơm nhẹ lên trán con và thì thầm 1 điều ước cho sáng mai…</span>
+          </div>
+          <div class="play-hint">Bố mẹ thơm nhẹ trán con và nghe con chọn 1 niềm vui nhỏ cho sáng mai</div>
+          <div class="play-bar-track">
+            <div id="s05_prac_bar" class="play-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-circle">
+          <span id="s05_cd_ready" class="cd-ready">Nghe</span>
+          <span id="s05_cd_4" class="cd-num">4</span><span id="s05_cd_3" class="cd-num">3</span><span id="s05_cd_2" class="cd-num">2</span><span id="s05_cd_1" class="cd-num">1</span>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05_stage_wrap", { opacity: 0 }, { opacity: 1, duration: 0.85, ease: "sine.inOut" }, 0.0);
+    
+    tl.fromTo("#s05_bg_main", { scale: 1.02, x: -4, y: -2 }, { scale: 1.038, x: 6, y: 0, duration: 13.59, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s05_bg_main", { scale: 1.038, x: 6, y: 0 }, { scale: 1.01, x: 0, y: 0, duration: 14.72, ease: "sine.inOut", immediateRender: false }, 13.59);
+    
+    tl.fromTo("#s05_wish_cloud", { opacity: 0, y: 12, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power2.out" }, 2.17);
+    tl.to("#s05_wish_cloud", { y: -6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: 4 }, 2.97);
+    tl.to("#s05_wish_cloud", { opacity: 0, duration: 0.5 }, 27.06);
+    tl.fromTo("#s05_dust_0", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 0.92, y: -42, scale: 1.15, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: 6 }, 1.77);
+    tl.fromTo("#s05_dust_1", { opacity: 0, y: 14, scale: 0.5 }, { opacity: 0.85, y: -48, scale: 1.05, duration: 3.0, ease: "sine.inOut", yoyo: true, repeat: 5 }, 2.47);
+    tl.fromTo("#s05_dust_2", { opacity: 0, y: 12, scale: 0.5 }, { opacity: 0.88, y: -36, scale: 1.1, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: 5 }, 3.07);
+    
+    tl.fromTo("#s05_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 0.97);
+    tl.to("#s05_sub_in_0", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 7.23);
+    tl.fromTo("#s05_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 7.69);
+    tl.to("#s05_sub_in_1", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 11.95);
+    tl.fromTo("#s05_sub_in_2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 12.41);
+    tl.to("#s05_sub_in_2", { opacity: 0, y: -4, duration: 0.24, ease: "power1.in" }, 16.47);
+    
+    tl.fromTo("#s05_prac_card", { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.2)" }, 17.03);
+    tl.fromTo("#s05_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 4, ease: "none" }, 23.01);
+    tl.to("#s05_cd_ready", { opacity: 0, duration: 0.16 }, 22.87);
+    
+    tl.fromTo("#s05_cd_4", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 23.01);
+    tl.to("#s05_cd_4", { opacity: 0, duration: 0.18 }, 23.83);
+    tl.fromTo("#s05_cd_3", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 24.01);
+    tl.to("#s05_cd_3", { opacity: 0, duration: 0.18 }, 24.83);
+    tl.fromTo("#s05_cd_2", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 25.01);
+    tl.to("#s05_cd_2", { opacity: 0, duration: 0.18 }, 25.83);
+    tl.fromTo("#s05_cd_1", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.4)" }, 26.01);
+    tl.to("#s05_prac_card", { opacity: 0, y: 8, duration: 0.26 }, 27.1);
+    window.__timelines["scene-05-wish-whisper"] = tl;
+    tl.seek(0);
+  </script>
+</template>

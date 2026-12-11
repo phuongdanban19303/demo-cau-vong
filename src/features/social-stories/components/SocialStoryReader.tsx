@@ -36,6 +36,8 @@ export function SocialStoryReader({
 
   const isVideoPractice = Boolean(story.practiceVideoSrc);
   const practiceChapters = useMemo(() => story.practiceChapters ?? [], [story.practiceChapters]);
+  const starCount = practiceChapters.length;
+  const starPhrase = starCount > 0 ? `${starCount} ngôi sao` : 'các bước';
   const totalPages = story.pages.length;
   const currentPage = story.pages[pageIndex] ?? story.pages[0];
   const safeChildName = childName?.trim() || 'Con';
@@ -257,7 +259,7 @@ export function SocialStoryReader({
             </h2>
             <p className={styles.completeDesc}>
               {isVideoPractice
-                ? `Bố mẹ hãy ôm khen ${safeChildName} vì đã cùng chơi và tập trước 5 ngôi sao đi cắt tóc. Có thể xem lại trước khi đi 15 phút để con thêm yên tâm.`
+                ? `Bố mẹ hãy ôm khen ${safeChildName} vì đã cùng chơi và tập trước ${starPhrase} “${story.title}”. Có thể xem lại trước giờ thực hành 15–20 phút để con thêm yên tâm.`
                 : `Bố mẹ hãy ôm nhẹ hoặc khen ${safeChildName} vì đã cùng lắng nghe câu chuyện “${story.title}”. Có thể đọc lại trước tình huống 15 phút để con thêm yên tâm.`}
             </p>
             <div className={styles.completeActions}>
@@ -277,7 +279,7 @@ export function SocialStoryReader({
               <div
                 className={styles.chapterStrip}
                 role="group"
-                aria-label="Chọn nhanh 5 ngôi sao thực hành"
+                aria-label={`Chọn nhanh ${starCount} ngôi sao thực hành`}
               >
                 {practiceChapters.map((chapter) => {
                   const isActive = activeChapterId === chapter.id;
@@ -286,6 +288,7 @@ export function SocialStoryReader({
                       key={chapter.id}
                       type="button"
                       className={`${styles.chapterChip} ${isActive ? styles.chapterChipActive : ''}`}
+                      aria-pressed={isActive}
                       onClick={() => handleJumpChapter(chapter.id, chapter.timeSeconds)}
                     >
                       <span className={styles.chapterIcon} aria-hidden="true">
@@ -316,8 +319,8 @@ export function SocialStoryReader({
 
               <div className={styles.videoCaptionBox}>
                 <p className={styles.videoCaption}>
-                  Bố mẹ bấm <strong>Tạm dừng</strong> ở mỗi nhịp “Chơi cùng An!” hoặc chạm 5 ngôi
-                  sao phía trên để tập thêm cùng {safeChildName}.
+                  Bố mẹ bấm <strong>Tạm dừng</strong> ở mỗi nhịp “Chơi cùng An!” hoặc chạm{' '}
+                  {starPhrase} phía trên để tập thêm cùng {safeChildName}.
                 </p>
               </div>
             </article>

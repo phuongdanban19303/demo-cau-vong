@@ -1,0 +1,99 @@
+{
+  "totalDuration": 149.04,
+  "fps": 30,
+  "resolution": "1920x1080",
+  "scenes": [
+    {
+      "id": "scene-00-prep",
+      "start": 0,
+      "end": 12.52,
+      "duration": 12.52,
+      "midpoint": 3.13,
+      "countMid": null,
+      "highFiveMid": null,
+      "practiceMid": null,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-01-observe",
+      "start": 11.77,
+      "end": 45.51,
+      "duration": 33.74,
+      "midpoint": 16.27,
+      "countMid": null,
+      "highFiveMid": null,
+      "practiceMid": 40.76,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-02-wait-spot",
+      "start": 44.76,
+      "end": 75.14,
+      "duration": 30.38,
+      "midpoint": 49.26,
+      "countMid": null,
+      "highFiveMid": null,
+      "practiceMid": 70.39,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-03-count-123",
+      "start": 74.39,
+      "end": 105.63,
+      "duration": 31.24,
+      "midpoint": 78.89,
+      "countMid": 85.53,
+      "highFiveMid": null,
+      "practiceMid": 100.88,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-04-my-turn",
+      "start": 104.88,
+      "end": 132.51,
+      "duration": 27.63,
+      "midpoint": 109.38,
+      "countMid": null,
+      "highFiveMid": 110.03,
+      "practiceMid": 126.76,
+      "outroBannerMid": null
+    },
+    {
+      "id": "scene-05-outro",
+      "start": 131.76,
+      "end": 149.04,
+      "duration": 17.28,
+      "midpoint": 136.08,
+      "countMid": null,
+      "highFiveMid": null,
+      "practiceMid": null,
+      "outroBannerMid": 145.89
+    }
+  ],
+  "chapters": [
+    {
+      "id": "observe",
+      "icon": "🛝",
+      "label": "Quan sát",
+      "timeSeconds": 12
+    },
+    {
+      "id": "wait",
+      "icon": "👣",
+      "label": "Đứng chờ",
+      "timeSeconds": 45
+    },
+    {
+      "id": "count",
+      "icon": "🖐️",
+      "label": "Đếm 1-2-3",
+      "timeSeconds": 74
+    },
+    {
+      "id": "turn",
+      "icon": "🎉",
+      "label": "Đến lượt",
+      "timeSeconds": 105
+    }
+  ]
+}

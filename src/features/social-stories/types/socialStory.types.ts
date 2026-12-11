@@ -33,5 +33,6 @@ export interface SocialStory {
   practiceVideoSrc?: string;
   practiceStageBg?: string;
   practiceChapters?: SocialStoryVideoChapter[];
+  practiceTips?: string[];
   pages: SocialStoryPage[];
 }

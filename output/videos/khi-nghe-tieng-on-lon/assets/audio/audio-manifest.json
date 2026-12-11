@@ -1,0 +1,122 @@
+{
+  "c0_1": {
+    "role": "narrator",
+    "text": "Ở nhà cùng Bố Mẹ thật là vui! Đôi khi có tiếng còi xe hay máy xay hơi to một chút, nhưng Bé An có bốn ngôi sao êm dịu siêu hay luôn!",
+    "duration": 7.405,
+    "file": "assets/audio/c0_1.mp3"
+  },
+  "c0_2": {
+    "role": "mom",
+    "text": "An ơi, hôm nay cả nhà mình cùng chơi gom đủ bốn ngôi sao êm dịu để tai luôn dễ chịu nha con!",
+    "duration": 4.21,
+    "file": "assets/audio/c0_2.mp3"
+  },
+  "c1_1": {
+    "role": "narrator",
+    "text": "Ồ, ngoài cửa sổ có tiếng bíp bíp hơi to kìa! Bé An nhíu mày quay sang nhìn Mẹ ngay.",
+    "duration": 4.716,
+    "file": "assets/audio/c1_1.mp3"
+  },
+  "c1_2": {
+    "role": "mom",
+    "text": "Ôi, hơi ồn phải không An?",
+    "duration": 1.321,
+    "file": "assets/audio/c1_2.mp3"
+  },
+  "c1_3": {
+    "role": "an",
+    "text": "Dạ, tai con thấy hơi ồn ạ!",
+    "duration": 1.589,
+    "file": "assets/audio/c1_3.mp3"
+  },
+  "c1_4": {
+    "role": "mom",
+    "text": "Mẹ hiểu rồi! Tai con nghe thấy tiếng to nên khó chịu đấy, có Mẹ ở ngay đây rồi!",
+    "duration": 3.799,
+    "file": "assets/audio/c1_4.mp3"
+  },
+  "c1_p": {
+    "role": "play",
+    "text": "Chơi cùng An nào! Bố mẹ giả tiếng bíp bíp thật nhỏ rồi hỏi: Tai con thấy ồn không? Chờ con gật đầu hoặc chỉ tai, bố mẹ đáp ngay: Bố mẹ hiểu rồi! Nhớ bấm Tạm dừng nếu muốn tập thêm nhé!",
+    "duration": 10.592,
+    "file": "assets/audio/c1_p.mp3"
+  },
+  "c2_1": {
+    "role": "dad",
+    "text": "Mình bảo vệ tai ngay nha con! An muốn úp hai bàn tay êm lên tai, hay đeo chiếc tai nghe chống ồn màu xanh này nào?",
+    "duration": 6.032,
+    "file": "assets/audio/c2_1.mp3"
+  },
+  "c2_2": {
+    "role": "an",
+    "text": "Con chọn đeo tai nghe êm ạ! Hi, tiếng nhỏ đi liền Bố ơi!",
+    "duration": 3.755,
+    "file": "assets/audio/c2_2.mp3"
+  },
+  "c2_3": {
+    "role": "dad",
+    "text": "Đúng rồi, Bố cũng úp tay che tai cùng con nè! Hai bố con mình cùng nghe tiếng dịu êm nha!",
+    "duration": 4.865,
+    "file": "assets/audio/c2_3.mp3"
+  },
+  "c2_p": {
+    "role": "play",
+    "text": "Đến lượt mình nào! Bố mẹ hỏi con chọn che tay hay đeo tai nghe, rồi cả hai cùng làm một lúc và nói nhỏ thử cho con nghe tiếng dịu hẳn đi nhé!",
+    "duration": 7.238,
+    "file": "assets/audio/c2_p.mp3"
+  },
+  "c3_1": {
+    "role": "narrator",
+    "text": "An còn có một bí kíp siêu hay nữa: chỉ cần báo cho Bố Mẹ là tiếng ồn dừng ngay lập tức!",
+    "duration": 4.272,
+    "file": "assets/audio/c3_1.mp3"
+  },
+  "c3_2": {
+    "role": "an",
+    "text": "Mẹ ơi, ồn quá!",
+    "duration": 1.074,
+    "file": "assets/audio/c3_2.mp3"
+  },
+  "c3_3": {
+    "role": "mom",
+    "text": "Mẹ nghe rồi! Mẹ dừng tiếng ồn ngay đây! Mình nắm tay nhau sang góc êm liền nhé!",
+    "duration": 4.287,
+    "file": "assets/audio/c3_3.mp3"
+  },
+  "c3_p": {
+    "role": "play",
+    "text": "Chơi trò Nắm tay là dừng ồn! Bố mẹ giả tiếng ồn nhỏ và xòe tay chờ sẵn. Ngay khi con nắm tay hoặc nói ồn quá, bố mẹ im lặng ngay lập tức và ôm khen con nhé!",
+    "duration": 9.121,
+    "file": "assets/audio/c3_p.mp3"
+  },
+  "c4_1": {
+    "role": "dad",
+    "text": "Tới góc yên tĩnh êm quá! Bố với An ngồi đối diện, nhìn vòng tròn thở bong bóng nha: hít vào mùi hoa thật êm... rồi cùng thổi phù... thật chậm nào!",
+    "duration": 9.546,
+    "file": "assets/audio/c4_1.mp3"
+  },
+  "c4_2": {
+    "role": "an",
+    "text": "Phù... tai con dễ chịu quá ạ! Đập tay với Bố Mẹ nào!",
+    "duration": 3.85,
+    "file": "assets/audio/c4_2.mp3"
+  },
+  "c4_p": {
+    "role": "play",
+    "text": "Cùng thở bong bóng với An nhé! Bố mẹ ngồi đối diện nắm nhẹ tay con, cùng hít vào mùi hoa rồi thổi phù chậm hai nhịp theo vòng tròn trên màn hình, xong ôm khen con đủ bốn sao nào!",
+    "duration": 9.076,
+    "file": "assets/audio/c4_p.mp3"
+  },
+  "c5_1": {
+    "role": "mom",
+    "text": "Hoan hô An giỏi quá! Con đã biết nhận ra tiếng ồn, che tai êm, báo bố mẹ và thở thật chậm rồi!",
+    "duration": 5.357,
+    "file": "assets/audio/c5_1.mp3"
+  },
+  "c5_2": {
+    "role": "narrator",
+    "text": "Gặp tiếng ồn lớn không lo chút nào, vì lúc nào cũng có Bố Mẹ đồng hành ngay bên cạnh con!",
+    "duration": 3.968,
+    "file": "assets/audio/c5_2.mp3"
+  }
+}

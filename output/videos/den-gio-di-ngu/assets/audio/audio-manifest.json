@@ -1,0 +1,163 @@
+{
+  "c0_1": {
+    "role": "narrator",
+    "mood": "warm",
+    "text": "Trời tối dịu rồi! Đèn Mặt Trăng bật sáng vàng ấm, có một bạn nhỏ lấp lánh vừa bay qua cửa sổ kìa!",
+    "duration": 5.874,
+    "file": "assets/audio/c0_1.mp3"
+  },
+  "c0_2": {
+    "role": "mom",
+    "mood": "warm",
+    "text": "An ơi, nhìn kìa con, Bạn Sao Ước đội mũ len tím tới thăm mình đấy!",
+    "duration": 3.47,
+    "file": "assets/audio/c0_2.mp3"
+  },
+  "c0_3": {
+    "role": "star",
+    "mood": "bright",
+    "text": "Chào Bé An nhé! Tối nay gom đủ năm ngôi sao ngủ ngoan, sáng mai thức dậy tớ sẽ tặng An một điều ước thật xinh!",
+    "duration": 6.4,
+    "file": "assets/audio/c0_3.mp3"
+  },
+  "c0_p": {
+    "role": "play",
+    "mood": "warm",
+    "text": "Chơi cùng An nào! Con nhìn ánh đèn ấm áp rồi vẫy tay chào Bạn Sao Ước cùng bố mẹ nhé!",
+    "duration": 5.348,
+    "file": "assets/audio/c0_p.mp3"
+  },
+  "c1_1": {
+    "role": "dad",
+    "mood": "warm",
+    "text": "Đoàn tàu gỗ cũng buồn ngủ rồi! Bố với An cùng đếm một, hai, ba, đưa bạn về giỏ nghỉ ngơi nhé!",
+    "duration": 6.009,
+    "file": "assets/audio/c1_1.mp3"
+  },
+  "c1_2": {
+    "role": "an",
+    "mood": "bright",
+    "text": "Dạ vâng ạ! Một... hai... ba! Chúc bạn tàu gỗ ngủ thật ngon, sáng mai mình chơi tiếp nha!",
+    "duration": 6.341,
+    "file": "assets/audio/c1_2.mp3"
+  },
+  "c1_p": {
+    "role": "play",
+    "mood": "warm",
+    "text": "Đến lượt con rồi! Con nhặt một món đồ chơi cất vào giỏ, rồi vẫy tay chúc bạn ngủ ngon nhé!",
+    "duration": 5.004,
+    "file": "assets/audio/c1_p.mp3"
+  },
+  "c2_1": {
+    "role": "narrator",
+    "mood": "warm",
+    "text": "Xong ngôi sao thứ nhất rồi! Bây giờ mình vào phòng tắm chơi trò bong bóng thơm mát cùng Mẹ nhé!",
+    "duration": 4.534,
+    "file": "assets/audio/c2_1.mp3"
+  },
+  "c2_2": {
+    "role": "mom",
+    "mood": "warm",
+    "text": "Chải vòng tròn bên trái, rồi vòng tròn bên phải nha con. Ôi, bọt kem trắng mịn như mây luôn!",
+    "duration": 5.408,
+    "file": "assets/audio/c2_2.mp3"
+  },
+  "c2_3": {
+    "role": "an",
+    "mood": "bright",
+    "text": "Hi! Răng con sạch bóng và thơm mùi dâu rồi Mẹ ơi!",
+    "duration": 3.333,
+    "file": "assets/audio/c2_3.mp3"
+  },
+  "c2_p": {
+    "role": "play",
+    "mood": "warm",
+    "text": "Con giơ ngón tay làm bàn chải thần kỳ chải tròn cùng bố mẹ, rồi cười thật tươi khoe răng sáng nào!",
+    "duration": 5.938,
+    "file": "assets/audio/c2_p.mp3"
+  },
+  "c3_1": {
+    "role": "narrator",
+    "mood": "calm",
+    "text": "Phòng ngủ Đèn Trăng êm quá! Bé An mặc bộ pijama kẻ xanh kem mềm mại và ôm Bạn Thỏ Bông vào lòng.",
+    "duration": 6.676,
+    "file": "assets/audio/c3_1.mp3"
+  },
+  "c3_2": {
+    "role": "mom",
+    "mood": "calm",
+    "text": "Tay áo ngủ mềm như đám mây nhỏ này con. Có Bạn Thỏ Bông ôm thật ấm rồi nhé!",
+    "duration": 4.273,
+    "file": "assets/audio/c3_2.mp3"
+  },
+  "c3_p": {
+    "role": "play",
+    "mood": "calm",
+    "text": "Con sờ nhẹ tay áo ngủ mềm như mây, rồi ôm thú bông vào lòng cùng bố mẹ thật êm nào!",
+    "duration": 5.545,
+    "file": "assets/audio/c3_p.mp3"
+  },
+  "c4_1": {
+    "role": "mom",
+    "mood": "calm",
+    "text": "Mẹ kể chuyện tranh thật nhỏ nhẹ, còn Bố đắp chiếc chăn tím êm ấm lên ngực con nhé...",
+    "duration": 4.533,
+    "file": "assets/audio/c4_1.mp3"
+  },
+  "c4_2": {
+    "role": "dad",
+    "mood": "calm",
+    "text": "Bây giờ mình đặt Bạn Thỏ Bông lên bụng, chơi trò Thở Bụng Mây nha con. Hít vào thật êm cho bạn Thỏ đi lên cao... rồi thở ra thật chậm cho bạn Thỏ hạ xuống nhẹ nhàng...",
+    "duration": 9.737,
+    "file": "assets/audio/c4_2.mp3"
+  },
+  "c4_p": {
+    "role": "play",
+    "mood": "calm",
+    "text": "Bố mẹ đặt tay nhẹ lên bụng con, mình cùng hít vào êm... rồi thở ra thật chậm hai nhịp nhé!",
+    "duration": 6.537,
+    "file": "assets/audio/c4_p.mp3"
+  },
+  "c5_1": {
+    "role": "an",
+    "mood": "lullaby",
+    "text": "Bạn Sao Ước ơi... sáng mai thức dậy, con ước được chơi tiếp đoàn tàu gỗ và ăn sáng thật ngon cùng bố mẹ ạ...",
+    "duration": 6.343,
+    "file": "assets/audio/c5_1.mp3"
+  },
+  "c5_2": {
+    "role": "star",
+    "mood": "lullaby",
+    "text": "Tớ nghe thấy rồi... Tớ cất điều ước nhỏ xinh của An vào túi bụi sao vàng đây nhé...",
+    "duration": 4.34,
+    "file": "assets/audio/c5_2.mp3"
+  },
+  "c5_3": {
+    "role": "mom",
+    "mood": "lullaby",
+    "text": "Mẹ thơm nhẹ lên trán con yêu... Chúc con trai của bố mẹ ngủ thật ngon...",
+    "duration": 4.139,
+    "file": "assets/audio/c5_3.mp3"
+  },
+  "c5_p": {
+    "role": "play",
+    "mood": "lullaby",
+    "text": "Bây giờ bố mẹ thơm nhẹ lên trán con, rồi cùng con thì thầm một điều ước nhỏ cho sáng mai nhé...",
+    "duration": 5.478,
+    "file": "assets/audio/c5_p.mp3"
+  },
+  "c6_1": {
+    "role": "star",
+    "mood": "lullaby",
+    "text": "Đủ năm ngôi sao ngủ ngoan rồi... Tớ giữ chặt túi điều ước bên cửa sổ trời sao chờ sáng mai nở hoa nhé...",
+    "duration": 6.073,
+    "file": "assets/audio/c6_1.mp3"
+  },
+  "c6_2": {
+    "role": "narrator",
+    "mood": "lullaby",
+    "text": "Đèn Mặt Trăng sáng dịu êm... Bé An và Bạn Thỏ Bông đã ngủ thật ngoan rồi... Chúc con ngủ thật ngon nhé...",
+    "duration": 6.4,
+    "file": "assets/audio/c6_2.mp3"
+  }
+}

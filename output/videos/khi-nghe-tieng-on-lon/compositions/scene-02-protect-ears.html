@@ -1,0 +1,398 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    .stage-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    /* Full 16:9 cinema viewport (1776x999) cleanly below the 76px HUD bar -> ZERO head clipping */
+    .cinema-stage {
+      position: absolute;
+      top: 78px;
+      left: 72px;
+      width: 1776px;
+      height: 999px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #EDE5D8;
+      box-shadow: 0 12px 32px rgba(42, 54, 68, 0.14);
+    }
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .bg-img-alt {
+      opacity: 0;
+    }
+    .soft-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(28, 36, 46, 0.0) 0%,
+        rgba(28, 36, 46, 0.0) 76%,
+        rgba(24, 32, 42, 0.22) 100%
+      );
+      pointer-events: none;
+    }
+    .sub-clip {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 24px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sub-pill {
+      max-width: 1560px;
+      background: rgba(255, 253, 248, 0.95);
+      border: 2px solid rgba(182, 206, 222, 0.85);
+      border-radius: 999px;
+      padding: 13px 36px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #1F2A36;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(24, 38, 52, 0.16);
+    }
+    .sub-who {
+      font-weight: 900;
+    }
+    .play-clip {
+      position: absolute;
+      left: 104px;
+      right: 104px;
+      bottom: 20px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-card {
+      width: 100%;
+      max-width: 1620px;
+      background: rgba(255, 253, 246, 0.97);
+      border: 3px solid #2A8C96;
+      border-radius: 28px;
+      padding: 14px 24px;
+      box-shadow: 0 14px 36px rgba(20, 72, 82, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .play-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .play-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .play-badge {
+      background: #1B6E78;
+      color: #FFFFFF;
+      font-size: 27px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-pause-tip {
+      background: #EEF6FA;
+      border: 2px solid #9EC5D8;
+      color: #1A4E66;
+      font-size: 23px;
+      font-weight: 800;
+      padding: 4px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .play-roles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .play-role-parent {
+      font-size: 27px;
+      font-weight: 900;
+      color: #1A2F3D;
+      line-height: 1.24;
+    }
+    .play-role-child {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1B6558;
+      line-height: 1.24;
+    }
+    .play-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #DFEEF2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .play-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #1E7E8A 0%, #E09132 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .play-circle {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      min-width: 104px;
+      border-radius: 50%;
+      background: #E9F6F8;
+      border: 4px solid #1E7E8A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cd-ready {
+      position: absolute;
+      font-size: 26px;
+      font-weight: 900;
+      color: #145058;
+    }
+    .cd-num {
+      position: absolute;
+      font-size: 50px;
+      font-weight: 900;
+      color: #11434B;
+      opacity: 0;
+    }
+    .floating-cue-pill {
+      position: absolute;
+      left: 52px;
+      top: 42px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 252, 240, 0.96);
+      border: 3px solid #E5B454;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-size: 29px;
+      font-weight: 900;
+      color: #5C3D0C;
+      box-shadow: 0 10px 26px rgba(80, 56, 16, 0.14);
+      opacity: 0;
+    }
+    .choice-cue-pill {
+      position: absolute;
+      right: 52px;
+      top: 42px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(240, 249, 255, 0.97);
+      border: 3px solid #3C8CB8;
+      border-radius: 999px;
+      padding: 11px 26px;
+      font-size: 29px;
+      font-weight: 900;
+      color: #14435E;
+      box-shadow: 0 10px 26px rgba(24, 72, 102, 0.16);
+      opacity: 0;
+    }
+    .signal-cue-pill {
+      position: absolute;
+      right: 52px;
+      top: 42px;
+      background: rgba(226, 248, 241, 0.97);
+      border: 3px solid #1E7E6C;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #114A3E;
+      box-shadow: 0 10px 26px rgba(22, 92, 76, 0.16);
+      opacity: 0;
+    }
+    .breath-orb-card {
+      position: absolute;
+      right: 52px;
+      top: 40px;
+      width: 304px;
+      background: rgba(244, 251, 255, 0.95);
+      border: 3px solid #4CA0C4;
+      border-radius: 28px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 32px rgba(24, 76, 104, 0.18);
+      opacity: 0;
+    }
+    .breath-title {
+      font-size: 27px;
+      font-weight: 900;
+      color: #154C66;
+      text-align: center;
+    }
+    .breath-ring-wrap {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .breath-halo {
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(132, 212, 232, 0.55) 0%, rgba(164, 232, 218, 0.18) 65%, rgba(164, 232, 218, 0) 100%);
+    }
+    .breath-orb {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #FFFFFF 0%, #B4E8F5 45%, #67BFD8 100%);
+      border: 3.5px solid #FFFFFF;
+      box-shadow: 0 6px 20px rgba(60, 152, 184, 0.35);
+    }
+    .breath-cue {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1A556E;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .sparkle-star {
+      position: absolute;
+      font-size: 42px;
+      color: #F4BA3C;
+      text-shadow: 0 3px 12px rgba(212, 146, 26, 0.45);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .outro-clip {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      bottom: 26px;
+      display: flex;
+      justify-content: center;
+    }
+    .outro-card {
+      background: rgba(255, 250, 236, 0.98);
+      border: 3px solid #D99226;
+      border-radius: 999px;
+      padding: 16px 42px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 14px 34px rgba(116, 72, 14, 0.2);
+    }
+    .outro-stars {
+      font-size: 36px;
+      color: #C97A12;
+      letter-spacing: 5px;
+      white-space: nowrap;
+    }
+    .outro-title {
+      font-size: 33px;
+      font-weight: 900;
+      color: #362512;
+      white-space: nowrap;
+    }
+
+  </style>
+  <div id="root" data-composition-id="scene-02-protect-ears" data-width="1920" data-height="1080">
+    <div id="s02_stage_wrap" class="stage-wrap">
+      <div class="cinema-stage" data-layout-allow-overflow>
+        <img id="s02_bg_main" class="bg-img" src="assets/scenes/scene-02a-dad-offers-choice.jpg" alt="scene-02-protect-ears" />
+        <img id="s02_bg_alt" class="bg-img bg-img-alt" src="assets/scenes/scene-02b-together-protect.jpg" alt="scene-02-protect-ears after" />
+        <div id="s02_choice_cue" class="choice-cue-pill" data-layout-ignore>✋ Che tay  hay  🎧 Tai nghe êm?</div>
+        <div class="soft-vignette" data-layout-ignore></div>
+      </div>
+    <div id="s02_sub_0" class="clip sub-clip" data-start="0.85" data-duration="6.17">
+      <div id="s02_sub_in_0" class="sub-pill"><span class="sub-who" style="color:#1A4D78;">Bố: </span>Mình bảo vệ tai ngay nha con! An muốn che tai bằng tay hay đeo tai nghe chống ồn màu xanh nào?</div>
+    </div>
+    <div id="s02_sub_1" class="clip sub-clip" data-start="7.26" data-duration="3.9">
+      <div id="s02_sub_in_1" class="sub-pill"><span class="sub-who" style="color:#9C4A1A;">Bé An: </span>Con chọn đeo tai nghe êm ạ! Hi, tiếng nhỏ đi liền Bố ơi!</div>
+    </div>
+    <div id="s02_sub_2" class="clip sub-clip" data-start="11.4" data-duration="5.0">
+      <div id="s02_sub_in_2" class="sub-pill"><span class="sub-who" style="color:#1A4D78;">Bố: </span>Đúng rồi, Bố cũng úp tay che tai cùng con nè! Hai bố con mình cùng nghe tiếng dịu êm nha!</div>
+    </div>
+    <div id="s02_prac_clip" class="clip play-clip" data-start="16.77" data-duration="14.19">
+      <div id="s02_prac_card" class="play-card">
+        <div class="play-left">
+          <div class="play-head-row">
+            <span class="play-badge">🎧 Chọn & Làm cùng nhau</span>
+            <span class="play-pause-tip">⏸ Bấm Tạm dừng để tập thêm</span>
+          </div>
+          <div class="play-roles">
+            <div class="play-role-parent">Bố mẹ: Hỏi con chọn cách nào → CÙNG che tai / đeo tai nghe với con → nói nhỏ thử cho con nghe</div>
+            <div class="play-role-child">Bé: Chọn che tay hoặc tai nghe và làm cùng bố mẹ</div>
+          </div>
+          <div class="play-bar-track">
+            <div id="s02_prac_bar" class="play-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-circle">
+          <span id="s02_cd_ready" class="cd-ready">Nghe</span>
+          <span id="s02_cd_6" class="cd-num">6</span><span id="s02_cd_5" class="cd-num">5</span><span id="s02_cd_4" class="cd-num">4</span><span id="s02_cd_3" class="cd-num">3</span><span id="s02_cd_2" class="cd-num">2</span><span id="s02_cd_1" class="cd-num">1</span>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s02_stage_wrap", { opacity: 0 }, { opacity: 1, duration: 0.75, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s02_bg_main", { scale: 1.0, x: 0, y: 0 }, { scale: 1.035, x: -6, y: -2, duration: 15.9, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#s02_bg_main", { scale: 1.035, x: -6, y: -2 }, { scale: 1.01, x: 4, y: 0, duration: 15.91, ease: "sine.inOut", immediateRender: false }, 15.9);
+    tl.fromTo("#s02_bg_alt", { opacity: 0, scale: 1.025 }, { opacity: 1, scale: 1.01, duration: 0.65, ease: "sine.inOut" }, 7.03);
+    tl.to("#s02_bg_alt", { scale: 1.035, x: 6, y: -2, duration: 24.03, ease: "sine.inOut" }, 7.68);
+    tl.fromTo("#s02_choice_cue", { opacity: 0, y: -12, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 1.2);
+    tl.to("#s02_choice_cue", { opacity: 0, duration: 0.35 }, 16.47);
+    tl.fromTo("#s02_sub_in_0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.85);
+    tl.to("#s02_sub_in_0", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 6.8);
+    tl.fromTo("#s02_sub_in_1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 7.26);
+    tl.to("#s02_sub_in_1", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 10.94);
+    tl.fromTo("#s02_sub_in_2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 11.4);
+    tl.to("#s02_sub_in_2", { opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }, 16.18);
+    tl.fromTo("#s02_prac_card", { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.2)" }, 16.77);
+    tl.fromTo("#s02_prac_bar", { scaleX: 0 }, { scaleX: 1, duration: 6, ease: "none" }, 24.51);
+    tl.to("#s02_cd_ready", { opacity: 0, duration: 0.16 }, 24.37);
+    tl.fromTo("#s02_cd_6", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 24.51);
+    tl.to("#s02_cd_6", { opacity: 0, duration: 0.16 }, 25.33);
+    tl.fromTo("#s02_cd_5", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 25.51);
+    tl.to("#s02_cd_5", { opacity: 0, duration: 0.16 }, 26.33);
+    tl.fromTo("#s02_cd_4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 26.51);
+    tl.to("#s02_cd_4", { opacity: 0, duration: 0.16 }, 27.33);
+    tl.fromTo("#s02_cd_3", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 27.51);
+    tl.to("#s02_cd_3", { opacity: 0, duration: 0.16 }, 28.33);
+    tl.fromTo("#s02_cd_2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 28.51);
+    tl.to("#s02_cd_2", { opacity: 0, duration: 0.16 }, 29.33);
+    tl.fromTo("#s02_cd_1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.5)" }, 29.51);
+    tl.to("#s02_prac_card", { opacity: 0, y: 8, duration: 0.24 }, 30.7);
+    window.__timelines["scene-02-protect-ears"] = tl;
+    tl.seek(0);
+  </script>
+</template>

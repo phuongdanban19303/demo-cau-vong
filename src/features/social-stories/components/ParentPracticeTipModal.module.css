@@ -1,0 +1,309 @@
+.dialogBase {
+  max-width: 31rem !important;
+  width: 100%;
+  border-radius: 28px !important;
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 26px 60px rgba(42, 29, 86, 0.24),
+    0 8px 0 rgba(196, 181, 253, 0.42) !important;
+}
+
+.dialog_mint {
+  background: linear-gradient(180deg, #f0fdf8 0%, #ffffff 38%, #fbfaff 100%) !important;
+  box-shadow:
+    0 26px 60px rgba(15, 76, 58, 0.2),
+    0 8px 0 rgba(167, 243, 208, 0.65) !important;
+}
+
+.dialog_lavender {
+  background: linear-gradient(180deg, #f6f2ff 0%, #ffffff 38%, #fdfbff 100%) !important;
+  box-shadow:
+    0 26px 60px rgba(59, 39, 118, 0.22),
+    0 8px 0 rgba(216, 180, 254, 0.65) !important;
+}
+
+.dialog_sky {
+  background: linear-gradient(180deg, #eff8ff 0%, #ffffff 38%, #fafdff 100%) !important;
+  box-shadow:
+    0 26px 60px rgba(14, 74, 116, 0.2),
+    0 8px 0 rgba(186, 230, 253, 0.7) !important;
+}
+
+.dialog_peach {
+  background: linear-gradient(180deg, #fff7ee 0%, #ffffff 38%, #fffcf8 100%) !important;
+  box-shadow:
+    0 26px 60px rgba(124, 58, 22, 0.18),
+    0 8px 0 rgba(253, 211, 168, 0.72) !important;
+}
+
+.dialogBase :global(.ui-modal__body) {
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 108, 240, 0.35) transparent;
+}
+
+.dialogBase :global(.ui-modal__body)::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dialogBase :global(.ui-modal__body)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dialogBase :global(.ui-modal__body)::-webkit-scrollbar-thumb {
+  background: rgba(139, 108, 240, 0.32);
+  border-radius: 999px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.stageHero {
+  position: relative;
+}
+
+.stageTopBadge,
+.stageBottomBadge {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+
+.stageTopBadge {
+  top: 0.65rem;
+  left: 0.65rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: #3d2c6b;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 3px 0 rgba(107, 76, 217, 0.14);
+}
+
+.stageBottomBadge {
+  bottom: 0.65rem;
+  right: 0.65rem;
+  background: rgba(38, 28, 66, 0.8);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(24, 16, 48, 0.22);
+}
+
+.prepCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.88rem 1rem;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f5ff 100%);
+  border: 1.5px solid #e7dffc;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    0 4px 0 #e2d7fa,
+    0 10px 20px rgba(84, 58, 152, 0.08);
+}
+
+.prepTag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.32rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ede5ff 0%, #e0f2fe 100%);
+  color: #4f349c;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.prepLead {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.52;
+  color: #2c1e4c;
+}
+
+.sectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #5b4b80;
+  padding: 0 0.15rem;
+}
+
+.stepsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56rem;
+}
+
+.stepCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.78rem 0.88rem;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
+  border: 1.5px solid #ebe4fa;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 4px 0 #e5dcf7,
+    0 8px 18px rgba(72, 52, 134, 0.07);
+}
+
+.stepOrb {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #ffffff;
+  position: relative;
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.45),
+    0 4px 10px rgba(70, 50, 128, 0.18);
+}
+
+.stepOrb_0 {
+  background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+}
+
+.stepOrb_1 {
+  background: linear-gradient(145deg, #60a5fa 0%, #2563eb 100%);
+}
+
+.stepOrb_2 {
+  background: linear-gradient(145deg, #a78bfa 0%, #6d28d9 100%);
+}
+
+.stepText {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.52;
+  color: #3d315c;
+  font-weight: 600;
+  padding-top: 0.12rem;
+}
+
+.ctaStickyWrap {
+  position: sticky;
+  bottom: -0.25rem;
+  z-index: 3;
+  padding: 0.5rem 0 0.25rem;
+  margin-top: 0.1rem;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.92) 32%,
+    rgba(255, 255, 255, 0.98) 100%
+  );
+}
+
+.ctaBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 50px;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #6c4be0 0%, #8b68f7 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.34),
+    0 5px 0 #4d30b8,
+    0 14px 26px rgba(96, 65, 209, 0.3);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    filter 0.14s ease;
+}
+
+.ctaBtn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.ctaBtn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 2px 0 #4d30b8,
+    0 6px 14px rgba(96, 65, 209, 0.22);
+}
+
+@media (max-width: 520px) {
+  .stageTopBadge,
+  .stageBottomBadge {
+    font-size: 0.68rem;
+    padding: 0.24rem 0.56rem;
+  }
+
+  .stageBottomBadge {
+    bottom: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .prepCard {
+    padding: 0.78rem 0.85rem;
+    border-radius: 16px;
+  }
+
+  .stepCard {
+    padding: 0.7rem 0.76rem;
+    gap: 0.62rem;
+    border-radius: 15px;
+  }
+
+  .stepOrb {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+  }
+
+  .stepText {
+    font-size: 0.86rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaBtn {
+    transition: none;
+  }
+
+  .ctaBtn:hover,
+  .ctaBtn:active {
+    transform: none;
+  }
+}

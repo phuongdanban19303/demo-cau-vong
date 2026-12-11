@@ -267,8 +267,15 @@
 }
 
 .chapterChip:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   background: #ffffff;
+}
+
+.chapterChip:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 rgba(196, 174, 144, 0.55),
+    0 4px 10px rgba(68, 48, 24, 0.1);
 }
 
 .chapterChipActive {
@@ -617,5 +624,10 @@
 
   .floatOrnament {
     animation: none;
+  }
+
+  .chapterChip:hover,
+  .chapterChip:active {
+    transform: none;
   }
 }
