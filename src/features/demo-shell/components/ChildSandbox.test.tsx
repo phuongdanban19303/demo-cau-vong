@@ -84,11 +84,22 @@ describe('Child Mode Access & Memory Sandbox before activation', () => {
     expect(screen.getByText(/Trải nghiệm mẫu/i)).toBeInTheDocument();
     expect(screen.getByText(/Không lưu vào hồ sơ/i)).toBeInTheDocument();
 
-    // Earn a star in a self-play game
-    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Ghép chữ theo hình/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^Bóng$/i }));
-    expect(screen.getAllByText(/1 sao/i).length).toBeGreaterThanOrEqual(1);
-    fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
+    // Earn +3 stars in the 3D memory flip self-play game
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Lật thẻ nông trại 3D/i }));
+    const cards = screen.getAllByTestId(/^memory-card-/);
+    const groups = new Map<string, HTMLElement[]>();
+    for (const el of cards) {
+      const key = el.getAttribute('data-pair-key')!;
+      const pair = groups.get(key) ?? [];
+      pair.push(el);
+      groups.set(key, pair);
+    }
+    for (const pair of groups.values()) {
+      fireEvent.click(pair[0]!);
+      fireEvent.click(pair[1]!);
+    }
+    expect(screen.getAllByText(/3 sao/i).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
 
     // Trigger a Quick Need request inside sandbox
     fireEvent.click(screen.getByRole('button', { name: /Con cần…/i }));
@@ -114,6 +125,6 @@ describe('Child Mode Access & Memory Sandbox before activation', () => {
     // Re-entering sandbox starts fresh at 0 stars
     fireEvent.click(screen.getByRole('button', { name: /Vào Góc của con/i }));
     expect(screen.getAllByText(/^0\s*sao$/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.queryByText(/^1\s*sao$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^3\s*sao$/i)).not.toBeInTheDocument();
   });
 });

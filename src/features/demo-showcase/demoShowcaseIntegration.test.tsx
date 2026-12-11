@@ -52,26 +52,36 @@ describe('Family Support Core Invariants (Quick Need, Star Game, SOS, Now-Next)'
     expect(screen.getByRole('region', { name: /Hoàn thành lượt chơi/i })).toBeInTheDocument();
   });
 
-  it('Feature 1 + Star Game: pausing a KidGame preserves earned stars and resumes the current round', () => {
+  it('Feature 1 + Star Game: hides Quick Need button inside 3D game, preserves +3 stars on exit, and restores Quick Need on Child Home', () => {
     seedActiveFamily();
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Ghép chữ theo hình/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^Bóng$/i }));
-    expect(screen.getAllByText(/1 sao/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: /Con cần…/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Con cần…/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Chọn thẻ: Nghỉ/i }));
-    expect(screen.getByText(/Sao con kiếm được vẫn được giữ nguyên/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Lật thẻ nông trại 3D/i }));
+    // Distraction-free full-screen game hides the floating "Con cần…" button
+    expect(screen.queryByRole('button', { name: /Con cần…/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Chơi tiếp/i }));
-    expect(screen.getAllByText(/1 sao/i).length).toBeGreaterThanOrEqual(1);
+    const cards = screen.getAllByTestId(/^memory-card-/);
+    const groups = new Map<string, HTMLElement[]>();
+    for (const el of cards) {
+      const key = el.getAttribute('data-pair-key')!;
+      const pair = groups.get(key) ?? [];
+      pair.push(el);
+      groups.set(key, pair);
+    }
+    for (const pair of groups.values()) {
+      fireEvent.click(pair[0]!);
+      fireEvent.click(pair[1]!);
+    }
+    expect(screen.getAllByText(/3 sao/i).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Con cần…/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Chọn thẻ: Dừng/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
     expect(
       screen.getByRole('heading', { name: /Hôm nay con muốn chơi gì\?/i })
     ).toBeInTheDocument();
+    expect(screen.getAllByText(/3 sao/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: /Con cần…/i })).toBeInTheDocument();
   });
 
   it('Features 2 & 3: vacuum noise quick need -> parent SOS stays safe without auto-logging incidents or stars', () => {

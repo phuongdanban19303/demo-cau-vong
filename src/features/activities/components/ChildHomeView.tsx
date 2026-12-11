@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
-import { ArrowLeft, Lock, Play, Shapes, Sparkles } from 'lucide-react';
+import { ArrowLeft, AudioLines, Lock, Play, Shapes, Sparkles, VolumeX } from 'lucide-react';
 import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
 import {
   AnimatedSceneBanner,
@@ -39,6 +39,8 @@ export interface ChildHomeViewProps {
   pausedSession: InProgressSessionSnapshot | null;
   recommendedActivityIds?: string[];
   stars?: number;
+  ambientSoundEnabled?: boolean;
+  onToggleAmbientSound?: () => void;
   nowNextSection?: ReactNode;
   childScheduleSection?: ReactNode;
   agePracticeSection?: ReactNode;
@@ -60,6 +62,8 @@ export function ChildHomeView({
   pausedSession,
   recommendedActivityIds,
   stars = 0,
+  ambientSoundEnabled = true,
+  onToggleAmbientSound,
   nowNextSection,
   childScheduleSection,
   agePracticeSection,
@@ -128,6 +132,28 @@ export function ChildHomeView({
               <PlayfulSticker name="star" size={16} />
               {stars} sao
             </Badge>
+            {onToggleAmbientSound ? (
+              <button
+                type="button"
+                aria-label={
+                  ambientSoundEnabled
+                    ? 'Tắt âm thanh nền sóng Alpha'
+                    : 'Bật âm thanh nền sóng Alpha'
+                }
+                aria-pressed={ambientSoundEnabled}
+                className={`child-ambient-toggle-btn ${
+                  ambientSoundEnabled ? 'child-ambient-toggle-btn--on' : ''
+                }`}
+                onClick={onToggleAmbientSound}
+              >
+                {ambientSoundEnabled ? (
+                  <AudioLines size={15} aria-hidden="true" />
+                ) : (
+                  <VolumeX size={15} aria-hidden="true" />
+                )}
+                <span>{ambientSoundEnabled ? 'Sóng êm: Bật' : 'Sóng êm: Tắt'}</span>
+              </button>
+            ) : null}
             <Button
               variant="secondary"
               onClick={onRequestParentMode}

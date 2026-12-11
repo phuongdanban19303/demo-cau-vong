@@ -1,302 +1,346 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import { APP_ILLUSTRATIONS } from '@/assets/illustrations';
-import { Badge, Button, Card, PlayfulSticker } from '@/components/ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChildAgeGroup, ChildGender } from '@/types/care';
 import { speakVietnamese, stopVietnameseSpeech } from '@/utils/vietnameseSpeech';
-import type { KidGameDefinition, KidGameOption, KidGameRound } from '../types/kidGame.types';
-import { KidVisualIllustration } from './KidVisualIllustration';
+import { childCalmAmbientSound } from '../services/calmAmbientSound';
+import {
+  canFlipMemoryCard,
+  createMemoryDeck,
+  evaluateMemorySelection,
+  getMemoryDifficulty,
+  resolveMemoryAgeGroup,
+} from '../services/memoryFlipEngine';
+import {
+  playFlipPop,
+  playMatchChime,
+  playMismatchGentle,
+  playVictoryFanfare,
+} from '../services/memoryFlipSound';
+import type {
+  KidGameDefinition,
+  KidGameRewardPayload,
+  MemoryDeckCard,
+  MemoryFlipGameDefinition,
+} from '../types/kidGame.types';
+import { BubbleCountGame } from './BubbleCountGame';
+import { EmotionMirrorGame } from './EmotionMirrorGame';
+import { KidGameStageShell } from './KidGameStageShell';
+import { MagicSortGame } from './MagicSortGame';
+import { MemoryFlipCard3D } from './MemoryFlipCard3D';
+import { PatternTrainGame } from './PatternTrainGame';
+import { RainbowMazeGame } from './RainbowMazeGame';
+import { ShadowMatchGame } from './ShadowMatchGame';
+
+const MISMATCH_FLIP_BACK_MS = 900;
+const MATCH_BURST_MS = 950;
 
 export interface KidGameSessionProps {
   game: KidGameDefinition;
   stars: number;
-  onEarnStar: (game: KidGameDefinition, round: KidGameRound) => void;
+  ageGroup?: ChildAgeGroup;
+  childGender?: ChildGender;
+  mutedByCalmSilence?: boolean;
+  deckRng?: () => number;
+  onEarnStar: (payload: KidGameRewardPayload) => void;
   onExit: () => void;
 }
 
-export function KidGameSession({ game, stars, onEarnStar, onExit }: KidGameSessionProps) {
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [solvedOptionId, setSolvedOptionId] = useState<string | null>(null);
-  const [wrongOptionId, setWrongOptionId] = useState<string | null>(null);
-  const [sessionEarnedStars, setSessionEarnedStars] = useState(0);
+interface MemoryFlipSessionProps {
+  game: MemoryFlipGameDefinition;
+  stars: number;
+  ageGroup?: ChildAgeGroup;
+  childGender?: ChildGender;
+  mutedByCalmSilence?: boolean;
+  deckRng?: () => number;
+  onEarnStar: (payload: KidGameRewardPayload) => void;
+  onExit: () => void;
+}
+
+function MemoryFlipSession({
+  game,
+  stars,
+  ageGroup,
+  childGender,
+  mutedByCalmSilence = false,
+  deckRng,
+  onEarnStar,
+  onExit,
+}: MemoryFlipSessionProps) {
+  const initialAgeGroup = resolveMemoryAgeGroup(ageGroup);
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState<ChildAgeGroup>(initialAgeGroup);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(!mutedByCalmSilence);
+  const [deck, setDeck] = useState<MemoryDeckCard[]>(() =>
+    createMemoryDeck(game.characters, getMemoryDifficulty(initialAgeGroup).pairCount, deckRng)
+  );
+  const [flippedIds, setFlippedIds] = useState<string[]>([]);
+  const [mismatchIds, setMismatchIds] = useState<string[]>([]);
+  const [recentMatchPairKey, setRecentMatchPairKey] = useState<string | null>(null);
+  const [isPeeking, setIsPeeking] = useState<boolean>(
+    () => getMemoryDifficulty(initialAgeGroup).peekDurationMs > 0
+  );
   const [isCompleted, setIsCompleted] = useState(false);
+  const [sessionEarnedStars, setSessionEarnedStars] = useState(0);
+  const [roundNonce, setRoundNonce] = useState(0);
+  const [statusMessage, setStatusMessage] = useState<string>(() =>
+    getMemoryDifficulty(initialAgeGroup).peekDurationMs > 0
+      ? 'Nhìn nhớ các bạn nhỏ nhé!'
+      : 'Chạm 2 thẻ giống nhau nhé!'
+  );
 
-  // Synchronous guard preventing double star credit on fast double clicks within one round.
-  const awardedRoundsRef = useRef<Set<number>>(new Set());
+  // Synchronous guard so completing a round awards +3 stars strictly once.
+  const awardedCurrentRoundRef = useRef(false);
+  const mismatchTimerRef = useRef<number | null>(null);
+  const matchBurstTimerRef = useRef<number | null>(null);
+  const peekTimerRef = useRef<number | null>(null);
+  const duckTimerRef = useRef<number | null>(null);
 
-  const currentRound = game.rounds[roundIndex] ?? game.rounds[0]!;
-  const totalRounds = game.rounds.length;
-  const isRoundSolved = solvedOptionId !== null;
+  const difficulty = getMemoryDifficulty(selectedAgeGroup);
+  const effectiveSoundOn = soundEnabled && !mutedByCalmSilence;
+  const isLocked = mismatchIds.length > 0;
+  const matchedPairsCount = deck.filter((card) => card.isMatched).length / 2;
 
-  useEffect(() => () => stopVietnameseSpeech(), []);
+  const clearAllTimers = useCallback(() => {
+    if (mismatchTimerRef.current !== null) {
+      window.clearTimeout(mismatchTimerRef.current);
+      mismatchTimerRef.current = null;
+    }
+    if (matchBurstTimerRef.current !== null) {
+      window.clearTimeout(matchBurstTimerRef.current);
+      matchBurstTimerRef.current = null;
+    }
+    if (peekTimerRef.current !== null) {
+      window.clearTimeout(peekTimerRef.current);
+      peekTimerRef.current = null;
+    }
+    if (duckTimerRef.current !== null) {
+      window.clearTimeout(duckTimerRef.current);
+      duckTimerRef.current = null;
+    }
+  }, []);
+
+  const speakWithGentleDucking = useCallback(
+    (text: string) => {
+      if (!effectiveSoundOn) {
+        return;
+      }
+      childCalmAmbientSound.setDucking(true);
+      speakVietnamese(text, { enabled: true });
+      if (duckTimerRef.current !== null) {
+        window.clearTimeout(duckTimerRef.current);
+      }
+      duckTimerRef.current = window.setTimeout(() => {
+        childCalmAmbientSound.setDucking(false);
+        duckTimerRef.current = null;
+      }, 2400);
+    },
+    [effectiveSoundOn]
+  );
+
+  useEffect(() => {
+    if (difficulty.peekDurationMs <= 0) {
+      setIsPeeking(false);
+      return;
+    }
+    setIsPeeking(true);
+    setStatusMessage('Nhìn nhớ các bạn nhỏ nhé!');
+    peekTimerRef.current = window.setTimeout(() => {
+      setIsPeeking(false);
+      setStatusMessage('Bây giờ con lật tìm 2 bạn giống nhau nhé!');
+      peekTimerRef.current = null;
+    }, difficulty.peekDurationMs);
+
+    return () => {
+      if (peekTimerRef.current !== null) {
+        window.clearTimeout(peekTimerRef.current);
+        peekTimerRef.current = null;
+      }
+    };
+  }, [difficulty.peekDurationMs, roundNonce]);
+
+  useEffect(() => {
+    return () => {
+      clearAllTimers();
+      childCalmAmbientSound.setDucking(false);
+      stopVietnameseSpeech();
+    };
+  }, [clearAllTimers]);
+
+  const startFreshRound = useCallback(
+    (nextAgeGroup: ChildAgeGroup) => {
+      clearAllTimers();
+      stopVietnameseSpeech();
+      childCalmAmbientSound.setDucking(false);
+      awardedCurrentRoundRef.current = false;
+
+      const nextDiff = getMemoryDifficulty(nextAgeGroup);
+      setSelectedAgeGroup(nextAgeGroup);
+      setDeck(createMemoryDeck(game.characters, nextDiff.pairCount, deckRng));
+      setFlippedIds([]);
+      setMismatchIds([]);
+      setRecentMatchPairKey(null);
+      setIsCompleted(false);
+      setIsPeeking(nextDiff.peekDurationMs > 0);
+      setStatusMessage(
+        nextDiff.peekDurationMs > 0 ? 'Nhìn nhớ các bạn nhỏ nhé!' : 'Chạm 2 thẻ giống nhau nhé!'
+      );
+      setRoundNonce((prev) => prev + 1);
+    },
+    [clearAllTimers, deckRng, game.characters]
+  );
 
   const handleToggleSound = () => {
     const nextEnabled = !soundEnabled;
     setSoundEnabled(nextEnabled);
     if (!nextEnabled) {
       stopVietnameseSpeech();
+      childCalmAmbientSound.setDucking(false);
       return;
     }
-    if (isCompleted) {
-      speakVietnamese('Hoan hô! Con đã chơi rất ngoan!', { enabled: true });
-    } else {
-      speakVietnamese(currentRound.spokenPrompt, { enabled: true });
-    }
+    playFlipPop();
   };
 
-  const handleOptionClick = (opt: KidGameOption) => {
-    if (isRoundSolved || isCompleted) {
+  const handleSelectCard = (card: MemoryDeckCard) => {
+    if (isCompleted || !canFlipMemoryCard(card, flippedIds, isLocked, isPeeking)) {
       return;
     }
 
-    if (opt.id === currentRound.correctOptionId) {
-      if (awardedRoundsRef.current.has(roundIndex)) {
-        return;
+    if (effectiveSoundOn) {
+      playFlipPop();
+    }
+
+    const nextFlipped = [...flippedIds, card.instanceId];
+    setFlippedIds(nextFlipped);
+
+    if (nextFlipped.length === 1) {
+      setStatusMessage(card.character.name);
+      speakWithGentleDucking(card.character.name);
+      return;
+    }
+
+    const outcome = evaluateMemorySelection(deck, nextFlipped);
+    if (outcome.status === 'match') {
+      setDeck(outcome.nextDeck);
+      setFlippedIds([]);
+      setRecentMatchPairKey(outcome.pairKey);
+      setStatusMessage(outcome.character.spokenMatch);
+
+      if (matchBurstTimerRef.current !== null) {
+        window.clearTimeout(matchBurstTimerRef.current);
       }
-      awardedRoundsRef.current.add(roundIndex);
-      setSolvedOptionId(opt.id);
-      setWrongOptionId(null);
-      setSessionEarnedStars((prev) => prev + 1);
-      onEarnStar(game, currentRound);
-      speakVietnamese('Đúng rồi! Con được cộng 1 sao!', { enabled: soundEnabled });
+      matchBurstTimerRef.current = window.setTimeout(() => {
+        setRecentMatchPairKey(null);
+        matchBurstTimerRef.current = null;
+      }, MATCH_BURST_MS);
+
+      if (outcome.allMatched) {
+        if (!awardedCurrentRoundRef.current) {
+          awardedCurrentRoundRef.current = true;
+          setSessionEarnedStars((prev) => prev + game.starsPerWin);
+          onEarnStar({
+            game,
+            starsEarned: game.starsPerWin,
+            ageGroup: selectedAgeGroup,
+            label: `Hoàn thành ván (${game.title})`,
+          });
+        }
+        setIsCompleted(true);
+        if (effectiveSoundOn) {
+          playVictoryFanfare();
+        }
+        speakWithGentleDucking(
+          `Hoan hô! Con tìm hết các bạn rồi và được cộng ${game.starsPerWin} sao!`
+        );
+      } else {
+        if (effectiveSoundOn) {
+          playMatchChime();
+        }
+        speakWithGentleDucking(outcome.character.spokenMatch);
+      }
       return;
     }
 
-    setWrongOptionId(opt.id);
-    speakVietnamese('Chưa đúng rồi, con nhìn kỹ rồi thử lại nhé.', { enabled: soundEnabled });
-  };
-
-  const handleNextRound = () => {
-    if (roundIndex + 1 >= totalRounds) {
-      setIsCompleted(true);
-      speakVietnamese('Hoan hô! Con đã chơi rất ngoan!', { enabled: soundEnabled });
-      return;
+    if (outcome.status === 'mismatch') {
+      setMismatchIds(outcome.cardIds);
+      setStatusMessage('Chưa giống rồi, con nhớ vị trí rồi thử lại nhé!');
+      if (effectiveSoundOn) {
+        playMismatchGentle();
+      }
+      mismatchTimerRef.current = window.setTimeout(() => {
+        setFlippedIds([]);
+        setMismatchIds([]);
+        setStatusMessage('Chạm 2 thẻ giống nhau nhé!');
+        mismatchTimerRef.current = null;
+      }, MISMATCH_FLIP_BACK_MS);
     }
-    const nextIdx = roundIndex + 1;
-    const nextRound = game.rounds[nextIdx]!;
-    setRoundIndex(nextIdx);
-    setSolvedOptionId(null);
-    setWrongOptionId(null);
-    speakVietnamese(nextRound.spokenPrompt, { enabled: soundEnabled });
   };
-
-  const handleReplayGame = () => {
-    awardedRoundsRef.current = new Set();
-    setRoundIndex(0);
-    setSolvedOptionId(null);
-    setWrongOptionId(null);
-    setSessionEarnedStars(0);
-    setIsCompleted(false);
-    speakVietnamese(game.rounds[0]!.spokenPrompt, { enabled: soundEnabled });
-  };
-
-  const soundControls = (
-    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-      <Badge tone="warning">
-        <PlayfulSticker name="star" size={16} />
-        {stars} sao
-      </Badge>
-      {soundEnabled && !isCompleted ? (
-        <Button
-          variant="secondary"
-          className="activity-sound-btn"
-          onClick={() => speakVietnamese(currentRound.spokenPrompt, { enabled: true })}
-        >
-          <Volume2 size={16} aria-hidden="true" />
-          Nghe lại
-        </Button>
-      ) : null}
-      <Button variant="secondary" className="activity-sound-btn" onClick={handleToggleSound}>
-        {soundEnabled ? (
-          <Volume2 size={16} aria-hidden="true" />
-        ) : (
-          <VolumeX size={16} aria-hidden="true" />
-        )}
-        {soundEnabled ? 'Âm thanh: Đang bật' : 'Âm thanh: Đang tắt'}
-      </Button>
-    </div>
-  );
-
-  if (isCompleted) {
-    return (
-      <section aria-label={game.title} className="activity-session">
-        <div className="activity-session__topbar">
-          <Button variant="secondary" onClick={onExit}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            Về Góc của con
-          </Button>
-          {soundControls}
-        </div>
-
-        <Card className="activity-rest-card">
-          <img
-            src={APP_ILLUSTRATIONS.celebration}
-            alt="Cầu Vồng chúc mừng con"
-            className="celebration-banner__img"
-          />
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>
-            Hoan hô! Con đã hoàn thành trò chơi!
-          </h2>
-          <Badge tone="success">
-            <PlayfulSticker name="star" size={16} />
-            Đã nhận +{sessionEarnedStars} sao
-          </Badge>
-          <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
-            Tổng sao hiện tại của con: <strong>{stars} sao</strong>
-          </p>
-          <div className="activity-rest-card__actions">
-            <Button variant="secondary" onClick={handleReplayGame}>
-              <RotateCcw size={16} aria-hidden="true" />
-              Chơi lại trò này
-            </Button>
-            <Button onClick={onExit} className="activity-start-btn">
-              Về Góc của con
-            </Button>
-          </div>
-        </Card>
-      </section>
-    );
-  }
 
   return (
-    <section aria-label={game.title} className="activity-session activity-child-screen">
-      <div className="activity-session__topbar">
-        <Button variant="secondary" onClick={onExit}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Về Góc của con
-        </Button>
-        {soundControls}
+    <KidGameStageShell
+      gameKind="memory-flip"
+      title={game.title}
+      stars={stars}
+      starsPerWin={game.starsPerWin}
+      sessionEarnedStars={sessionEarnedStars}
+      selectedAgeGroup={selectedAgeGroup}
+      childGender={childGender}
+      soundOn={effectiveSoundOn}
+      progressLabel={`Đã ghép ${matchedPairsCount}/${difficulty.pairCount} cặp`}
+      statusMessage={statusMessage}
+      isCompleted={isCompleted}
+      victoryTitle="Hoan hô! Con ghép xong rồi!"
+      onSelectAgeGroup={startFreshRound}
+      onToggleSound={handleToggleSound}
+      onReplay={() => startFreshRound(selectedAgeGroup)}
+      onExit={onExit}
+    >
+      <div
+        key={`${selectedAgeGroup}-${roundNonce}`}
+        className={`memory-board memory-board--cols-${difficulty.columns}`}
+        data-testid="memory-board"
+        data-age-group={selectedAgeGroup}
+      >
+        {deck.map((card, index) => {
+          const isRevealed = isPeeking || card.isMatched || flippedIds.includes(card.instanceId);
+          const isMismatching = mismatchIds.includes(card.instanceId);
+          const isJustMatched = card.isMatched && recentMatchPairKey === card.pairKey;
+          const cardDisabled =
+            isPeeking || isLocked || card.isMatched || flippedIds.includes(card.instanceId);
+
+          return (
+            <MemoryFlipCard3D
+              key={card.instanceId}
+              card={card}
+              index={index}
+              isRevealed={isRevealed}
+              isJustMatched={isJustMatched}
+              isMismatching={isMismatching}
+              disabled={cardDisabled}
+              onSelect={handleSelectCard}
+            />
+          );
+        })}
       </div>
-
-      <div className="kid-game-progress">
-        <Badge tone="info">
-          Lượt {roundIndex + 1} / {totalRounds}
-        </Badge>
-        <Badge tone="success">Đã cộng +{sessionEarnedStars} sao</Badge>
-      </div>
-
-      <div className="activity-child-stage">
-        <h2 className="activity-child-prompt">{currentRound.prompt}</h2>
-
-        {currentRound.visual ? (
-          <div className="kid-game-stimulus">
-            <KidVisualIllustration artwork={currentRound.visual} size={136} />
-            {currentRound.wordBlank ? (
-              <div className="kid-game-word-tile" aria-live="polite">
-                {isRoundSolved ? currentRound.fullWord : currentRound.wordBlank}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {currentRound.patternSequence ? (
-          <div className="kid-game-pattern-row" aria-label="Chuỗi quy luật">
-            {currentRound.patternSequence.map((artwork, idx) => (
-              <div key={idx} className="kid-game-pattern-cell">
-                <KidVisualIllustration artwork={artwork} size={74} />
-              </div>
-            ))}
-            <div className="kid-game-pattern-slot" aria-label="Ô cần điền">
-              ?
-            </div>
-          </div>
-        ) : null}
-
-        {currentRound.compareGroups ? (
-          <div className="kid-game-compare-row" aria-label="So sánh hai nhóm">
-            {currentRound.compareGroups.map((group) => (
-              <div key={group.label} className="kid-game-compare-card">
-                <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>{group.label}</span>
-                <div className="kid-game-compare-items">
-                  {Array.from({ length: group.count }, (_, idx) => (
-                    <KidVisualIllustration key={idx} artwork={group.visual} size={56} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        {currentRound.countVisual ? (
-          <div
-            className="kid-game-count-box"
-            aria-label={`Nhóm ${currentRound.countVisual.count} đồ vật`}
-          >
-            {Array.from({ length: currentRound.countVisual.count }, (_, idx) => (
-              <KidVisualIllustration
-                key={idx}
-                artwork={currentRound.countVisual!.visual}
-                size={84}
-              />
-            ))}
-          </div>
-        ) : null}
-
-        <div className="kid-game-options-grid" role="group" aria-label="Các lựa chọn của con">
-          {currentRound.options.map((opt) => {
-            const isCorrectPick = solvedOptionId === opt.id;
-            const isWrongPick = wrongOptionId === opt.id;
-            const showLabel =
-              game.kind !== 'find-different' && (opt.visual ? game.kind !== 'pick-picture' : true);
-
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                aria-label={opt.label}
-                aria-pressed={isCorrectPick}
-                disabled={isRoundSolved && !isCorrectPick}
-                className={`activity-card activity-card--interactive kid-game-option ${
-                  isCorrectPick
-                    ? 'activity-card--selected'
-                    : isWrongPick
-                      ? 'activity-card--retry'
-                      : ''
-                }`}
-                onClick={() => handleOptionClick(opt)}
-              >
-                {opt.visual ? (
-                  <KidVisualIllustration artwork={opt.visual} size={104} label={opt.label} />
-                ) : (
-                  <span className="kid-game-text-choice">{opt.label}</span>
-                )}
-                {opt.visual && showLabel ? (
-                  <span className="activity-card__label" style={{ fontSize: '0.96rem' }}>
-                    {opt.label}
-                  </span>
-                ) : null}
-                {isCorrectPick ? (
-                  <span className="activity-card__picked">
-                    <Check size={14} aria-hidden="true" />
-                    +1 sao
-                  </span>
-                ) : null}
-                {isWrongPick ? (
-                  <span className="activity-card__retry-hint">Thử lại nhé</span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-
-        {wrongOptionId && !isRoundSolved ? (
-          <p className="sock-retry-note" role="status">
-            Gần đúng rồi! Con nhìn kỹ rồi thử lại nhé.
-          </p>
-        ) : null}
-
-        {isRoundSolved ? (
-          <div className="activity-child-confirm" role="status">
-            <p style={{ fontWeight: 800, fontSize: '1.02rem', color: '#047857' }}>
-              Đúng rồi! Con vừa nhận +1 sao!
-            </p>
-            <Button className="activity-start-btn" onClick={handleNextRound}>
-              {roundIndex + 1 >= totalRounds ? 'Xem kết quả' : 'Lượt tiếp theo'}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Button>
-          </div>
-        ) : null}
-      </div>
-    </section>
+    </KidGameStageShell>
   );
+}
+
+export function KidGameSession(props: KidGameSessionProps) {
+  if (props.game.kind === 'shadow-match') {
+    return <ShadowMatchGame {...props} game={props.game} />;
+  }
+  if (props.game.kind === 'pattern-train') {
+    return <PatternTrainGame {...props} game={props.game} />;
+  }
+  if (props.game.kind === 'magic-sort') {
+    return <MagicSortGame {...props} game={props.game} />;
+  }
+  if (props.game.kind === 'bubble-count') {
+    return <BubbleCountGame {...props} game={props.game} />;
+  }
+  if (props.game.kind === 'rainbow-maze') {
+    return <RainbowMazeGame {...props} game={props.game} />;
+  }
+  if (props.game.kind === 'emotion-mirror') {
+    return <EmotionMirrorGame {...props} game={props.game} />;
+  }
+  return <MemoryFlipSession {...props} game={props.game} />;
 }

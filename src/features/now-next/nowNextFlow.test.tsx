@@ -93,7 +93,7 @@ it('delivers the selected reminder outside home, keeps time after a request and 
   expect(
     screen.getByRole('progressbar', { name: 'Thời gian chuyển hoạt động' })
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Ghép chữ theo hình/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Lật thẻ nông trại 3D/ }));
   act(() => vi.advanceTimersByTime(30_000));
   expect(screen.queryByText(/Còn 30 giây nữa mình chuyển/)).not.toBeInTheDocument();
   act(() => vi.advanceTimersByTime(20_000));

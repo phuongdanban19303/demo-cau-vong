@@ -1,14 +1,30 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ACTIVITIES, getActivityById } from '../data/activities.data';
-import { KID_GAMES } from '@/features/kid-games';
+import {
+  BUBBLE_COUNT_GAME_ID,
+  EMOTION_MIRROR_GAME_ID,
+  KID_GAMES,
+  MAGIC_SORT_GAME_ID,
+  MEMORY_FARM_GAME_ID,
+  PATTERN_TRAIN_GAME_ID,
+  RAINBOW_MAZE_GAME_ID,
+  SHADOW_MATCH_GAME_ID,
+} from '@/features/kid-games';
 import { getRecommendationsForAssessment, isReferenceOnlyMaterial } from '@/features/assessment';
 import { ActivitySession } from './ActivitySession';
 
 describe('Task 3 — Catalog integrity & 3 new interactive lessons', () => {
-  it('keeps all 16 original activities and 10 kid games while adding the 3 new interactive lessons', () => {
+  it('keeps all 19 interactive activities and exposes the redesigned Gamification Hub with 3D cognitive games', () => {
     expect(ACTIVITIES).toHaveLength(19);
-    expect(KID_GAMES).toHaveLength(10);
+    expect(KID_GAMES).toHaveLength(7);
+    expect(KID_GAMES[0]?.id).toBe(MEMORY_FARM_GAME_ID);
+    expect(KID_GAMES[1]?.id).toBe(SHADOW_MATCH_GAME_ID);
+    expect(KID_GAMES[2]?.id).toBe(PATTERN_TRAIN_GAME_ID);
+    expect(KID_GAMES[3]?.id).toBe(MAGIC_SORT_GAME_ID);
+    expect(KID_GAMES[4]?.id).toBe(BUBBLE_COUNT_GAME_ID);
+    expect(KID_GAMES[5]?.id).toBe(RAINBOW_MAZE_GAME_ID);
+    expect(KID_GAMES[6]?.id).toBe(EMOTION_MIRROR_GAME_ID);
 
     expect(getActivityById('sensory-rest-choice')).toBeDefined();
     expect(getActivityById('feeding-meal-needs')).toBeDefined();

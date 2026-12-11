@@ -99,8 +99,8 @@ import {
   getKidGameById,
   KidGameSession,
   KidGamesSection,
-  type KidGameDefinition,
-  type KidGameRound,
+  useCalmAmbientAudio,
+  type KidGameRewardPayload,
 } from '@/features/kid-games';
 import { SosSafeModal } from '@/features/safety-sos';
 import {
@@ -232,6 +232,7 @@ export function DemoShell() {
   const [activeSession, setActiveSession] = useState<ActiveSessionState | null>(null);
   const [activeRewardAppId, setActiveRewardAppId] = useState<RewardAppId | null>(null);
   const [activeKidGameId, setActiveKidGameId] = useState<string | null>(null);
+  const [childAmbientSoundEnabled, setChildAmbientSoundEnabled] = useState(true);
   const [parentGateOpen, setParentGateOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
   const [settingsSubPage, setSettingsSubPage] = useState<SettingsSubPage>('main');
@@ -274,6 +275,17 @@ export function DemoShell() {
   const childState = isSandboxMode ? sandboxFamily.state : state;
   const setChildState = isSandboxMode ? sandboxFamily.setState : setState;
   const commitChildState = isSandboxMode ? sandboxFamily.commitState : commitState;
+  const isChildAmbientActive =
+    !recoveryBlocked &&
+    !storageFailed &&
+    canAccessChildMode &&
+    (isSandboxMode || (navigationMode === 'active' && state.activeMode === 'child'));
+
+  useCalmAmbientAudio({
+    active: isChildAmbientActive,
+    enabled: childAmbientSoundEnabled,
+    mutedByCalmSilence: childState.remindersMuted,
+  });
 
   const closeTransientOverlays = useCallback(
     (options?: { preservePendingPlan?: boolean }) => {
@@ -989,16 +1001,16 @@ export function DemoShell() {
     });
   };
 
-  const handleEarnKidGameStar = (game: KidGameDefinition, round: KidGameRound) => {
+  const handleEarnKidGameStar = ({ game, starsEarned, ageGroup, label }: KidGameRewardPayload) => {
     setChildState((prev) => ({
       ...prev,
-      stars: prev.stars + 1,
+      stars: prev.stars + starsEarned,
       starTransactions: [
         {
-          id: `tx-kidgame-${game.id}-${round.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          id: `tx-kidgame-${game.id}-${ageGroup}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           kind: 'activity',
-          delta: 1,
-          label: `Đúng 1 lượt (${game.title})`,
+          delta: starsEarned,
+          label,
           createdAt: new Date().toISOString(),
         },
         ...prev.starTransactions,
@@ -1438,7 +1450,7 @@ export function DemoShell() {
     return { ok: true };
   };
 
-  const childQuickNeedUi = (
+  const childRemindersUi = (
     <>
       {!rewardPaused ? (
         <RewardGrantsReminder
@@ -1460,6 +1472,12 @@ export function DemoShell() {
           muted={childState.remindersMuted}
         />
       ) : null}
+    </>
+  );
+
+  const childQuickNeedUi = (
+    <>
+      {childRemindersUi}
       <div className="quick-need-fab-wrap no-print" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
         {childState.remindersMuted ? (
           <Button
@@ -1743,9 +1761,13 @@ export function DemoShell() {
     if (activeKidGame) {
       return (
         <ChildGenderProvider gender={resolvedChildGender}>
-          <main className="app-shell child-mode-shell" data-child-gender={resolvedChildGender}>
-            {childShellAmbient}
-            {sandboxBanner}
+          <main
+            className="app-shell child-mode-shell child-game-fullbleed"
+            data-child-gender={resolvedChildGender}
+          >
+            {sandboxBanner ? (
+              <div className="child-game-fullbleed__sandbox">{sandboxBanner}</div>
+            ) : null}
             {kidGamePaused ? (
               <Card className="session-rest-card">
                 <h2>Con đang nghỉ một chút</h2>
@@ -1764,11 +1786,17 @@ export function DemoShell() {
                 </div>
               </Card>
             ) : null}
-            <div style={{ display: kidGamePaused ? 'none' : 'block' }}>
+            <div
+              className="child-game-fullbleed__stage"
+              style={{ display: kidGamePaused ? 'none' : 'flex' }}
+            >
               <KidGameSession
                 key={activeKidGame.id}
                 game={activeKidGame}
                 stars={childState.stars}
+                ageGroup={practiceLevel}
+                childGender={resolvedChildGender}
+                mutedByCalmSilence={childState.remindersMuted}
                 onEarnStar={handleEarnKidGameStar}
                 onExit={() => {
                   setKidGamePaused(false);
@@ -1776,7 +1804,7 @@ export function DemoShell() {
                 }}
               />
             </div>
-            {childQuickNeedUi}
+            {childRemindersUi}
             {parentGateModal}
           </main>
         </ChildGenderProvider>
@@ -1801,6 +1829,14 @@ export function DemoShell() {
             pausedSession={childState.pausedChildSession}
             recommendedActivityIds={isSandboxMode ? [] : recommendedActivityIds}
             stars={childState.stars}
+            ambientSoundEnabled={childAmbientSoundEnabled && !childState.remindersMuted}
+            onToggleAmbientSound={() => {
+              const nextEnabled = !(childAmbientSoundEnabled && !childState.remindersMuted);
+              setChildAmbientSoundEnabled(nextEnabled);
+              if (nextEnabled && childState.remindersMuted) {
+                setChildState((prev) => ({ ...prev, remindersMuted: false }));
+              }
+            }}
             nowNextSection={
               <NowNextChildCard
                 muted={childState.remindersMuted}
@@ -1842,7 +1878,10 @@ export function DemoShell() {
               />
             }
             kidGamesSection={
-              <KidGamesSection onStartGame={(gameId) => setActiveKidGameId(gameId)} />
+              <KidGamesSection
+                ageGroup={practiceLevel}
+                onStartGame={(gameId) => setActiveKidGameId(gameId)}
+              />
             }
             rewardsSection={
               <ChildRewardsSection

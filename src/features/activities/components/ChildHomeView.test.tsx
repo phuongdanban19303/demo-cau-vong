@@ -82,4 +82,25 @@ describe('Task 6 — ChildHomeView registry filtering & clean child layout', () 
     expect(container.querySelector('[data-child-gender="girl"]')).not.toBeNull();
     expect(screen.getByTestId('mascot-avatar-girl')).toBeInTheDocument();
   });
+
+  it('renders ambient Alpha-wave sound toggle button when wired in Child Mode topbar', () => {
+    const onToggleAmbientSound = vi.fn();
+    render(
+      <ChildHomeView
+        todayActivities={[]}
+        isFallbackSuggestions={false}
+        pausedSession={null}
+        ambientSoundEnabled
+        onToggleAmbientSound={onToggleAmbientSound}
+        onStartActivity={vi.fn()}
+        onResumePausedSession={vi.fn()}
+        onRequestParentMode={vi.fn()}
+      />
+    );
+
+    const toggleBtn = screen.getByRole('button', { name: /Tắt âm thanh nền sóng Alpha/i });
+    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggleBtn);
+    expect(onToggleAmbientSound).toHaveBeenCalledTimes(1);
+  });
 });

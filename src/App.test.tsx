@@ -543,31 +543,51 @@ describe('App Demo Flow', () => {
     });
   });
 
-  it('earns +1 star immediately per correct round in Child Mode star games and updates shared star wallet', () => {
+  it('renders Gamification Hub with 3D Memory Flip game, toggles ambient Alpha sound, and awards +3 stars on full round completion', () => {
     seedReturningParent();
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Sang Góc của con/i }));
 
-    expect(screen.getByText(/Trò chơi kiếm sao/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Game hóa/i })).toBeInTheDocument();
     expect(screen.getAllByText(/0 sao/i).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Ghép chữ theo hình/i }));
-    expect(screen.getByText(/Lượt 1 \/ 6/i)).toBeInTheDocument();
+    // Ambient Alpha-wave sound defaults to ON and can be toggled off
+    const ambientBtn = screen.getByRole('button', { name: /Tắt âm thanh nền sóng Alpha/i });
+    expect(ambientBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(ambientBtn);
+    expect(screen.getByRole('button', { name: /Bật âm thanh nền sóng Alpha/i })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
 
-    fireEvent.click(screen.getByRole('button', { name: /^Bóng$/i }));
-    expect(screen.getAllByText(/1 sao/i).length).toBeGreaterThanOrEqual(1);
+    // Launch the 3D Memory Flip game (default 4-6 age group => 8 cards)
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Lật thẻ nông trại 3D/i }));
+    const cards = screen.getAllByTestId(/^memory-card-/);
+    expect(cards).toHaveLength(8);
 
-    fireEvent.click(screen.getByRole('button', { name: /Lượt tiếp theo/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^Ô tô$/i }));
-    expect(screen.getAllByText(/2 sao/i).length).toBeGreaterThanOrEqual(1);
+    // Match all 4 pairs
+    const groups = new Map<string, HTMLElement[]>();
+    for (const el of cards) {
+      const key = el.getAttribute('data-pair-key')!;
+      const pair = groups.get(key) ?? [];
+      pair.push(el);
+      groups.set(key, pair);
+    }
+    for (const pair of groups.values()) {
+      fireEvent.click(pair[0]!);
+      fireEvent.click(pair[1]!);
+    }
 
-    fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
-    expect(screen.getAllByText(/2 sao/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Đã nhận \+3 sao/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/3 sao/i).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
+    expect(screen.getAllByText(/3 sao/i).length).toBeGreaterThanOrEqual(1);
 
     const persisted = JSON.parse(localStorage.getItem('app-cau-vong-family-v5:guest')!) as {
       stars: number;
     };
-    expect(persisted.stars).toBe(2);
+    expect(persisted.stars).toBe(3);
   });
 
   it('keeps parent-interactive activities inside Child Mode and awards +1 star when parent logs pending interactive sessions, while self-play games need no parent confirmation', () => {
@@ -589,18 +609,29 @@ describe('App Demo Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Xong lượt chơi/i }));
     fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
 
-    // Also play a self-play thinking game -> +1 star immediately without pending confirmation
-    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Tìm quy luật tiếp theo/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Quả chuối/i }));
-    expect(screen.getAllByText(/1 sao/i).length).toBeGreaterThanOrEqual(1);
+    // Also play a self-play 3D memory game -> +3 stars immediately without pending confirmation
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu trò: Lật thẻ nông trại 3D/i }));
+    const memoryCards = screen.getAllByTestId(/^memory-card-/);
+    const pairGroups = new Map<string, HTMLElement[]>();
+    for (const el of memoryCards) {
+      const key = el.getAttribute('data-pair-key')!;
+      const pair = pairGroups.get(key) ?? [];
+      pair.push(el);
+      pairGroups.set(key, pair);
+    }
+    for (const pair of pairGroups.values()) {
+      fireEvent.click(pair[0]!);
+      fireEvent.click(pair[1]!);
+    }
+    expect(screen.getAllByText(/3 sao/i).length).toBeGreaterThanOrEqual(1);
 
     // Switch to Parent Mode -> only 1 pending interactive session (the self-play game is NOT pending)
-    fireEvent.click(screen.getByRole('button', { name: /Về Góc của con/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Về Góc của con/i })[0]!);
     fireEvent.click(screen.getByRole('button', { name: /Dành cho bố mẹ/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Mở$/i }));
     expect(screen.getByText(/Buổi chờ ghi nhận \(1\)/i)).toBeInTheDocument();
 
-    // Parent logs the pending interactive session -> +1 star (deduplicated), total 2 stars
+    // Parent logs the pending interactive session -> +1 star (deduplicated), total 4 stars
     fireEvent.click(
       within(screen.getByRole('region', { name: /Buổi chờ ghi nhận/i })).getByRole('button', {
         name: /Ghi nhận ngay/i,
@@ -609,7 +640,7 @@ describe('App Demo Flow', () => {
     const saveBtn = screen.getByRole('button', { name: /Lưu kết quả/i });
     fireEvent.click(saveBtn);
     fireEvent.click(saveBtn);
-    expect(screen.getAllByText(/2 sao/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/4 sao/i).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getAllByRole('button', { name: /^Quay lại$/i })[0]!);
 
